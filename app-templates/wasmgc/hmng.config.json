@@ -1,0 +1,13 @@
+{
+  "id": "com.hummingos.wasmgc-starter",
+  "name": "WasmGC Starter",
+  "version": "1.0.0",
+  "description": "A Kotlin WebAssembly GC application. Building needs a Kotlin/Wasm toolchain.",
+  "category": "Utilities",
+  "entry": { "html": "index.html" },
+  "window": { "width": 720, "height": 520 },
+  "permissions": [],
+  "capabilities": {
+    "wasm": { "gc": true }
+  }
+}

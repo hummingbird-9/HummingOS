@@ -1,0 +1,5 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; --bg: #f4f7fb; --surface: #fff; --text: #1d2731; --border: #d8e1e9; --shadow: #1d273122; --accent: #6f5bd4; }
+:root[data-hummingos-theme="dark"] { color-scheme: dark; --bg: #1b2128; --surface: #202730; --text: #e7edf3; --border: #3a4652; --shadow: #00000066; --accent: #7b68e0; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+h1 { margin: 8px 0 20px; font-size: 26px; }

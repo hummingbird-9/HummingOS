@@ -1,0 +1,10 @@
+{
+  "id": "com.hummingos.typescript-starter",
+  "name": "TypeScript Starter",
+  "version": "1.0.0",
+  "description": "A multi-file TypeScript application bundled by hmngc.",
+  "category": "Utilities",
+  "entry": { "html": "index.html" },
+  "window": { "width": 720, "height": 520 },
+  "permissions": []
+}

@@ -1,0 +1,138 @@
+{
+  "version": "hummingos-dc4a8dd76e40",
+  "generatedAt": "2026-12-29T11:11:03.850Z",
+  "files": [
+    {
+      "path": "app.js",
+      "bytes": 24923,
+      "sha256": "8c7a6fa8c23fde920d86192d0b01dbdd006c5349d7ec98a4cd2656bace48b3f2",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Console/img/icon-humming.png",
+      "bytes": 8276,
+      "sha256": "e833c021fb1ef82f564174e9d334eba1a6314e395a1bf0cbb4c1f5689ac7c8c7",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Console/img/icon.png",
+      "bytes": 4480,
+      "sha256": "6ca67fd4777b2c2eb119854b6b3dfc4eb0ba262f512225c2f44ef20c76f28453",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Files/img/icon-humming.png",
+      "bytes": 36489,
+      "sha256": "d1e904341ffc2a86d7f3fa90bc02fdd8da0b3dc6d20f205f4030d2482bd3c65d",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Files/img/icon.png",
+      "bytes": 29415,
+      "sha256": "7db7c9fd2eb6adf353c17d4d53cc47ce418abce56618a37ba2b881d15fcb7440",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
+      "bytes": 202221,
+      "sha256": "69b0c2c6da3dd032249acee399f5337b46069799a5cfc3cb4825c5a664166cdd",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/engine/hummingos.html",
+      "bytes": 37789,
+      "sha256": "731fb59ef496e54277397ac696f4fc0af03cc846167bb26fd9e8ad323ee2d980",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/engine/style.css",
+      "bytes": 20685,
+      "sha256": "3fb2adf507fa7824572c473d1a456782df91e716d57d1afabf5561f1ed544561",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/icon-humming.png",
+      "bytes": 114493,
+      "sha256": "dfe994cde6dc0d1fd60993e93e5994950765bfffced60dccbae13bbd45ba9829",
+      "required": false
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/icon.png",
+      "bytes": 258215,
+      "sha256": "b33f0869ea6cf11372b176dce837cc28bae293134a0a77f5090918164dba20db",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/loading.png",
+      "bytes": 9269,
+      "sha256": "619bc0bead8b65c54f83e4118ac9e519caefe40fe8e1f2cf48829a96eec88482",
+      "required": false
+    },
+    {
+      "path": "assets/apps/HummingWeb/index.html",
+      "bytes": 171356,
+      "sha256": "4443c2b8426afc27f683181d7142e0150efcd7e5d3095ac37e7d3ee04de5fc2b",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Settings/img/icon-humming.png",
+      "bytes": 35084,
+      "sha256": "5325ba6648d959b2f1bb2010d101d57054fb0bc605c117f84bc588ddaa4a5478",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Settings/img/icon.png",
+      "bytes": 21361,
+      "sha256": "1f8b2f2c47f8f5b2b4253ecf174524251b37c7fecabed0cdab710efe870489af",
+      "required": true
+    },
+    {
+      "path": "assets/humming.png",
+      "bytes": 9269,
+      "sha256": "619bc0bead8b65c54f83e4118ac9e519caefe40fe8e1f2cf48829a96eec88482",
+      "required": true
+    },
+    {
+      "path": "assets/humminglogo.png",
+      "bytes": 11218,
+      "sha256": "9aa20266af61a4d1564ddce4ceb7f2b6ddb461694899d3d642dd3222c94f55b0",
+      "required": true
+    },
+    {
+      "path": "assets/platform/react.js",
+      "bytes": 222881,
+      "sha256": "05b31d074b5910da519da4a429d6ff9b93e9668ccca77c90eb9eea5ab58da565",
+      "required": false
+    },
+    {
+      "path": "desktop.css",
+      "bytes": 230166,
+      "sha256": "d2877b57ba719fa53d01cc096b23d7ce0dfedb9d79ecad96bb032801ace53785",
+      "required": true
+    },
+    {
+      "path": "desktop.js",
+      "bytes": 1958223,
+      "sha256": "a4be66ef5408e858b1d2b4d268699213acd1082105d16f007e9a979c9d990519",
+      "required": true
+    },
+    {
+      "path": "index.html",
+      "bytes": 713,
+      "sha256": "51073d0035f99dcdf9b5c4581c2db26e198a9c5039706ca437becd0b2dbf21b7",
+      "required": true
+    },
+    {
+      "path": "storage.js",
+      "bytes": 36824,
+      "sha256": "ea8a0d2c19b310b3a51270721a7a2442049150ed2abc12d2ae8fd06fac4a561b",
+      "required": true
+    },
+    {
+      "path": "styles.css",
+      "bytes": 19381,
+      "sha256": "739cf8adac4b9b1fd2646d0a4c9bb3765341e8e92cee32ad3296e6f8adcd8e74",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+packages:
+  - "hmng/packager"
+  - "hmng/compiler"
