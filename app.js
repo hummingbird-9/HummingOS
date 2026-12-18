@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-chrome-tabs-linux-terminal-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-hummingfetch-icon-size-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 683,
+    "bytes": 675,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 19579,
+    "bytes": 19575,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 104374,
+    "bytes": 104383,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 78121,
+    "bytes": 78206,
     "required": true
   },
   {

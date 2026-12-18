@@ -857,7 +857,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       history: Array.isArray(saved.history) ? saved.history : []
     };
     const environment = { HOME: home, USER: "hummingbird", SHELL: "/bin/hummingbird-shell", PATH: "/usr/local/bin:/usr/bin:/bin", HOSTNAME: "hummingos" };
-    const commandNames = ["help","man","pwd","cd","ls","tree","cat","head","tail","wc","grep","find","mkdir","touch","rm","rmdir","cp","mv","echo","printf","clear","reset","date","cal","whoami","hostname","uname","env","export","history","which","whereis","file","stat","du","df","free","uptime","fastfetch","neofetch","apps","files","open","version","ping","sudo","pacman","git","exit"];
+    const commandNames = ["help","man","pwd","cd","ls","tree","cat","head","tail","wc","grep","find","mkdir","touch","rm","rmdir","cp","mv","echo","printf","clear","reset","date","cal","whoami","hostname","uname","env","export","history","which","whereis","file","stat","du","df","free","uptime","hummingfetch","neofetch","apps","files","open","version","ping","sudo","pacman","git","exit"];
     let cwd = home, previousCwd = home, promptForm = null, historyIndex = 0, startedAt = Date.now();
 
     const parentPath = path => path === "/" ? null : (path.slice(0, path.lastIndexOf("/")) || "/");
@@ -1055,7 +1055,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       const operands = args.filter(value => !value.startsWith("-"));
       const first = operands[0];
       if (command === "help" || command === "man") {
-        return "Navigation: cd [dir], pwd, ls [-la] [path], tree [path]\nFiles: cat, head, tail, wc, grep, find, touch, mkdir [-p], rm [-r], rmdir, cp, mv\nShell: echo, printf, history, clear, redirection (>, >>)\nSystem: date, cal, whoami, hostname, uname, env, export, uptime, df, free, fastfetch\nApps: apps, open [app], files, version, exit\nWorkspace files are stored in ~/Workspace. This browser terminal does not execute host binaries.";
+        return "Navigation: cd [dir], pwd, ls [-la] [path], tree [path]\nFiles: cat, head, tail, wc, grep, find, touch, mkdir [-p], rm [-r], rmdir, cp, mv\nShell: echo, printf, history, clear, redirection (>, >>)\nSystem: date, cal, whoami, hostname, uname, env, export, uptime, df, free, hummingfetch\nApps: apps, open [app], files, version, exit\nWorkspace files are stored in ~/Workspace. This browser terminal does not execute host binaries.";
       }
       if (command === "pwd") return cwd;
       if (command === "cd") {
@@ -1205,7 +1205,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
         const seconds = Math.floor((Date.now() - startedAt) / 1000);
         return "up " + Math.floor(seconds / 3600) + " hours, " + Math.floor(seconds % 3600 / 60) + " minutes";
       }
-      if (command === "fastfetch" || command === "neofetch") {
+      if (command === "hummingfetch" || command === "neofetch") {
         return "                  .        hummingbird@hummingos\n                 .o+       ----------------------\n                ooo/        OS: HummingOS JavaScript desktop\n               +oooo:       Host: Browser runtime\n              +oooooo:      Shell: HummingOS shell\n             +oooooo+:      Filesystem: OPFS + IndexedDB\n            /:-:++oooo+:    Desktop: HummingOS\n           /+++++++++++++:  Runtime: JavaScript userspace\n                             Workspace: " + workspace;
       }
       if (command === "df" || command === "du" || command === "free") {
