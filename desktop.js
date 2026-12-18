@@ -7,7 +7,7 @@ const STORE = {
 };
 
 const APPS = [
-  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/humming-browser-icon.png","./assets/apps/HummingWeb/humming-browser-baked-icon.png"],
+  ["browser","◎","Browser","Browse websites","./assets/humming.png","./assets/humming.png"],
   ["files","▰","Files","Workspace and downloads","./assets/apps/Files/humming-files-icon.png","./assets/apps/Files/humming-files-baked-icon.png"],
   ["notes","▤","Notes","Write something down","",""],
   ["calculator","＋","Calculator","Quick calculations","",""],
@@ -29,6 +29,43 @@ const WALLPAPERS = [
   ["ocean-top","Ocean surface","ocean-top.png"],
   ["sunset","Sunset","sunset.png"]
 ];
+const HUMMINGFETCH_ASCII = String.raw`                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                              ....          
+                                                           .......     ..-----..            
+                                                         ..----------+++-.                  
+                                                        .-+-+##++----.                      
+            ......                                     .----++----+-.                       
+        .++++++++++++++++-...                          .-----------.                        
+         .-+++++++++++++++++++++++--..                 .--------++-                         
+            .-----------+++++++++###+++++--..        ..--------++-.                          
+              .-+++-----------++++++++++++++++--.....-.........--.                          
+                 .------------------+++++++++++++-----...........                           
+                   .----------...---.---++++++++++------.....--..                            
+                      .--------..--.-----+-++++++++------------.                            
+                          ..------------------++++-------------.                            
+                              ...-----------+++++-+-----------.                             
+                                   ...---+--+++++--+++++------.                             
+                                        .--++++++++++++++++++-                              
+                                        .-++++++++++++++++++-.                              
+                                       .---++++++++++++++++.                                
+                                    ..----+++++++++++++++-.                                
+                                ..-----+++++++++++##+#+-                                    
+                         .-+++++++##++++++#+++----+###-                                     
+                      ..-++#############+++++++---+##+.                                    
+                         .....      ....-----.    -+.`;
 const WALLPAPER_ALIASES={"blue-hour":"blue-abstract","mountain-dusk":"cloudy-lake-mountains","pine":"foggy-forest","plum":"sunset","slate":"ocean-horizon"};
 const FALLBACK_FAVICON="https://upload.wikimedia.org/wikipedia/commons/7/74/Globe_icon_2014-06-26_22-09.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original";
 const read = (key, fallback) => { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; } };
@@ -1206,7 +1243,40 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
         return "up " + Math.floor(seconds / 3600) + " hours, " + Math.floor(seconds % 3600 / 60) + " minutes";
       }
       if (command === "hummingfetch" || command === "neofetch") {
-        return "                  .        hummingbird@hummingos\n                 .o+       ----------------------\n                ooo/        OS: HummingOS JavaScript desktop\n               +oooo:       Host: Browser runtime\n              +oooooo:      Shell: HummingOS shell\n             +oooooo+:      Filesystem: OPFS + IndexedDB\n            /:-:++oooo+:    Desktop: HummingOS\n           /+++++++++++++:  Runtime: JavaScript userspace\n                             Workspace: " + workspace;
+        const agent = navigator.userAgent || "";
+        const browserName = /Edg\//.test(agent) ? "Microsoft Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chromium" : /Safari\//.test(agent) ? "Safari" : "Unknown browser";
+        const display = (screen?.width || "unknown") + " × " + (screen?.height || "unknown") + " CSS px";
+        const threads = navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " logical threads" : "not exposed";
+        const memory = navigator.deviceMemory ? navigator.deviceMemory + " GiB reported" : "not exposed";
+        const sessionSeconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+        const session = sessionSeconds < 60 ? sessionSeconds + " seconds" : Math.floor(sessionSeconds / 60) + "m " + (sessionSeconds % 60) + "s";
+        const details = [
+          "hummingbird@hummingos",
+          "----------------------",
+          "OS: HummingOS JavaScript Desktop",
+          "Release: Browser-hosted desktop",
+          "Host: " + (navigator.userAgentData?.platform || navigator.platform || "Browser device"),
+          "Kernel: Browser JavaScript runtime",
+          "Shell: HummingOS virtual shell",
+          "Terminal: HummingOS Console",
+          "Display: " + display,
+          "Browser: " + browserName,
+          "CPU: " + threads,
+          "Memory: " + memory,
+          "Desktop: HummingOS window manager",
+          "Theme: " + theme,
+          "Storage: OPFS + IndexedDB",
+          "Filesystem: Virtual shell + Workspace",
+          "Workspace: " + workspace,
+          "Applications: " + APPS.length + " available",
+          "Session: " + session,
+          "Mode: JavaScript userspace"
+        ];
+        const art = HUMMINGFETCH_ASCII.split("\n").map(line => line.replace(/\s+$/, ""));
+        const column = Math.max(...art.map(line => line.length)) + 4;
+        return Array.from({length: Math.max(art.length, details.length)}, (_, index) =>
+          (art[index] || "").padEnd(column) + (details[index] || "")
+        ).join("\n");
       }
       if (command === "df" || command === "du" || command === "free") {
         const estimate = await navigator.storage?.estimate?.().catch(() => null);
@@ -1271,7 +1341,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
           clearScrollback();
           result = "";
         }
-        if (result) print(result);
+        if (result) print(result, tokens[0] === "hummingfetch" || tokens[0] === "neofetch" ? "hummingfetch-output" : "");
       } catch (error) {
         print(error?.message || String(error), "terminal-error");
       }
@@ -1370,6 +1440,47 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     menu.addEventListener("click", event => {
       const button = event.target.closest("[data-terminal-action]");
       if (button) handleContextAction(button.dataset.terminalAction);
+    });
+    const floatingCursor = document.createElement("span");
+    floatingCursor.className = "terminal-floating-cursor";
+    floatingCursor.setAttribute("aria-hidden", "true");
+    app.append(floatingCursor);
+    const placeFloatingCursor = (x, y) => {
+      floatingCursor.style.left = Math.max(0, Math.min(app.clientWidth - 9, x)) + "px";
+      floatingCursor.style.top = Math.max(0, Math.min(app.clientHeight - 18, y)) + "px";
+      floatingCursor.classList.add("is-visible");
+    };
+    app.addEventListener("pointerdown", event => {
+      if (menu.contains(event.target)) return;
+      const rect = app.getBoundingClientRect();
+      placeFloatingCursor(event.clientX - rect.left, event.clientY - rect.top);
+      if (event.target.matches("input")) requestAnimationFrame(() => {
+        const input = event.target;
+        if (!input.isConnected) return;
+        const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
+        const style = getComputedStyle(input);
+        const prefix = input.value.slice(0, input.selectionStart);
+        if (context) {
+          context.font = style.font;
+          const inputRect = input.getBoundingClientRect(), appRect = app.getBoundingClientRect();
+          placeFloatingCursor(inputRect.left - appRect.left + context.measureText(prefix).width - input.scrollLeft,
+            inputRect.top - appRect.top + 1);
+        }
+      });
+    });
+    function placeCursorAtPrompt(input) {
+      const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
+      if (!context) return;
+      context.font = getComputedStyle(input).font;
+      const rect = input.getBoundingClientRect(), appRect = app.getBoundingClientRect();
+      placeFloatingCursor(rect.left - appRect.left + context.measureText(input.value.slice(0, input.selectionStart)).width - input.scrollLeft,
+        rect.top - appRect.top + 1);
+    }
+    app.addEventListener("input", event => {
+      if (event.target.matches("#console-input")) placeCursorAtPrompt(event.target);
+    });
+    app.addEventListener("keyup", event => {
+      if (event.target.matches("#console-input")) placeCursorAtPrompt(event.target);
     });
     createPrompt();
     promptForm?.querySelector("input")?.focus();

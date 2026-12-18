@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-hummingfetch-icon-size-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-hummingfetch-bird-splash-cursor-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 675,
+    "bytes": 693,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 19575,
+    "bytes": 25332,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 104383,
+    "bytes": 111573,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 78206,
+    "bytes": 79485,
     "required": true
   },
   {
@@ -189,13 +189,92 @@ function showModes() {
   $('[data-continue]').onclick = () => state.mode === 'gex' ? showGex() : state.mode === 'v64' ? showV64() : startJavaScriptDesktop();
   if (state.mode === 'javascript') document.querySelector('.setup-lede')?.insertAdjacentHTML('afterend','<p class="setup-hint">JavaScript mode downloads the desktop files and caches them in OPFS + IndexedDB before opening.</p>');
 }
+const BOOT_HUMMINGFETCH_ASCII = String.raw`                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                                            
+                                                                              ....          
+                                                           .......     ..-----..            
+                                                         ..----------+++-.                  
+                                                        .-+-+##++----.                      
+            ......                                     .----++----+-.                       
+        .++++++++++++++++-...                          .-----------.                        
+         .-+++++++++++++++++++++++--..                 .--------++-                         
+            .-----------+++++++++###+++++--..        ..--------++-.                          
+              .-+++-----------++++++++++++++++--.....-.........--.                          
+                 .------------------+++++++++++++-----...........                           
+                   .----------...---.---++++++++++------.....--..                            
+                      .--------..--.-----+-++++++++------------.                            
+                          ..------------------++++-------------.                            
+                              ...-----------+++++-+-----------.                             
+                                   ...---+--+++++--+++++------.                             
+                                        .--++++++++++++++++++-                              
+                                        .-++++++++++++++++++-.                              
+                                       .---++++++++++++++++.                                
+                                    ..----+++++++++++++++-.                                
+                                ..-----+++++++++++##+#+-                                    
+                         .-+++++++##++++++#+++----+###-                                     
+                      ..-++#############+++++++---+##+.                                    
+                         .....      ....-----.    -+.`;
+function buildBootHummingfetch() {
+  const agent = navigator.userAgent || "";
+  const browser = /Edg\//.test(agent) ? "Microsoft Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chromium" : /Safari\//.test(agent) ? "Safari" : "Unknown browser";
+  const display = (screen?.width || "unknown") + " × " + (screen?.height || "unknown") + " CSS px";
+  const details = [
+    "hummingbird@hummingos",
+    "----------------------",
+    "OS: HummingOS JavaScript Desktop",
+    "Release: Browser-hosted desktop",
+    "Host: " + (navigator.userAgentData?.platform || navigator.platform || "Browser device"),
+    "Kernel: Browser JavaScript runtime",
+    "Shell: HummingOS virtual shell",
+    "Display: " + display,
+    "Browser: " + browser,
+    "CPU: " + (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " logical threads" : "not exposed"),
+    "Memory: " + (navigator.deviceMemory ? navigator.deviceMemory + " GiB reported" : "not exposed"),
+    "Desktop: HummingOS window manager",
+    "Storage: OPFS + IndexedDB",
+    "Filesystem: Virtual shell + Workspace",
+    "Workspace: /home/hummingbird/Workspace",
+    "Applications: 7 available",
+    "Mode: JavaScript userspace"
+  ];
+  const art = BOOT_HUMMINGFETCH_ASCII.split("\n").map(line => line.replace(/\s+$/, ""));
+  const column = Math.max(...art.map(line => line.length)) + 4;
+  return Array.from({length: Math.max(art.length, details.length)}, (_, index) =>
+    (art[index] || "").padEnd(column) + (details[index] || "")
+  ).join("\n");
+}
 async function startJavaScriptDesktop() {
   const bootLog = [];
   document.body.classList.add("hummingos-booting");
-  layout('<section class="boot-terminal"><pre id="boot-log-output" aria-live="polite">HummingOS JavaScript runtime\nBoot sequence starting...\nDOWNLOAD: waiting for storage\nINSTALL: waiting for download\n</pre><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
+  layout('<section class="boot-terminal"><pre id="boot-log-output" class="boot-hummingfetch-output" aria-live="polite"></pre><span id="boot-floating-cursor" class="terminal-floating-cursor is-visible" aria-hidden="true"></span><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
   let stopped = false;
   $('[data-boot-cancel]').onclick = () => { stopped = true; showModes(); };
   const output = $('#boot-log-output');
+  if (output) output.textContent = buildBootHummingfetch() + "\n\n";
+  const bootTerminal = document.querySelector(".boot-terminal");
+  const bootCursor = $("#boot-floating-cursor");
+  if (bootCursor) { bootCursor.style.left = "14px"; bootCursor.style.top = "14px"; }
+  bootTerminal?.addEventListener("pointerdown", event => {
+    if (event.target.closest(".boot-terminal-actions")) return;
+    const rect = bootTerminal.getBoundingClientRect();
+    if (bootCursor) {
+      bootCursor.style.left = Math.max(0, Math.min(bootTerminal.clientWidth - 9, event.clientX - rect.left)) + "px";
+      bootCursor.style.top = Math.max(0, Math.min(bootTerminal.clientHeight - 18, event.clientY - rect.top)) + "px";
+      bootCursor.classList.add("is-visible");
+    }
+  });
   const writeLog = (level, message, detail = '') => {
     const entry = {time:new Date().toLocaleTimeString(),level:String(level||'info').toLowerCase(),message:String(message||''),detail:String(detail||'')};
     bootLog.push(entry);
