@@ -160,7 +160,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function drawTaskbar(){$("#os-running-apps").innerHTML=[...windows.values()].map(win=>{const item=appFor(win.appId);return `<button class="os-running-item ${win.id===focusedId?"active":""} ${win.minimized?"minimized":""}" data-task-window="${win.id}" title="${item[2]}"><span class="os-task-icon" data-app-icon="${win.appId}">${appIconMarkup(item)}</span><small>${item[2]}</small></button>`;}).join("");}
   function focusWindow(win){if(!win)return;focusedId=win.id;win.minimized=false;win.element.classList.remove("minimized");win.element.style.zIndex=String(++topZ);drawTaskbar();}
   function minimizeWindow(win){if(!win)return;win.minimized=true;win.element.classList.add("minimized");if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
-  function closeWindow(win){if(!win)return;if(win.browserBlobUrl){URL.revokeObjectURL(win.browserBlobUrl);win.browserBlobUrl=null;}if(win.element)win.element.remove();windows.delete(win.appId);if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
+  function closeWindow(win){if(!win)return;win.browserDispose?.();if(win.browserBlobUrl){URL.revokeObjectURL(win.browserBlobUrl);win.browserBlobUrl=null;}if(win.element)win.element.remove();windows.delete(win.appId);if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
   function toggleMaximize(win){if(!win)return;if(!win.maximized){const rect=win.element.getBoundingClientRect();win.restore={left:rect.left,top:rect.top,width:rect.width,height:rect.height};win.maximized=true;win.element.classList.add("maximized");}else{win.maximized=false;win.element.classList.remove("maximized");if(win.restore)Object.assign(win.element.style,{left:`${win.restore.left}px`,top:`${win.restore.top}px`,width:`${win.restore.width}px`,height:`${win.restore.height}px`});}focusWindow(win);}
   function attachWindow(win){const bar=$(".os-window-titlebar",win.element);bar.addEventListener("pointerdown",event=>{if(event.target.closest("button")||win.maximized||event.button!==0)return;focusWindow(win);const rect=win.element.getBoundingClientRect(),origin={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};bar.setPointerCapture(event.pointerId);const move=pointer=>{win.element.style.left=`${Math.max(0,Math.min(innerWidth-130,origin.left+pointer.clientX-origin.x))}px`;win.element.style.top=`${Math.max(34,Math.min(innerHeight-100,origin.top+pointer.clientY-origin.y))}px`;};const end=()=>{bar.removeEventListener("pointermove",move);bar.removeEventListener("pointerup",end);bar.removeEventListener("pointercancel",end);};bar.addEventListener("pointermove",move);bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);});bar.addEventListener("dblclick",event=>{if(!event.target.closest("button"))toggleMaximize(win);});win.element.addEventListener("pointerdown",()=>focusWindow(win));$$('[data-window-action]',win.element).forEach(button=>button.onclick=event=>{event.stopPropagation();const action=button.dataset.windowAction;if(action==="close")closeWindow(win);if(action==="minimize")minimizeWindow(win);if(action==="maximize")toggleMaximize(win);});}
   function shellFor(win,title,iconHtml,html){return `<section class="os-window" data-app="${win.appId}" data-window="${win.id}" role="dialog" aria-label="${esc(title)}" style="left:${win.left}px;top:${win.top}px;width:${win.width}px;height:${win.height}px;z-index:${++topZ}"><header class="os-window-titlebar"><div class="os-window-caption"><span class="os-window-app-icon" data-app-icon="${win.appId}">${iconHtml}</span><strong>${esc(title)}</strong></div><div class="os-window-controls"><button data-window-action="minimize" title="Minimize">−</button><button data-window-action="maximize" title="Maximize">□</button><button data-window-action="close" class="close" title="Close">×</button></div></header><div class="os-window-body" id="body-${win.id}">${html}</div><div class="os-window-resize" aria-hidden="true"></div></section>`;}
@@ -185,87 +185,377 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   }
   function appContent(win){if(win.appId==="browser")return browserMarkup(win);if(win.appId==="files")return filesMarkup();if(win.appId==="notes")return `<div class="notes-app"><div class="app-toolbar"><span>Personal notes</span><small id="notes-status">Saved in IndexedDB</small></div><textarea id="notes-editor" placeholder="Start writing…" spellcheck="true">${esc(notes)}</textarea></div>`;if(win.appId==="calculator")return calculatorMarkup();if(win.appId==="console")return `<div class="console-app"><div class="console-output" id="console-output"><p>HummingOS Console · JavaScript session</p><p>OPFS virtual filesystem · IndexedDB system state and cache index</p>${bootLog.map(entry=>`<p class="console-boot console-${esc(entry.level||"info")}">[${esc(entry.time||"")}] ${esc(entry.level||"INFO")} ${esc(entry.message||"")}${entry.detail?" — "+esc(entry.detail):""}</p>`).join("")}<p>Type <b>help</b> for commands.</p></div><form class="console-form"><span>hummingos $</span><input id="console-input" autocomplete="off" spellcheck="false"></form></div>`;if(win.appId==="settings")return settingsMarkup();return aboutMarkup();}
   const PROXY_PAGE_PATH="/proxy/HummingEngine/hummingos.html";
-  function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?v=hummingos-20261218-proxy-ui",location.origin).href;}
+  function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?popup=1&hummingos-host=1&v=hummingos-native-browser-20261218",location.origin).href;}
   function browserMarkup(win){
-    return `<div class="browser-app browser-embedded">
-      <iframe class="browser-proxy-frame" id="proxy-frame-${win.id}" title="HummingProxy" allow="fullscreen; autoplay; clipboard-read; clipboard-write" loading="eager"></iframe>
+    return `<div class="humming-browser">
+      <div class="humming-browser-tabbar"><div class="humming-browser-tabs" data-tabs role="tablist" aria-label="Browser tabs"></div><button class="humming-browser-newtab" data-action="new" type="button" title="New tab">+</button></div>
+      <div class="humming-browser-toolbar">
+        <div class="humming-browser-nav">
+          <button data-action="back" type="button" title="Back" aria-label="Back">←</button>
+          <button data-action="forward" type="button" title="Forward" aria-label="Forward">→</button>
+          <button data-action="reload" type="button" title="Reload" aria-label="Reload">↻</button>
+          <button data-action="home" type="button" title="New tab" aria-label="New tab">⌂</button>
+        </div>
+        <form class="humming-browser-address" data-address-form>
+          <span class="humming-browser-address-icon">◎</span>
+          <input data-address type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or enter address" aria-label="Search or enter address">
+          <button data-action="bookmark" type="button" title="Bookmark this page" aria-label="Bookmark this page">☆</button>
+        </form>
+        <button class="humming-browser-tool" data-action="history" type="button" title="History" aria-label="History">◷</button>
+        <button class="humming-browser-tool" data-action="settings" type="button" title="Browser settings" aria-label="Browser settings">⚙</button>
+      </div>
+      <div class="humming-browser-bookmarks" data-bookmarks></div>
+      <main class="humming-browser-viewport">
+        <iframe class="humming-browser-engine" id="proxy-frame-${win.id}" title="Browser content" allow="fullscreen; autoplay; clipboard-read; clipboard-write" loading="eager"></iframe>
+        <section class="humming-browser-start" data-home>
+          <div class="humming-browser-start-content">
+            <div class="humming-browser-mark">◎</div>
+            <h1>Search the web</h1>
+            <form data-home-form><input data-home-search type="search" placeholder="Search or enter a website" autocomplete="off" spellcheck="false" aria-label="Search the web"><button type="submit">Search</button></form>
+            <div class="humming-browser-shortcuts">
+              <button type="button" data-url="https://www.google.com/">Google</button>
+              <button type="button" data-url="https://www.wikipedia.org/">Wikipedia</button>
+              <button type="button" data-url="https://www.youtube.com/">YouTube</button>
+              <button type="button" data-url="https://github.com/">GitHub</button>
+            </div>
+          </div>
+        </section>
+        <section class="humming-browser-panel" data-history-panel hidden>
+          <header><div><h2>History</h2><p>Pages visited in HummingOS Browser</p></div><button type="button" data-action="close-panel" aria-label="Close history">×</button></header>
+          <div class="humming-browser-history-list" data-history-items></div>
+        </section>
+        <section class="humming-browser-panel humming-browser-settings" data-settings-panel hidden>
+          <header><div><h2>Browser settings</h2><p>Proxy and search preferences</p></div><button type="button" data-action="close-panel" aria-label="Close settings">×</button></header>
+          <div class="humming-browser-settings-content">
+            <label><span>Search engine</span><select data-proxy-setting="engine"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="firefox">Firefox search</option></select></label>
+            <label><span>Transport</span><select data-proxy-setting="transport"><option value="libcurl">libcurl</option><option value="epoxy">Epoxy</option></select></label>
+            <label><span>Relay</span><select data-proxy-setting="relayMode"><option value="auto">Automatic</option><option value="anura">Anura</option><option value="mercury">Mercury</option></select></label>
+            <label class="check"><span><b>Block ads and trackers</b><small>Uses the proxy's built-in filter.</small></span><input type="checkbox" data-proxy-setting="adblock"></label>
+            <label class="check"><span><b>Automatic engine fallback</b><small>Try a compatible Scramjet version if startup fails.</small></span><input type="checkbox" data-proxy-setting="autoFallback"></label>
+            <p class="humming-browser-settings-note">Website loading, relay handling, and filtering are provided by the proxy engine configured on your website.</p>
+          </div>
+        </section>
+      </main>
+      <footer class="humming-browser-status"><span data-status>Starting browser engine…</span><span>HummingOS Browser</span></footer>
     </div>`;
   }
   function browserWrapperDocument(){
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HummingProxy</title><style>html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><iframe id="proxy-app-frame" title="HummingProxy"></iframe></body></html>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HummingOS Browser</title><style>html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:transparent}iframe{display:block;width:100%;height:100%;border:0;background:transparent}</style></head><body><iframe id="proxy-app-frame" title="Browser engine"></iframe></body></html>';
   }
   function proxyDocument(win){
     const frame=$("#proxy-frame-"+win.id,win.element);
     try{
       const outer=frame?.contentDocument;
       const nested=outer?.getElementById("proxy-app-frame");
-      return nested?.contentDocument||outer||null;
+      if(nested){
+        const inner=nested.contentDocument;
+        return inner?.getElementById("hummingProxyApp")?inner:null;
+      }
+      return outer?.getElementById("hummingProxyApp")?outer:null;
     }catch{return null;}
   }
-  function installProxyBridge(doc){
-    if(!doc||!doc.getElementById("hummingProxyApp")||doc.__hummingosHomeKeyBridge)return;
-    doc.__hummingosHomeKeyBridge=true;
-    const isHomeKey=event=>{
-      const key=String(event.key||"").toLowerCase();
-      return ["meta","os","super","hyper"].includes(key)||["MetaLeft","MetaRight","OSLeft","OSRight","Super_L","Super_R","Hyper_L","Hyper_R"].includes(event.code);
-    };
-    const forward=(type,event)=>{
-      try{
-        const parent=doc.defaultView?.top;
-        if(!parent||parent===doc.defaultView)return;
-        parent.document.dispatchEvent(new parent.KeyboardEvent(type,{key:"Meta",code:event.code||"MetaLeft",bubbles:true,cancelable:true}));
-      }catch(error){console.debug("[HummingOS] Home taskbar key bridge unavailable",error);}
-    };
-    doc.addEventListener("keydown",event=>{
-      if(!isHomeKey(event))return;
-      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();forward("keydown",event);
-    },true);
-    doc.addEventListener("keyup",event=>{
-      if(!isHomeKey(event))return;
-      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();forward("keyup",event);
-    },true);
-  }
-  function wireBrowser(win){
-    const frame=$("#proxy-frame-"+win.id,win.element);if(!frame)return;
-    const mode=browserAutoOpenMode?browserOpenMode:"normal";
-    const url=proxyPageUrl();
-    if(mode==="normal"){
-      frame.addEventListener("load",()=>installProxyBridge(frame.contentDocument));
-      frame.src=url;
-      return;
-    }
-    const connectNested=doc=>{
-      try{
-        const nested=doc?.getElementById("proxy-app-frame");
-        if(nested){nested.addEventListener("load",()=>installProxyBridge(nested.contentDocument),{once:true});nested.src=url;}
-      }catch(error){console.error("[HummingOS] Nested proxy frame could not be opened",error);frame.src=url;}
-    };
-    const openAboutBlankWrapper=()=>{
-      try{const doc=frame.contentDocument;doc.open();doc.write(browserWrapperDocument());doc.close();connectNested(doc);}
-      catch(error){console.error("[HummingOS] about:blank wrapper could not be created",error);frame.src=url;}
-    };
-    if(mode==="about:blank"){
-      frame.addEventListener("load",openAboutBlankWrapper,{once:true});
-      frame.src="about:blank";
-      return;
-    }
-    win.browserBlobUrl=URL.createObjectURL(new Blob([browserWrapperDocument()],{type:"text/html"}));
-    frame.addEventListener("load",()=>connectNested(frame.contentDocument),{once:true});
-    frame.src=win.browserBlobUrl;
-  }
-  function proxyDocument(win){
-    const frame=$("#proxy-frame-"+win.id,win.element);
-    try{
-      const outer=frame?.contentDocument,nested=outer?.getElementById("proxy-app-frame");
-      return nested?.contentDocument||outer||null;
-    }catch{return null;}
+  function styleProxyCanvas(doc){
+    if(!doc||doc.getElementById("hummingos-proxy-canvas-style"))return;
+    doc.documentElement.classList.add("proxy-only");
+    const style=doc.createElement("style");
+    style.id="hummingos-proxy-canvas-style";
+    style.textContent=`
+      html,body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}
+      body{display:block!important;animation:none!important}
+      #hummingProxyApp{display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important}
+      #hummingProxyApp .shell{display:flex!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;align-items:stretch!important;justify-content:flex-start!important}
+      #hummingProxyApp main{display:flex!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;align-items:stretch!important;justify-content:flex-start!important}
+      #hummingProxyApp .top-button-container,#hummingProxyApp .utility-controls-container,#hummingProxyApp footer,#hummingProxyApp #home,#hummingProxyApp .tabs-header,#hummingProxyApp .viewport-navbar,#hummingProxyApp .bookmark-bar,#hummingProxyApp #emptyTab,#hummingProxyApp #settings,#hummingProxyApp #diagnosticsPanel,#hummingProxyApp #recoveryHelp{display:none!important}
+      #hummingProxyApp #browser,#hummingProxyApp #browser.browser:not(.hidden){display:flex!important;position:relative!important;inset:auto!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:transparent!important}
+      #hummingProxyApp #frameHost{position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+      #hummingProxyApp #frameHost iframe{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;border:0!important;background:#fff!important}
+      #hummingProxyApp .loader{position:absolute!important;inset:0 0 auto!important;z-index:999!important;pointer-events:none!important}
+      #hummingProxyApp .loader>*:not(.load-progress){display:none!important}
+    `;
+    (doc.head||doc.documentElement).append(style);
   }
   function sendProxyShortcut(win,event){
-    const doc=proxyDocument(win),appRoot=doc?.getElementById("hummingProxyApp");
-    if(!doc||!appRoot){showToast("HummingProxy is still starting.");return false;}
-    const target=doc.activeElement&&appRoot.contains(doc.activeElement)?doc.activeElement:appRoot;
-    target.dispatchEvent(new KeyboardEvent("keydown",{key:event.key,code:event.code,ctrlKey:event.ctrlKey,metaKey:event.metaKey,shiftKey:event.shiftKey,altKey:event.altKey,bubbles:true,cancelable:true}));
-    return true;
+    const commands=win?.browserCommands;
+    if(!commands)return false;
+    const key=String(event.key||"").toLowerCase(),modified=event.ctrlKey||event.metaKey;
+    if(modified&&(key==="t"||key==="n")){commands.newTab();return true;}
+    if(modified&&key==="w"){commands.closeTab();return true;}
+    if(modified&&key==="l"){commands.focusAddress();return true;}
+    if(modified&&key==="d"){commands.bookmark();return true;}
+    if(modified&&key==="h"){commands.history();return true;}
+    if(modified&&key==="r"){commands.reload();return true;}
+    if(modified&&key==="tab"){commands.cycle(event.shiftKey?-1:1);return true;}
+    if(event.key==="F5"){commands.reload();return true;}
+    if(event.altKey&&event.key==="ArrowLeft"){commands.back();return true;}
+    if(event.altKey&&event.key==="ArrowRight"){commands.forward();return true;}
+    return false;
+  }
+  function wireBrowser(win){
+    const root=$(".humming-browser",win.element);if(!root)return;
+    const tabsNode=$("[data-tabs]",root),address=$("[data-address]",root),homeSearch=$("[data-home-search]",root);
+    const homeView=$("[data-home]",root),historyPanel=$("[data-history-panel]",root),historyItems=$("[data-history-items]",root),settingsPanel=$("[data-settings-panel]",root);
+    const status=$("[data-status]",root),bookmarkBar=$("[data-bookmarks]",root),outerFrame=$("#proxy-frame-"+win.id,win.element);
+    const state={tabs:[],active:null,next:0,dragId:null,proxyDoc:null,proxyFrame:null,proxyReady:false,proxyObserver:null,connectTimer:0,connectGeneration:0,pendingUrl:"",lastSubmittedUrl:"",showHistory:false,showSettings:false};
+    win.browserState=state;win.browserTabs=state.tabs;
+    const current=()=>state.tabs.find(tab=>tab.id===state.active)||state.tabs[0]||null;
+    const proxyDoc=()=>state.proxyDoc?.documentElement?.isConnected?state.proxyDoc:proxyDocument(win);
+    const proxyWindow=()=>proxyDoc()?.defaultView||null;
+    function saveHistoryVisit(url,title){
+      if(!/^https?:\/\//i.test(url))return;
+      const previous=history[0];
+      if(previous?.url===url)return;
+      history.unshift({url,title:title||hostName(url),visitedAt:Date.now()});
+      if(history.length>250)history.length=250;
+      persistState("history",history);
+    }
+    function renderTabs(){
+      tabsNode.innerHTML=state.tabs.map(tab=>{
+        const icon=tab.icon?'<img src="'+esc(tab.icon)+'" alt="">':'<span class="browser-tab-globe">◎</span>';
+        return '<div class="humming-browser-tab '+(tab.id===state.active?"active":"")+'" data-tab="'+esc(tab.id)+'" draggable="true" role="presentation"><div class="humming-browser-tab-pill"><button class="humming-browser-tab-select" type="button" title="'+esc(tab.title||"New tab")+'" role="tab" aria-selected="'+(tab.id===state.active)+'">'+icon+'<span>'+esc(tab.title||"New tab")+'</span></button><button class="humming-browser-tab-close" type="button" data-close-tab="'+esc(tab.id)+'" title="Close tab" aria-label="Close '+esc(tab.title||"tab")+'">×</button></div></div>';
+      }).join("");
+    }
+    function renderBookmarks(){
+      bookmarkBar.innerHTML=savedBookmarks.filter(item=>item&&item.url).slice(0,30).map(item=>'<button type="button" data-bookmark-url="'+esc(item.url)+'" title="'+esc(item.url)+'">'+esc(item.title||hostName(item.url))+'</button>').join("");
+      bookmarkBar.hidden=!savedBookmarks.length;
+    }
+    function renderHistory(){
+      historyItems.innerHTML=history.filter(item=>item&&item.url).slice(0,100).map(item=>'<button class="humming-browser-history-row" type="button" data-history-url="'+esc(item.url)+'"><b>'+esc(item.title||hostName(item.url))+'</b><small>'+esc(item.url)+'</small><time>'+esc(item.visitedAt?new Date(item.visitedAt).toLocaleString():"")+'</time></button>').join("")||'<p class="humming-browser-empty-history">No browsing history yet.</p>';
+    }
+    function render(){
+      const tab=current();
+      renderTabs();renderBookmarks();
+      if(document.activeElement!==address)address.value=tab?.url||"";
+      const isStart=!tab?.url&&!state.showHistory&&!state.showSettings;
+      homeView.hidden=!isStart;
+      historyPanel.hidden=!state.showHistory;
+      settingsPanel.hidden=!state.showSettings;
+      const engine=proxyDoc();
+      const back=engine?.getElementById("back"),forward=engine?.getElementById("forward");
+      $("[data-action='back']",root).disabled=!back||back.disabled;
+      $("[data-action='forward']",root).disabled=!forward||forward.disabled;
+      $("[data-action='reload']",root).disabled=!tab?.url||!state.proxyReady;
+      const isMarked=Boolean(tab?.url&&savedBookmarks.some(item=>item.url===tab.url));
+      $("[data-action='bookmark']",root).textContent=isMarked?"★":"☆";
+      $("[data-action='bookmark']",root).disabled=!tab?.url;
+      $("[data-action='new']",root).disabled=!state.proxyReady;
+      const engineStatus=engine?.getElementById("status")?.textContent?.trim()||"";
+      status.textContent=state.proxyReady?(engineStatus||"Proxy engine ready"):"Starting proxy engine…";
+    }
+    function syncProxyState(){
+      const doc=proxyDoc();if(!doc)return;
+      state.proxyDoc=doc;
+      const nodes=[...doc.querySelectorAll("#tabStrip > .tab[data-tab-id]")];
+      if(!nodes.length){render();return;}
+      const valid=new Set(nodes.map(node=>String(node.dataset.tabId)));
+      state.tabs=state.tabs.filter(tab=>valid.has(String(tab.proxyId)));
+      for(const node of nodes){
+        const proxyId=Number(node.dataset.tabId);
+        let tab=state.tabs.find(item=>item.proxyId===proxyId);
+        if(!tab){
+          tab={id:"browser-"+(++state.next),proxyId,title:"New tab",url:"",icon:"",lastVisitUrl:""};
+          state.tabs.push(tab);
+        }
+        tab.title=node.querySelector(".tab-caption")?.textContent?.trim()||tab.title||"New tab";
+        tab.icon=node.querySelector(".tab-site-icon img")?.getAttribute("src")||"";
+        if(node.classList.contains("active"))state.active=tab.id;
+      }
+      const active=current();
+      const addressField=doc.getElementById("browserAddress");
+      const pageUrl=String(addressField?.value||"").trim();
+      if(active&&pageUrl){
+        const previous=active.url;
+        active.url=pageUrl;
+        if(previous!==pageUrl){
+          active.title=active.title&&active.title!=="New tab"?active.title:hostName(pageUrl);
+          if(/^https?:\/\//i.test(pageUrl))saveHistoryVisit(pageUrl,active.title);
+        }
+      }else if(active&&!pageUrl){
+        active.url="";
+        active.title="New tab";
+        active.icon="";
+      }
+      win.browserTabs=state.tabs;
+      render();
+    }
+    function addProxyObserver(doc){
+      if(state.proxyObserver)state.proxyObserver.disconnect();
+      const Observer=doc.defaultView?.MutationObserver||MutationObserver;
+      state.proxyObserver=new Observer(()=>syncProxyState());
+      const strip=doc.getElementById("tabStrip"),host=doc.getElementById("frameHost"),engineStatus=doc.getElementById("status");
+      if(strip)state.proxyObserver.observe(strip,{subtree:true,childList:true,attributes:true,characterData:true,attributeFilter:["class","src","title"]});
+      if(host)state.proxyObserver.observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+      if(engineStatus)state.proxyObserver.observe(engineStatus,{subtree:true,childList:true,characterData:true});
+    }
+    function attachBackend(engineFrame){
+      if(engineFrame&&!engineFrame.dataset.hummingosReconnect){
+        engineFrame.dataset.hummingosReconnect="1";
+        engineFrame.addEventListener("load",()=>{
+          if(!root.isConnected)return;
+          state.pendingUrl=state.lastSubmittedUrl||"";
+          state.proxyReady=false;state.proxyDoc=null;state.proxyFrame=null;
+          attachBackend(engineFrame);
+        });
+      }
+      const generation=++state.connectGeneration;
+      const attempt=()=>{
+        if(generation!==state.connectGeneration||!root.isConnected)return;
+        let doc=null;try{doc=engineFrame.contentDocument;}catch{}
+        if(!doc||!doc.getElementById("hummingProxyApp")||typeof doc.defaultView?.HummingProxyNavigate!=="function"){
+          state.connectTimer=setTimeout(attempt,120);return;
+        }
+        state.proxyFrame=engineFrame;state.proxyDoc=doc;state.proxyReady=true;
+        styleProxyCanvas(doc);installProxyBridge(doc);addProxyObserver(doc);syncProxyState();
+        if(state.pendingUrl){const pending=state.pendingUrl;state.pendingUrl="";navigate(pending);}
+        else if(state.lastSubmittedUrl&&!current()?.url){navigate(state.lastSubmittedUrl);}
+        else render();
+      };
+      attempt();
+    }
+    function connectNested(doc){
+      try{
+        const nested=doc?.getElementById("proxy-app-frame");
+        if(nested){nested.addEventListener("load",()=>attachBackend(nested));nested.src=proxyPageUrl();}
+        else attachBackend(outerFrame);
+      }catch(error){console.error("[HummingOS] Browser proxy engine frame could not be opened",error);status.textContent="Could not start browser engine";}
+    }
+    function startProxy(){
+      const mode=browserAutoOpenMode?browserOpenMode:"normal",url=proxyPageUrl();
+      if(mode==="normal"){
+        outerFrame.addEventListener("load",()=>attachBackend(outerFrame));
+        outerFrame.src=url;return;
+      }
+      if(mode==="about:blank"){
+        outerFrame.addEventListener("load",()=>{
+          try{const doc=outerFrame.contentDocument;doc.open();doc.write(browserWrapperDocument());doc.close();connectNested(doc);}
+          catch(error){console.error("[HummingOS] about:blank browser wrapper failed",error);outerFrame.src=url;}
+        },{once:true});
+        outerFrame.src="about:blank";return;
+      }
+      win.browserBlobUrl=URL.createObjectURL(new Blob([browserWrapperDocument()],{type:"text/html"}));
+      outerFrame.addEventListener("load",()=>connectNested(outerFrame.contentDocument),{once:true});
+      outerFrame.src=win.browserBlobUrl;
+    }
+    function createTab(){
+      const doc=proxyDoc();
+      if(!state.proxyReady||!doc){showToast("Browser engine is still starting.");return;}
+      doc.getElementById("newTab")?.click();
+      state.lastSubmittedUrl="";
+      state.showHistory=false;state.showSettings=false;
+      syncProxyState();
+      setTimeout(syncProxyState,40);
+    }
+    function selectTab(id){
+      const tab=state.tabs.find(item=>item.id===id);if(!tab)return;
+      const doc=proxyDoc(),pick=doc?.querySelector('.tab[data-tab-id="'+tab.proxyId+'"] .tab-pick');
+      if(!pick)return;
+      pick.click();state.active=id;state.lastSubmittedUrl=tab.url||"";state.showHistory=false;state.showSettings=false;
+      syncProxyState();
+    }
+    function closeTab(id){
+      const tab=state.tabs.find(item=>item.id===id);if(!tab)return;
+      const doc=proxyDoc(),close=doc?.querySelector('.tab[data-tab-id="'+tab.proxyId+'"] .tab-close');
+      close?.click();
+      state.tabs=state.tabs.filter(item=>item.id!==id);
+      state.lastSubmittedUrl=current()?.url||"";
+      state.showHistory=false;state.showSettings=false;
+      if(!state.tabs.length&&state.proxyReady)doc?.getElementById("newTab")?.click();
+      syncProxyState();setTimeout(syncProxyState,40);
+    }
+    function navigate(value){
+      const input=String(value||"").trim();if(!input)return;
+      if(!current()){if(state.proxyReady)createTab();else{state.pendingUrl=input;return;}}
+      if(!state.proxyReady||!proxyWindow()?.HummingProxyNavigate){state.pendingUrl=input;status.textContent="Waiting for the proxy engine…";return;}
+      state.showHistory=false;state.showSettings=false;
+      state.lastSubmittedUrl=input;
+      const active=current();if(active){active.url=input;active.title=hostName(addressFor(input));}
+      render();
+      try{proxyWindow().HummingProxyNavigate(input);status.textContent="Loading…";setTimeout(syncProxyState,250);}
+      catch(error){status.textContent="Navigation failed";showToast("The proxy engine could not navigate to that address.");console.error("[HummingOS] Browser navigation failed",error);}
+    }
+    function goBack(){proxyDoc()?.getElementById("back")?.click();state.showHistory=false;state.showSettings=false;setTimeout(syncProxyState,80);}
+    function goForward(){proxyDoc()?.getElementById("forward")?.click();state.showHistory=false;state.showSettings=false;setTimeout(syncProxyState,80);}
+    function reload(){proxyDoc()?.getElementById("reload")?.click();}
+    function bookmark(){
+      const tab=current();if(!tab?.url)return;
+      const index=savedBookmarks.findIndex(item=>item&&item.url===tab.url);
+      if(index>=0)savedBookmarks.splice(index,1);
+      else if(savedBookmarks.length<100)savedBookmarks.unshift({title:tab.title||hostName(tab.url),url:tab.url});
+      persistState("bookmarks",savedBookmarks);render();showToast(index>=0?"Bookmark removed":"Bookmark saved");
+    }
+    function showHistory(){
+      state.showHistory=!state.showHistory;state.showSettings=false;
+      if(state.showHistory)renderHistory();
+      render();
+    }
+    function syncSettings(){
+      const doc=proxyDoc();
+      $$("[data-proxy-setting]",root).forEach(control=>{
+        const target=doc?.getElementById(control.dataset.proxySetting);if(!target)return;
+        if(target.type==="checkbox")control.checked=target.checked;else control.value=target.value;
+      });
+    }
+    function showSettings(){
+      state.showSettings=!state.showSettings;state.showHistory=false;
+      if(state.showSettings)syncSettings();
+      render();
+    }
+    function setProxySetting(control){
+      const target=proxyDoc()?.getElementById(control.dataset.proxySetting);if(!target)return;
+      if(target.type==="checkbox")target.checked=control.checked;else target.value=control.value;
+      target.dispatchEvent(new (proxyWindow().Event)("change",{bubbles:true}));
+    }
+    function action(name){
+      if(name==="new"){createTab();return;}
+      if(name==="back"){goBack();return;}
+      if(name==="forward"){goForward();return;}
+      if(name==="reload"){reload();return;}
+      if(name==="home"){createTab();return;}
+      if(name==="bookmark"){bookmark();return;}
+      if(name==="history"){showHistory();return;}
+      if(name==="settings"){showSettings();return;}
+      if(name==="close-panel"){state.showHistory=false;state.showSettings=false;render();}
+    }
+    root.addEventListener("click",event=>{
+      const close=event.target.closest("[data-close-tab]");
+      if(close){event.preventDefault();event.stopPropagation();closeTab(close.dataset.closeTab);return;}
+      const tab=event.target.closest("[data-tab]");
+      if(tab){selectTab(tab.dataset.tab);return;}
+      const bookmarkLink=event.target.closest("[data-bookmark-url]");
+      if(bookmarkLink){navigate(bookmarkLink.dataset.bookmarkUrl);return;}
+      const historyLink=event.target.closest("[data-history-url]");
+      if(historyLink){navigate(historyLink.dataset.historyUrl);return;}
+      const shortcut=event.target.closest("[data-url]");
+      if(shortcut){navigate(shortcut.dataset.url);return;}
+      const button=event.target.closest("[data-action]");
+      if(button){event.preventDefault();action(button.dataset.action);}
+    });
+    $("[data-address-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(address.value);});
+    $("[data-home-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(homeSearch.value);});
+    $$("[data-proxy-setting]",root).forEach(control=>control.addEventListener("change",()=>setProxySetting(control)));
+    tabsNode.addEventListener("dragstart",event=>{
+      const item=event.target.closest("[data-tab]");if(!item)return;
+      state.dragId=item.dataset.tab;event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",state.dragId);item.classList.add("dragging");
+    });
+    tabsNode.addEventListener("dragover",event=>{if(state.dragId)event.preventDefault();});
+    tabsNode.addEventListener("drop",event=>{
+      event.preventDefault();const target=event.target.closest("[data-tab]");
+      const from=state.tabs.findIndex(item=>item.id===state.dragId),to=target?state.tabs.findIndex(item=>item.id===target.dataset.tab):-1;
+      if(from>=0&&to>=0&&from!==to){const [item]=state.tabs.splice(from,1);state.tabs.splice(to,0,item);renderTabs();}
+      state.dragId=null;
+    });
+    tabsNode.addEventListener("dragend",()=>{state.dragId=null;tabsNode.querySelectorAll(".dragging").forEach(item=>item.classList.remove("dragging"));});
+    win.browserCommands={
+      newTab:createTab,closeTab:()=>closeTab(state.active),
+      focusAddress:()=>{address.focus({preventScroll:true});address.select();},
+      bookmark,history:showHistory,back:goBack,forward:goForward,reload,
+      cycle:delta=>{const index=state.tabs.findIndex(item=>item.id===state.active);if(index<0||!state.tabs.length)return;selectTab(state.tabs[(index+delta+state.tabs.length)%state.tabs.length].id);}
+    };
+    win.browserDispose=()=>{
+      if(state.proxyObserver)state.proxyObserver.disconnect();
+      if(state.connectTimer)clearTimeout(state.connectTimer);
+      state.connectGeneration++;
+    };
+    startProxy();render();
   }
   function filesMarkup(){return `<div class="files-app"><div class="files-toolbar"><span>⌂　Home</span><div><button data-file-new>＋ New file</button><button data-file-import>Import</button><input id="file-import" type="file" multiple accept=".txt,.md,.json,.html,.css,.js,.csv,.xml" hidden></div></div><div class="files-content"><aside><b>Places</b><span>⌂　Home</span><span>▤　Workspace</span><small>Storage</small><em>${storage?.opfsAvailable?"OPFS file contents":"IndexedDB file contents"}</em><em>IndexedDB metadata + search</em></aside><section class="files-list" id="files-list">${renderFileRows()}</section><section class="file-detail" id="file-detail"><span>▤</span><p>Select a file to preview it.</p></section></div><div class="files-foot"><span>${files.length} files</span><span>OPFS · IndexedDB</span></div></div>`;}
   function renderFileRows(items=fileResults){return items.length?`<div class="file-row-head"><span>Name</span><span>Modified</span></div>${items.map(file=>`<button class="file-row ${file.id===selectedFile?"selected":""}" data-file-select="${esc(file.id)}"><span>▤　${esc(file.name)}</span><small>${new Date(file.updated).toLocaleDateString()}</small></button>`).join("")}`:`<div class="files-empty"><span>▱</span><b>No files yet</b><small>Create a text file or import one from your device.</small></div>`;}
@@ -287,9 +577,9 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       <section><h2>Appearance</h2><p>Choose the interface palette.</p><div class="theme-grid">${themes.map(item=>`<button data-theme-choice="${item[0]}" class="${theme===item[0]?"selected":""}"><i class="swatch ${item[0]}"></i>${item[1]}</button>`).join("")}</div></section>
       <section><h2>Desktop background</h2><p>Choose a wallpaper, then apply it to the desktop.</p><div class="wall-grid">${WALLPAPERS.map(item=>`<button data-wall-choice="${item[0]}" class="${wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":""}"><img class="wall-swatch" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-wallpaper-preview="${item[0]}" data-wallpaper-source="./assets/wallpapers/${item[2]}" alt="" loading="lazy" decoding="async" fetchpriority="low"><b>${item[1]}</b></button>`).join("")}</div><div class="wall-apply-row"><span>${selectedWallpaper===wallpaper?"Current background":"Background selected — not applied yet"}</span><button data-wall-apply ${selectedWallpaper===wallpaper?"disabled":""}>Apply</button></div></section>
       <section><h2>Home taskbar</h2><label class="setting-check"><span><b>Automatically hide Home taskbar</b><small>Move the pointer to the bottom edge to reveal it.</small></span><input id="taskbar-autohide" type="checkbox" ${taskbarAutoHide?"checked":""}></label><label class="setting-range"><span><b>Taskbar transparency</b><small>Increase the percentage to make the panel more transparent.</small></span><input id="taskbar-transparency" type="range" min="0" max="80" step="1" value="${taskbarTransparency}"><output id="taskbar-transparency-value">${taskbarTransparency}%</output></label></section>
-      <section><h2>Browser opening</h2><label class="field"><b>Open Browser in</b><select id="browser-open-mode"><option value="normal" ${browserOpenMode==="normal"?"selected":""}>Normal page</option><option value="about:blank" ${browserOpenMode==="about:blank"?"selected":""}>about:blank</option><option value="blob" ${browserOpenMode==="blob"?"selected":""}>blob:</option></select></label><label class="setting-check"><span><b>Automatically use this opening mode</b><small>Apply the selected wrapper every time Browser opens.</small></span><input id="browser-auto-open" type="checkbox" ${browserAutoOpenMode?"checked":""}></label><p>about:blank and blob: use a wrapper page around HummingProxy. This may keep the wrapper URL out of a normal address-bar history entry, but it does not hide network requests or records kept by websites or network services. Changes apply the next time Browser opens.</p></section>
+      <section><h2>Browser opening</h2><label class="field"><b>Open Browser in</b><select id="browser-open-mode"><option value="normal" ${browserOpenMode==="normal"?"selected":""}>Normal page</option><option value="about:blank" ${browserOpenMode==="about:blank"?"selected":""}>about:blank</option><option value="blob" ${browserOpenMode==="blob"?"selected":""}>blob:</option></select></label><label class="setting-check"><span><b>Automatically use this opening mode</b><small>Apply the selected wrapper every time Browser opens.</small></span><input id="browser-auto-open" type="checkbox" ${browserAutoOpenMode?"checked":""}></label><p>about:blank and blob: use a wrapper page for the browser engine. This may keep the wrapper URL out of a normal address-bar history entry, but it does not hide network requests or records kept by websites or network services. Changes apply the next time Browser opens.</p></section>
       <section><h2>Accessibility</h2><label class="setting-check"><span><b>Reduce motion</b><small>Shorten transitions and animations.</small></span><input id="reduce-motion" type="checkbox" ${reduceMotion?"checked":""}></label></section>
-      <section><h2>About this desktop</h2><p>JavaScript mode uses OPFS for workspace files and downloaded HummingOS assets. IndexedDB stores system metadata, search indexes, app state and cache entries. HummingProxy provides the browser engine.</p><button data-action="startup" class="settings-startup">Return to startup</button></section>
+      <section><h2>About this desktop</h2><p>JavaScript mode uses OPFS for workspace files and downloaded HummingOS assets. IndexedDB stores system metadata, search indexes, app state and cache entries. The configured website proxy provides the browser engine.</p><button data-action="startup" class="settings-startup">Return to startup</button></section>
     </div></div>`;
   }
   function aboutMarkup(){return `<div class="about-app"><img src="./assets/humminglogo.png" alt="humming[bird]Tech"><h2>HummingOS</h2><p>Browser desktop · JavaScript mode</p><dl><div><dt>Environment</dt><dd>JavaScript only</dd></div><div><dt>Storage</dt><dd>Browser storage</dd></div><div><dt>Desktop</dt><dd>HummingOS shell</dd></div></dl><p class="about-credit">Original code and materials by humming[bird]Tech. Used and modified under HURL. <a href="https://ghp.hummingbird.rf.gd/" target="_blank" rel="noreferrer">Original source</a>.</p></div>`;}
@@ -448,7 +738,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     if(event.key==="Escape"){closePanels();return;}
     const win=[...windows.values()].find(item=>item.id===focusedId&&!item.minimized);
     const modified=event.ctrlKey||event.metaKey,key=String(event.key||"").toLowerCase();
-    const reserved=new Set(["t","n","w","l","r","tab","d","s","p","h","j","o","u","f","g","e","i"]);
+    const reserved=new Set(["t","n","w","l","r","tab","d","h"]);
     const devtools=event.shiftKey&&["i","j","c"].includes(key);
     if(modified&&(reserved.has(key)||devtools)){
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();

@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-hummingproxy-galaxy-tabs-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-native-chrome-proxy-engine-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 19576,
+    "bytes": 19578,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 50520,
+    "bytes": 71735,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 50505,
+    "bytes": 58402,
     "required": true
   },
   {
