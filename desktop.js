@@ -202,7 +202,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     if(existing){focusWindow(existing);closePanels();return;}
     closePanels();
     crashedApps.delete(appId);refreshAppIcons(appId);
-    const sizes={browser:[1320,780],files:[790,545],notes:[690,520],calculator:[340,475],console:[700,480],settings:[770,580],about:[550,420]};
+    const sizes={browser:[1320,780],files:[790,545],notes:[690,520],calculator:[340,475],console:[1040,720],settings:[770,580],about:[550,420]};
     const [w,h]=sizes[appId]||[650,460],width=Math.min(w,innerWidth-28),height=Math.min(h,innerHeight-106),stagger=(windows.size%5)*14;
     const initialTop=Math.max(44,Math.min(innerHeight-height-65,(innerHeight-height-44)/2+34+stagger));
     const win={id:"w"+(++serial),appId,width,height,left:Math.max(10,(innerWidth-width)/2+stagger),top:initialTop,minimized:false,maximized:false,tabs:null,activeTab:null,element:null,crashed:false};
@@ -215,7 +215,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     attachWindow(win);runAppSafely(win,()=>wireApp(win));
     if(!win.crashed&&windows.get(appId)===win)focusWindow(win);
   }
-  function appContent(win){if(win.appId==="browser")return browserMarkup(win);if(win.appId==="files")return filesMarkup();if(win.appId==="notes")return `<div class="notes-app"><div class="app-toolbar"><span>Personal notes</span><small id="notes-status">Saved in IndexedDB</small></div><textarea id="notes-editor" placeholder="Start writing…" spellcheck="true">${esc(notes)}</textarea></div>`;if(win.appId==="calculator")return calculatorMarkup();if(win.appId==="console")return `<div class="console-app"><div class="console-output" id="console-output"><p>HummingOS Console · JavaScript session</p><p>OPFS virtual filesystem · IndexedDB system state and cache index</p>${bootLog.map(entry=>`<p class="console-boot console-${esc(entry.level||"info")}">[${esc(entry.time||"")}] ${esc(entry.level||"INFO")} ${esc(entry.message||"")}${entry.detail?" — "+esc(entry.detail):""}</p>`).join("")}<p>Type <b>help</b> for commands.</p></div><form class="console-form"><span>hummingos $</span><input id="console-input" autocomplete="off" spellcheck="false"></form></div>`;if(win.appId==="settings")return settingsMarkup();return aboutMarkup();}
+  function appContent(win){if(win.appId==="browser")return browserMarkup(win);if(win.appId==="files")return filesMarkup();if(win.appId==="notes")return `<div class="notes-app"><div class="app-toolbar"><span>Personal notes</span><small id="notes-status">Saved in IndexedDB</small></div><textarea id="notes-editor" placeholder="Start writing…" spellcheck="true">${esc(notes)}</textarea></div>`;if(win.appId==="calculator")return calculatorMarkup();if(win.appId==="console")return '<div class="console-app"><div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback"><p class="terminal-banner">HummingOS terminal</p>'+bootLog.map(entry=>'<p class="console-boot">['+esc(entry.time||"")+'] '+esc(entry.level||"INFO").toUpperCase()+' '+esc(entry.message||"")+(entry.detail?"  "+esc(entry.detail):"")+'</p>').join("")+'</div><div class="terminal-context-menu" id="terminal-context-menu" role="menu" hidden><button type="button" data-terminal-action="copy" role="menuitem">Copy selected text</button><button type="button" data-terminal-action="paste" role="menuitem">Paste</button><button type="button" data-terminal-action="select-all" role="menuitem">Select all</button><div class="terminal-context-divider"></div><button type="button" data-terminal-action="clear" role="menuitem">Clear scrollback</button><button type="button" data-terminal-action="reset" role="menuitem">Reset terminal</button></div></div>';if(win.appId==="settings")return settingsMarkup();return aboutMarkup();}
   const PROXY_PAGE_PATH="/proxy/HummingEngine/hummingos.html";
   function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?popup=1&hummingos-host=1&v=hummingos-chrome-tabs-preview-20261218-2",location.origin).href;}
   function browserMarkup(win){
@@ -357,12 +357,12 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     }
     function sizeTabStrip(){
       const tabbar=root.querySelector(".humming-browser-tabbar");
-      const available=Math.max(0,tabbar.clientWidth-48);
+      const available=Math.max(0,tabbar.clientWidth-70);
       const count=Math.max(1,state.tabs.length);
-      const width=Math.max(52,Math.min(260,available/count));
+      const width=Math.max(52,Math.min(225,available/count));
       tabsNode.style.setProperty("--browser-tab-width",width+"px");
-      tabsNode.style.width=Math.min(available,state.tabs.length*width)+"px";
-      tabsNode.dataset.density=width<70?"icons":width<112?"compact":"normal";
+      tabsNode.style.width=(state.tabs.length?Math.min(available,state.tabs.length*width):0)+"px";
+      tabsNode.dataset.density=width<112?"icons":width<160?"compact":"normal";
     }
     function renderTabs(){
       tabsNode.innerHTML=state.tabs.map(tab=>{
@@ -407,7 +407,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       previewUrl.textContent=tab.url||"New tab";
       const nodeRect=node.getBoundingClientRect(),rootRect=root.getBoundingClientRect();
       const left=Math.max(8,Math.min(root.clientWidth-326,nodeRect.left-rootRect.left));
-      preview.style.left=left+"px";preview.style.top="43px";
+      preview.style.left=left+"px";preview.style.top="68px";
       preview.hidden=false;previewShot.replaceChildren();
       const source=previewDocumentFor(tab);
       if(source){
@@ -843,8 +843,538 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     prepareWallpaperPreviews(win);
   }
   function refreshSettings(){const win=windows.get("settings");if(!win)return;const body=$(".os-window-body",win.element);body.innerHTML=settingsMarkup();wireSettings(win);}
-  function wireConsole(win){const form=$(".console-form",win.element),input=$("#console-input",win.element),output=$("#console-output",win.element);form.onsubmit=guardAppHandler(win,event=>{event.preventDefault();const text=input.value.trim();if(!text)return;const [command,...args]=text.split(/\s+/),result=document.createElement("p"),line=document.createElement("p");line.className="console-command";line.textContent=`hummingos $ ${text}`;output.append(line);if(command==="clear")output.innerHTML="";else if(command==="help")result.textContent="Commands: help, date, version, apps, files, echo [text], open [app], clear";else if(command==="date")result.textContent=new Date().toString();else if(command==="version")result.textContent="HummingOS JavaScript desktop";else if(command==="apps")result.textContent=APPS.map(item=>item[2]).join(", ");else if(command==="files")result.textContent=files.length?files.map(file=>file.name).join(" · "):"No workspace files.";else if(command==="echo")result.textContent=args.join(" ");else if(command==="open"&&APPS.some(item=>item[0]===args[0])){openApp(args[0]);result.textContent=`Opening ${args[0]}`;}else result.textContent=`Command not found: ${command}. Type help.`;if(command!=="clear")output.append(result);input.value="";output.scrollTop=output.scrollHeight;});}
-  function evaluateMath(source){if(!/^[\d\s()+\-*/%.]+$/.test(source))throw new Error("Invalid input");const tokens=source.match(/(?:\d+\.?\d*|\.\d+)|[()+\-*/%]/g);if(!tokens||tokens.join("")!==source.replace(/\s+/g,""))throw new Error("Invalid input");const values=[],ops=[],priority={"+":1,"-":1,"*":2,"/":2,"%":2,"neg":3};let prev="start";const apply=()=>{const op=ops.pop();if(op==="neg"){values.push(-values.pop());return;}const b=values.pop(),a=values.pop();if(a===undefined||b===undefined)throw new Error("Incomplete expression");values.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/"?a/b:a%b);};for(const token of tokens){if(/^\d/.test(token)||/^\.\d/.test(token)){values.push(Number(token));prev="value";}else if(token==="("){ops.push(token);prev="open";}else if(token===")"){while(ops.length&&ops.at(-1)!=="(")apply();if(ops.pop()!=="(")throw new Error("Mismatched parentheses");prev="value";}else{let op=token;if(op==="-"&&["start","operator","open"].includes(prev))op="neg";if(op!=="neg")while(ops.length&&ops.at(-1)!=="("&&priority[ops.at(-1)]>=priority[op])apply();ops.push(op);prev="operator";}}while(ops.length){if(ops.at(-1)==="(")throw new Error("Mismatched parentheses");apply();}if(values.length!==1||!Number.isFinite(values[0]))throw new Error("Cannot calculate");return Number(values[0].toPrecision(11)).toString();}
+  function wireConsole(win) {
+    const app = $(".console-app", win.element);
+    const output = $("#console-output", win.element);
+    const menu = $("#terminal-context-menu", win.element);
+    const home = "/home/hummingbird";
+    const workspace = home + "/Workspace";
+    const baseDirs = ["/", "/home", home, workspace, home + "/Downloads", home + "/Documents", home + "/Desktop", home + "/Pictures", home + "/Music", home + "/Videos", "/tmp", "/etc", "/usr", "/usr/bin", "/var", "/apps"];
+    const saved = read("hummingos.terminal.fs.v1", { directories: [], files: {}, history: [] });
+    const vfs = {
+      directories: Array.isArray(saved.directories) ? saved.directories : [],
+      files: saved.files && typeof saved.files === "object" ? saved.files : {},
+      history: Array.isArray(saved.history) ? saved.history : []
+    };
+    const environment = { HOME: home, USER: "hummingbird", SHELL: "/bin/hummingbird-shell", PATH: "/usr/local/bin:/usr/bin:/bin", HOSTNAME: "hummingos" };
+    const commandNames = ["help","man","pwd","cd","ls","tree","cat","head","tail","wc","grep","find","mkdir","touch","rm","rmdir","cp","mv","echo","printf","clear","reset","date","cal","whoami","hostname","uname","env","export","history","which","whereis","file","stat","du","df","free","uptime","fastfetch","neofetch","apps","files","open","version","ping","sudo","pacman","git","exit"];
+    let cwd = home, previousCwd = home, promptForm = null, historyIndex = 0, startedAt = Date.now();
+
+    const parentPath = path => path === "/" ? null : (path.slice(0, path.lastIndexOf("/")) || "/");
+    const baseName = path => path === "/" ? "/" : path.slice(path.lastIndexOf("/") + 1);
+    const isDirectory = path => baseDirs.includes(path) || vfs.directories.includes(path);
+    function saveVfs() {
+      vfs.history = vfs.history.slice(-300);
+      write("hummingos.terminal.fs.v1", vfs);
+    }
+    function resolvePath(value) {
+      let path = String(value || "").trim() || cwd;
+      if (path === "~") path = home;
+      else if (path.startsWith("~/")) path = home + path.slice(1);
+      path = path.split("$HOME").join(home).split("$PWD").join(cwd).split("$USER").join("hummingbird");
+      const parts = path.startsWith("/") ? [] : cwd.split("/").filter(Boolean);
+      for (const part of path.split("/")) {
+        if (!part || part === ".") continue;
+        if (part === "..") parts.pop();
+        else parts.push(part);
+      }
+      return "/" + parts.join("/");
+    }
+    function workspaceMetadata(path) {
+      return parentPath(path) === workspace ? files.find(file => file.name === baseName(path)) || null : null;
+    }
+    function exists(path) {
+      return isDirectory(path) || Object.prototype.hasOwnProperty.call(vfs.files, path) || Boolean(workspaceMetadata(path));
+    }
+    function directoryEntries(path) {
+      if (!isDirectory(path)) throw new Error("ls: cannot access '" + path + "': No such file or directory");
+      const entries = new Map();
+      for (const directory of [...baseDirs, ...vfs.directories]) {
+        if (parentPath(directory) === path) entries.set(baseName(directory) + "/", "directory");
+      }
+      for (const filePath of Object.keys(vfs.files)) {
+        if (parentPath(filePath) === path) entries.set(baseName(filePath), "file");
+      }
+      if (path === workspace) {
+        for (const file of files) entries.set(file.name, "file");
+      }
+      return [...entries].sort((a, b) => a[1] === b[1] ? a[0].localeCompare(b[0]) : a[1] === "directory" ? -1 : 1).map(item => item[0]);
+    }
+    function promptMarkup() {
+      const path = cwd === home ? "~" : cwd.startsWith(home + "/") ? "~" + cwd.slice(home.length) : cwd;
+      return '<span class="terminal-prompt-user">[hummingbird@hummingos</span> <span class="terminal-prompt-path">' + esc(path) + '</span><span class="terminal-prompt-user">]$</span>';
+    }
+    function addCommand(source) {
+      const line = document.createElement("div");
+      const prefix = document.createElement("span");
+      const value = document.createElement("span");
+      line.className = "terminal-command-line";
+      prefix.className = "terminal-prompt";
+      prefix.innerHTML = promptMarkup();
+      value.className = "terminal-command-text";
+      value.textContent = source;
+      line.append(prefix, value);
+      output.append(line);
+    }
+    function print(value, kind = "") {
+      if (value === undefined || value === null || value === "") return;
+      const block = document.createElement("pre");
+      block.className = "terminal-result" + (kind ? " " + kind : "");
+      block.textContent = String(value);
+      output.append(block);
+    }
+    function scrollToBottom() {
+      output.scrollTop = output.scrollHeight;
+    }
+    function clearScrollback(keep = null) {
+      output.replaceChildren();
+      if (keep) output.append(keep);
+      scrollToBottom();
+    }
+    function createPrompt() {
+      const form = document.createElement("form");
+      const prefix = document.createElement("span");
+      const input = document.createElement("input");
+      form.className = "console-form";
+      prefix.className = "terminal-prompt";
+      prefix.innerHTML = promptMarkup();
+      input.id = "console-input";
+      input.type = "text";
+      input.autocomplete = "off";
+      input.autocapitalize = "off";
+      input.spellcheck = false;
+      input.setAttribute("aria-label", "Terminal command");
+      form.append(prefix, input);
+      form.onsubmit = guardAppHandler(win, event => submitCommand(event, form, input));
+      input.addEventListener("keydown", guardAppHandler(win, event => {
+        if (event.key === "ArrowUp" && vfs.history.length) {
+          event.preventDefault();
+          historyIndex = Math.max(0, historyIndex - 1);
+          input.value = vfs.history[historyIndex] || "";
+          input.setSelectionRange(input.value.length, input.value.length);
+        } else if (event.key === "ArrowDown" && vfs.history.length) {
+          event.preventDefault();
+          historyIndex = Math.min(vfs.history.length, historyIndex + 1);
+          input.value = vfs.history[historyIndex] || "";
+          input.setSelectionRange(input.value.length, input.value.length);
+        } else if (event.key === "Tab") {
+          event.preventDefault();
+          completeInput(input);
+        } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "l") {
+          event.preventDefault();
+          clearScrollback(form);
+        } else if (event.key === "Escape") {
+          hideContextMenu();
+        }
+      }));
+      promptForm = form;
+      output.append(form);
+      return form;
+    }
+    async function readVirtualFile(path) {
+      if (Object.prototype.hasOwnProperty.call(vfs.files, path)) return String(vfs.files[path]);
+      const file = workspaceMetadata(path);
+      if (!file) throw new Error("cat: " + path + ": No such file or directory");
+      if (typeof file.content === "string") return file.content;
+      if (storage) {
+        const value = await storage.readFile(file.id);
+        return typeof value === "string" ? value : await value.text();
+      }
+      return "";
+    }
+    async function writeVirtualFile(path, content, append = false) {
+      if (isDirectory(path)) throw new Error(path + ": Is a directory");
+      const value = (append && exists(path) ? await readVirtualFile(path) : "") + String(content);
+      if (parentPath(path) === workspace) {
+        const oldFile = workspaceMetadata(path);
+        if (oldFile && storage) {
+          const metadata = await storage.writeFile({ id: oldFile.id, name: oldFile.name, content: value, mime: oldFile.mime || "text/plain", updated: Date.now() });
+          Object.assign(oldFile, metadata, { content: value });
+        } else if (oldFile) {
+          oldFile.content = value;
+          oldFile.updated = Date.now();
+          write(STORE.files, files);
+        } else {
+          const file = storage ? await storage.createFile(baseName(path), value) : { id: makeId(), name: baseName(path), content: value, mime: "text/plain", updated: Date.now() };
+          file.content = value;
+          files.unshift(file);
+        }
+      } else {
+        vfs.files[path] = value;
+        saveVfs();
+      }
+    }
+    async function removeVirtualFile(path) {
+      const file = workspaceMetadata(path);
+      if (file) {
+        const index = files.findIndex(item => item.id === file.id);
+        if (index >= 0) files.splice(index, 1);
+        if (storage) await storage.deleteFile(file.id);
+        else write(STORE.files, files);
+      } else {
+        delete vfs.files[path];
+      }
+      saveVfs();
+    }
+    function makeDirectory(path, recursive) {
+      let current = "";
+      const parts = path.split("/").filter(Boolean);
+      for (let index = 0; index < parts.length; index++) {
+        current += "/" + parts[index];
+        if (isDirectory(current)) continue;
+        if (exists(current)) throw new Error("mkdir: cannot create directory '" + current + "': File exists");
+        if (!recursive && index !== parts.length - 1) throw new Error("mkdir: cannot create directory '" + path + "': No such file or directory");
+        if (!isDirectory(parentPath(current))) throw new Error("mkdir: cannot create directory '" + path + "': No such file or directory");
+        vfs.directories.push(current);
+      }
+      saveVfs();
+    }
+    function tokenize(source) {
+      const matches = source.match(/"[^"]*"|'[^']*'|>>|>|[^\s]+/g) || [];
+      return matches.map(value => {
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+        return value.split("$HOME").join(home).split("$PWD").join(cwd).split("$USER").join("hummingbird");
+      });
+    }
+    function completeInput(input) {
+      const before = input.value.slice(0, input.selectionStart);
+      const word = before.split(/\s+/).pop() || "";
+      const matches = directoryEntries(cwd).filter(item => item.toLowerCase().startsWith(word.toLowerCase()));
+      if (matches.length === 1) {
+        const start = input.selectionStart - word.length;
+        input.setRangeText(matches[0], start, input.selectionStart, "end");
+      } else if (matches.length > 1) {
+        print(matches.join("  "), "terminal-muted");
+        scrollToBottom();
+      }
+    }
+    async function executeCommand(args) {
+      if (!args.length) return "";
+      const command = args.shift();
+      const options = args.filter(value => value.startsWith("-")).join("");
+      const operands = args.filter(value => !value.startsWith("-"));
+      const first = operands[0];
+      if (command === "help" || command === "man") {
+        return "Navigation: cd [dir], pwd, ls [-la] [path], tree [path]\nFiles: cat, head, tail, wc, grep, find, touch, mkdir [-p], rm [-r], rmdir, cp, mv\nShell: echo, printf, history, clear, redirection (>, >>)\nSystem: date, cal, whoami, hostname, uname, env, export, uptime, df, free, fastfetch\nApps: apps, open [app], files, version, exit\nWorkspace files are stored in ~/Workspace. This browser terminal does not execute host binaries.";
+      }
+      if (command === "pwd") return cwd;
+      if (command === "cd") {
+        const target = args[0] === "-" ? previousCwd : resolvePath(args[0] || home);
+        if (!isDirectory(target)) return "cd: " + (args[0] || home) + ": No such file or directory";
+        previousCwd = cwd;
+        cwd = target;
+        return "";
+      }
+      if (command === "ls") {
+        const paths = operands.length ? operands.map(resolvePath) : [cwd];
+        return paths.map(path => {
+          const entries = directoryEntries(path);
+          if (options.includes("a")) entries.unshift("../", "./");
+          return paths.length > 1 ? path + ":\n" + entries.join("  ") : entries.join("  ");
+        }).join("\n");
+      }
+      if (command === "tree") {
+        const rootPath = resolvePath(first || cwd), rows = [rootPath];
+        function walk(path, prefix, depth) {
+          if (depth > 5) return;
+          const entries = directoryEntries(path);
+          entries.forEach((entry, index) => {
+            const last = index === entries.length - 1, folder = entry.endsWith("/");
+            rows.push(prefix + (last ? "└── " : "├── ") + entry);
+            if (folder) walk(resolvePath(path === "/" ? "/" + entry.slice(0, -1) : path + "/" + entry.slice(0, -1)), prefix + (last ? "    " : "│   "), depth + 1);
+          });
+        }
+        walk(rootPath, "", 0);
+        return rows.join("\n");
+      }
+      if (command === "cat" || command === "less") {
+        if (!operands.length) return command + ": missing file operand";
+        const outputLines = [];
+        for (const path of operands) outputLines.push(await readVirtualFile(resolvePath(path)));
+        return outputLines.join("\n");
+      }
+      if (command === "head" || command === "tail" || command === "wc") {
+        if (!first) return command + ": missing file operand";
+        const content = await readVirtualFile(resolvePath(first)), lines = content.split("\n");
+        if (command === "head") return lines.slice(0, 10).join("\n");
+        if (command === "tail") return lines.slice(-10).join("\n");
+        return lines.length + " lines  " + content.split(/\s+/).filter(Boolean).length + " words  " + content.length + " bytes  " + first;
+      }
+      if (command === "grep") {
+        if (operands.length < 2) return "grep: usage: grep [pattern] [file]";
+        return (await readVirtualFile(resolvePath(operands[1]))).split("\n").filter(line => line.includes(operands[0])).join("\n");
+      }
+      if (command === "find") {
+        const rootPath = resolvePath(operands[0] || cwd), nameAt = args.indexOf("-name"), pattern = nameAt >= 0 ? args[nameAt + 1] || "*" : "*";
+        const found = [];
+        function scan(path) {
+          for (const entry of directoryEntries(path)) {
+            const folder = entry.endsWith("/"), name = entry.replace(/\/$/, "");
+            const child = resolvePath(path === "/" ? "/" + name : path + "/" + name);
+            if (pattern === "*" || name.includes(pattern.replace(/\*/g, ""))) found.push(child);
+            if (folder) scan(child);
+          }
+        }
+        scan(rootPath);
+        return found.join("\n");
+      }
+      if (command === "mkdir") {
+        if (!operands.length) return "mkdir: missing operand";
+        for (const path of operands) makeDirectory(resolvePath(path), options.includes("p"));
+        return "";
+      }
+      if (command === "touch") {
+        if (!operands.length) return "touch: missing file operand";
+        for (const path of operands) {
+          const target = resolvePath(path);
+          if (!exists(target)) await writeVirtualFile(target, "", false);
+        }
+        return "";
+      }
+      if (command === "rm" || command === "rmdir") {
+        if (!operands.length) return command + ": missing operand";
+        for (const raw of operands) {
+          const target = resolvePath(raw);
+          if (target === "/" || target === "/home" || target === home) throw new Error("refusing to remove protected directory " + target);
+          if (isDirectory(target)) {
+            const children = directoryEntries(target);
+            if (children.length && !options.includes("r")) throw new Error("rm: cannot remove '" + raw + "': Is a directory (use -r)");
+            if (command === "rmdir" && children.length) throw new Error("rmdir: failed to remove '" + raw + "': Directory not empty");
+            for (const child of children) {
+              const full = resolvePath(target === "/" ? "/" + child.replace(/\/$/, "") : target + "/" + child.replace(/\/$/, ""));
+              if (isDirectory(full)) {
+                if (directoryEntries(full).length) throw new Error("rm: nested directory removal is not supported by this virtual shell");
+                vfs.directories = vfs.directories.filter(path => path !== full);
+              } else await removeVirtualFile(full);
+            }
+            vfs.directories = vfs.directories.filter(path => path !== target);
+          } else if (exists(target)) {
+            await removeVirtualFile(target);
+          } else if (!options.includes("f")) {
+            throw new Error("rm: cannot remove '" + raw + "': No such file or directory");
+          }
+        }
+        saveVfs();
+        return "";
+      }
+      if (command === "cp" || command === "mv") {
+        if (operands.length < 2) return command + ": missing file operand";
+        const source = resolvePath(operands[0]), destinationPath = resolvePath(operands[1]);
+        const destination = isDirectory(destinationPath) ? resolvePath(destinationPath + "/" + baseName(source)) : destinationPath;
+        await writeVirtualFile(destination, await readVirtualFile(source), false);
+        if (command === "mv") await removeVirtualFile(source);
+        return "";
+      }
+      if (command === "echo") return args.join(" ");
+      if (command === "printf") return args.join(" ").split("\\n").join("\n").split("\\t").join("\t");
+      if (command === "clear" || command === "reset") return "__CLEAR__";
+      if (command === "date") return new Date().toString();
+      if (command === "cal") {
+        const now = new Date(), year = now.getFullYear(), month = now.getMonth();
+        const offset = new Date(year, month, 1).getDay(), count = new Date(year, month + 1, 0).getDate();
+        let calendar = "Su Mo Tu We Th Fr Sa\n" + "   ".repeat(offset);
+        for (let day = 1; day <= count; day++) {
+          calendar += String(day).padStart(2, " ") + " ";
+          if ((offset + day) % 7 === 0) calendar += "\n";
+        }
+        return now.toLocaleString(undefined, { month: "long", year: "numeric" }) + "\n" + calendar;
+      }
+      if (command === "whoami") return "hummingbird";
+      if (command === "hostname") return "hummingos";
+      if (command === "uname") return args.includes("-a") ? "HummingOS hummingos browser-runtime x86_64 JavaScript-userspace" : "HummingOS";
+      if (command === "env") return Object.entries({ ...environment, PWD: cwd }).map(([key, value]) => key + "=" + value).join("\n");
+      if (command === "export") {
+        for (const item of args) {
+          const at = item.indexOf("=");
+          if (at > 0) environment[item.slice(0, at)] = item.slice(at + 1);
+        }
+        return "";
+      }
+      if (command === "history") return vfs.history.map((line, index) => String(index + 1).padStart(4, " ") + "  " + line).join("\n");
+      if (command === "which" || command === "whereis") return operands.map(item => commandNames.includes(item) ? "/usr/bin/" + item : item + ": not found").join("\n");
+      if (command === "apps") return APPS.map(item => item[0] + "  " + item[2]).join("\n");
+      if (command === "files") return files.map(item => item.name).join("\n") || "No workspace files.";
+      if (command === "open") {
+        if (!first) return "open: missing application name";
+        if (!APPS.some(item => item[0] === first)) return "open: application not found: " + first;
+        openApp(first);
+        return "Opening " + first;
+      }
+      if (command === "version") return "HummingOS JavaScript desktop";
+      if (command === "uptime") {
+        const seconds = Math.floor((Date.now() - startedAt) / 1000);
+        return "up " + Math.floor(seconds / 3600) + " hours, " + Math.floor(seconds % 3600 / 60) + " minutes";
+      }
+      if (command === "fastfetch" || command === "neofetch") {
+        return "                  .        hummingbird@hummingos\n                 .o+       ----------------------\n                ooo/        OS: HummingOS JavaScript desktop\n               +oooo:       Host: Browser runtime\n              +oooooo:      Shell: HummingOS shell\n             +oooooo+:      Filesystem: OPFS + IndexedDB\n            /:-:++oooo+:    Desktop: HummingOS\n           /+++++++++++++:  Runtime: JavaScript userspace\n                             Workspace: " + workspace;
+      }
+      if (command === "df" || command === "du" || command === "free") {
+        const estimate = await navigator.storage?.estimate?.().catch(() => null);
+        if (!estimate) return "Browser storage estimate is unavailable.";
+        const mb = value => (Number(value || 0) / 1048576).toFixed(1) + " MiB";
+        return "Origin storage used: " + mb(estimate.usage) + " / " + mb(estimate.quota);
+      }
+      if (command === "file") return operands.map(raw => {
+        const path = resolvePath(raw);
+        return exists(path) ? (isDirectory(path) ? "directory: " : "regular file: ") + path : "cannot open '" + raw + "': No such file";
+      }).join("\n");
+      if (command === "stat") return operands.map(raw => {
+        const path = resolvePath(raw), file = workspaceMetadata(path);
+        return exists(path) ? "  File: " + path + "\n  Type: " + (isDirectory(path) ? "directory" : "regular file") + "\n  Size: " + (file?.size || (vfs.files[path] || "").length) + " bytes" : "stat: cannot stat '" + raw + "': No such file or directory";
+      }).join("\n\n");
+      if (command === "ping") return "ping: raw ICMP sockets are unavailable in browser JavaScript mode";
+      if (command === "sudo") return "sudo: elevated host access is not available in the HummingOS JavaScript runtime";
+      if (command === "pacman") return "pacman: package management is not connected in the JavaScript desktop";
+      if (command === "git") return "git: Git is not installed in this JavaScript shell";
+      if (command === "exit") {
+        minimizeWindow(win);
+        return "Leaving terminal.";
+      }
+      return command + ": command not found. Type 'help' for available commands.";
+    }
+    async function submitCommand(event, form, input) {
+      event.preventDefault();
+      hideContextMenu();
+      const source = input.value.trim();
+      if (!source) {
+        form.remove();
+        createPrompt();
+        scrollToBottom();
+        return;
+      }
+      vfs.history.push(source);
+      historyIndex = vfs.history.length;
+      saveVfs();
+      const tokens = tokenize(source);
+      const redirectAt = tokens.findIndex(item => item === ">" || item === ">>");
+      let redirectPath = "", append = false;
+      if (redirectAt >= 0) {
+        append = tokens[redirectAt] === ">>";
+        redirectPath = tokens[redirectAt + 1] || "";
+        tokens.splice(redirectAt);
+      }
+      input.disabled = true;
+      input.classList.add("terminal-submitted-input");
+      if (tokens[0] === "clear" || tokens[0] === "reset") {
+        clearScrollback();
+      } else {
+        form.classList.add("terminal-submitted-line");
+      }
+      try {
+        let result = await executeCommand(tokens);
+        if (redirectAt >= 0) {
+          if (!redirectPath) throw new Error("syntax error: missing file name after redirection");
+          await writeVirtualFile(resolvePath(redirectPath), result, append);
+          result = "";
+        }
+        if (result === "__CLEAR__") {
+          clearScrollback();
+          result = "";
+        }
+        if (result) print(result);
+      } catch (error) {
+        print(error?.message || String(error), "terminal-error");
+      }
+      createPrompt();
+      scrollToBottom();
+      promptForm?.querySelector("input")?.focus();
+    }
+    function completeWord(input) {
+      const before = input.value.slice(0, input.selectionStart);
+      const word = before.split(/\s+/).pop() || "";
+      const match = directoryEntries(cwd).filter(item => item.toLowerCase().startsWith(word.toLowerCase()));
+      if (match.length === 1) {
+        const start = input.selectionStart - word.length;
+        input.setRangeText(match[0], start, input.selectionStart, "end");
+      } else if (match.length > 1) {
+        print(match.join("  "), "terminal-muted");
+        scrollToBottom();
+      }
+    }
+    function hideContextMenu() {
+      menu.hidden = true;
+    }
+    async function copySelection() {
+      let selected = window.getSelection()?.toString() || "";
+      const input = promptForm?.querySelector("input");
+      if (!selected && input && input.selectionStart !== input.selectionEnd) selected = input.value.slice(input.selectionStart, input.selectionEnd);
+      if (!selected) {
+        showToast("Select terminal text to copy.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(selected);
+        showToast("Copied selected text.");
+      } catch (error) {
+        const helper = document.createElement("textarea");
+        helper.value = selected;
+        document.body.append(helper);
+        helper.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copied selected text.");
+        } catch {
+          showToast("Clipboard access was blocked.");
+        }
+        helper.remove();
+      }
+    }
+    async function pasteText() {
+      const input = promptForm?.querySelector("input");
+      if (!input) return;
+      try {
+        const value = await navigator.clipboard.readText();
+        input.focus();
+        input.setRangeText(value, input.selectionStart, input.selectionEnd, "end");
+      } catch {
+        showToast("Clipboard access was blocked. Use Ctrl+V in the prompt.");
+      }
+    }
+    function showContextMenu(event) {
+      event.preventDefault();
+      const rect = app.getBoundingClientRect();
+      menu.style.left = Math.max(4, Math.min(rect.width - 196, event.clientX - rect.left)) + "px";
+      menu.style.top = Math.max(4, Math.min(rect.height - 214, event.clientY - rect.top)) + "px";
+      menu.hidden = false;
+    }
+    function selectAllText() {
+      const range = document.createRange();
+      range.selectNodeContents(output);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    function resetTerminal() {
+      output.innerHTML = '<p class="terminal-banner">HummingOS terminal</p>';
+      hideContextMenu();
+      createPrompt();
+      scrollToBottom();
+      promptForm?.querySelector("input")?.focus();
+    }
+    function handleContextAction(action) {
+      hideContextMenu();
+      if (action === "copy") void copySelection();
+      if (action === "paste") void pasteText();
+      if (action === "select-all") selectAllText();
+      if (action === "clear") clearScrollback(promptForm);
+      if (action === "reset") resetTerminal();
+    }
+    function tokenizeKey(event) {
+      if (event.key === "Escape") hideContextMenu();
+    }
+    app.addEventListener("contextmenu", showContextMenu);
+    app.addEventListener("pointerdown", event => {
+      if (!menu.contains(event.target)) hideContextMenu();
+    });
+    app.addEventListener("keydown", tokenizeKey);
+    menu.addEventListener("click", event => {
+      const button = event.target.closest("[data-terminal-action]");
+      if (button) handleContextAction(button.dataset.terminalAction);
+    });
+    createPrompt();
+    promptForm?.querySelector("input")?.focus();
+  }
+    function evaluateMath(source){if(!/^[\d\s()+\-*/%.]+$/.test(source))throw new Error("Invalid input");const tokens=source.match(/(?:\d+\.?\d*|\.\d+)|[()+\-*/%]/g);if(!tokens||tokens.join("")!==source.replace(/\s+/g,""))throw new Error("Invalid input");const values=[],ops=[],priority={"+":1,"-":1,"*":2,"/":2,"%":2,"neg":3};let prev="start";const apply=()=>{const op=ops.pop();if(op==="neg"){values.push(-values.pop());return;}const b=values.pop(),a=values.pop();if(a===undefined||b===undefined)throw new Error("Incomplete expression");values.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/"?a/b:a%b);};for(const token of tokens){if(/^\d/.test(token)||/^\.\d/.test(token)){values.push(Number(token));prev="value";}else if(token==="("){ops.push(token);prev="open";}else if(token===")"){while(ops.length&&ops.at(-1)!=="(")apply();if(ops.pop()!=="(")throw new Error("Mismatched parentheses");prev="value";}else{let op=token;if(op==="-"&&["start","operator","open"].includes(prev))op="neg";if(op!=="neg")while(ops.length&&ops.at(-1)!=="("&&priority[ops.at(-1)]>=priority[op])apply();ops.push(op);prev="operator";}}while(ops.length){if(ops.at(-1)==="(")throw new Error("Mismatched parentheses");apply();}if(values.length!==1||!Number.isFinite(values[0]))throw new Error("Cannot calculate");return Number(values[0].toPrecision(11)).toString();}
   function wireCalculator(win){let expression="";const display=$("#calc-display",win.element);win.element.addEventListener("click",guardAppHandler(win,event=>{const button=event.target.closest("[data-calc]");if(!button)return;const key=button.dataset.calc;if(key==="C")expression="";else if(key==="⌫")expression=expression.slice(0,-1);else if(key==="="){try{expression=evaluateMath(expression);}catch{display.value="Error";expression="";return;}}else if(key==="±")expression=expression.startsWith("-")?expression.slice(1):`-${expression}`;else expression+=({"÷":"/","×":"*","−":"-"})[key]||key;display.value=expression||"0";}));}
   function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup")onExit();else if(["browser","files","notes","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");}}
