@@ -242,12 +242,14 @@ export function startDesktop({ onExit = () => {} } = {}) {
   }
   function refreshFiles(win){$("#files-list",win.element).innerHTML=renderFileRows();renderFileDetail();}
   function wireSettings(win){
-    win.element.addEventListener("click",guardAppHandler(win,event=>{
+    if(win.settingsClickHandler)win.element.removeEventListener("click",win.settingsClickHandler);
+    win.settingsClickHandler=guardAppHandler(win,event=>{
       const themeButton=event.target.closest("[data-theme-choice]"),wallButton=event.target.closest("[data-wall-choice]"),applyButton=event.target.closest("[data-wall-apply]");
       if(themeButton){theme=themeButton.dataset.themeChoice;root.dataset.theme=theme;savePrefs();refreshSettings();return;}
       if(wallButton){selectedWallpaper=wallButton.dataset.wallChoice;refreshSettings();return;}
       if(applyButton){wallpaper=selectedWallpaper;applyWallpaper();savePrefs();showToast("Desktop background applied");refreshSettings();}
-    }));
+    });
+    win.element.addEventListener("click",win.settingsClickHandler);
     $("#reduce-motion",win.element).onchange=guardAppHandler(win,event=>{
       reduceMotion=event.target.checked;root.dataset.reduceMotion=String(reduceMotion);savePrefs();
     });
