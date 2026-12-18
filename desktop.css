@@ -392,3 +392,27 @@
 
 .browser-app.browser-embedded{padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important}
 .browser-app.browser-embedded .browser-proxy-frame{display:block;width:100%;height:100%;border:0;background:#000!important}
+
+/* Consistent monochrome HummingOS application window chrome. */
+.os-window{border:1px solid #383838!important;border-radius:2px!important;background:#090909!important;color:#ededed!important;box-shadow:0 12px 34px rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.os-window-titlebar{display:flex!important;flex:0 0 36px!important;height:36px!important;min-height:36px!important;align-items:center!important;justify-content:space-between!important;padding:0 8px 0 10px!important;background:#121212!important;border:0!important;border-bottom:1px solid #333!important;border-radius:0!important;color:#eee!important;cursor:grab!important}
+.os-window-caption{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+.os-window-caption strong{color:#eee!important;font-size:11px!important;font-weight:600!important}
+.os-window-caption>span{color:#aaa!important}
+.os-window-app-icon{width:23px!important;height:23px!important;display:grid!important;place-items:center!important}
+.os-window-app-icon img{width:21px!important;height:21px!important;object-fit:contain!important}
+.os-window-controls{display:flex!important;align-items:center!important;gap:3px!important}
+.os-window-controls button{width:27px!important;height:25px!important;min-width:27px!important;padding:0!important;border:1px solid transparent!important;border-radius:2px!important;background:transparent!important;color:#ddd!important;font-size:15px!important;line-height:1!important}
+.os-window-controls button:hover{background:#292929!important;color:#fff!important}
+.os-window-controls button.close:hover{background:#3a3a3a!important;color:#fff!important}
+.os-window-body{background:#080808!important;color:#eee!important}
+.os-window[data-app="browser"]{border:1px solid #383838!important;border-radius:2px!important;background:#080808!important;box-shadow:0 12px 34px rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.os-window[data-app="browser"] .os-window-titlebar{height:36px!important;min-height:36px!important;flex-basis:36px!important;padding:0 8px 0 10px!important;background:#121212!important;border-bottom:1px solid #333!important;color:#eee!important}
+.os-window[data-app="browser"] .os-window-caption strong{color:#eee!important;font-size:11px!important}
+.os-window[data-app="browser"] .os-window-caption>span{color:#aaa!important}
+.os-window[data-app="browser"] .os-window-controls{gap:3px!important}
+.os-window[data-app="browser"] .os-window-controls button{width:27px!important;height:25px!important;min-width:27px!important;border:1px solid transparent!important;border-radius:2px!important;background:transparent!important;color:#ddd!important;font-size:15px!important}
+.os-window[data-app="browser"] .os-window-controls button:hover{background:#292929!important;color:#fff!important}
+.os-window[data-app="browser"] .os-window-controls button.close:hover{background:#3a3a3a!important;color:#fff!important}
+.os-window[data-app="browser"] .os-window-body{background:#000!important}
+@media(max-width:760px){.os-window-titlebar,.os-window[data-app="browser"] .os-window-titlebar{height:36px!important;min-height:36px!important;flex-basis:36px!important}}
