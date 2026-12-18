@@ -29,43 +29,7 @@ const WALLPAPERS = [
   ["ocean-top","Ocean surface","ocean-top.png"],
   ["sunset","Sunset","sunset.png"]
 ];
-const HUMMINGFETCH_ASCII = String.raw`                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                              ....          
-                                                           .......     ..-----..            
-                                                         ..----------+++-.                  
-                                                        .-+-+##++----.                      
-            ......                                     .----++----+-.                       
-        .++++++++++++++++-...                          .-----------.                        
-         .-+++++++++++++++++++++++--..                 .--------++-                         
-            .-----------+++++++++###+++++--..        ..--------++-.                          
-              .-+++-----------++++++++++++++++--.....-.........--.                          
-                 .------------------+++++++++++++-----...........                           
-                   .----------...---.---++++++++++------.....--..                            
-                      .--------..--.-----+-++++++++------------.                            
-                          ..------------------++++-------------.                            
-                              ...-----------+++++-+-----------.                             
-                                   ...---+--+++++--+++++------.                             
-                                        .--++++++++++++++++++-                              
-                                        .-++++++++++++++++++-.                              
-                                       .---++++++++++++++++.                                
-                                    ..----+++++++++++++++-.                                
-                                ..-----+++++++++++##+#+-                                    
-                         .-+++++++##++++++#+++----+###-                                     
-                      ..-++#############+++++++---+##+.                                    
-                         .....      ....-----.    -+.`;
+const HUMMINGFETCH_ASCII = "                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                             ':>~\"\n                                                                                     .''`'.           .`,>(CM$$L_.\n                                                                                  ']/|\\/\\tff}}[_>+[jva$$q<^....\n                                                                                ,tY0mC@o$qMBkqq&$$$$jI..\n                                                                               +Opo#Xw$$$$&Xff0p%t`\n                  '^,,\"`.                                                     `chh0Ja@$aQcxxYm%a;\n            lcko*#MMWWMM#*hpmQu\\]>;\"'                                         ;kaOLZbamJur\\rwa$i\n           .C$$$$$$$@B%%8888%%%BB@$$$$8wv)<,`. .                              -hLuCLmLXYYOq0M%r\n             IL*8$$$$$$@8M#**M&%$$$$$$$$$$$$$$$$pJUj<\"'..                    '|rUC0X0UmmZQm$wo'\n                `\\qdqmOLUYXXYUC0wb*&%B@@$$$$$$$$$$$$o$$$#kX_\".             :-l\\vxzLvYYXbqd@$q<\n                  '!xhM&&M*akbqZ0LCCQOZwdha**M@$$$$$$$a%8&*$$@%dY/+:..   ;j|]~<_\\zj{1fxYJ*$k>.\n                     .<LZOLUXcunnuvcXUJCL0OmwmOOdW$$$$$$$$MaMW$$BdhqZu\\?}\\ju\\+iil++<_<<??[|i\n                        `-uqbdqZLUvrt\\((|txcULLYcvcXq#8%%B$$8*#$$&$$@*bCnuXvx|-~-t_+[1)11|/`\n                           luCQLQ0OmwmOQYx({1|xYXc/)rnuLb#a&&$*&@$$$$$*wUxntuxru|1{[~+unrY<\n                               ;xXzvvuuvYQZ0v(})vJu{fXn(uLB$bdoh*@$$$$kpmOmXczrr[/xrtYnxUz\n                                  `-tzzcvxrvQpJ\\\\nZY|xQYrLjJ0ad0*%@&#&ww0nUUJYcOCzUjYOzQZ]\n                                     .\"~/vYUzzJp0uxUdCz0JnOrYpYko$kq#LpJ0u0wCCmqQJZJbqUw0;\n                                           ^l>|JLZwQLbOzLZcZpXqo$aMhZLQbpJmdwwCLXCYCcCt[<.\n                                                  i1rX0mCJabQak%$%%MOmdbphdqkbbZdwOQwLdx;\n                                                       <rqZqWh8@$$%@$hWWpkW%*hbwkdUpphq1.\n                                                          'v8WM@$$$@#paWWM&aooh&oh**a$X\n                                                         lwha@$@&B$$$WoB$MM$kd$$&M$$%c'\n                                                       ^rCmmh#W%%B$$$$%$&bW#b$$$8@$a+\n                                                    '-(uXwkkp#$$8@$$$$$$$oB$%$$$$%).\n                                                \"]jvJYYLXwbhk*a$$$$$$$$$$$$$$$$*(`\n                                          \"i?(rJZpJwQUUa$Mh*W$$WbWM@$$$$$$@$$b+\n                                   ^i_)Z$$$$&W&%$$$$$$W*$@#$@$%8QunzCLb$$$$$$i\n                               .+jb$$$$$$$$$$$$$$$$$$$$$$$@8$oM$$&QUYOM$$$$$C.\n                               ;\\\"..IUX#$$$*X-l\\zYzCM$$$$$$$$$$$B0l....fj$$$`\n                                   .^'                   .\">!l\".      ,vf!.\n                                                                      ..";
 const WALLPAPER_ALIASES={"blue-hour":"blue-abstract","mountain-dusk":"cloudy-lake-mountains","pine":"foggy-forest","plum":"sunset","slate":"ocean-horizon"};
 const FALLBACK_FAVICON="https://upload.wikimedia.org/wikipedia/commons/7/74/Globe_icon_2014-06-26_22-09.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original";
 const read = (key, fallback) => { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; } };

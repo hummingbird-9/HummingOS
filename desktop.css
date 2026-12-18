@@ -995,3 +995,7 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 .humming-browser-mark img{border:0!important;border-radius:0!important}
 .humming-browser-preview-fallback{gap:8px!important}
 .humming-browser-preview-fallback small{font-size:10px!important}
+
+
+/* Keep the custom Hummingfetch bird and system summary together in the terminal. */
+.terminal-result.hummingfetch-output{font-size:8px!important;line-height:1.16!important}

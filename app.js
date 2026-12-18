@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-terminal-preview-cursor-birdmark-2";
+const BOOT_CACHE_VERSION = "hummingos-20261218-hummingfetch-new-ascii-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 693,
+    "bytes": 675,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 25782,
+    "bytes": 26741,
     "required": true
   },
   {
@@ -54,17 +54,17 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 114544,
+    "bytes": 115329,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 80794,
+    "bytes": 80970,
     "required": true
   },
   {
     "path": "styles.css",
-    "bytes": 18988,
+    "bytes": 19826,
     "required": true
   },
   {
@@ -189,43 +189,7 @@ function showModes() {
   $('[data-continue]').onclick = () => state.mode === 'gex' ? showGex() : state.mode === 'v64' ? showV64() : startJavaScriptDesktop();
   if (state.mode === 'javascript') document.querySelector('.setup-lede')?.insertAdjacentHTML('afterend','<p class="setup-hint">JavaScript mode downloads the desktop files and caches them in OPFS + IndexedDB before opening.</p>');
 }
-const BOOT_HUMMINGFETCH_ASCII = String.raw`                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                              ....          
-                                                           .......     ..-----..            
-                                                         ..----------+++-.                  
-                                                        .-+-+##++----.                      
-            ......                                     .----++----+-.                       
-        .++++++++++++++++-...                          .-----------.                        
-         .-+++++++++++++++++++++++--..                 .--------++-                         
-            .-----------+++++++++###+++++--..        ..--------++-.                          
-              .-+++-----------++++++++++++++++--.....-.........--.                          
-                 .------------------+++++++++++++-----...........                           
-                   .----------...---.---++++++++++------.....--..                            
-                      .--------..--.-----+-++++++++------------.                            
-                          ..------------------++++-------------.                            
-                              ...-----------+++++-+-----------.                             
-                                   ...---+--+++++--+++++------.                             
-                                        .--++++++++++++++++++-                              
-                                        .-++++++++++++++++++-.                              
-                                       .---++++++++++++++++.                                
-                                    ..----+++++++++++++++-.                                
-                                ..-----+++++++++++##+#+-                                    
-                         .-+++++++##++++++#+++----+###-                                     
-                      ..-++#############+++++++---+##+.                                    
-                         .....      ....-----.    -+.`;
+const BOOT_HUMMINGFETCH_ASCII = "                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                             ':>~\"\n                                                                                     .''`'.           .`,>(CM$$L_.\n                                                                                  ']/|\\/\\tff}}[_>+[jva$$q<^....\n                                                                                ,tY0mC@o$qMBkqq&$$$$jI..\n                                                                               +Opo#Xw$$$$&Xff0p%t`\n                  '^,,\"`.                                                     `chh0Ja@$aQcxxYm%a;\n            lcko*#MMWWMM#*hpmQu\\]>;\"'                                         ;kaOLZbamJur\\rwa$i\n           .C$$$$$$$@B%%8888%%%BB@$$$$8wv)<,`. .                              -hLuCLmLXYYOq0M%r\n             IL*8$$$$$$@8M#**M&%$$$$$$$$$$$$$$$$pJUj<\"'..                    '|rUC0X0UmmZQm$wo'\n                `\\qdqmOLUYXXYUC0wb*&%B@@$$$$$$$$$$$$o$$$#kX_\".             :-l\\vxzLvYYXbqd@$q<\n                  '!xhM&&M*akbqZ0LCCQOZwdha**M@$$$$$$$a%8&*$$@%dY/+:..   ;j|]~<_\\zj{1fxYJ*$k>.\n                     .<LZOLUXcunnuvcXUJCL0OmwmOOdW$$$$$$$$MaMW$$BdhqZu\\?}\\ju\\+iil++<_<<??[|i\n                        `-uqbdqZLUvrt\\((|txcULLYcvcXq#8%%B$$8*#$$&$$@*bCnuXvx|-~-t_+[1)11|/`\n                           luCQLQ0OmwmOQYx({1|xYXc/)rnuLb#a&&$*&@$$$$$*wUxntuxru|1{[~+unrY<\n                               ;xXzvvuuvYQZ0v(})vJu{fXn(uLB$bdoh*@$$$$kpmOmXczrr[/xrtYnxUz\n                                  `-tzzcvxrvQpJ\\\\nZY|xQYrLjJ0ad0*%@&#&ww0nUUJYcOCzUjYOzQZ]\n                                     .\"~/vYUzzJp0uxUdCz0JnOrYpYko$kq#LpJ0u0wCCmqQJZJbqUw0;\n                                           ^l>|JLZwQLbOzLZcZpXqo$aMhZLQbpJmdwwCLXCYCcCt[<.\n                                                  i1rX0mCJabQak%$%%MOmdbphdqkbbZdwOQwLdx;\n                                                       <rqZqWh8@$$%@$hWWpkW%*hbwkdUpphq1.\n                                                          'v8WM@$$$@#paWWM&aooh&oh**a$X\n                                                         lwha@$@&B$$$WoB$MM$kd$$&M$$%c'\n                                                       ^rCmmh#W%%B$$$$%$&bW#b$$$8@$a+\n                                                    '-(uXwkkp#$$8@$$$$$$$oB$%$$$$%).\n                                                \"]jvJYYLXwbhk*a$$$$$$$$$$$$$$$$*(`\n                                          \"i?(rJZpJwQUUa$Mh*W$$WbWM@$$$$$$@$$b+\n                                   ^i_)Z$$$$&W&%$$$$$$W*$@#$@$%8QunzCLb$$$$$$i\n                               .+jb$$$$$$$$$$$$$$$$$$$$$$$@8$oM$$&QUYOM$$$$$C.\n                               ;\\\"..IUX#$$$*X-l\\zYzCM$$$$$$$$$$$B0l....fj$$$`\n                                   .^'                   .\">!l\".      ,vf!.\n                                                                      ..";
 function buildBootHummingfetch() {
   const agent = navigator.userAgent || "";
   const browser = /Edg\//.test(agent) ? "Microsoft Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chromium" : /Safari\//.test(agent) ? "Safari" : "Unknown browser";
@@ -260,11 +224,13 @@ function buildBootHummingfetch() {
 async function startJavaScriptDesktop() {
   const bootLog = [];
   document.body.classList.add("hummingos-booting");
-  layout('<section class="boot-terminal"><pre id="boot-log-output" class="boot-hummingfetch-output" aria-live="polite"></pre><span id="boot-floating-cursor" class="terminal-floating-cursor is-visible" aria-hidden="true"></span><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
+  layout('<section class="boot-terminal"><pre id="boot-hummingfetch-output" class="boot-hummingfetch-output" aria-label="Hummingfetch system summary"></pre><pre id="boot-log-output" class="boot-log-output" aria-live="polite"></pre><span id="boot-floating-cursor" class="terminal-floating-cursor is-visible" aria-hidden="true"></span><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
   let stopped = false;
   $('[data-boot-cancel]').onclick = () => { stopped = true; showModes(); };
   const output = $('#boot-log-output');
-  if (output) output.textContent = buildBootHummingfetch() + "\n";
+  const intro = $('#boot-hummingfetch-output');
+  if (intro) intro.textContent = buildBootHummingfetch();
+  if (output) output.textContent = "";
   const bootTerminal = document.querySelector(".boot-terminal");
   const bootCursor = $("#boot-floating-cursor");
   const placeBootCursor = () => {
