@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261217-galaxy-tabs-9";
+const BOOT_CACHE_VERSION = "hummingos-20261218-native-browser-tabs-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 19399,
+    "bytes": 19216,
     "required": true
   },
   {
@@ -54,17 +54,17 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 50487,
+    "bytes": 56800,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 47238,
+    "bytes": 37817,
     "required": true
   },
   {
     "path": "styles.css",
-    "bytes": 14579,
+    "bytes": 15998,
     "required": true
   },
   {
@@ -161,24 +161,9 @@ const BOOT_FILES = [
   {
     "path": "assets/wallpapers/sunset.png",
     "bytes": 885691
-  },
-  {
-    "path": "../proxy/HummingEngine/hummingos.html",
-    "bytes": 15425,
-    "required": true
-  },
-  {
-    "path": "../proxy/HummingEngine/style.css",
-    "bytes": 20678,
-    "required": true
-  },
-  {
-    "path": "../proxy/runtime/HummingProxy/app-runtime-v14.js",
-    "bytes": 134959,
-    "required": true
-  }
-].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
+  }].filter(file => !file.path.startsWith("assets/wallpapers/"));
 function showModes() {
+  document.body.classList.remove("hummingos-booting");
   layout(`<p class="setup-kicker">Welcome</p><h1>Choose how to start HummingOS</h1><p class="setup-lede">Choose an environment. The HummingOS desktop remains consistent across modes.</p><div class="mode-grid">${[
     ['gex','⌘','GEX','Run compatible Linux programs and desktop environments in the browser','Linux userspace'],
     ['v64','▣','v64','Run a virtual PC with x86-64, ARM64 and 32-bit x86 guest support','64-bit virtual machine'],
@@ -190,6 +175,7 @@ function showModes() {
 }
 async function startJavaScriptDesktop() {
   const bootLog = [];
+  document.body.classList.add("hummingos-booting");
   layout('<section class="boot-terminal"><pre id="boot-log-output" aria-live="polite">HummingOS JavaScript runtime\nBoot sequence starting...\nDOWNLOAD: waiting for storage\nINSTALL: waiting for download\n</pre><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
   let stopped = false;
   $('[data-boot-cancel]').onclick = () => { stopped = true; showModes(); };
@@ -257,6 +243,7 @@ async function startJavaScriptDesktop() {
     finally{URL.revokeObjectURL(desktopModuleUrl);}
     if(stopped)return;
     writeLog('info','Startup complete','Mounting the HummingOS desktop window manager.');
+    document.body.classList.remove("hummingos-booting");
     desktop.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog});
   } catch(error) {
     writeLog('error','HummingOS boot failed',error?.stack||error?.message||String(error));

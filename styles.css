@@ -89,3 +89,16 @@ html,body,#app{background:#000!important;color:#f3f3f3!important}
 .boot-terminal-actions{display:flex;justify-content:flex-start;gap:12px;border-top:1px solid #252525;padding-top:12px}
 .boot-terminal-actions button{min-width:86px}
 @media(max-width:560px){.mode-copy{grid-template-columns:1fr;gap:4px}.mode-copy strong{grid-row:auto}.mode-card{min-height:72px}.setup-shell{width:calc(100% - 28px)}}
+
+
+/* Full-screen text-only JavaScript boot log. */
+body.hummingos-booting{margin:0;min-width:0;min-height:100vh;overflow:hidden;background:#000;color:#ddd}
+body.hummingos-booting #app{width:100%;min-height:100vh;margin:0;background:#000}
+body.hummingos-booting .setup-shell{width:100%;max-width:none;min-height:100vh;margin:0;padding:0}
+body.hummingos-booting .setup-top,body.hummingos-booting .setup-footer{display:none}
+body.hummingos-booting .setup-main{width:100%;max-width:none;min-height:100vh;flex:1;margin:0;padding:0;display:flex;animation:none}
+body.hummingos-booting .boot-terminal{width:100%;height:100vh;min-height:100vh;max-height:100vh;display:flex;flex-direction:column;padding:22px 25px;box-sizing:border-box;background:#000;color:#ddd}
+body.hummingos-booting .boot-terminal pre{width:100%;min-height:0;max-height:none;flex:1;overflow:auto;margin:0;padding:0;border:0;background:transparent;color:#ddd;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+body.hummingos-booting .boot-terminal-actions{display:flex;justify-content:flex-start;gap:12px;margin-top:15px;padding-top:10px;border:0;border-top:1px solid #262626}
+body.hummingos-booting .boot-terminal-actions button{min-width:80px;border-radius:0;background:transparent;color:#aaa}
+@media(max-width:650px){body.hummingos-booting .boot-terminal{height:100vh;min-height:100vh;padding:16px}}

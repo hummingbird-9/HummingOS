@@ -46,7 +46,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   let theme=prefs.theme||"night", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion), notesSaveTimer=0;
   let storedTransparency=Number(prefs.taskbarTransparency),taskbarTransparency=Number.isFinite(storedTransparency)?Math.max(0,Math.min(80,storedTransparency)):12;
   let taskbarAutoHide=prefs.taskbarAutoHide===true;
-  let browserOpenMode=["normal","about:blank","blob"].includes(prefs.browserOpenMode)?prefs.browserOpenMode:"normal", browserAutoOpenMode=prefs.browserAutoOpenMode===true;
+  let browserSearchEngine=["google","ddg","brave","ecosia","bing"].includes(prefs.browserSearchEngine)?prefs.browserSearchEngine:"google";
   const wallpaperPreviewCache=new Map();
   const windows=new Map(), crashedApps=new Set();
   let serial=0, topZ=20, focusedId=null, launcherVisible=false, launcherCategory="Favorites", quickVisible=false, contextVisible=false, selectedFile=null, toastTimer=0;
@@ -104,7 +104,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function applyWallpaper(){const item=wallpaperInfo(wallpaper);root.dataset.wallpaper=item[0];root.style.setProperty("--wallpaper-image",`url("./assets/wallpapers/${item[2]}")`);}
   applyWallpaper();
   function persistState(key,value){if(storage?.setAppState){storage.setAppState(key,value).catch(error=>console.error("[HummingOS] IndexedDB write failed",key,error));}else{const legacy=STORE[key];if(legacy)write(legacy,value);}}
-  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserOpenMode,browserAutoOpenMode,taskbarAutoHide,taskbarTransparency});}
+  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserSearchEngine,taskbarAutoHide,taskbarTransparency});}
   function showToast(message){const element=$("#os-toast");element.textContent=message;element.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>element.classList.remove("visible"),2300);}
   function setTheme(value){theme=value;root.dataset.theme=theme;savePrefs();refreshSettings();}
   function setWallpaper(value){wallpaper=value;applyWallpaper();savePrefs();refreshSettings();closePanels();}
@@ -160,7 +160,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function drawTaskbar(){$("#os-running-apps").innerHTML=[...windows.values()].map(win=>{const item=appFor(win.appId);return `<button class="os-running-item ${win.id===focusedId?"active":""} ${win.minimized?"minimized":""}" data-task-window="${win.id}" title="${item[2]}"><span class="os-task-icon" data-app-icon="${win.appId}">${appIconMarkup(item)}</span><small>${item[2]}</small></button>`;}).join("");}
   function focusWindow(win){if(!win)return;focusedId=win.id;win.minimized=false;win.element.classList.remove("minimized");win.element.style.zIndex=String(++topZ);drawTaskbar();}
   function minimizeWindow(win){if(!win)return;win.minimized=true;win.element.classList.add("minimized");if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
-  function closeWindow(win){if(!win)return;if(win.browserBlobUrl){URL.revokeObjectURL(win.browserBlobUrl);win.browserBlobUrl=null;}if(win.element)win.element.remove();windows.delete(win.appId);if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
+  function closeWindow(win){if(!win)return;if(win.browserTabs)win.browserTabs.forEach(tab=>{try{if(tab.external&&!tab.external.closed)tab.external.close();}catch{}});if(win.element)win.element.remove();windows.delete(win.appId);if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
   function toggleMaximize(win){if(!win)return;if(!win.maximized){const rect=win.element.getBoundingClientRect();win.restore={left:rect.left,top:rect.top,width:rect.width,height:rect.height};win.maximized=true;win.element.classList.add("maximized");}else{win.maximized=false;win.element.classList.remove("maximized");if(win.restore)Object.assign(win.element.style,{left:`${win.restore.left}px`,top:`${win.restore.top}px`,width:`${win.restore.width}px`,height:`${win.restore.height}px`});}focusWindow(win);}
   function attachWindow(win){const bar=$(".os-window-titlebar",win.element);bar.addEventListener("pointerdown",event=>{if(event.target.closest("button")||win.maximized||event.button!==0)return;focusWindow(win);const rect=win.element.getBoundingClientRect(),origin={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};bar.setPointerCapture(event.pointerId);const move=pointer=>{win.element.style.left=`${Math.max(0,Math.min(innerWidth-130,origin.left+pointer.clientX-origin.x))}px`;win.element.style.top=`${Math.max(34,Math.min(innerHeight-100,origin.top+pointer.clientY-origin.y))}px`;};const end=()=>{bar.removeEventListener("pointermove",move);bar.removeEventListener("pointerup",end);bar.removeEventListener("pointercancel",end);};bar.addEventListener("pointermove",move);bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);});bar.addEventListener("dblclick",event=>{if(!event.target.closest("button"))toggleMaximize(win);});win.element.addEventListener("pointerdown",()=>focusWindow(win));$$('[data-window-action]',win.element).forEach(button=>button.onclick=event=>{event.stopPropagation();const action=button.dataset.windowAction;if(action==="close")closeWindow(win);if(action==="minimize")minimizeWindow(win);if(action==="maximize")toggleMaximize(win);});}
   function shellFor(win,title,iconHtml,html){return `<section class="os-window" data-app="${win.appId}" data-window="${win.id}" role="dialog" aria-label="${esc(title)}" style="left:${win.left}px;top:${win.top}px;width:${win.width}px;height:${win.height}px;z-index:${++topZ}"><header class="os-window-titlebar"><div class="os-window-caption"><span class="os-window-app-icon" data-app-icon="${win.appId}">${iconHtml}</span><strong>${esc(title)}</strong></div><div class="os-window-controls"><button data-window-action="minimize" title="Minimize">−</button><button data-window-action="maximize" title="Maximize">□</button><button data-window-action="close" class="close" title="Close">×</button></div></header><div class="os-window-body" id="body-${win.id}">${html}</div><div class="os-window-resize" aria-hidden="true"></div></section>`;}
@@ -184,88 +184,104 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     if(!win.crashed&&windows.get(appId)===win)focusWindow(win);
   }
   function appContent(win){if(win.appId==="browser")return browserMarkup(win);if(win.appId==="files")return filesMarkup();if(win.appId==="notes")return `<div class="notes-app"><div class="app-toolbar"><span>Personal notes</span><small id="notes-status">Saved in IndexedDB</small></div><textarea id="notes-editor" placeholder="Start writing…" spellcheck="true">${esc(notes)}</textarea></div>`;if(win.appId==="calculator")return calculatorMarkup();if(win.appId==="console")return `<div class="console-app"><div class="console-output" id="console-output"><p>HummingOS Console · JavaScript session</p><p>OPFS virtual filesystem · IndexedDB system state and cache index</p>${bootLog.map(entry=>`<p class="console-boot console-${esc(entry.level||"info")}">[${esc(entry.time||"")}] ${esc(entry.level||"INFO")} ${esc(entry.message||"")}${entry.detail?" — "+esc(entry.detail):""}</p>`).join("")}<p>Type <b>help</b> for commands.</p></div><form class="console-form"><span>hummingos $</span><input id="console-input" autocomplete="off" spellcheck="false"></form></div>`;if(win.appId==="settings")return settingsMarkup();return aboutMarkup();}
-  const PROXY_PAGE_PATH="/proxy/HummingEngine/hummingos.html";
-  function proxyPageUrl(){return new URL(PROXY_PAGE_PATH,location.origin).href;}
-  function browserMarkup(win){
-    return `<div class="browser-app browser-embedded">
-      <iframe class="browser-proxy-frame" id="proxy-frame-${win.id}" title="HummingProxy" allow="fullscreen; autoplay; clipboard-read; clipboard-write" loading="eager"></iframe>
-    </div>`;
-  }
-  function browserWrapperDocument(){
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HummingProxy</title><style>html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><iframe id="proxy-app-frame" title="HummingProxy"></iframe></body></html>';
-  }
-  function proxyDocument(win){
-    const frame=$("#proxy-frame-"+win.id,win.element);
-    try{
-      const outer=frame?.contentDocument;
-      const nested=outer?.getElementById("proxy-app-frame");
-      return nested?.contentDocument||outer||null;
-    }catch{return null;}
-  }
-  function installProxyBridge(doc){
-    if(!doc||!doc.getElementById("hummingProxyApp")||doc.__hummingosHomeKeyBridge)return;
-    doc.__hummingosHomeKeyBridge=true;
-    const isHomeKey=event=>{
-      const key=String(event.key||"").toLowerCase();
-      return ["meta","os","super","hyper"].includes(key)||["MetaLeft","MetaRight","OSLeft","OSRight","Super_L","Super_R","Hyper_L","Hyper_R"].includes(event.code);
-    };
-    const forward=(type,event)=>{
-      try{
-        const parent=doc.defaultView?.top;
-        if(!parent||parent===doc.defaultView)return;
-        parent.document.dispatchEvent(new parent.KeyboardEvent(type,{key:"Meta",code:event.code||"MetaLeft",bubbles:true,cancelable:true}));
-      }catch(error){console.debug("[HummingOS] Home taskbar key bridge unavailable",error);}
-    };
-    doc.addEventListener("keydown",event=>{
-      if(!isHomeKey(event))return;
-      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();forward("keydown",event);
-    },true);
-    doc.addEventListener("keyup",event=>{
-      if(!isHomeKey(event))return;
-      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();forward("keyup",event);
-    },true);
+  function browserMarkup(){
+    return '<div class="galaxy-browser-app"><div class="galaxy-tab-bar"><div class="galaxy-tab-list" data-tabs role="tablist"></div><button class="galaxy-new-tab" data-action="new" title="New tab">+</button></div><div class="galaxy-tool-bar"><div class="galaxy-nav-left"><button data-action="back" title="Back">‹</button><button data-action="forward" title="Forward">›</button><button data-action="reload" title="Reload">↻</button><button data-action="home" title="Home">⌂</button></div><form data-address-form><span>⌕</span><input data-address autocomplete="off" spellcheck="false" placeholder="Search or enter an address"><button type="button" data-action="bookmark">☆</button></form><select data-engine aria-label="Search engine"><option value="google">Google</option><option value="ddg">DuckDuckGo</option><option value="brave">Brave</option><option value="ecosia">Ecosia</option><option value="bing">Bing</option></select><button data-action="history" title="History">◷</button></div><div class="galaxy-bookmarks" data-bookmarks></div><main class="galaxy-view"><section data-home><p data-greeting></p><h1>Search</h1><form data-home-form><input data-home-search type="search" placeholder="Search the web" autocomplete="off"></form><div class="galaxy-shortcuts"><button data-url="https://youtube.com/">▶ YouTube</button><button data-url="https://discord.com/app">◈ Discord</button><button data-url="https://reddit.com/">◉ Reddit</button><button data-url="https://github.com/">⌘ GitHub</button></div></section><section data-opened hidden><h2 data-open-title>Website opened in browser tab</h2><p>This site is open in a normal browser tab. HummingOS does not embed websites.</p><code data-open-url></code><button data-action="focus">Focus website tab</button><button data-action="reopen">Open again</button></section><section data-history hidden><h2>History</h2><div data-history-items></div></section></main><footer><span data-status>Ready</span><span>HummingOS Browser</span></footer></div>';
   }
   function wireBrowser(win){
-    const frame=$("#proxy-frame-"+win.id,win.element);if(!frame)return;
-    const mode=browserAutoOpenMode?browserOpenMode:"normal";
-    const url=proxyPageUrl();
-    if(mode==="normal"){
-      frame.addEventListener("load",()=>installProxyBridge(frame.contentDocument));
-      frame.src=url;
-      return;
+    const root=$(".galaxy-browser-app",win.element);if(!root)return;
+    const tabs=$("[data-tabs]",root),address=$("[data-address]",root),engine=$("[data-engine]",root),bookmarks=$("[data-bookmarks]",root);
+    const homeView=$("[data-home]",root),openedView=$("[data-opened]",root),historyView=$("[data-history]",root),historyItems=$("[data-history-items]",root);
+    const homeSearch=$("[data-home-search]",root),status=$("[data-status]",root);
+    const searchURL={google:"https://www.google.com/search?q=",ddg:"https://duckduckgo.com/?q=",brave:"https://search.brave.com/search?q=",ecosia:"https://www.ecosia.org/search?q=",bing:"https://www.bing.com/search?q="};
+    const state={tabs:[],active:null,next:0,drag:null,showHistory:false};win.browserTabs=state.tabs;
+    const current=()=>state.tabs.find(t=>t.id===state.active)||state.tabs[0];
+    function render(){
+      tabs.innerHTML=state.tabs.map(t=>'<div class="galaxy-tab '+(t.id===state.active?"active":"")+'" data-tab="'+esc(t.id)+'" role="tab" aria-selected="'+(t.id===state.active)+'" draggable="true"><span>'+esc(t.title)+'</span><button type="button" data-close-tab="'+esc(t.id)+'" aria-label="Close tab">×</button></div>').join("");
+      bookmarks.innerHTML=savedBookmarks.filter(b=>b&&b.url).slice(0,30).map(b=>'<button data-url="'+esc(b.url)+'">'+esc(b.title||b.url)+'</button>').join("");
+      bookmarks.hidden=!savedBookmarks.length;
+      const t=current(),home=!state.showHistory&&!t?.url;
+      homeView.hidden=!home;openedView.hidden=state.showHistory||home;historyView.hidden=!state.showHistory;
+      address.value=t?.url||"";engine.value=browserSearchEngine;status.textContent=state.showHistory?"History":t?.url?"Opened in browser tab":"Ready";
+      const mark=$("[data-action='bookmark']",root);mark.disabled=!t?.url;mark.textContent=t?.url&&savedBookmarks.some(b=>b.url===t.url)?"★":"☆";
+      if(t?.url){$("[data-open-title]",root).textContent=t.blocked?"Popup blocked":"Website opened in browser tab";$("[data-open-url]",root).textContent=t.url;}
+      if(state.showHistory)historyItems.innerHTML=history.filter(h=>h&&h.url).slice(0,60).map(h=>'<button class="galaxy-history-row" data-url="'+esc(h.url)+'"><b>'+esc(h.title||h.url)+'</b><small>'+esc(h.url)+'</small></button>').join("")||"<p>No history yet.</p>";
     }
-    const connectNested=doc=>{
-      try{
-        const nested=doc?.getElementById("proxy-app-frame");
-        if(nested){nested.addEventListener("load",()=>installProxyBridge(nested.contentDocument),{once:true});nested.src=url;}
-      }catch(error){console.error("[HummingOS] Nested proxy frame could not be opened",error);frame.src=url;}
-    };
-    const openAboutBlankWrapper=()=>{
-      try{const doc=frame.contentDocument;doc.open();doc.write(browserWrapperDocument());doc.close();connectNested(doc);}
-      catch(error){console.error("[HummingOS] about:blank wrapper could not be created",error);frame.src=url;}
-    };
-    if(mode==="about:blank"){
-      frame.addEventListener("load",openAboutBlankWrapper,{once:true});
-      frame.src="about:blank";
-      return;
+    function newTab(){
+      const id="tab-"+(++state.next),t={id,title:"New Tab",url:"",list:[],index:-1,target:"hummingos-"+win.id+"-"+id,external:null,blocked:false};
+      state.tabs.push(t);state.active=id;state.showHistory=false;render();address.focus({preventScroll:true});
     }
-    win.browserBlobUrl=URL.createObjectURL(new Blob([browserWrapperDocument()],{type:"text/html"}));
-    frame.addEventListener("load",()=>connectNested(frame.contentDocument),{once:true});
-    frame.src=win.browserBlobUrl;
+    function focusSite(){
+      const t=current();if(!t||!t.url)return;
+      try{if(t.external&&!t.external.closed){t.external.focus();return;}}catch{}
+      openSite(t,t.url,false);
+    }
+    function selectTab(id){if(!state.tabs.some(t=>t.id===id))return;state.active=id;state.showHistory=false;render();focusSite();}
+    function resolve(value){
+      const raw=String(value||"").trim();if(!raw)return "";
+      if(/^https?:\/\//i.test(raw)){try{return new URL(raw).href;}catch{return "";}}
+      if(/^[a-z][a-z0-9+.-]*:/i.test(raw)){showToast("Only http and https addresses are supported.");return "";}
+      if(/^(localhost(?::\d+)?|(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?)(?:[/?#]|$)/i.test(raw)){try{return new URL("https://"+raw).href;}catch{return "";}}
+      return (searchURL[browserSearchEngine]||searchURL.google)+encodeURIComponent(raw);
+    }
+    function siteTitle(url){try{return new URL(url).hostname.replace(/^www\./,"");}catch{return "Website";}}
+    function addHistory(url,title){history=history.filter(h=>h&&h.url!==url);history.unshift({url,title,visitedAt:Date.now()});if(history.length>250)history.length=250;persistState("history",history);}
+    function openSite(t,url,record=true){
+      let opened=t.external;
+      try{if(opened&&!opened.closed)opened.location.href=url;else opened=window.open(url,t.target);}
+      catch{opened=window.open(url,t.target);}
+      t.external=opened||null;t.url=url;t.title=siteTitle(url);t.blocked=!opened;
+      if(record){if(t.index<t.list.length-1)t.list=t.list.slice(0,t.index+1);t.list.push(url);t.index++;addHistory(url,t.title);}
+      state.showHistory=false;render();if(!opened)showToast("Popup blocked. Allow pop-ups for HummingOS, then select Open again.");
+    }
+    function go(value){const url=resolve(value),t=current();if(url&&t)openSite(t,url,true);}
+    function back(delta){const t=current(),n=t?.index+delta;if(!t||n<0||n>=t.list.length)return;t.index=n;openSite(t,t.list[n],false);}
+    function home(){const t=current();if(!t)return;try{if(t.external&&!t.external.closed)t.external.close();}catch{}t.external=null;t.url="";t.title="New Tab";t.blocked=false;state.showHistory=false;render();}
+    function bookmark(){
+      const t=current();if(!t||!t.url)return;const i=savedBookmarks.findIndex(b=>b&&b.url===t.url);
+      if(i>=0)savedBookmarks.splice(i,1);else savedBookmarks.unshift({title:t.title,url:t.url});
+      persistState("bookmarks",savedBookmarks);render();showToast(i>=0?"Bookmark removed":"Bookmark saved");
+    }
+    function closeTab(id){
+      const i=state.tabs.findIndex(t=>t.id===id);if(i<0)return;
+      try{const w=state.tabs[i].external;if(w&&!w.closed)w.close();}catch{}
+      state.tabs.splice(i,1);if(!state.tabs.length){newTab();return;}
+      if(state.active===id)state.active=state.tabs[Math.min(i,state.tabs.length-1)].id;render();focusSite();
+    }
+    function action(name){
+      const t=current();
+      if(name==="new"){newTab();return;}if(name==="back"){back(-1);return;}if(name==="forward"){back(1);return;}
+      if(name==="reload"&&t&&t.url){try{if(t.external&&!t.external.closed){t.external.location.reload();return;}}catch{}openSite(t,t.url,false);return;}
+      if(name==="home"){home();return;}if(name==="bookmark"){bookmark();return;}
+      if(name==="history"){state.showHistory=!state.showHistory;render();return;}
+      if(name==="focus"){focusSite();return;}if(name==="reopen"&&t&&t.url)openSite(t,t.url,false);
+    }
+    root.addEventListener("click",event=>{
+      const close=event.target.closest("[data-close-tab]");if(close){event.preventDefault();event.stopPropagation();closeTab(close.dataset.closeTab);return;}
+      const tab=event.target.closest("[data-tab]");if(tab){selectTab(tab.dataset.tab);return;}
+      const button=event.target.closest("[data-action]");if(button){event.preventDefault();action(button.dataset.action);return;}
+      const link=event.target.closest("[data-url]");if(link)go(link.dataset.url);
+    });
+    $("[data-address-form]",root).addEventListener("submit",event=>{event.preventDefault();go(address.value);});
+    $("[data-home-form]",root).addEventListener("submit",event=>{event.preventDefault();go(homeSearch.value);});
+    engine.addEventListener("change",()=>{browserSearchEngine=engine.value;savePrefs();});
+    tabs.addEventListener("dragstart",event=>{const t=event.target.closest("[data-tab]");if(!t)return;state.drag=t.dataset.tab;event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",state.drag);t.classList.add("dragging");});
+    tabs.addEventListener("dragover",event=>{if(state.drag)event.preventDefault();});
+    tabs.addEventListener("drop",event=>{event.preventDefault();const target=event.target.closest("[data-tab]"),from=state.tabs.findIndex(t=>t.id===state.drag),to=target?state.tabs.findIndex(t=>t.id===target.dataset.tab):-1;if(from>=0&&to>=0&&from!==to){const item=state.tabs.splice(from,1)[0];state.tabs.splice(to,0,item);}state.drag=null;render();});
+    tabs.addEventListener("dragend",()=>{state.drag=null;tabs.querySelectorAll(".dragging").forEach(t=>t.classList.remove("dragging"));});
+    const hour=new Date().getHours();$("[data-greeting]",root).textContent=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+    newTab();
+    win.browserCommands={newTab,closeTab:()=>closeTab(state.active),focusAddress:()=>{address.focus();address.select();},bookmark,history:()=>{state.showHistory=!state.showHistory;render();},back:()=>back(-1),forward:()=>back(1),reload:()=>action("reload"),cycle:n=>{const i=state.tabs.findIndex(t=>t.id===state.active);selectTab(state.tabs[(i+n+state.tabs.length)%state.tabs.length].id);}};
   }
-  function proxyDocument(win){
-    const frame=$("#proxy-frame-"+win.id,win.element);
-    try{
-      const outer=frame?.contentDocument,nested=outer?.getElementById("proxy-app-frame");
-      return nested?.contentDocument||outer||null;
-    }catch{return null;}
-  }
-  function sendProxyShortcut(win,event){
-    const doc=proxyDocument(win),appRoot=doc?.getElementById("hummingProxyApp");
-    if(!doc||!appRoot){showToast("HummingProxy is still starting.");return false;}
-    const target=doc.activeElement&&appRoot.contains(doc.activeElement)?doc.activeElement:appRoot;
-    target.dispatchEvent(new KeyboardEvent("keydown",{key:event.key,code:event.code,ctrlKey:event.ctrlKey,metaKey:event.metaKey,shiftKey:event.shiftKey,altKey:event.altKey,bubbles:true,cancelable:true}));
-    return true;
+  function handleBrowserShortcut(win,event){
+    const commands=win?.browserCommands;if(!commands)return false;const key=String(event.key||"").toLowerCase(),modified=event.ctrlKey||event.metaKey;
+    if(modified&&key==="t"){commands.newTab();return true;}if(modified&&key==="w"){commands.closeTab();return true;}
+    if(modified&&key==="l"){commands.focusAddress();return true;}if(modified&&key==="d"){commands.bookmark();return true;}
+    if(modified&&key==="h"){commands.history();return true;}if(modified&&key==="r"){commands.reload();return true;}
+    if(modified&&key==="tab"){commands.cycle(event.shiftKey?-1:1);return true;}
+    if(event.key==="F5"){commands.reload();return true;}
+    if(event.altKey&&event.key==="ArrowLeft"){commands.back();return true;}
+    if(event.altKey&&event.key==="ArrowRight"){commands.forward();return true;}
+    return false;
   }
   function filesMarkup(){return `<div class="files-app"><div class="files-toolbar"><span>⌂　Home</span><div><button data-file-new>＋ New file</button><button data-file-import>Import</button><input id="file-import" type="file" multiple accept=".txt,.md,.json,.html,.css,.js,.csv,.xml" hidden></div></div><div class="files-content"><aside><b>Places</b><span>⌂　Home</span><span>▤　Workspace</span><small>Storage</small><em>${storage?.opfsAvailable?"OPFS file contents":"IndexedDB file contents"}</em><em>IndexedDB metadata + search</em></aside><section class="files-list" id="files-list">${renderFileRows()}</section><section class="file-detail" id="file-detail"><span>▤</span><p>Select a file to preview it.</p></section></div><div class="files-foot"><span>${files.length} files</span><span>OPFS · IndexedDB</span></div></div>`;}
   function renderFileRows(items=fileResults){return items.length?`<div class="file-row-head"><span>Name</span><span>Modified</span></div>${items.map(file=>`<button class="file-row ${file.id===selectedFile?"selected":""}" data-file-select="${esc(file.id)}"><span>▤　${esc(file.name)}</span><small>${new Date(file.updated).toLocaleDateString()}</small></button>`).join("")}`:`<div class="files-empty"><span>▱</span><b>No files yet</b><small>Create a text file or import one from your device.</small></div>`;}
@@ -287,9 +303,9 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       <section><h2>Appearance</h2><p>Choose the interface palette.</p><div class="theme-grid">${themes.map(item=>`<button data-theme-choice="${item[0]}" class="${theme===item[0]?"selected":""}"><i class="swatch ${item[0]}"></i>${item[1]}</button>`).join("")}</div></section>
       <section><h2>Desktop background</h2><p>Choose a wallpaper, then apply it to the desktop.</p><div class="wall-grid">${WALLPAPERS.map(item=>`<button data-wall-choice="${item[0]}" class="${wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":""}"><img class="wall-swatch" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-wallpaper-preview="${item[0]}" data-wallpaper-source="./assets/wallpapers/${item[2]}" alt="" loading="lazy" decoding="async" fetchpriority="low"><b>${item[1]}</b></button>`).join("")}</div><div class="wall-apply-row"><span>${selectedWallpaper===wallpaper?"Current background":"Background selected — not applied yet"}</span><button data-wall-apply ${selectedWallpaper===wallpaper?"disabled":""}>Apply</button></div></section>
       <section><h2>Home taskbar</h2><label class="setting-check"><span><b>Automatically hide Home taskbar</b><small>Move the pointer to the bottom edge to reveal it.</small></span><input id="taskbar-autohide" type="checkbox" ${taskbarAutoHide?"checked":""}></label><label class="setting-range"><span><b>Taskbar transparency</b><small>Increase the percentage to make the panel more transparent.</small></span><input id="taskbar-transparency" type="range" min="0" max="80" step="1" value="${taskbarTransparency}"><output id="taskbar-transparency-value">${taskbarTransparency}%</output></label></section>
-      <section><h2>Browser opening</h2><label class="field"><b>Open Browser in</b><select id="browser-open-mode"><option value="normal" ${browserOpenMode==="normal"?"selected":""}>Normal page</option><option value="about:blank" ${browserOpenMode==="about:blank"?"selected":""}>about:blank</option><option value="blob" ${browserOpenMode==="blob"?"selected":""}>blob:</option></select></label><label class="setting-check"><span><b>Automatically use this opening mode</b><small>Apply the selected wrapper every time Browser opens.</small></span><input id="browser-auto-open" type="checkbox" ${browserAutoOpenMode?"checked":""}></label><p>about:blank and blob: use a wrapper page around HummingProxy. This may keep the wrapper URL out of a normal address-bar history entry, but it does not hide network requests or records kept by websites or network services. Changes apply the next time Browser opens.</p></section>
+      <section><h2>Browser</h2><label class="field"><b>Search engine</b><select id="browser-search-engine"><option value="google" ${browserSearchEngine==="google"?"selected":""}>Google</option><option value="ddg" ${browserSearchEngine==="ddg"?"selected":""}>DuckDuckGo</option><option value="brave" ${browserSearchEngine==="brave"?"selected":""}>Brave</option><option value="ecosia" ${browserSearchEngine==="ecosia"?"selected":""}>Ecosia</option><option value="bing" ${browserSearchEngine==="bing"?"selected":""}>Bing</option></select></label><p>The browser interface is stored locally and opens websites in normal browser tabs. It does not embed websites.</p></section>
       <section><h2>Accessibility</h2><label class="setting-check"><span><b>Reduce motion</b><small>Shorten transitions and animations.</small></span><input id="reduce-motion" type="checkbox" ${reduceMotion?"checked":""}></label></section>
-      <section><h2>About this desktop</h2><p>JavaScript mode uses OPFS for workspace files and downloaded HummingOS assets. IndexedDB stores system metadata, search indexes, app state and cache entries. HummingProxy provides the browser engine.</p><button data-action="startup" class="settings-startup">Return to startup</button></section>
+      <section><h2>About this desktop</h2><p>JavaScript mode uses OPFS for workspace files and downloaded HummingOS assets. IndexedDB stores system metadata, search indexes, app state and cache entries. The browser uses HummingOS local files.</p><button data-action="startup" class="settings-startup">Return to startup</button></section>
     </div></div>`;
   }
   function aboutMarkup(){return `<div class="about-app"><img src="./assets/humminglogo.png" alt="humming[bird]Tech"><h2>HummingOS</h2><p>Browser desktop · JavaScript mode</p><dl><div><dt>Environment</dt><dd>JavaScript only</dd></div><div><dt>Storage</dt><dd>Browser storage</dd></div><div><dt>Desktop</dt><dd>HummingOS shell</dd></div></dl><p class="about-credit">Original code and materials by humming[bird]Tech. Used and modified under HURL. <a href="https://ghp.hummingbird.rf.gd/" target="_blank" rel="noreferrer">Original source</a>.</p></div>`;}
@@ -391,8 +407,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     });
     win.element.addEventListener("click",win.settingsClickHandler);
     $("#reduce-motion",win.element).onchange=guardAppHandler(win,event=>{reduceMotion=event.target.checked;root.dataset.reduceMotion=String(reduceMotion);savePrefs();});
-    $("#browser-open-mode",win.element).onchange=guardAppHandler(win,event=>{browserOpenMode=event.target.value;savePrefs();});
-    $("#browser-auto-open",win.element).onchange=guardAppHandler(win,event=>{browserAutoOpenMode=event.target.checked;savePrefs();});
+    $("#browser-search-engine",win.element).onchange=guardAppHandler(win,event=>{browserSearchEngine=event.target.value;savePrefs();});
     $("#taskbar-autohide",win.element).onchange=guardAppHandler(win,event=>{
       taskbarAutoHide=event.target.checked;root.dataset.taskbarAutohide=String(taskbarAutoHide);
       if(!taskbarAutoHide)root.classList.remove("os-taskbar-revealed");
@@ -452,17 +467,17 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const devtools=event.shiftKey&&["i","j","c"].includes(key);
     if(modified&&(reserved.has(key)||devtools)){
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-      if(win?.appId==="browser")sendProxyShortcut(win,event);
+      if(win?.appId==="browser")handleBrowserShortcut(win,event);
       return;
     }
     if(event.key==="F5"||event.key==="F12"){
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-      if(win?.appId==="browser")sendProxyShortcut(win,event);
+      if(win?.appId==="browser")handleBrowserShortcut(win,event);
       return;
     }
     if(event.altKey&&(event.key==="ArrowLeft"||event.key==="ArrowRight")){
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-      if(win?.appId==="browser")sendProxyShortcut(win,event);
+      if(win?.appId==="browser")handleBrowserShortcut(win,event);
       return;
     }
     if(event.altKey&&event.key==="F4"&&win){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();closeWindow(win);}
