@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-terminal-preview-cursor-birdmark-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-terminal-preview-cursor-birdmark-2";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 25765,
+    "bytes": 25782,
     "required": true
   },
   {
@@ -59,7 +59,7 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.css",
-    "bytes": 80776,
+    "bytes": 80794,
     "required": true
   },
   {
@@ -275,7 +275,7 @@ async function startJavaScriptDesktop() {
     const lineHeight=parseFloat(style.lineHeight)||15;
     let x=outputRect.left-terminalRect.left;
     if(context){context.font=style.font;x+=context.measureText(lastLine).width-output.scrollLeft;}
-    const y=outputRect.top-terminalRect.top+output.clientHeight-lineHeight;
+    const y=outputRect.top-terminalRect.top+output.scrollHeight-output.scrollTop-lineHeight;
     bootCursor.style.left=Math.max(0,Math.min(bootTerminal.clientWidth-9,x))+"px";
     bootCursor.style.top=Math.max(0,Math.min(bootTerminal.clientHeight-18,y))+"px";
     bootCursor.classList.add("is-visible");
