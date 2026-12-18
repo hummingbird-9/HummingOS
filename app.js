@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-galaxy-browser-layout-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-galaxy-active-tab-2";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 631,
+    "bytes": 636,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 19573,
+    "bytes": 19569,
     "required": true
   },
   {
@@ -59,7 +59,7 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.css",
-    "bytes": 68562,
+    "bytes": 69656,
     "required": true
   },
   {

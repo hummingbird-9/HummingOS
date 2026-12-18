@@ -641,3 +641,42 @@
 .humming-browser-settings-content select{border-color:#dadce0!important;background:#f8f9fa!important;color:#202124!important}
 .humming-browser-settings-content>label.check small,.humming-browser-settings-note{color:#5f6368!important}
 .humming-browser-status{background:#f8f9fa!important;border-top-color:#dadce0!important;color:#5f6368!important}
+
+
+.humming-browser-tabbar{
+  background:#f1f3f4!important;
+  border-bottom:1px solid #dadce0!important;
+}
+.humming-browser-tabs{gap:4px!important}
+.humming-browser-tab{
+  height:42px!important;
+  padding:5px 0 0!important;
+  align-items:stretch!important;
+}
+.humming-browser-tab:not(.active) .humming-browser-tab-pill{
+  height:32px!important;
+  margin-bottom:5px!important;
+  border:1px solid #dadce0!important;
+  border-radius:8px!important;
+  background:#e8eaed!important;
+  color:#3c4043!important;
+}
+.humming-browser-tab:not(.active):hover .humming-browser-tab-pill{
+  height:32px!important;
+  background:#fff!important;
+  border-color:#dadce0!important;
+  color:#202124!important;
+}
+.humming-browser-tab.active .humming-browser-tab-pill{
+  height:37px!important;
+  margin-bottom:0!important;
+  border:1px solid #dadce0!important;
+  border-bottom-color:#fff!important;
+  border-radius:8px 8px 0 0!important;
+  background:#fff!important;
+  color:#202124!important;
+}
+.humming-browser-tab.active .humming-browser-tab-close:hover{
+  background:#e8eaed!important;
+  color:#202124!important;
+}
