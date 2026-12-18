@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-native-browser-tabs-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-hummingproxy-galaxy-tabs-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 19216,
+    "bytes": 19576,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 56800,
+    "bytes": 50520,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 37817,
+    "bytes": 50505,
     "required": true
   },
   {
@@ -161,7 +161,23 @@ const BOOT_FILES = [
   {
     "path": "assets/wallpapers/sunset.png",
     "bytes": 885691
-  }].filter(file => !file.path.startsWith("assets/wallpapers/"));
+  },
+  {
+    "path": "../proxy/HummingEngine/hummingos.html",
+    "bytes": 15425,
+    "required": true
+  },
+  {
+    "path": "../proxy/HummingEngine/style.css",
+    "bytes": 20678,
+    "required": true
+  },
+  {
+    "path": "../proxy/runtime/HummingProxy/app-runtime-v14.js",
+    "bytes": 134959,
+    "required": true
+  }
+].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
 function showModes() {
   document.body.classList.remove("hummingos-booting");
   layout(`<p class="setup-kicker">Welcome</p><h1>Choose how to start HummingOS</h1><p class="setup-lede">Choose an environment. The HummingOS desktop remains consistent across modes.</p><div class="mode-grid">${[
