@@ -39,12 +39,12 @@ const BOOT_CACHE_VERSION = "hummingos-20261218-galaxy-browser-layout-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 607,
+    "bytes": 631,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 19570,
+    "bytes": 19573,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 77969,
+    "bytes": 78359,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 57676,
+    "bytes": 68562,
     "required": true
   },
   {
