@@ -7,14 +7,16 @@ const STORE = {
 };
 
 const APPS = [
-  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/browser.png","./assets/apps/HummingWeb/browserbaked.png"],
-  ["files","▰","Files","Workspace and downloads","./assets/apps/Files/files.png","./assets/apps/Files/files-baked.png"],
+  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/humming-browser-icon.png","./assets/apps/HummingWeb/humming-browser-baked-icon.png"],
+  ["files","▰","Files","Workspace and downloads","./assets/apps/Files/humming-files-icon.png","./assets/apps/Files/humming-files-baked-icon.png"],
   ["notes","▤","Notes","Write something down","",""],
   ["calculator","＋","Calculator","Quick calculations","",""],
-  ["console",">_","Console","Desktop command panel","./assets/apps/jsTerminal/jsterm.png","./assets/apps/jsTerminal/jsterm-baked.png"],
-  ["settings","⚙","Settings","Appearance and desktop","./assets/apps/Settings/settings.png","./assets/apps/Settings/settings-baked.png"],
+  ["console",">_","Console","Desktop command panel","./assets/apps/jsTerminal/humming-console-icon.png","./assets/apps/jsTerminal/humming-console-baked-icon.png"],
+  ["settings","⚙","Settings","Appearance and desktop","./assets/apps/Settings/humming-settings-icon.png","./assets/apps/Settings/humming-settings-baked-icon.png"],
   ["about","ⓘ","About HummingOS","Version and credits","",""]
 ];
+const APP_CATEGORIES = {browser:"Internet",files:"System",notes:"Office",calculator:"Utilities",console:"Development",settings:"System",about:"Help"};
+const FAVORITE_APPS = new Set(["browser","files","notes","settings"]);
 const WALLPAPERS = [
   ["hummingbird","Hummingbird","defaulthummingbirdwallpaperwowthisnameislong.png"],
   ["blue-abstract","Blue abstract","blue-abstract.png"],
@@ -43,7 +45,7 @@ export function startDesktop({ onExit = () => {} } = {}) {
   let notes=localStorage.getItem(STORE.notes)||"", files=Array.isArray(savedFiles)?savedFiles:[], savedBookmarks=Array.isArray(bookmarks)?bookmarks:[], history=Array.isArray(visitHistory)?visitHistory:[];
   let theme=prefs.theme||"night", wallpaper=prefs.wallpaper||"hummingbird", reduceMotion=Boolean(prefs.reduceMotion);
   const windows=new Map(), crashedApps=new Set();
-  let serial=0, topZ=20, focusedId=null, launcherVisible=false, quickVisible=false, contextVisible=false, selectedFile=null, toastTimer=0;
+  let serial=0, topZ=20, focusedId=null, launcherVisible=false, launcherCategory="Favorites", quickVisible=false, contextVisible=false, selectedFile=null, toastTimer=0;
   const root=document.createElement("section"); root.className="os-root"; root.dataset.theme=theme; root.dataset.wallpaper=wallpaper; root.dataset.reduceMotion=String(reduceMotion);
   root.innerHTML=`
     <div class="os-wallpaper"></div>
@@ -51,7 +53,32 @@ export function startDesktop({ onExit = () => {} } = {}) {
     <div class="os-top-right"><button class="os-top-button os-status" data-action="quick">◖◗ <span>Browser mode</span></button><button class="os-clock" data-action="quick"><strong data-clock>${timeText()}</strong><small data-date>${dateText()}</small></button></div></header>
     <div class="os-workspace" id="os-workspace"><div class="os-desktop-icons">${["browser","files","notes","console"].map(id=>{const item=appFor(id);return `<button class="os-desktop-icon" data-desktop-app="${id}"><span class="os-app-icon" data-app-icon="${id}">${appIconMarkup(item)}</span><small>${item[2]}</small></button>`;}).join("")}</div>
     <div class="os-window-layer" id="os-window-layer"></div>
-    <section class="os-launcher" id="os-launcher" hidden><div class="os-panel-heading"><strong>Applications</strong><button data-action="close-panels" aria-label="Close">×</button></div><label class="os-launch-search"><span>⌕</span><input type="search" id="os-launch-search" placeholder="Search applications" autocomplete="off"></label><div class="os-launch-grid" id="os-launch-grid"></div><div class="os-launch-footer"><span>humming[bird]Tech</span><button data-action="startup">Return to startup</button></div></section>
+    <section class="os-launcher" id="os-launcher" hidden>
+      <div class="os-menu-header">
+        <div class="os-launch-user"><span class="os-user-avatar">H</span><span>HummingOS user</span></div>
+        <label class="os-launch-search"><span>⌕</span><input type="search" id="os-launch-search" placeholder="Search..." autocomplete="off" spellcheck="false"></label>
+        <button class="os-menu-close" data-action="close-panels" aria-label="Close">×</button>
+      </div>
+      <div class="os-menu-content">
+        <aside class="os-launch-categories" id="os-launch-categories">
+          <button class="active" data-launch-category="Favorites"><span>☆</span><b>Favorites</b></button>
+          <button data-launch-category="All Applications"><span>▦</span><b>All Applications</b></button>
+          <button data-launch-category="Development"><span>⚒</span><b>Development</b></button>
+          <button data-launch-category="Graphics"><span>◉</span><b>Graphics</b></button>
+          <button data-launch-category="Help"><span>ⓘ</span><b>Help</b></button>
+          <button data-launch-category="Internet"><span>◎</span><b>Internet</b></button>
+          <button data-launch-category="Multimedia"><span>▣</span><b>Multimedia</b></button>
+          <button data-launch-category="Office"><span>▤</span><b>Office</b></button>
+          <button data-launch-category="System"><span>⚙</span><b>System</b></button>
+          <button data-launch-category="Utilities"><span>▱</span><b>Utilities</b></button>
+        </aside>
+        <div class="os-launch-main">
+          <div class="os-launch-section-heading" id="os-launch-section-heading">Favorites</div>
+          <div class="os-launch-grid" id="os-launch-grid"></div>
+        </div>
+      </div>
+      <div class="os-launch-footer"><span>Applications</span><button data-action="startup">Return to startup</button></div>
+    </section>
     <section class="os-quick-panel" id="os-quick" hidden><div class="os-panel-heading"><strong>Quick settings</strong><small data-date>${dateText()}</small></div><div class="os-quick-grid"><button data-action="theme"><span>◐</span><b>Appearance</b><small>Change theme</small></button><button data-action="settings"><span>▧</span><b>Wallpaper</b><small>Desktop background</small></button><button data-action="browser"><span>◎</span><b>Browser</b><small>Open a window</small></button><button data-action="settings"><span>⚙</span><b>Settings</b><small>Desktop settings</small></button></div><div class="os-panel-foot"><span>JavaScript desktop</span><span>Browser environment</span></div></section>
     <section class="os-context-menu" id="os-context" hidden><button data-action="notes">New note</button><button data-action="settings">Change wallpaper</button><button data-action="refresh">Refresh desktop</button></section></div>
     <nav class="os-taskbar" aria-label="Taskbar"><button class="os-start-button" data-action="launcher" aria-label="Applications"><img src="./assets/humming.png" alt=""></button><span class="os-task-separator"></span><div class="os-pinned-apps">${["browser","files","notes","console","settings"].map(id=>{const item=appFor(id);return `<button data-open-app="${id}" title="${item[2]}" aria-label="${item[2]}"><span class="os-pinned-icon" data-app-icon="${id}">${appIconMarkup(item)}</span></button>`;}).join("")}</div><span class="os-task-separator"></span><div class="os-running-apps" id="os-running-apps"></div><div class="os-tray"><button data-action="quick" title="Quick settings">⌃</button><button class="os-tray-clock" data-action="quick"><strong data-clock>${timeText()}</strong><small data-date>${dateText()}</small></button></div></nav>
@@ -77,8 +104,27 @@ export function startDesktop({ onExit = () => {} } = {}) {
   function setTheme(value){theme=value;root.dataset.theme=theme;savePrefs();refreshSettings();}
   function setWallpaper(value){wallpaper=value;applyWallpaper();savePrefs();refreshSettings();closePanels();}
   function closePanels(){launcherVisible=quickVisible=contextVisible=false;$("#os-launcher").hidden=$("#os-quick").hidden=$("#os-context").hidden=true;}
-  function renderLauncher(query=""){const term=query.trim().toLowerCase(),matches=APPS.filter(item=>`${item[2]} ${item[3]}`.toLowerCase().includes(term));$("#os-launch-grid").innerHTML=matches.length?matches.map(item=>`<button class="os-launch-item" data-launch-app="${item[0]}"><span class="os-app-icon" data-app-icon="${item[0]}">${appIconMarkup(item)}</span><b>${item[2]}</b><small>${item[3]}</small></button>`).join(""):`<p class="os-no-results">No applications found.</p>`;}
-  function toggleLauncher(force){launcherVisible=typeof force==="boolean"?force:!launcherVisible;quickVisible=contextVisible=false;$("#os-launcher").hidden=!launcherVisible;$("#os-quick").hidden=$("#os-context").hidden=true;if(launcherVisible){renderLauncher($("#os-launch-search").value);requestAnimationFrame(()=>$("#os-launch-search").focus());}}
+  function renderLauncher(query=""){
+    const term=query.trim().toLowerCase();
+    const matches=APPS.filter(item=>{
+      if(term)return `${item[2]} ${item[3]} ${APP_CATEGORIES[item[0]]||""}`.toLowerCase().includes(term);
+      if(launcherCategory==="Favorites")return FAVORITE_APPS.has(item[0]);
+      return launcherCategory==="All Applications"||APP_CATEGORIES[item[0]]===launcherCategory;
+    });
+    $("#os-launch-section-heading").textContent=term?"Search Results":launcherCategory;
+    $("#os-launch-categories button").forEach(button=>button.classList.toggle("active",!term&&button.dataset.launchCategory===launcherCategory));
+    $("#os-launch-grid").innerHTML=matches.length?matches.map(item=>`<button class="os-launch-item" data-launch-app="${item[0]}"><span class="os-app-icon" data-app-icon="${item[0]}">${appIconMarkup(item)}</span><b>${item[2]}</b><small>${item[3]}</small></button>`).join(""):`<p class="os-no-results">No applications found.</p>`;
+  }
+  function toggleLauncher(force){
+    const next=typeof force==="boolean"?force:!launcherVisible;
+    if(next&&!launcherVisible){launcherCategory="Favorites";$("#os-launch-search").value="";}
+    launcherVisible=next;quickVisible=contextVisible=false;
+    $("#os-launcher").hidden=!launcherVisible;$("#os-quick").hidden=$("#os-context").hidden=true;
+    if(launcherVisible){
+      renderLauncher($("#os-launch-search").value);
+      requestAnimationFrame(()=>{if(launcherVisible&&root.isConnected)$("#os-launch-search").focus();});
+    }
+  }
   function toggleQuick(force){quickVisible=typeof force==="boolean"?force:!quickVisible;launcherVisible=contextVisible=false;$("#os-quick").hidden=!quickVisible;$("#os-launcher").hidden=$("#os-context").hidden=true;}
   function appFor(id){return APPS.find(item=>item[0]===id)||APPS[0];}
   function crashApp(win,error){
@@ -205,12 +251,12 @@ export function startDesktop({ onExit = () => {} } = {}) {
   function wireCalculator(win){let expression="";const display=$("#calc-display",win.element);win.element.addEventListener("click",guardAppHandler(win,event=>{const button=event.target.closest("[data-calc]");if(!button)return;const key=button.dataset.calc;if(key==="C")expression="";else if(key==="⌫")expression=expression.slice(0,-1);else if(key==="="){try{expression=evaluateMath(expression);}catch{display.value="Error";expression="";return;}}else if(key==="±")expression=expression.startsWith("-")?expression.slice(1):`-${expression}`;else expression+=({"÷":"/","×":"*","−":"-"})[key]||key;display.value=expression||"0";}));}
   function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup")onExit();else if(["browser","files","notes","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");}else if(name==="add-bookmark"){const win=[...windows.values()].find(item=>item.id===focusedId&&item.appId==="browser"),tab=win&&activeTab(win);if(tab&&tab.url!=="hummingos://start"){if(!savedBookmarks.some(item=>item.url===tab.url)){savedBookmarks.push({title:hostName(tab.url),url:tab.url});write(STORE.bookmarks,savedBookmarks);showToast("Bookmark saved");renderBrowser(win);}else showToast("Already bookmarked");}else showToast("Open a page first, then use the star button.");}}
-  root.addEventListener("click",event=>{const actionButton=event.target.closest("[data-action]");if(actionButton){const owner=actionButton.closest(".os-window"),ownerWin=owner&&[...windows.values()].find(item=>item.id===owner.dataset.window);if(ownerWin)runAppSafely(ownerWin,()=>action(actionButton.dataset.action));else action(actionButton.dataset.action);return;}const openButton=event.target.closest("[data-open-app],[data-launch-app]");if(openButton){openApp(openButton.dataset.openApp||openButton.dataset.launchApp||openButton.dataset.desktopApp);return;}const taskButton=event.target.closest("[data-task-window]");if(taskButton){const win=[...windows.values()].find(item=>item.id===taskButton.dataset.taskWindow);if(win&&win.id===focusedId&&!win.minimized)minimizeWindow(win);else focusWindow(win);return;}const winElement=event.target.closest(".os-window");if(!winElement)return;const win=[...windows.values()].find(item=>item.id===winElement.dataset.window);if(!win)return;try{const browserButton=event.target.closest("[data-browser]");if(browserButton){const tab=activeTab(win),name=browserButton.dataset.browser;if(name==="new")addTab(win);else if(name==="home")navigate(win,"hummingos://start");else if(name==="back"&&tab.index>0){tab.index--;tab.url=tab.history[tab.index];renderBrowser(win);}else if(name==="forward"&&tab.index<tab.history.length-1){tab.index++;tab.url=tab.history[tab.index];renderBrowser(win);}else if(name==="reload")renderBrowser(win);else if(name==="external"&&tab.url!=="hummingos://start")window.open(tab.url,"_blank","noopener,noreferrer");else if(name==="bookmark"&&tab.url!=="hummingos://start"){if(!savedBookmarks.some(item=>item.url===tab.url)){savedBookmarks.push({title:hostName(tab.url),url:tab.url});write(STORE.bookmarks,savedBookmarks);showToast("Bookmark saved");renderBrowser(win);}else showToast("Already bookmarked");}return;}const selectTab=event.target.closest("[data-tab-select]");if(selectTab){win.activeTab=selectTab.dataset.tabSelect;renderBrowser(win);return;}const closeTabButton=event.target.closest("[data-tab-close]");if(closeTabButton){closeTab(win,closeTabButton.dataset.tabClose);return;}const bookmark=event.target.closest("[data-bookmark-url]");if(bookmark){navigate(win,bookmark.dataset.bookmarkUrl);return;}}catch(error){crashApp(win,error);}});
+  root.addEventListener("click",event=>{const actionButton=event.target.closest("[data-action]");if(actionButton){const owner=actionButton.closest(".os-window"),ownerWin=owner&&[...windows.values()].find(item=>item.id===owner.dataset.window);if(ownerWin)runAppSafely(ownerWin,()=>action(actionButton.dataset.action));else action(actionButton.dataset.action);return;}const categoryButton=event.target.closest("[data-launch-category]");if(categoryButton){launcherCategory=categoryButton.dataset.launchCategory;renderLauncher($("#os-launch-search").value);return;}const openButton=event.target.closest("[data-open-app],[data-launch-app]");if(openButton){openApp(openButton.dataset.openApp||openButton.dataset.launchApp||openButton.dataset.desktopApp);return;}const taskButton=event.target.closest("[data-task-window]");if(taskButton){const win=[...windows.values()].find(item=>item.id===taskButton.dataset.taskWindow);if(win&&win.id===focusedId&&!win.minimized)minimizeWindow(win);else focusWindow(win);return;}const winElement=event.target.closest(".os-window");if(!winElement)return;const win=[...windows.values()].find(item=>item.id===winElement.dataset.window);if(!win)return;try{const browserButton=event.target.closest("[data-browser]");if(browserButton){const tab=activeTab(win),name=browserButton.dataset.browser;if(name==="new")addTab(win);else if(name==="home")navigate(win,"hummingos://start");else if(name==="back"&&tab.index>0){tab.index--;tab.url=tab.history[tab.index];renderBrowser(win);}else if(name==="forward"&&tab.index<tab.history.length-1){tab.index++;tab.url=tab.history[tab.index];renderBrowser(win);}else if(name==="reload")renderBrowser(win);else if(name==="external"&&tab.url!=="hummingos://start")window.open(tab.url,"_blank","noopener,noreferrer");else if(name==="bookmark"&&tab.url!=="hummingos://start"){if(!savedBookmarks.some(item=>item.url===tab.url)){savedBookmarks.push({title:hostName(tab.url),url:tab.url});write(STORE.bookmarks,savedBookmarks);showToast("Bookmark saved");renderBrowser(win);}else showToast("Already bookmarked");}return;}const selectTab=event.target.closest("[data-tab-select]");if(selectTab){win.activeTab=selectTab.dataset.tabSelect;renderBrowser(win);return;}const closeTabButton=event.target.closest("[data-tab-close]");if(closeTabButton){closeTab(win,closeTabButton.dataset.tabClose);return;}const bookmark=event.target.closest("[data-bookmark-url]");if(bookmark){navigate(win,bookmark.dataset.bookmarkUrl);return;}}catch(error){crashApp(win,error);}});
   root.addEventListener("submit",event=>{const form=event.target,winElement=form.closest(".os-window");if(!winElement)return;const win=[...windows.values()].find(item=>item.id===winElement.dataset.window);if(!win)return;runAppSafely(win,()=>{if(form.matches(".browser-address-form")){event.preventDefault();navigate(win,$("#address-"+win.id).value);}if(form.matches(".browser-search-form")){event.preventDefault();navigate(win,$("#home-search-"+win.id).value);}});});
   $("#os-launch-search").oninput=event=>renderLauncher(event.target.value);
   $("#os-workspace").addEventListener("contextmenu",event=>{if(event.target.closest(".os-window")||event.target.closest(".os-desktop-icon"))return;event.preventDefault();closePanels();contextVisible=true;const menu=$("#os-context");menu.hidden=false;menu.style.left=`${Math.min(event.clientX,innerWidth-200)}px`;menu.style.top=`${Math.min(event.clientY,innerHeight-170)}px`;});
   $$(".os-desktop-icon").forEach(button=>button.ondblclick=()=>openApp(button.dataset.desktopApp));
   function updateClock(){const time=timeText(),date=dateText();$$("[data-clock]").forEach(element=>element.textContent=time);$$("[data-date]").forEach(element=>element.textContent=date);}
   const clock=setInterval(()=>{if(!root.isConnected){clearInterval(clock);return;}updateClock();},15000);
-  document.addEventListener("keydown",function shortcuts(event){if(!root.isConnected){document.removeEventListener("keydown",shortcuts);return;}if(event.key==="Escape"){closePanels();return;}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="l"){const win=[...windows.values()].find(item=>item.id===focusedId);if(win?.appId==="browser")runAppSafely(win,()=>{event.preventDefault();$("#address-"+win.id).focus();$("#address-"+win.id).select();});}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="t"){const win=[...windows.values()].find(item=>item.id===focusedId);if(win?.appId==="browser")runAppSafely(win,()=>{event.preventDefault();addTab(win);});}if(event.altKey&&event.key==="F4"){const win=[...windows.values()].find(item=>item.id===focusedId);if(win){event.preventDefault();closeWindow(win);}}});
+  document.addEventListener("keydown",function shortcuts(event){if(!root.isConnected){document.removeEventListener("keydown",shortcuts,true);return;}const metaKey=event.key==="Meta"||event.key==="OS"||event.code==="MetaLeft"||event.code==="MetaRight";if(metaKey){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();if(!event.repeat)toggleLauncher();return;}if(event.key==="Escape"){closePanels();return;}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="l"){const win=[...windows.values()].find(item=>item.id===focusedId);if(win?.appId==="browser")runAppSafely(win,()=>{event.preventDefault();$("#address-"+win.id).focus();$("#address-"+win.id).select();});}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="t"){const win=[...windows.values()].find(item=>item.id===focusedId);if(win?.appId==="browser")runAppSafely(win,()=>{event.preventDefault();addTab(win);});}if(event.altKey&&event.key==="F4"){const win=[...windows.values()].find(item=>item.id===focusedId);if(win){event.preventDefault();closeWindow(win);}}},true);
 }
