@@ -1,4 +1,4 @@
-import { startDesktop } from './desktop.js';
+
 
 const app = document.querySelector('#app');
 const state = { mode: 'gex', distro: 'debian', desktop: 'hummingos', rootfs: null, vmImage: null };
@@ -35,6 +35,149 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
+const BOOT_CACHE_VERSION = "hummingos-20261217-galaxy-browser-7";
+const BOOT_FILES = [
+  {
+    "path": "index.html",
+    "bytes": 607,
+    "required": true
+  },
+  {
+    "path": "app.js",
+    "bytes": 21301,
+    "required": true
+  },
+  {
+    "path": "storage.js",
+    "bytes": 23101,
+    "required": true
+  },
+  {
+    "path": "desktop.js",
+    "bytes": 52581,
+    "required": true
+  },
+  {
+    "path": "desktop.css",
+    "bytes": 45236,
+    "required": true
+  },
+  {
+    "path": "styles.css",
+    "bytes": 11274,
+    "required": true
+  },
+  {
+    "path": "assets/humminglogo.png",
+    "bytes": 11218,
+    "required": true
+  },
+  {
+    "path": "assets/humming.png",
+    "bytes": 423,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Files/humming-files-baked-icon.png",
+    "bytes": 34831
+  },
+  {
+    "path": "assets/apps/Files/humming-files-icon.png",
+    "bytes": 96186,
+    "required": true
+  },
+  {
+    "path": "assets/apps/HummingWeb/humming-browser-baked-icon.png",
+    "bytes": 91684
+  },
+  {
+    "path": "assets/apps/HummingWeb/humming-browser-icon.png",
+    "bytes": 340867,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Settings/humming-settings-baked-icon.png",
+    "bytes": 68304
+  },
+  {
+    "path": "assets/apps/Settings/humming-settings-icon.png",
+    "bytes": 126481,
+    "required": true
+  },
+  {
+    "path": "assets/apps/jsTerminal/humming-console-baked-icon.png",
+    "bytes": 26546
+  },
+  {
+    "path": "assets/apps/jsTerminal/humming-console-icon.png",
+    "bytes": 29007,
+    "required": true
+  },
+  {
+    "path": "assets/apps/x86Terminal/humming-x86-terminal-baked-icon.png",
+    "bytes": 30715
+  },
+  {
+    "path": "assets/apps/x86Terminal/humming-x86-terminal-icon.png",
+    "bytes": 47808
+  },
+  {
+    "path": "assets/wallpapers/blue-abstract.png",
+    "bytes": 2666616
+  },
+  {
+    "path": "assets/wallpapers/cloudy-lake-mountains.png",
+    "bytes": 1763780
+  },
+  {
+    "path": "assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png",
+    "bytes": 6657988,
+    "required": true
+  },
+  {
+    "path": "assets/wallpapers/droplet-on-feather.png",
+    "bytes": 3027765
+  },
+  {
+    "path": "assets/wallpapers/flower.png",
+    "bytes": 6045567
+  },
+  {
+    "path": "assets/wallpapers/foggy-forest.png",
+    "bytes": 3751873
+  },
+  {
+    "path": "assets/wallpapers/forest-waterfall.png",
+    "bytes": 4805650
+  },
+  {
+    "path": "assets/wallpapers/ocean-horizon.png",
+    "bytes": 5709279
+  },
+  {
+    "path": "assets/wallpapers/ocean-top.png",
+    "bytes": 5678678
+  },
+  {
+    "path": "assets/wallpapers/sunset.png",
+    "bytes": 885691
+  },
+  {
+    "path": "../proxy/HummingEngine/hummingos.html",
+    "bytes": 15425,
+    "required": true
+  },
+  {
+    "path": "../proxy/HummingEngine/style.css",
+    "bytes": 20678,
+    "required": true
+  },
+  {
+    "path": "../proxy/runtime/HummingProxy/app-runtime-v14.js",
+    "bytes": 134959,
+    "required": true
+  }
+];
 function showModes() {
   layout(`<p class="setup-kicker">Welcome</p><h1>Choose how to start HummingOS</h1><p class="setup-lede">Choose an environment. The HummingOS desktop remains consistent across modes.</p><div class="mode-grid">${[
     ['gex','⌘','GEX','Run compatible Linux programs and desktop environments in the browser','Linux userspace'],
@@ -42,7 +185,91 @@ function showModes() {
     ['javascript','JS','JavaScript only','A complete browser desktop with built-in applications','Browser desktop']
   ].map(item => `<button class="mode-card ${state.mode === item[0] ? 'selected' : ''}" data-mode="${item[0]}" aria-pressed="${state.mode === item[0]}"><span class="mode-mark">${item[1]}</span><span class="mode-copy"><strong>${item[2]}</strong><small>${item[3]}</small><em>${item[4]}</em></span><span class="mode-arrow">↗</span></button>`).join('')}</div><div class="setup-actions"><span>You can return here to switch environments.</span><button class="setup-primary" data-continue>Continue <span>→</span></button></div>`);
   app.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => { state.mode = button.dataset.mode; showModes(); });
-  $('[data-continue]').onclick = () => state.mode === 'gex' ? showGex() : state.mode === 'v64' ? showV64() : startDesktop({ onExit: showModes });
+  $('[data-continue]').onclick = () => state.mode === 'gex' ? showGex() : state.mode === 'v64' ? showV64() : startJavaScriptDesktop();
+  if (state.mode === 'javascript') document.querySelector('.setup-lede')?.insertAdjacentHTML('afterend','<p class="setup-hint">JavaScript mode downloads the desktop files and caches them in OPFS + IndexedDB before opening.</p>');
+}
+async function startJavaScriptDesktop() {
+  const bootLog = [];
+  layout('<section class="boot-screen"><div class="boot-heading-row"><div><p class="setup-kicker">JavaScript runtime · local install</p><h1>Preparing HummingOS</h1><p class="setup-lede">First download the HummingOS files. Then install the downloaded data into the Origin Private File System and IndexedDB cache.</p></div><span class="boot-orb">H</span></div><section class="boot-step active" id="boot-download-step"><div class="boot-step-heading"><span><i>1</i><b>Download HummingOS files</b></span><strong id="boot-download-percent">0%</strong></div><progress id="boot-download-progress" max="100" value="0"></progress><pre id="boot-download-ascii">[----------------------------] 0%</pre><div class="boot-step-detail"><span id="boot-download-status">Preparing download list…</span><span id="boot-download-count">0 / ' + BOOT_FILES.length + ' files</span></div></section><section class="boot-step pending" id="boot-install-step"><div class="boot-step-heading"><span><i>2</i><b>Install to OPFS + IndexedDB</b></span><strong id="boot-install-percent">Waiting</strong></div><progress id="boot-install-progress" max="100" value="0"></progress><pre id="boot-install-ascii">[----------------------------] waiting</pre><div class="boot-step-detail"><span id="boot-install-status">Waiting for download to finish…</span><span id="boot-install-count">0 / ' + BOOT_FILES.length + ' files</span></div></section><section class="boot-console"><header><span>HummingOS boot console</span><span id="boot-log-count">0 lines</span></header><pre id="boot-log-output" aria-live="polite"></pre></section><div class="boot-actions"><span>OPFS file contents · IndexedDB metadata and cache index</span><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
+  let stopped = false;
+  $('[data-boot-cancel]').onclick = () => { stopped = true; showModes(); };
+  const output = $('#boot-log-output');
+  const writeLog = (level, message, detail = '') => {
+    const entry = {time:new Date().toLocaleTimeString(),level:String(level||'info').toLowerCase(),message:String(message||''),detail:String(detail||'')};
+    bootLog.push(entry);
+    const line=document.createElement('div');
+    line.className='boot-log-row boot-log-'+entry.level;
+    line.textContent='['+entry.time+'] '+entry.level.toUpperCase().padEnd(5)+' '+entry.message+(entry.detail?'  '+entry.detail:'');
+    output?.append(line);
+    if(output){while(output.childElementCount>420)output.firstElementChild.remove();output.scrollTop=output.scrollHeight;}
+    const count=$('#boot-log-count');if(count)count.textContent=bootLog.length+' lines';
+    const method=entry.level==='error'?'error':entry.level==='warn'?'warn':'log';
+    console[method]('[HummingOS boot] '+entry.message,entry.detail||'');
+  };
+  const setStageProgress = (stage, percent, phase, index = 0, total = BOOT_FILES.length, bytes = 0) => {
+    if(stopped)return;
+    const value=Math.max(0,Math.min(100,Math.round(percent)));
+    const prefix='boot-'+stage;
+    const progress=$('#'+prefix+'-progress'),percentText=$('#'+prefix+'-percent'),ascii=$('#'+prefix+'-ascii'),status=$('#'+prefix+'-status'),count=$('#'+prefix+'-count');
+    if(progress)progress.value=value;
+    if(percentText)percentText.textContent=value+'%';
+    if(ascii){const filled=Math.round(value/100*28);ascii.textContent='['+'#'.repeat(filled)+'-'.repeat(28-filled)+'] '+value+'%';}
+    if(status)status.textContent=phase;
+    if(count)count.textContent=Math.min(index,total)+' / '+total+' files · '+(bytes/1048576).toFixed(1)+' MB';
+  };
+  const finishStage = stage => {
+    const element=$('#boot-'+stage+'-step');
+    if(element){element.classList.remove('active','pending');element.classList.add('complete');}
+  };
+  try {
+    writeLog('info','Boot sequence entered','mode=javascript-only · build='+BOOT_CACHE_VERSION);
+    writeLog('code','import("./storage.js")');
+    const storageModule=await import('./storage.js');if(stopped)return;
+    writeLog('code','openHummingStorage({ database: "hummingos-runtime", backend: "OPFS" })');
+    const storage=await storageModule.openHummingStorage({onLog:writeLog});if(stopped)return;
+    writeLog('info','Asset manifest loaded',BOOT_FILES.length+' files · '+(BOOT_FILES.reduce((sum,item)=>sum+item.bytes,0)/1048576).toFixed(1)+' MB');
+    writeLog('code','downloadResources(BOOT_FILES, { version: "'+BOOT_CACHE_VERSION+'" })');
+    setStageProgress('download',0,'Starting file downloads…',0,BOOT_FILES.length,0);
+    const downloaded=await storage.downloadResources(BOOT_FILES,{
+      version:BOOT_CACHE_VERSION,
+      baseURL:new URL('./',location.href).href,
+      onProgress:(percent,phase,index,total,bytes)=>setStageProgress('download',percent,phase,index,total,bytes)
+    });
+    if(stopped)return;
+    finishStage('download');
+    const downloadStep=$('#boot-download-step');
+    if(downloadStep)$('#boot-download-status',downloadStep).textContent=downloaded.downloaded+' files downloaded · '+downloaded.reused+' already cached';
+    writeLog('info','DOWNLOAD PHASE FINISHED','All available files have been fetched before any install writes begin.');
+    writeLog('code','installResources(downloadedBatch, { target: "OPFS + IndexedDB" })');
+    const installStep=$('#boot-install-step');
+    if(installStep){installStep.classList.remove('pending');installStep.classList.add('active');}
+    setStageProgress('install',0,'Opening OPFS destinations and IndexedDB transactions…',0,downloaded.files.length,0);
+    const installed=await storage.installResources(downloaded,{
+      onProgress:(percent,phase,index,total,bytes)=>setStageProgress('install',percent,phase,index,total,bytes)
+    });
+    if(stopped)return;
+    finishStage('install');
+    const [initialState,initialFiles]=await Promise.all([storage.loadAppState(),storage.listFiles()]);
+    writeLog('info','Desktop preferences loaded',Object.keys(initialState).join(', ')||'first run');
+    writeLog('info','Workspace metadata loaded',initialFiles.length+' files');
+    writeLog('info','OPFS INSTALL COMPLETE',installed.installed+' files installed · '+installed.reused+' existing cache entries reused');
+    writeLog('code','storage.getCachedAsset("desktop.js", BOOT_CACHE_VERSION)');
+    const cachedDesktop=await storage.getCachedAsset("desktop.js",BOOT_CACHE_VERSION);
+    const desktopSource=await cachedDesktop.text();
+    writeLog('info','Loading desktop module from installed cache',cachedDesktop.size+' bytes');
+    const desktopModuleUrl=URL.createObjectURL(new Blob([desktopSource],{type:"text/javascript"}));
+    let desktop;
+    try{writeLog('code','import(OPFS/IndexedDB cached desktop module)');desktop=await import(desktopModuleUrl);}
+    finally{URL.revokeObjectURL(desktopModuleUrl);}
+    if(stopped)return;
+    writeLog('info','Startup complete','Mounting the HummingOS desktop window manager.');
+    desktop.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog});
+  } catch(error) {
+    writeLog('error','HummingOS boot failed',error?.stack||error?.message||String(error));
+    const actions=document.querySelector('.boot-actions');
+    if(actions)actions.innerHTML='<span>Storage could not finish preparing.</span><button class="setup-primary" id="boot-retry">Retry</button>';
+    $('#boot-retry')?.addEventListener('click',()=>startJavaScriptDesktop());
+  }
 }
 function showGex() {
   layout(`<div class="setup-backline"><button class="setup-back" data-back>← Startup</button><span>GEX environment</span></div><p class="setup-kicker">Linux userspace</p><h1>Choose your Linux setup</h1><p class="setup-lede">Select a distribution and desktop environment. GEX provides the runtime; the root filesystem supplies Linux programs and packages.</p><div class="setup-section-title"><strong>1. Choose a Linux distribution</strong><span>Choose one</span></div><div class="distro-grid">${distros.map(item => `<button class="choice-card ${state.distro === item[0] ? 'selected' : ''}" data-distro="${item[0]}" aria-pressed="${state.distro === item[0]}"><strong>${item[1]}</strong><small>${item[2]}</small></button>`).join('')}</div>${state.distro === 'custom' ? `<section class="rootfs-upload"><strong>Custom root filesystem</strong><p>Upload a root filesystem archive, not a normal Linux installer ISO.</p><label class="upload-drop" for="rootfs"><span>＋</span><span><b>Choose archive or drop it here</b><small>.tar.zst · .tar.gz · .tgz · .tar.xz · .tar · .zip</small></span></label><input class="visually-hidden" type="file" id="rootfs" accept=".tar.zst,.tar.gz,.tgz,.tar.xz,.tar,.zip"><div class="upload-status" id="rootfs-status">${state.rootfs ? `${esc(state.rootfs.name)} · ${size(state.rootfs.size)}` : 'No archive selected'}</div><p class="upload-help" id="rootfs-help">The archive should contain Linux directories such as bin, etc, usr and var. The filesystem and architecture will be checked before import.</p></section>` : ''}<div class="setup-section-title"><strong>2. Choose the desktop</strong><span>Choose one</span></div><div class="desktop-choice-grid">${desktops.map(item => `<button class="desktop-choice ${state.desktop === item[0] ? 'selected' : ''}" data-desktop="${item[0]}" aria-pressed="${state.desktop === item[0]}"><span>${item[1]}</span><b>${item[2]}</b><small>${item[3]}</small></button>`).join('')}</div><div class="setup-actions"><span>GEX runtime integration is not connected yet.</span><button class="setup-primary" data-review>Review setup <span>→</span></button></div>`);

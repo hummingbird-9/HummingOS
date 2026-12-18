@@ -327,3 +327,32 @@
 .os-desktop-icon[data-desktop-app="files"] .os-app-icon img{transform:scale(1.38)}
 .os-pinned-icon[data-app-icon="browser"] img,.os-launch-item [data-app-icon="browser"] img{transform:scale(1.12)}
 .os-pinned-icon[data-app-icon="files"] img,.os-launch-item [data-app-icon="files"] img{transform:scale(1.3)}
+
+
+/* HummingProxy lives inside the HummingOS Browser window. */
+.os-window[data-app="browser"]{
+  border-radius:8px!important;
+  border:1px solid rgba(224,232,240,.2)!important;
+  background:rgba(22,25,31,.9)!important;
+  box-shadow:0 14px 44px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.18)!important;
+  backdrop-filter:blur(24px) saturate(1.12)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.12)!important;
+}
+.os-window[data-app="browser"] .os-window-titlebar{
+  height:28px!important;min-height:28px!important;padding:0 7px 0 10px!important;
+  background:rgba(24,28,34,.84)!important;border-bottom:1px solid rgba(255,255,255,.1)!important;color:#e9edf2!important;
+}
+.os-window[data-app="browser"] .os-window-caption strong{color:#e9edf2!important;font-size:10px!important}
+.os-window[data-app="browser"] .os-window-caption>span{color:#aab3bf!important}
+.os-window[data-app="browser"] .os-window-controls{gap:4px!important}
+.os-window[data-app="browser"] .os-window-controls button{width:21px!important;height:20px!important;border-radius:6px!important;color:#c4ccd5!important;font-size:13px!important}
+.os-window[data-app="browser"] .os-window-controls button:hover{background:rgba(255,255,255,.13)!important;color:#fff!important}
+.os-window[data-app="browser"] .os-window-controls button.close:hover{background:#c94d56!important}
+.os-window[data-app="browser"] .os-window-body{background:#111419!important}
+.os-window[data-app="browser"] .browser-app.browser-embedded{height:100%;width:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#111419}
+.os-window[data-app="browser"] .browser-proxy-frame{display:block;flex:1;width:100%;height:100%;min-height:0;border:0;background:#111419}
+@media(max-width:760px){.os-window[data-app="browser"] .os-window-titlebar{height:27px!important;min-height:27px!important}}
+
+/* Keep Home taskbar surfaces above overlapping application windows. */
+.os-launcher,.os-quick-panel,.os-context-menu{z-index:10000!important}
+.os-taskbar{z-index:10001!important}

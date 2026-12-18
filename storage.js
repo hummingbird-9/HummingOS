@@ -1,0 +1,529 @@
+const DB_NAME = "hummingos-runtime";
+const DB_VERSION = 1;
+const LEGACY = {
+  prefs: "hummingos.desktop.prefs.v1",
+  notes: "hummingos.desktop.notes.v1",
+  files: "hummingos.desktop.files.v1",
+  bookmarks: "hummingos.desktop.bookmarks.v1",
+  history: "hummingos.desktop.history.v1"
+};
+
+function requestValue(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("IndexedDB request failed"));
+  });
+}
+
+function transactionValue(transaction) {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error || new Error("IndexedDB transaction aborted"));
+    transaction.onerror = () => reject(transaction.error || new Error("IndexedDB transaction failed"));
+  });
+}
+
+function parseLegacy(key, fallback, raw = false) {
+  try {
+    const value = localStorage.getItem(key);
+    if (value === null) return fallback;
+    return raw ? value : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
+function makeId() {
+  return typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+function isTextFile(name, mime) {
+  return /^text\//i.test(mime || "") || /\.(txt|md|json|html?|css|js|mjs|ts|csv|xml|svg|log|yaml|yml|toml|ini)$/i.test(name || "");
+}
+
+function safeCacheName(path) {
+  return encodeURIComponent(path).replace(/%/g, "_") + ".cache";
+}
+
+export class HummingStorage {
+  constructor(db, root, onLog = () => {}) {
+    this.db = db;
+    this.root = root;
+    this.opfsAvailable = Boolean(root);
+    this.onLog = onLog;
+    this.version = "";
+    this.cacheCount = 0;
+  }
+
+  log(level, message, detail = "") {
+    this.onLog(level, message, detail);
+  }
+
+  async get(storeName, key) {
+    const tx = this.db.transaction(storeName, "readonly");
+    const done = transactionValue(tx);
+    const result = await requestValue(tx.objectStore(storeName).get(key));
+    await done;
+    return result;
+  }
+
+  async getAll(storeName) {
+    const tx = this.db.transaction(storeName, "readonly");
+    const done = transactionValue(tx);
+    const result = await requestValue(tx.objectStore(storeName).getAll());
+    await done;
+    return result;
+  }
+
+  async put(storeName, value) {
+    const tx = this.db.transaction(storeName, "readwrite");
+    const done = transactionValue(tx);
+    tx.objectStore(storeName).put(value);
+    await done;
+    return true;
+  }
+
+  async delete(storeName, key) {
+    const tx = this.db.transaction(storeName, "readwrite");
+    const done = transactionValue(tx);
+    tx.objectStore(storeName).delete(key);
+    await done;
+  }
+
+  async getAppState(key, fallback = null) {
+    const row = await this.get("appState", key);
+    return row ? row.value : fallback;
+  }
+
+  async setAppState(key, value) {
+    await this.put("appState", { key, value, updated: Date.now() });
+    this.log("debug", "IndexedDB application state saved", key);
+    return true;
+  }
+
+  async loadAppState() {
+    const rows = await this.getAll("appState");
+    const state = {};
+    for (const row of rows) state[row.key] = row.value;
+    return state;
+  }
+
+  async getSystemMetadata(key, fallback = null) {
+    const row = await this.get("system", key);
+    return row ? row.value : fallback;
+  }
+
+  async setSystemMetadata(key, value) {
+    return this.put("system", { key, value, updated: Date.now() });
+  }
+
+  async directory(parts, create = true) {
+    if (!this.root) return null;
+    let dir = this.root;
+    for (const part of parts) dir = await dir.getDirectoryHandle(part, { create });
+    return dir;
+  }
+
+  async ensureWorkspace() {
+    if (!this.root) {
+      this.log("warn", "OPFS is not available", "Workspace content will use IndexedDB Blob storage.");
+      return;
+    }
+    await this.directory(["home", "Workspace"]);
+    await this.directory(["home", "Downloads"]);
+    await this.directory(["system", "cache"]);
+    await this.directory(["apps"]);
+    this.log("info", "OPFS virtual directories prepared", "/home/Workspace · /home/Downloads · /system/cache · /apps");
+  }
+
+  async migrateLegacyData() {
+    if (await this.getSystemMetadata("legacyLocalStorageMigrationV1", false)) {
+      this.log("debug", "Legacy browser storage migration already completed");
+      return;
+    }
+    this.log("info", "Checking existing HummingOS browser storage");
+    const pairs = [
+      ["prefs", LEGACY.prefs, {} , false],
+      ["notes", LEGACY.notes, "", true],
+      ["bookmarks", LEGACY.bookmarks, [], false],
+      ["history", LEGACY.history, [], false]
+    ];
+    for (const [key, legacyKey, fallback, raw] of pairs) {
+      if (await this.getAppState(key, undefined) !== undefined) continue;
+      const value = parseLegacy(legacyKey, fallback, raw);
+      if (value !== fallback || localStorage.getItem(legacyKey) !== null) {
+        await this.setAppState(key, value);
+        this.log("info", "Migrated existing application state", key);
+      }
+    }
+    const oldFiles = parseLegacy(LEGACY.files, []);
+    if (Array.isArray(oldFiles)) {
+      const ids = new Set((await this.listFiles()).map(file => file.id));
+      let moved = 0;
+      for (const item of oldFiles) {
+        if (!item || !item.id || ids.has(String(item.id))) continue;
+        await this.writeFile({
+          id: String(item.id),
+          name: item.name || "Imported.txt",
+          content: String(item.content || ""),
+          mime: "text/plain",
+          updated: Number(item.updated) || Date.now()
+        });
+        moved++;
+      }
+      this.log("info", "Migrated old workspace files", moved + " file(s) moved into the OPFS VFS");
+    }
+    await this.setSystemMetadata("legacyLocalStorageMigrationV1", true);
+  }
+
+  async initialize() {
+    await this.ensureWorkspace();
+    await this.migrateLegacyData();
+    await this.setSystemMetadata("schemaVersion", DB_VERSION);
+    await this.setSystemMetadata("lastBoot", new Date().toISOString());
+    let estimate = null;
+    try { estimate = await navigator.storage?.estimate?.(); } catch {}
+    if (estimate) {
+      const used = Math.round((estimate.usage || 0) / 1048576 * 10) / 10;
+      const quota = Math.round((estimate.quota || 0) / 1048576);
+      this.log("info", "Storage quota checked", used + " MB used / " + quota + " MB available");
+    }
+    try {
+      if (navigator.storage?.persist) {
+        const granted = await navigator.storage.persist();
+        this.log("info", "Persistent storage request", granted ? "Granted by browser" : "Not granted; browser may evict data under pressure");
+      }
+    } catch (error) {
+      this.log("warn", "Persistent storage request did not complete", error?.message || String(error));
+    }
+    this.log("info", "IndexedDB system stores ready", Array.from(this.db.objectStoreNames).join(", "));
+  }
+
+  async cacheFileHandle(path, create = false) {
+    const dir = await this.directory(["system", "cache"], create);
+    if (!dir) return null;
+    return dir.getFileHandle(safeCacheName(path), { create });
+  }
+
+  async readCachedAsset(path, version) {
+    const record = await this.get("cacheIndex", path);
+    if (!record || record.version !== version) return null;
+    try {
+      if (record.backend === "opfs" && this.root) {
+        const handle = await this.cacheFileHandle(path, false);
+        const file = await handle.getFile();
+        if (file.size !== record.bytes) return null;
+        return file;
+      }
+      if (record.backend === "indexeddb") {
+        const row = await this.get("cacheData", path);
+        if (row?.blob && row.blob.size === record.bytes) return row.blob;
+      }
+    } catch {}
+    return null;
+  }
+
+  async downloadResources(manifest, { version, baseURL, onProgress = () => {} } = {}) {
+    const list = Array.isArray(manifest) ? manifest : [];
+    this.version = String(version || "hummingos-cache-v1");
+    const totalBytes = list.reduce((sum, item) => sum + Math.max(1, Number(item.bytes) || 1), 0);
+    let completedBytes = 0;
+    let reused = 0;
+    let downloaded = 0;
+    let failed = 0;
+    const files = [];
+    this.log("info", "PHASE 1/2 · DOWNLOAD", list.length + " files · " + (totalBytes / 1048576).toFixed(1) + " MB expected");
+    onProgress(0, "Preparing download list", 0, list.length, 0);
+
+    for (let index = 0; index < list.length; index++) {
+      const item = list[index];
+      const path = String(item.path || "");
+      const expectedBytes = Math.max(1, Number(item.bytes) || 1);
+      if (!path) continue;
+      const cachedBlob = await this.readCachedAsset(path, this.version);
+      if (cachedBlob) {
+        files.push({ item, blob: null, cached: true, bytes: cachedBlob.size, mime: cachedBlob.type || "application/octet-stream" });
+        completedBytes += expectedBytes;
+        reused++;
+        this.log("cache", "DOWNLOAD SKIPPED · ALREADY CACHED", path + " · " + cachedBlob.size + " bytes");
+        onProgress(Math.min(100, completedBytes / totalBytes * 100), "Already downloaded · " + path, index + 1, list.length, completedBytes);
+        continue;
+      }
+
+      this.log("info", "DOWNLOAD GET", path + " · " + expectedBytes + " bytes expected");
+      const chunks = [];
+      let bytesRead = 0;
+      try {
+        const url = new URL(path, baseURL || location.href);
+        this.log("debug", "fetch(" + JSON.stringify(url.href) + ", { cache: 'no-cache' })");
+        const response = await fetch(url.href, { cache: "no-cache", credentials: "same-origin" });
+        if (!response.ok) throw new Error("HTTP " + response.status + " " + response.statusText);
+        const mime = response.headers.get("content-type") || "application/octet-stream";
+        if (response.body?.getReader) {
+          const reader = response.body.getReader();
+          while (true) {
+            const result = await reader.read();
+            if (result.done) break;
+            chunks.push(result.value);
+            bytesRead += result.value.byteLength;
+            const partial = Math.min(expectedBytes, bytesRead);
+            const percent = (completedBytes + partial) / totalBytes * 100;
+            onProgress(Math.min(100, percent), "Downloading · " + path, index + 1, list.length, completedBytes + bytesRead);
+          }
+        } else {
+          const buffer = await response.arrayBuffer();
+          chunks.push(buffer);
+          bytesRead = buffer.byteLength;
+          onProgress(Math.min(100, (completedBytes + Math.min(expectedBytes, bytesRead)) / totalBytes * 100), "Downloading · " + path, index + 1, list.length, completedBytes + bytesRead);
+        }
+        const blob = new Blob(chunks, { type: mime });
+        files.push({ item, blob, cached: false, bytes: bytesRead, mime });
+        completedBytes += expectedBytes;
+        downloaded++;
+        this.log("info", "DOWNLOAD COMPLETE", path + " · " + bytesRead + " bytes received · held for install");
+        onProgress(Math.min(100, completedBytes / totalBytes * 100), "Downloaded " + (index + 1) + " / " + list.length + " · " + path, index + 1, list.length, completedBytes);
+      } catch (error) {
+        failed++;
+        this.log(item.required ? "error" : "warn", "DOWNLOAD FAILED", path + " · " + (error?.message || String(error)));
+        if (item.required) throw new Error("Required HummingOS file could not be downloaded: " + path + " — " + (error?.message || String(error)));
+        files.push({ item, blob: null, cached: false, failed: true, bytes: 0, mime: "application/octet-stream" });
+        completedBytes += expectedBytes;
+        onProgress(Math.min(100, completedBytes / totalBytes * 100), "Skipped optional file · " + path, index + 1, list.length, completedBytes);
+      }
+    }
+    onProgress(100, "Download stage complete · " + downloaded + " downloaded · " + reused + " already cached", list.length, list.length, completedBytes);
+    this.log("info", "PHASE 1/2 COMPLETE", downloaded + " downloads · " + reused + " cache hits · " + failed + " optional failures");
+    return { files, version: this.version, downloaded, reused, failed, count: list.length, bytes: completedBytes };
+  }
+
+  async installResources(batch, { onProgress = () => {} } = {}) {
+    const files = Array.isArray(batch?.files) ? batch.files : [];
+    const total = Math.max(1, files.length);
+    let installed = 0;
+    let reused = 0;
+    let failed = Number(batch?.failed) || 0;
+    let bytesWritten = 0;
+    this.log("info", "PHASE 2/2 · INSTALL", files.length + " downloaded or cached entries · destination=OPFS+IndexedDB");
+    onProgress(0, "Preparing OPFS and IndexedDB destinations", 0, files.length, 0);
+
+    for (let index = 0; index < files.length; index++) {
+      const entry = files[index];
+      const path = String(entry.item?.path || "");
+      if (!path || entry.failed) {
+        onProgress((index + 1) / total * 100, "Skipping failed optional file · " + path, index + 1, files.length, bytesWritten);
+        continue;
+      }
+      if (entry.cached) {
+        reused++;
+        this.log("cache", "VERIFY CACHE", path + " · existing OPFS/IndexedDB entry retained");
+        onProgress((index + 1) / total * 100, "Verified cached file · " + path, index + 1, files.length, bytesWritten);
+        continue;
+      }
+
+      let writable = null;
+      try {
+        const blob = entry.blob;
+        if (!(blob instanceof Blob)) throw new Error("Downloaded file data is missing from the staging buffer.");
+        let backend = "indexeddb";
+        if (this.root) {
+          const handle = await this.cacheFileHandle(path, true);
+          writable = await handle.createWritable();
+          this.log("code", "OPFS getFileHandle('/system/cache/" + safeCacheName(path) + "', { create: true })");
+          await writable.write(blob);
+          await writable.close();
+          writable = null;
+          backend = "opfs";
+          this.log("info", "OPFS WRITE COMPLETE", "/system/cache/" + safeCacheName(path) + " · " + blob.size + " bytes");
+        } else {
+          this.log("code", "IndexedDB.put('cacheData', { path: " + JSON.stringify(path) + ", blob })");
+          await this.put("cacheData", { path, blob, version: this.version, updated: Date.now() });
+          this.log("info", "INDEXEDDB BLOB STORED", path + " · " + blob.size + " bytes");
+        }
+        await this.put("cacheIndex", {
+          path,
+          version: this.version,
+          bytes: blob.size,
+          backend,
+          mime: entry.mime || blob.type || "application/octet-stream",
+          updated: Date.now()
+        });
+        this.log("debug", "INDEXEDDB INDEX COMMIT", path + " · backend=" + backend + " · bytes=" + blob.size);
+        installed++;
+        bytesWritten += blob.size;
+      } catch (error) {
+        try { await writable?.abort?.(); } catch {}
+        failed++;
+        this.log(entry.item?.required ? "error" : "warn", "INSTALL FAILED", path + " · " + (error?.message || String(error)));
+        if (entry.item?.required) throw new Error("Required HummingOS file could not be installed: " + path + " — " + (error?.message || String(error)));
+      }
+      onProgress((index + 1) / total * 100, "Installing " + (index + 1) + " / " + total + " · " + path, index + 1, files.length, bytesWritten);
+    }
+
+    await this.setSystemMetadata("cacheVersion", this.version);
+    await this.setSystemMetadata("cacheFiles", { count: installed + reused, failed, updated: Date.now() });
+    this.log("info", "INDEXEDDB SYSTEM METADATA COMMITTED", "cacheVersion · cacheFiles · cacheIndex");
+    onProgress(100, "Install complete · OPFS files and IndexedDB metadata verified", files.length, files.length, bytesWritten);
+    this.log("info", "PHASE 2/2 COMPLETE", installed + " installed · " + reused + " reused · " + failed + " failed");
+    return { installed, reused, failed, count: files.length, bytesWritten, version: this.version };
+  }
+
+  async cacheResources(manifest, options = {}) {
+    const downloaded = await this.downloadResources(manifest, {
+      ...options,
+      onProgress: (percent, phase, index, total, bytes) => options.onProgress?.(percent * 0.5, "Download · " + phase, index, total, bytes)
+    });
+    const installed = await this.installResources(downloaded, {
+      onProgress: (percent, phase, index, total, bytes) => options.onProgress?.(50 + percent * 0.5, "Install · " + phase, index, total, bytes)
+    });
+    return { ...downloaded, ...installed, downloaded: downloaded.downloaded, cached: downloaded.reused + installed.reused };
+  }
+
+  async getCachedAsset(path, version = this.version) {
+    const blob = await this.readCachedAsset(path, version);
+    if (!blob) throw new Error("Cached HummingOS asset is missing or outdated: " + path);
+    return blob;
+  }
+
+  async listFiles() {
+    const rows = await this.getAll("files");
+    return rows.sort((a, b) => Number(b.updated || 0) - Number(a.updated || 0));
+  }
+
+  async writeFile({ id, name, content, mime = "text/plain", updated = Date.now() }) {
+    const fileId = id || makeId();
+    const safeName = String(name || "Untitled.txt").replace(/[\\\/\0]/g, "_").slice(0, 180) || "Untitled.txt";
+    const blob = content instanceof Blob ? content : new Blob([String(content ?? "")], { type: mime || "text/plain" });
+    const backend = this.root ? "opfs" : "indexeddb";
+    const path = "home/Workspace/" + fileId + ".dat";
+    if (this.root) {
+      const dir = await this.directory(["home", "Workspace"]);
+      const handle = await dir.getFileHandle(fileId + ".dat", { create: true });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+    } else {
+      await this.put("fileData", { id: fileId, blob });
+    }
+    let indexedText = "";
+    if (isTextFile(safeName, mime) && blob.size <= 2097152) {
+      try { indexedText = (await blob.text()).toLocaleLowerCase(); } catch {}
+    }
+    const metadata = {
+      id: fileId,
+      name: safeName,
+      mime: mime || blob.type || "application/octet-stream",
+      size: blob.size,
+      updated,
+      path: backend === "opfs" ? path : "indexeddb:" + fileId,
+      backend
+    };
+    const tx = this.db.transaction(["files", "search"], "readwrite");
+    const done = transactionValue(tx);
+    tx.objectStore("files").put(metadata);
+    tx.objectStore("search").put({ id: fileId, name: safeName.toLocaleLowerCase(), text: indexedText, updated });
+    await done;
+    this.log("info", "VFS write", safeName + " · " + blob.size + " bytes · " + backend.toUpperCase());
+    return metadata;
+  }
+
+  async createFile(name = "Untitled.txt", content = "") {
+    return this.writeFile({ id: makeId(), name, content, mime: "text/plain" });
+  }
+
+  async importFile(file) {
+    if (!(file instanceof Blob)) throw new TypeError("A File or Blob is required.");
+    this.log("info", "VFS import started", (file.name || "Imported file") + " · " + file.size + " bytes");
+    return this.writeFile({
+      id: makeId(),
+      name: file.name || "Imported file",
+      content: file,
+      mime: file.type || (isTextFile(file.name || "", "") ? "text/plain" : "application/octet-stream"),
+      updated: Date.now()
+    });
+  }
+
+  async readFile(id) {
+    const metadata = await this.get("files", id);
+    if (!metadata) throw new Error("File metadata was not found.");
+    let blob;
+    if (metadata.backend === "opfs" && this.root) {
+      const dir = await this.directory(["home", "Workspace"], false);
+      const handle = await dir.getFileHandle(id + ".dat", { create: false });
+      blob = await handle.getFile();
+    } else {
+      const row = await this.get("fileData", id);
+      if (!row?.blob) throw new Error("File data was not found.");
+      blob = row.blob;
+    }
+    return isTextFile(metadata.name, metadata.mime) ? blob.text() : blob;
+  }
+
+  async deleteFile(id) {
+    const metadata = await this.get("files", id);
+    if (metadata?.backend === "opfs" && this.root) {
+      try {
+        const dir = await this.directory(["home", "Workspace"], false);
+        await dir.removeEntry(id + ".dat");
+      } catch (error) {
+        this.log("warn", "OPFS file cleanup failed", error?.message || String(error));
+      }
+    }
+    const tx = this.db.transaction(["files", "search", "fileData"], "readwrite");
+    const done = transactionValue(tx);
+    tx.objectStore("files").delete(id);
+    tx.objectStore("search").delete(id);
+    tx.objectStore("fileData").delete(id);
+    await done;
+    this.log("info", "VFS delete", metadata?.name || id);
+  }
+
+  async searchFiles(query = "") {
+    const term = String(query).trim().toLocaleLowerCase();
+    if (!term) return this.listFiles();
+    const [files, indexes] = await Promise.all([this.getAll("files"), this.getAll("search")]);
+    const index = new Map(indexes.map(row => [row.id, row]));
+    return files.filter(file => {
+      const row = index.get(file.id);
+      return (row?.name || file.name.toLocaleLowerCase()).includes(term) || (row?.text || "").includes(term);
+    }).sort((a, b) => Number(b.updated || 0) - Number(a.updated || 0));
+  }
+}
+
+export async function openHummingStorage({ onLog = () => {} } = {}) {
+  const log = (level, message, detail = "") => onLog(level, message, detail);
+  if (!("indexedDB" in window)) throw new Error("IndexedDB is unavailable in this browser.");
+  log("info", "Opening IndexedDB system database", DB_NAME + " · schema v" + DB_VERSION);
+  const request = indexedDB.open(DB_NAME, DB_VERSION);
+  request.onupgradeneeded = () => {
+    const db = request.result;
+    if (!db.objectStoreNames.contains("system")) db.createObjectStore("system", { keyPath: "key" });
+    if (!db.objectStoreNames.contains("appState")) db.createObjectStore("appState", { keyPath: "key" });
+    if (!db.objectStoreNames.contains("files")) {
+      const files = db.createObjectStore("files", { keyPath: "id" });
+      files.createIndex("name", "name", { unique: false });
+      files.createIndex("updated", "updated", { unique: false });
+    }
+    if (!db.objectStoreNames.contains("search")) db.createObjectStore("search", { keyPath: "id" });
+    if (!db.objectStoreNames.contains("fileData")) db.createObjectStore("fileData", { keyPath: "id" });
+    if (!db.objectStoreNames.contains("cacheIndex")) db.createObjectStore("cacheIndex", { keyPath: "path" });
+    if (!db.objectStoreNames.contains("cacheData")) db.createObjectStore("cacheData", { keyPath: "path" });
+  };
+  const db = await requestValue(request);
+  log("info", "IndexedDB opened", Array.from(db.objectStoreNames).join(", "));
+  let root = null;
+  try {
+    if (window.isSecureContext && navigator.storage?.getDirectory) {
+      root = await navigator.storage.getDirectory();
+      log("info", "OPFS root opened", "Origin Private File System is ready.");
+    } else {
+      log("warn", "OPFS is unavailable", "The VFS cache will use IndexedDB Blob storage.");
+    }
+  } catch (error) {
+    log("warn", "OPFS could not be opened", error?.message || String(error));
+  }
+  const storage = new HummingStorage(db, root, log);
+  await storage.initialize();
+  return storage;
+}
