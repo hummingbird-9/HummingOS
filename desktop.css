@@ -300,3 +300,24 @@
   .os-launch-categories button b{font-size:9px}
   .os-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* HummingOS window and icon refinements */
+.os-window{background:rgba(229,238,245,.72)!important;border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 18px 48px rgba(10,24,35,.34),0 2px 6px rgba(10,24,35,.18)!important;backdrop-filter:blur(28px) saturate(1.18)!important}
+.os-window-titlebar{background:rgba(216,227,236,.79)!important;border-bottom:1px solid rgba(78,99,114,.18)!important;color:#26343e!important}
+.os-window-caption strong{color:#26343e!important}
+.os-window-caption>span{color:#536571!important}
+.os-window-controls button{color:#465762!important}
+.os-window-controls button:hover{background:rgba(42,70,88,.12)!important;color:#26343e!important}
+.os-window-body{background:rgba(238,244,248,.34)!important}
+.os-desktop-icon .os-app-icon{width:55px!important;height:55px!important}
+.os-desktop-icon .os-app-icon img{width:52px!important;height:52px!important}
+.os-pinned-icon img,.os-task-icon img{width:32px!important;height:32px!important}
+.os-launch-item>.os-app-icon{width:58px!important;height:58px!important}
+.os-launch-item .os-app-icon img{width:53px!important;height:53px!important}
+.wall-apply-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:9px 2px 2px;border-top:1px solid var(--desk-line);color:var(--desk-muted);font-size:10px}
+.wall-apply-row button{min-width:76px;padding:7px 14px;border:1px solid #477fa2;border-radius:3px;background:#4f96c1;color:white;font-size:10px;font-weight:600;cursor:pointer}
+.wall-apply-row button:hover:not(:disabled){background:#3d83ad}
+.wall-apply-row button:disabled{border-color:rgba(90,110,125,.25);background:rgba(90,110,125,.12);color:#72808a;cursor:default}
+.wall-swatch{width:100%;height:62px;display:block;object-fit:cover;border-radius:3px}
+.os-launch-categories button.active{border-color:rgba(72,135,174,.38)!important;background:rgba(94,157,194,.24)!important}
