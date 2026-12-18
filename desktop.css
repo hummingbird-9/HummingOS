@@ -537,3 +537,107 @@
 .humming-browser-settings-content>label.check small,
 .humming-browser-settings-note{color:#5f6368!important}
 .humming-browser-status{background:#f8f9fa!important;border-top-color:#dadce0!important;color:#5f6368!important}
+
+
+/* GalaxyOS-inspired browser frame: controls live on their own top strip,
+   with independent tabs beneath and a separate navigation toolbar. */
+.os-window[data-app="browser"]{
+  border:1px solid #c8cdd3!important;
+  background:#fff!important;
+  box-shadow:0 12px 34px rgba(32,33,36,.18)!important;
+}
+.os-window[data-app="browser"] .os-window-body{background:#fff!important}
+.humming-browser{background:#fff!important;color:#202124!important}
+.humming-browser-windowbar{
+  position:relative;z-index:12;height:31px;min-height:31px;
+  display:flex;align-items:stretch;background:#f1f3f4;
+  border-bottom:1px solid #dadce0;user-select:none;
+}
+.humming-browser-windowbar-space{flex:1;min-width:0}
+.humming-browser-window-controls{height:100%;display:flex;align-items:stretch;flex:0 0 auto;margin-left:auto}
+.humming-browser-window-controls button{
+  width:44px;height:100%;padding:0;border:0;border-radius:0;
+  background:transparent;color:#5f6368;font-size:14px;line-height:1;cursor:pointer
+}
+.humming-browser-window-controls button:hover{background:#e1e4e8;color:#202124}
+.humming-browser-window-controls button.close:hover{background:#d93025;color:#fff}
+.humming-browser-tabbar{
+  position:relative;z-index:10;height:42px;min-height:42px;
+  display:flex;align-items:stretch;gap:3px;padding:0 8px;
+  background:#f1f3f4;border-bottom:1px solid #dadce0;
+  cursor:default;user-select:none
+}
+.humming-browser-tabs{
+  height:42px;min-width:0;max-width:calc(100% - 42px);
+  flex:0 1 auto;display:flex;align-items:stretch;gap:4px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none
+}
+.humming-browser-tabs::-webkit-scrollbar{display:none}
+.humming-browser-tab{
+  position:relative;height:42px;min-width:52px;max-width:260px;
+  flex:0 0 var(--browser-tab-width,260px);display:flex;
+  align-items:stretch;padding:5px 0 0;box-sizing:border-box
+}
+.humming-browser-tab.dragging{opacity:.45}
+.humming-browser-tab-pill{
+  height:37px;min-width:0;width:100%;display:flex;align-items:center;gap:2px;
+  padding:0 5px 0 8px;border:1px solid transparent;
+  border-radius:8px 8px 0 0;background:#e4e6e9;color:#3c4043;
+  transition:background .12s ease,color .12s ease
+}
+.humming-browser-tab:not(.active):hover .humming-browser-tab-pill{
+  background:#fff;color:#202124;border-color:#dadce0
+}
+.humming-browser-tab.active .humming-browser-tab-pill{
+  background:#fff;color:#202124;border-color:#dadce0;
+  border-bottom-color:#fff
+}
+.humming-browser-tab-select{height:100%;min-width:0;flex:1;display:flex;align-items:center;gap:8px;padding:0 4px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.humming-browser-tab-select img{width:16px;height:16px;flex:0 0 16px;object-fit:contain}
+.humming-browser-tab-select>span:last-child{min-width:0;overflow:hidden;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.browser-tab-globe{width:16px;height:16px;flex:0 0 16px;display:grid;place-items:center;color:#5f6368;font-size:14px}
+.humming-browser-tabs[data-density="icons"] .humming-browser-tab-select>span:last-child{display:none}
+.humming-browser-tab-close{width:22px;height:22px;flex:0 0 22px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:17px;line-height:1;cursor:pointer}
+.humming-browser-tab-close:hover{background:#e1e4e8;color:#202124}
+.humming-browser-tab:not(:hover):not(.active) .humming-browser-tab-close{opacity:.8}
+.humming-browser-newtab{
+  width:30px;height:29px;flex:0 0 30px;align-self:center;padding:0;
+  border:0;border-radius:50%;background:transparent;color:#5f6368;
+  font-size:22px;line-height:1;cursor:pointer
+}
+.humming-browser-newtab:hover{background:#e1e4e8;color:#202124}
+.humming-browser-newtab:disabled{opacity:.35;cursor:default}
+.humming-browser-tab-preview{
+  top:75px!important;border:1px solid #dadce0!important;
+  background:#fff!important;color:#202124!important;
+  box-shadow:0 8px 24px rgba(60,64,67,.24)!important
+}
+.humming-browser-toolbar{background:#fff!important;border-bottom:1px solid #dadce0!important}
+.humming-browser-nav button,.humming-browser-tool{color:#5f6368!important}
+.humming-browser-nav button:hover,.humming-browser-tool:hover{background:#f1f3f4!important;color:#202124!important}
+.humming-browser-address{border:1px solid transparent!important;background:#f1f3f4!important;color:#202124!important}
+.humming-browser-address:focus-within{border-color:#9aa0a6!important;background:#fff!important}
+.humming-browser-address-icon{color:#5f6368!important}
+.humming-browser-address input{color:#202124!important}
+.humming-browser-address button{color:#5f6368!important}
+.humming-browser-address button:hover{background:#e8eaed!important;color:#202124!important}
+.humming-browser-bookmarks{background:#fff!important;border-bottom:1px solid #dadce0!important}
+.humming-browser-bookmarks button{color:#3c4043!important}
+.humming-browser-bookmarks button:hover{background:#f1f3f4!important;color:#202124!important}
+.humming-browser-start{background:#fff!important;color:#202124!important}
+.humming-browser-mark{border-color:#dadce0!important;color:#5f6368!important}
+.humming-browser-start form{border-color:#dadce0!important;background:#f1f3f4!important}
+.humming-browser-start input{color:#202124!important}
+.humming-browser-start form button{background:#e8eaed!important;color:#3c4043!important}
+.humming-browser-shortcuts button{border-color:#dadce0!important;background:#fff!important;color:#3c4043!important}
+.humming-browser-shortcuts button:hover{background:#f1f3f4!important;color:#202124!important}
+.humming-browser-panel{background:#fff!important;color:#202124!important}
+.humming-browser-panel header p{color:#5f6368!important}
+.humming-browser-panel header>button{background:#f1f3f4!important;color:#3c4043!important}
+.humming-browser-history-row{border-bottom-color:#dadce0!important;color:#202124!important}
+.humming-browser-history-row:hover{background:#f8f9fa!important}
+.humming-browser-history-row small,.humming-browser-history-row time,.humming-browser-empty-history{color:#5f6368!important}
+.humming-browser-settings-content>label{border-color:#dadce0!important;background:#fff!important;color:#202124!important}
+.humming-browser-settings-content select{border-color:#dadce0!important;background:#f8f9fa!important;color:#202124!important}
+.humming-browser-settings-content>label.check small,.humming-browser-settings-note{color:#5f6368!important}
+.humming-browser-status{background:#f8f9fa!important;border-top-color:#dadce0!important;color:#5f6368!important}

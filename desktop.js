@@ -220,15 +220,17 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?popup=1&hummingos-host=1&v=hummingos-chrome-tabs-preview-20261218-2",location.origin).href;}
   function browserMarkup(win){
     return `<div class="humming-browser">
-      <div class="humming-browser-tabbar">
-        <div class="humming-browser-tabs" data-tabs role="tablist" aria-label="Browser tabs"></div>
-        <button class="humming-browser-newtab" data-action="new" type="button" title="New tab" aria-label="New tab">+</button>
-        <div class="humming-browser-tabbar-spacer"></div>
+      <div class="humming-browser-windowbar">
+        <div class="humming-browser-windowbar-space"></div>
         <div class="humming-browser-window-controls" aria-label="Window controls">
           <button type="button" data-window-action="minimize" title="Minimize" aria-label="Minimize">−</button>
           <button type="button" data-window-action="maximize" title="Maximize" aria-label="Maximize">□</button>
           <button type="button" data-window-action="close" title="Close" aria-label="Close" class="close">×</button>
         </div>
+      </div>
+      <div class="humming-browser-tabbar">
+        <div class="humming-browser-tabs" data-tabs role="tablist" aria-label="Browser tabs"></div>
+        <button class="humming-browser-newtab" data-action="new" type="button" title="New tab" aria-label="New tab">+</button>
       </div>
       <div class="humming-browser-tab-preview" data-tab-preview hidden>
         <div class="humming-browser-tab-preview-shot" data-preview-shot><span>Page preview</span></div>
@@ -340,7 +342,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const tabsNode=$("[data-tabs]",root),address=$("[data-address]",root),homeSearch=$("[data-home-search]",root);
     const homeView=$("[data-home]",root),historyPanel=$("[data-history-panel]",root),historyItems=$("[data-history-items]",root),settingsPanel=$("[data-settings-panel]",root);
     const status=$("[data-status]",root),bookmarkBar=$("[data-bookmarks]",root),outerFrame=$("#proxy-frame-"+win.id,win.element);
-    const state={tabs:[],active:null,next:0,dragId:null,proxyDoc:null,proxyFrame:null,proxyReady:false,proxyObserver:null,connectTimer:0,connectGeneration:0,pendingUrl:"",lastSubmittedUrl:"",showHistory:false,showSettings:false};
+    const state={tabs:[],active:null,next:0,dragId:null,proxyDoc:null,proxyFrame:null,proxyReady:false,initialTabRequested:false,proxyObserver:null,connectTimer:0,connectGeneration:0,pendingUrl:"",lastSubmittedUrl:"",showHistory:false,showSettings:false};
     win.browserState=state;win.browserTabs=state.tabs;
     const current=()=>state.tabs.find(tab=>tab.id===state.active)||state.tabs[0]||null;
     const proxyDoc=()=>state.proxyDoc?.documentElement?.isConnected?state.proxyDoc:proxyDocument(win);
@@ -355,7 +357,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     }
     function sizeTabStrip(){
       const tabbar=root.querySelector(".humming-browser-tabbar");
-      const available=Math.max(0,tabbar.clientWidth-146);
+      const available=Math.max(0,tabbar.clientWidth-48);
       const count=Math.max(1,state.tabs.length);
       const width=Math.max(52,Math.min(260,available/count));
       tabsNode.style.setProperty("--browser-tab-width",width+"px");
@@ -461,7 +463,15 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       const doc=proxyDoc();if(!doc)return;
       state.proxyDoc=doc;
       const nodes=[...doc.querySelectorAll("#tabStrip > .tab[data-tab-id]")];
-      if(!nodes.length){render();return;}
+      if(!nodes.length){
+        if(state.proxyReady&&!state.initialTabRequested){
+          state.initialTabRequested=true;
+          const newTabButton=doc.getElementById("newTab");
+          if(newTabButton){newTabButton.click();setTimeout(syncProxyState,90);}
+        }
+        render();return;
+      }
+      state.initialTabRequested=false;
       const valid=new Set(nodes.map(node=>String(node.dataset.tabId)));
       state.tabs=state.tabs.filter(tab=>valid.has(String(tab.proxyId)));
       for(const node of nodes){
