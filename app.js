@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261217-galaxy-browser-7";
+const BOOT_CACHE_VERSION = "hummingos-20261217-galaxy-browser-8";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 52581,
+    "bytes": 57245,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 45236,
+    "bytes": 46965,
     "required": true
   },
   {

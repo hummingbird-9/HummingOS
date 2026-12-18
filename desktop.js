@@ -44,10 +44,13 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   const prefs=initialState.prefs??read(STORE.prefs,{}), savedFiles=Array.isArray(initialFiles)?initialFiles:read(STORE.files,[]), bookmarks=initialState.bookmarks??read(STORE.bookmarks,[{title:"Google",url:"https://www.google.com/"},{title:"Wikipedia",url:"https://www.wikipedia.org/"},{title:"YouTube",url:"https://www.youtube.com/"},{title:"GitHub",url:"https://github.com/"}]), visitHistory=initialState.history??read(STORE.history,[]);
   let notes=String(initialState.notes??localStorage.getItem(STORE.notes)??""), files=Array.isArray(savedFiles)?savedFiles:[], fileResults=files, savedBookmarks=Array.isArray(bookmarks)?bookmarks:[], history=Array.isArray(visitHistory)?visitHistory:[];
   let theme=prefs.theme||"night", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion), notesSaveTimer=0;
+  let storedTransparency=Number(prefs.taskbarTransparency),taskbarTransparency=Number.isFinite(storedTransparency)?Math.max(0,Math.min(80,storedTransparency)):12;
+  let taskbarAutoHide=prefs.taskbarAutoHide===true;
   let browserOpenMode=["normal","about:blank","blob"].includes(prefs.browserOpenMode)?prefs.browserOpenMode:"normal", browserAutoOpenMode=prefs.browserAutoOpenMode===true;
+  const wallpaperPreviewCache=new Map();
   const windows=new Map(), crashedApps=new Set();
   let serial=0, topZ=20, focusedId=null, launcherVisible=false, launcherCategory="Favorites", quickVisible=false, contextVisible=false, selectedFile=null, toastTimer=0;
-  const root=document.createElement("section"); root.className="os-root"; root.dataset.theme=theme; root.dataset.wallpaper=wallpaper; root.dataset.reduceMotion=String(reduceMotion);
+  const root=document.createElement("section"); root.className="os-root"; root.dataset.theme=theme; root.dataset.wallpaper=wallpaper; root.dataset.reduceMotion=String(reduceMotion);root.dataset.taskbarAutohide=String(taskbarAutoHide);root.style.setProperty("--taskbar-alpha",String(1-taskbarTransparency/100));
   root.innerHTML=`
     <div class="os-wallpaper"></div>
     <header class="os-topbar"><div class="os-top-left"><div class="os-brand"><img src="./assets/humminglogo.png" alt="humming[bird]Tech"><span>HummingOS</span></div><button class="os-top-button" data-action="launcher">Activities</button><span class="os-top-separator"></span><span class="os-workspace-label">Desktop</span></div>
@@ -101,7 +104,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function applyWallpaper(){const item=wallpaperInfo(wallpaper);root.dataset.wallpaper=item[0];root.style.setProperty("--wallpaper-image",`url("./assets/wallpapers/${item[2]}")`);}
   applyWallpaper();
   function persistState(key,value){if(storage?.setAppState){storage.setAppState(key,value).catch(error=>console.error("[HummingOS] IndexedDB write failed",key,error));}else{const legacy=STORE[key];if(legacy)write(legacy,value);}}
-  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserOpenMode,browserAutoOpenMode});}
+  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserOpenMode,browserAutoOpenMode,taskbarAutoHide,taskbarTransparency});}
   function showToast(message){const element=$("#os-toast");element.textContent=message;element.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>element.classList.remove("visible"),2300);}
   function setTheme(value){theme=value;root.dataset.theme=theme;savePrefs();refreshSettings();}
   function setWallpaper(value){wallpaper=value;applyWallpaper();savePrefs();refreshSettings();closePanels();}
@@ -324,7 +327,8 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const themes=[["night","Night"],["light","Light"],["graphite","Graphite"],["forest","Forest"]];
     return `<div class="settings-app"><aside class="settings-sidebar"><b>Settings</b><span class="active">▧　Appearance</span><span>▦　Desktop</span><span>ⓘ　About</span></aside><div class="settings-page">
       <section><h2>Appearance</h2><p>Choose the interface palette.</p><div class="theme-grid">${themes.map(item=>`<button data-theme-choice="${item[0]}" class="${theme===item[0]?"selected":""}"><i class="swatch ${item[0]}"></i>${item[1]}</button>`).join("")}</div></section>
-      <section><h2>Desktop background</h2><p>Choose a wallpaper, then apply it to the desktop.</p><div class="wall-grid">${WALLPAPERS.map(item=>`<button data-wall-choice="${item[0]}" class="${wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":""}"><img class="wall-swatch" src="./assets/wallpapers/${item[2]}" alt="" loading="lazy" decoding="async"><b>${item[1]}</b></button>`).join("")}</div><div class="wall-apply-row"><span>${selectedWallpaper===wallpaper?"Current background":"Background selected — not applied yet"}</span><button data-wall-apply ${selectedWallpaper===wallpaper?"disabled":""}>Apply</button></div></section>
+      <section><h2>Desktop background</h2><p>Choose a wallpaper, then apply it to the desktop.</p><div class="wall-grid">${WALLPAPERS.map(item=>`<button data-wall-choice="${item[0]}" class="${wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":""}"><img class="wall-swatch" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-wallpaper-preview="${item[0]}" data-wallpaper-source="./assets/wallpapers/${item[2]}" alt="" loading="lazy" decoding="async" fetchpriority="low"><b>${item[1]}</b></button>`).join("")}</div><div class="wall-apply-row"><span>${selectedWallpaper===wallpaper?"Current background":"Background selected — not applied yet"}</span><button data-wall-apply ${selectedWallpaper===wallpaper?"disabled":""}>Apply</button></div></section>
+      <section><h2>Home taskbar</h2><label class="setting-check"><span><b>Automatically hide Home taskbar</b><small>Move the pointer to the bottom edge to reveal it.</small></span><input id="taskbar-autohide" type="checkbox" ${taskbarAutoHide?"checked":""}></label><label class="setting-range"><span><b>Taskbar transparency</b><small>Increase the percentage to make the panel more transparent.</small></span><input id="taskbar-transparency" type="range" min="0" max="80" step="1" value="${taskbarTransparency}"><output id="taskbar-transparency-value">${taskbarTransparency}%</output></label></section>
       <section><h2>Browser opening</h2><label class="field"><b>Open Browser in</b><select id="browser-open-mode"><option value="normal" ${browserOpenMode==="normal"?"selected":""}>Normal page</option><option value="about:blank" ${browserOpenMode==="about:blank"?"selected":""}>about:blank</option><option value="blob" ${browserOpenMode==="blob"?"selected":""}>blob:</option></select></label><label class="setting-check"><span><b>Automatically use this opening mode</b><small>Apply the selected wrapper every time Browser opens.</small></span><input id="browser-auto-open" type="checkbox" ${browserAutoOpenMode?"checked":""}></label><p>about:blank and blob: use a wrapper page around HummingProxy. This may keep the wrapper URL out of a normal address-bar history entry, but it does not hide network requests or records kept by websites or network services. Changes apply the next time Browser opens.</p></section>
       <section><h2>Accessibility</h2><label class="setting-check"><span><b>Reduce motion</b><small>Shorten transitions and animations.</small></span><input id="reduce-motion" type="checkbox" ${reduceMotion?"checked":""}></label></section>
       <section><h2>About this desktop</h2><p>JavaScript mode uses OPFS for workspace files and downloaded HummingOS assets. IndexedDB stores system metadata, search indexes, app state and cache entries. HummingProxy provides the browser engine.</p><button data-action="startup" class="settings-startup">Return to startup</button></section>
@@ -379,6 +383,40 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     }));
   }
   function refreshFiles(win){fileResults=files;$("#files-list",win.element).innerHTML=renderFileRows(fileResults);void renderFileDetail(win);}
+  function prepareWallpaperPreviews(win){
+    const images=$$("[data-wallpaper-preview]",win.element);
+    const loadPreview=async image=>{
+      const id=image.dataset.wallpaperPreview,cached=wallpaperPreviewCache.get(id);
+      if(cached){image.src=cached;return;}
+      if(image.dataset.previewLoading==="true")return;
+      image.dataset.previewLoading="true";
+      try{
+        const filename=image.dataset.wallpaperSource.split("/").pop();
+        const original=storage?await storage.getCachedAsset("assets/wallpapers/"+filename):await fetch(image.dataset.wallpaperSource,{cache:"force-cache"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.blob();});
+        if(!window.createImageBitmap)throw new Error("ImageBitmap resizing is not supported.");
+        const bitmap=await createImageBitmap(original,{resizeWidth:360,resizeHeight:204,resizeQuality:"low"});
+        const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;
+        const context=canvas.getContext("2d",{alpha:false});context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+        let previewBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.58));
+        if(!previewBlob)previewBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.58));
+        if(!previewBlob)throw new Error("Could not create a low-resolution thumbnail.");
+        const url=URL.createObjectURL(previewBlob);wallpaperPreviewCache.set(id,url);image.src=url;
+      }catch(error){
+        console.debug("[HummingOS] Wallpaper thumbnail fallback",id,error);
+        image.src=image.dataset.wallpaperSource;
+      }
+    };
+    const scrollRoot=$(".os-window-body",win.element);
+    if("IntersectionObserver" in window){
+      const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+        if(entry.isIntersecting){observer.unobserve(entry.target);void loadPreview(entry.target);}
+      }),{root:scrollRoot,rootMargin:"80px"});
+      images.forEach(image=>{
+        const cached=wallpaperPreviewCache.get(image.dataset.wallpaperPreview);
+        if(cached)image.src=cached;else observer.observe(image);
+      });
+    }else images.forEach(image=>{const cached=wallpaperPreviewCache.get(image.dataset.wallpaperPreview);if(cached)image.src=cached;else void loadPreview(image);});
+  }
   function wireSettings(win){
     if(win.settingsClickHandler)win.element.removeEventListener("click",win.settingsClickHandler);
     win.settingsClickHandler=guardAppHandler(win,event=>{
@@ -391,6 +429,19 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     $("#reduce-motion",win.element).onchange=guardAppHandler(win,event=>{reduceMotion=event.target.checked;root.dataset.reduceMotion=String(reduceMotion);savePrefs();});
     $("#browser-open-mode",win.element).onchange=guardAppHandler(win,event=>{browserOpenMode=event.target.value;savePrefs();});
     $("#browser-auto-open",win.element).onchange=guardAppHandler(win,event=>{browserAutoOpenMode=event.target.checked;savePrefs();});
+    $("#taskbar-autohide",win.element).onchange=guardAppHandler(win,event=>{
+      taskbarAutoHide=event.target.checked;root.dataset.taskbarAutohide=String(taskbarAutoHide);
+      if(!taskbarAutoHide)root.classList.remove("os-taskbar-revealed");
+      savePrefs();
+    });
+    const transparency=$("#taskbar-transparency",win.element),transparencyValue=$("#taskbar-transparency-value",win.element);
+    transparency.oninput=guardAppHandler(win,event=>{
+      taskbarTransparency=Number(event.target.value);
+      root.style.setProperty("--taskbar-alpha",String(1-taskbarTransparency/100));
+      transparencyValue.textContent=taskbarTransparency+"%";
+    });
+    transparency.onchange=guardAppHandler(win,()=>savePrefs());
+    prepareWallpaperPreviews(win);
   }
   function refreshSettings(){const win=windows.get("settings");if(!win)return;const body=$(".os-window-body",win.element);body.innerHTML=settingsMarkup();wireSettings(win);}
   function wireConsole(win){const form=$(".console-form",win.element),input=$("#console-input",win.element),output=$("#console-output",win.element);form.onsubmit=guardAppHandler(win,event=>{event.preventDefault();const text=input.value.trim();if(!text)return;const [command,...args]=text.split(/\s+/),result=document.createElement("p"),line=document.createElement("p");line.className="console-command";line.textContent=`hummingos $ ${text}`;output.append(line);if(command==="clear")output.innerHTML="";else if(command==="help")result.textContent="Commands: help, date, version, apps, files, echo [text], open [app], clear";else if(command==="date")result.textContent=new Date().toString();else if(command==="version")result.textContent="HummingOS JavaScript desktop";else if(command==="apps")result.textContent=APPS.map(item=>item[2]).join(", ");else if(command==="files")result.textContent=files.length?files.map(file=>file.name).join(" · "):"No workspace files.";else if(command==="echo")result.textContent=args.join(" ");else if(command==="open"&&APPS.some(item=>item[0]===args[0])){openApp(args[0]);result.textContent=`Opening ${args[0]}`;}else result.textContent=`Command not found: ${command}. Type help.`;if(command!=="clear")output.append(result);input.value="";output.scrollTop=output.scrollHeight;});}
@@ -406,6 +457,12 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const taskButton=event.target.closest("[data-task-window]");
     if(taskButton){const win=[...windows.values()].find(item=>item.id===taskButton.dataset.taskWindow);if(win&&win.id===focusedId&&!win.minimized)minimizeWindow(win);else focusWindow(win);return;}
   });
+  root.addEventListener("pointermove",event=>{
+    if(!taskbarAutoHide)return;
+    if(event.clientY>=innerHeight-9)root.classList.add("os-taskbar-revealed");
+    else if(!event.target.closest(".os-taskbar"))root.classList.remove("os-taskbar-revealed");
+  },{passive:true});
+  root.addEventListener("pointerleave",()=>root.classList.remove("os-taskbar-revealed"));
   $("#os-launch-search").oninput=event=>renderLauncher(event.target.value);
   $$("#os-launch-categories [data-launch-category]").forEach(button=>button.addEventListener("click",event=>{
     event.preventDefault();event.stopPropagation();launcherCategory=button.dataset.launchCategory;

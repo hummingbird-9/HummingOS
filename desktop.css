@@ -356,3 +356,36 @@
 /* Keep Home taskbar surfaces above overlapping application windows. */
 .os-launcher,.os-quick-panel,.os-context-menu{z-index:10000!important}
 .os-taskbar{z-index:10001!important}
+
+
+/* Home taskbar auto-hide, opacity, and low-cost wallpaper previews. */
+.os-taskbar{
+  background:rgba(16,22,21,var(--taskbar-alpha,.88))!important;
+  transition:transform .19s cubic-bezier(.2,.7,.2,1),opacity .16s ease!important;
+  will-change:transform,opacity;
+}
+.os-root[data-taskbar-autohide="true"] .os-taskbar{
+  transform:translate(-50%,calc(100% - 3px))!important;
+  opacity:0;pointer-events:none;box-shadow:none!important;
+}
+.os-root[data-taskbar-autohide="true"].os-taskbar-revealed .os-taskbar,
+.os-root[data-taskbar-autohide="true"] .os-taskbar:focus-within{
+  transform:translate(-50%,0)!important;opacity:1;pointer-events:auto;
+  box-shadow:0 -2px 12px rgba(20,34,45,.12)!important;
+}
+.wall-swatch{height:56px!important;max-height:56px!important;image-rendering:auto;background:#e7ebed}
+.wall-grid img{content-visibility:auto}
+.setting-range{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:12px}
+.setting-range b,.setting-range small{display:block}
+.setting-range b{font-size:9px}
+.setting-range small{margin-top:4px;color:var(--desk-muted);font-size:8px}
+.setting-range input{width:min(180px,34%);accent-color:#4d8fb7}
+.setting-range output{min-width:34px;color:var(--desk-text);font-size:9px;text-align:right}
+.os-root[data-reduce-motion="true"] *{
+  animation-duration:.01ms!important;animation-iteration-count:1!important;
+  transition-duration:.01ms!important;scroll-behavior:auto!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .os-root *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(max-width:760px){.setting-range{flex-wrap:wrap}.setting-range input{flex:1}}
