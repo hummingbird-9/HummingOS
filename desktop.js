@@ -162,7 +162,39 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function minimizeWindow(win){if(!win)return;win.minimized=true;win.element.classList.add("minimized");if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
   function closeWindow(win){if(!win)return;win.browserDispose?.();if(win.browserBlobUrl){URL.revokeObjectURL(win.browserBlobUrl);win.browserBlobUrl=null;}if(win.element)win.element.remove();windows.delete(win.appId);if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
   function toggleMaximize(win){if(!win)return;if(!win.maximized){const rect=win.element.getBoundingClientRect();win.restore={left:rect.left,top:rect.top,width:rect.width,height:rect.height};win.maximized=true;win.element.classList.add("maximized");}else{win.maximized=false;win.element.classList.remove("maximized");if(win.restore)Object.assign(win.element.style,{left:`${win.restore.left}px`,top:`${win.restore.top}px`,width:`${win.restore.width}px`,height:`${win.restore.height}px`});}focusWindow(win);}
-  function attachWindow(win){const bar=$(".os-window-titlebar",win.element);bar.addEventListener("pointerdown",event=>{if(event.target.closest("button")||win.maximized||event.button!==0)return;focusWindow(win);const rect=win.element.getBoundingClientRect(),origin={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};bar.setPointerCapture(event.pointerId);const move=pointer=>{win.element.style.left=`${Math.max(0,Math.min(innerWidth-130,origin.left+pointer.clientX-origin.x))}px`;win.element.style.top=`${Math.max(34,Math.min(innerHeight-100,origin.top+pointer.clientY-origin.y))}px`;};const end=()=>{bar.removeEventListener("pointermove",move);bar.removeEventListener("pointerup",end);bar.removeEventListener("pointercancel",end);};bar.addEventListener("pointermove",move);bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);});bar.addEventListener("dblclick",event=>{if(!event.target.closest("button"))toggleMaximize(win);});win.element.addEventListener("pointerdown",()=>focusWindow(win));$$('[data-window-action]',win.element).forEach(button=>button.onclick=event=>{event.stopPropagation();const action=button.dataset.windowAction;if(action==="close")closeWindow(win);if(action==="minimize")minimizeWindow(win);if(action==="maximize")toggleMaximize(win);});}
+  function attachWindow(win){
+    const bar=win.appId==="browser"?$(".humming-browser-tabbar",win.element):$(".os-window-titlebar",win.element);
+    bar.addEventListener("pointerdown",event=>{
+      if(event.target.closest("button,.humming-browser-tab")||win.maximized||event.button!==0)return;
+      focusWindow(win);
+      const rect=win.element.getBoundingClientRect();
+      const origin={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
+      bar.setPointerCapture(event.pointerId);
+      const move=pointer=>{
+        win.element.style.left=Math.max(0,Math.min(innerWidth-130,origin.left+pointer.clientX-origin.x))+"px";
+        win.element.style.top=Math.max(34,Math.min(innerHeight-100,origin.top+pointer.clientY-origin.y))+"px";
+      };
+      const end=()=>{
+        bar.removeEventListener("pointermove",move);
+        bar.removeEventListener("pointerup",end);
+        bar.removeEventListener("pointercancel",end);
+      };
+      bar.addEventListener("pointermove",move);
+      bar.addEventListener("pointerup",end);
+      bar.addEventListener("pointercancel",end);
+    });
+    bar.addEventListener("dblclick",event=>{
+      if(!event.target.closest("button,.humming-browser-tab"))toggleMaximize(win);
+    });
+    win.element.addEventListener("pointerdown",()=>focusWindow(win));
+    $$('[data-window-action]',win.element).forEach(button=>button.onclick=event=>{
+      event.stopPropagation();
+      const action=button.dataset.windowAction;
+      if(action==="close")closeWindow(win);
+      if(action==="minimize")minimizeWindow(win);
+      if(action==="maximize")toggleMaximize(win);
+    });
+  }
   function shellFor(win,title,iconHtml,html){return `<section class="os-window" data-app="${win.appId}" data-window="${win.id}" role="dialog" aria-label="${esc(title)}" style="left:${win.left}px;top:${win.top}px;width:${win.width}px;height:${win.height}px;z-index:${++topZ}"><header class="os-window-titlebar"><div class="os-window-caption"><span class="os-window-app-icon" data-app-icon="${win.appId}">${iconHtml}</span><strong>${esc(title)}</strong></div><div class="os-window-controls"><button data-window-action="minimize" title="Minimize">−</button><button data-window-action="maximize" title="Maximize">□</button><button data-window-action="close" class="close" title="Close">×</button></div></header><div class="os-window-body" id="body-${win.id}">${html}</div><div class="os-window-resize" aria-hidden="true"></div></section>`;}
   function openApp(appId){
     if(appId==="computer")appId="files";
@@ -170,7 +202,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     if(existing){focusWindow(existing);closePanels();return;}
     closePanels();
     crashedApps.delete(appId);refreshAppIcons(appId);
-    const sizes={browser:[1050,690],files:[790,545],notes:[690,520],calculator:[340,475],console:[700,480],settings:[770,580],about:[550,420]};
+    const sizes={browser:[1320,780],files:[790,545],notes:[690,520],calculator:[340,475],console:[700,480],settings:[770,580],about:[550,420]};
     const [w,h]=sizes[appId]||[650,460],width=Math.min(w,innerWidth-28),height=Math.min(h,innerHeight-106),stagger=(windows.size%5)*14;
     const initialTop=Math.max(44,Math.min(innerHeight-height-65,(innerHeight-height-44)/2+34+stagger));
     const win={id:"w"+(++serial),appId,width,height,left:Math.max(10,(innerWidth-width)/2+stagger),top:initialTop,minimized:false,maximized:false,tabs:null,activeTab:null,element:null,crashed:false};
@@ -185,10 +217,23 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   }
   function appContent(win){if(win.appId==="browser")return browserMarkup(win);if(win.appId==="files")return filesMarkup();if(win.appId==="notes")return `<div class="notes-app"><div class="app-toolbar"><span>Personal notes</span><small id="notes-status">Saved in IndexedDB</small></div><textarea id="notes-editor" placeholder="Start writing…" spellcheck="true">${esc(notes)}</textarea></div>`;if(win.appId==="calculator")return calculatorMarkup();if(win.appId==="console")return `<div class="console-app"><div class="console-output" id="console-output"><p>HummingOS Console · JavaScript session</p><p>OPFS virtual filesystem · IndexedDB system state and cache index</p>${bootLog.map(entry=>`<p class="console-boot console-${esc(entry.level||"info")}">[${esc(entry.time||"")}] ${esc(entry.level||"INFO")} ${esc(entry.message||"")}${entry.detail?" — "+esc(entry.detail):""}</p>`).join("")}<p>Type <b>help</b> for commands.</p></div><form class="console-form"><span>hummingos $</span><input id="console-input" autocomplete="off" spellcheck="false"></form></div>`;if(win.appId==="settings")return settingsMarkup();return aboutMarkup();}
   const PROXY_PAGE_PATH="/proxy/HummingEngine/hummingos.html";
-  function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?popup=1&hummingos-host=1&v=hummingos-native-browser-20261218",location.origin).href;}
+  function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?popup=1&hummingos-host=1&v=hummingos-chrome-tabs-preview-20261218-2",location.origin).href;}
   function browserMarkup(win){
     return `<div class="humming-browser">
-      <div class="humming-browser-tabbar"><div class="humming-browser-tabs" data-tabs role="tablist" aria-label="Browser tabs"></div><button class="humming-browser-newtab" data-action="new" type="button" title="New tab">+</button></div>
+      <div class="humming-browser-tabbar">
+        <div class="humming-browser-tabs" data-tabs role="tablist" aria-label="Browser tabs"></div>
+        <button class="humming-browser-newtab" data-action="new" type="button" title="New tab" aria-label="New tab">+</button>
+        <div class="humming-browser-tabbar-spacer"></div>
+        <div class="humming-browser-window-controls" aria-label="Window controls">
+          <button type="button" data-window-action="minimize" title="Minimize" aria-label="Minimize">−</button>
+          <button type="button" data-window-action="maximize" title="Maximize" aria-label="Maximize">□</button>
+          <button type="button" data-window-action="close" title="Close" aria-label="Close" class="close">×</button>
+        </div>
+      </div>
+      <div class="humming-browser-tab-preview" data-tab-preview hidden>
+        <div class="humming-browser-tab-preview-shot" data-preview-shot><span>Page preview</span></div>
+        <div class="humming-browser-tab-preview-info"><b data-preview-title>New tab</b><small data-preview-url></small></div>
+      </div>
       <div class="humming-browser-toolbar">
         <div class="humming-browser-nav">
           <button data-action="back" type="button" title="Back" aria-label="Back">←</button>
@@ -308,11 +353,82 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       if(history.length>250)history.length=250;
       persistState("history",history);
     }
+    function sizeTabStrip(){
+      const tabbar=root.querySelector(".humming-browser-tabbar");
+      const available=Math.max(0,tabbar.clientWidth-146);
+      const count=Math.max(1,state.tabs.length);
+      const width=Math.max(52,Math.min(260,available/count));
+      tabsNode.style.setProperty("--browser-tab-width",width+"px");
+      tabsNode.style.width=Math.min(available,state.tabs.length*width)+"px";
+      tabsNode.dataset.density=width<70?"icons":width<112?"compact":"normal";
+    }
     function renderTabs(){
       tabsNode.innerHTML=state.tabs.map(tab=>{
         const icon=tab.icon?'<img src="'+esc(tab.icon)+'" alt="">':'<span class="browser-tab-globe">◎</span>';
         return '<div class="humming-browser-tab '+(tab.id===state.active?"active":"")+'" data-tab="'+esc(tab.id)+'" draggable="true" role="presentation"><div class="humming-browser-tab-pill"><button class="humming-browser-tab-select" type="button" title="'+esc(tab.title||"New tab")+'" role="tab" aria-selected="'+(tab.id===state.active)+'">'+icon+'<span>'+esc(tab.title||"New tab")+'</span></button><button class="humming-browser-tab-close" type="button" data-close-tab="'+esc(tab.id)+'" title="Close tab" aria-label="Close '+esc(tab.title||"tab")+'">×</button></div></div>';
       }).join("");
+      sizeTabStrip();
+    }
+    const preview=$("[data-tab-preview]",root),previewShot=$("[data-preview-shot]",root),previewTitle=$("[data-preview-title]",root),previewUrl=$("[data-preview-url]",root);
+    let hoverTimer=0,hidePreviewTimer=0,hoveredTabId=null;
+    function hideTabPreview(){
+      clearTimeout(hoverTimer);clearTimeout(hidePreviewTimer);
+      hoverTimer=0;hidePreviewTimer=0;hoveredTabId=null;
+      preview.hidden=true;previewShot.replaceChildren();
+    }
+    function previewDocumentFor(tab){
+      const doc=proxyDoc();
+      const frame=doc?.querySelector('#frameHost iframe[data-humming-proxy-tab-id="'+tab.proxyId+'"]');
+      try{
+        const page=frame?.contentDocument;
+        if(!page?.documentElement)return "";
+        const clone=page.documentElement.cloneNode(true);
+        clone.querySelectorAll("script,noscript,iframe,frame,object,embed,video,audio,canvas,meta[http-equiv='refresh']").forEach(node=>node.remove());
+        clone.querySelectorAll("*").forEach(node=>{
+          for(const attr of [...node.attributes]){
+            if(/^on/i.test(attr.name)||["autoplay","autofocus"].includes(attr.name.toLowerCase()))node.removeAttribute(attr.name);
+          }
+        });
+        const head=clone.querySelector("head");
+        if(head){
+          const base=page.createElement("base");base.href=frame.contentWindow.location.href;head.prepend(base);
+          const style=page.createElement("style");
+          style.textContent="html{zoom:.32!important;overflow:hidden!important}body{width:312.5%!important;min-height:0!important;overflow:hidden!important}*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;pointer-events:none!important;cursor:default!important}img,svg{max-width:100%!important}";
+          head.append(style);
+        }
+        return "<!doctype html>"+clone.outerHTML;
+      }catch(error){console.debug("[HummingOS] Tab preview snapshot unavailable",error);return "";}
+    }
+    function showTabPreview(id,node){
+      const tab=state.tabs.find(item=>item.id===id);if(!tab||!node?.isConnected)return;
+      previewTitle.textContent=tab.title||"New tab";
+      previewUrl.textContent=tab.url||"New tab";
+      const nodeRect=node.getBoundingClientRect(),rootRect=root.getBoundingClientRect();
+      const left=Math.max(8,Math.min(root.clientWidth-326,nodeRect.left-rootRect.left));
+      preview.style.left=left+"px";preview.style.top="43px";
+      preview.hidden=false;previewShot.replaceChildren();
+      const source=previewDocumentFor(tab);
+      if(source){
+        const frame=document.createElement("iframe");
+        frame.setAttribute("sandbox","allow-same-origin");
+        frame.setAttribute("tabindex","-1");
+        frame.title="Preview of "+(tab.title||"New tab");
+        frame.loading="lazy";
+        frame.srcdoc=source;
+        previewShot.append(frame);
+      }else{
+        const fallback=document.createElement("div");
+        fallback.className="humming-browser-preview-fallback";
+        const icon=document.createElement("span");icon.textContent="◎";
+        const label=document.createElement("small");label.textContent=tab.url?"Page preview unavailable":"Blank tab";
+        fallback.append(icon,label);previewShot.append(fallback);
+      }
+    }
+    function scheduleTabPreview(node){
+      clearTimeout(hoverTimer);clearTimeout(hidePreviewTimer);
+      const id=node?.dataset.tab;if(!id)return;
+      hoveredTabId=id;
+      hoverTimer=setTimeout(()=>showTabPreview(id,node),550);
     }
     function renderBookmarks(){
       bookmarkBar.innerHTML=savedBookmarks.filter(item=>item&&item.url).slice(0,30).map(item=>'<button type="button" data-bookmark-url="'+esc(item.url)+'" title="'+esc(item.url)+'">'+esc(item.title||hostName(item.url))+'</button>').join("");
@@ -516,6 +632,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       if(name==="close-panel"){state.showHistory=false;state.showSettings=false;render();}
     }
     root.addEventListener("click",event=>{
+      hideTabPreview();
       const close=event.target.closest("[data-close-tab]");
       if(close){event.preventDefault();event.stopPropagation();closeTab(close.dataset.closeTab);return;}
       const tab=event.target.closest("[data-tab]");
@@ -532,7 +649,21 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     $("[data-address-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(address.value);});
     $("[data-home-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(homeSearch.value);});
     $$("[data-proxy-setting]",root).forEach(control=>control.addEventListener("change",()=>setProxySetting(control)));
+    tabsNode.addEventListener("pointerover",event=>{
+      const item=event.target.closest("[data-tab]");
+      if(item&&!item.contains(event.relatedTarget))scheduleTabPreview(item);
+    });
+    tabsNode.addEventListener("pointerout",event=>{
+      const item=event.target.closest("[data-tab]");
+      if(!item||item.contains(event.relatedTarget))return;
+      clearTimeout(hoverTimer);
+      hidePreviewTimer=setTimeout(()=>{if(!preview.matches(":hover"))hideTabPreview();},350);
+    });
+    preview.addEventListener("pointerenter",()=>{clearTimeout(hidePreviewTimer);});
+    preview.addEventListener("pointerleave",()=>{hideTabPreview();});
+    tabsNode.addEventListener("scroll",()=>{if(!preview.hidden)hideTabPreview();},{passive:true});
     tabsNode.addEventListener("dragstart",event=>{
+      hideTabPreview();
       const item=event.target.closest("[data-tab]");if(!item)return;
       state.dragId=item.dataset.tab;event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",state.dragId);item.classList.add("dragging");
     });
@@ -550,7 +681,11 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       bookmark,history:showHistory,back:goBack,forward:goForward,reload,
       cycle:delta=>{const index=state.tabs.findIndex(item=>item.id===state.active);if(index<0||!state.tabs.length)return;selectTab(state.tabs[(index+delta+state.tabs.length)%state.tabs.length].id);}
     };
+    const resizeObserver=typeof ResizeObserver!=="undefined"?new ResizeObserver(sizeTabStrip):null;
+    resizeObserver?.observe(root.querySelector(".humming-browser-tabbar"));
     win.browserDispose=()=>{
+      hideTabPreview();
+      resizeObserver?.disconnect();
       if(state.proxyObserver)state.proxyObserver.disconnect();
       if(state.connectTimer)clearTimeout(state.connectTimer);
       state.connectGeneration++;
