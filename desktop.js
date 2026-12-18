@@ -7,7 +7,7 @@ const STORE = {
 };
 
 const APPS = [
-  ["browser","◎","Browser","Browse websites","./assets/humming.png","./assets/humming.png"],
+  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/humming-browser-icon.png","./assets/apps/HummingWeb/humming-browser-icon.png"],
   ["files","▰","Files","Workspace and downloads","./assets/apps/Files/humming-files-icon.png","./assets/apps/Files/humming-files-baked-icon.png"],
   ["notes","▤","Notes","Write something down","",""],
   ["calculator","＋","Calculator","Quick calculations","",""],
@@ -293,7 +293,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
         <iframe class="humming-browser-engine" id="proxy-frame-${win.id}" title="Browser content" allow="fullscreen; autoplay; clipboard-read; clipboard-write" loading="eager"></iframe>
         <section class="humming-browser-start" data-home>
           <div class="humming-browser-start-content">
-            <div class="humming-browser-mark">◎</div>
+            <div class="humming-browser-mark"><img src="./assets/humming.png" alt="Hummingbird"></div>
             <h1>Search the web</h1>
             <form data-home-form><input data-home-search type="search" placeholder="Search or enter a website" autocomplete="off" spellcheck="false" aria-label="Search the web"><button type="submit">Search</button></form>
             <div class="humming-browser-shortcuts">
@@ -422,21 +422,73 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
         const page=frame?.contentDocument;
         if(!page?.documentElement)return "";
         const clone=page.documentElement.cloneNode(true);
-        clone.querySelectorAll("script,noscript,iframe,frame,object,embed,video,audio,canvas,meta[http-equiv='refresh']").forEach(node=>node.remove());
-        clone.querySelectorAll("*").forEach(node=>{
-          for(const attr of [...node.attributes]){
-            if(/^on/i.test(attr.name)||["autoplay","autofocus"].includes(attr.name.toLowerCase()))node.removeAttribute(attr.name);
+        const originals=[page.documentElement,...page.querySelectorAll("*")];
+        const copies=[clone,...clone.querySelectorAll("*")];
+        for(let index=0;index<Math.min(originals.length,copies.length);index++){
+          const original=originals[index],copy=copies[index],tag=original.tagName;
+          if(tag==="INPUT"){
+            if(original.type==="checkbox"||original.type==="radio"){
+              if(original.checked)copy.setAttribute("checked","");else copy.removeAttribute("checked");
+            }else copy.setAttribute("value",original.value);
+          }else if(tag==="TEXTAREA"){
+            copy.textContent=original.value;
+          }else if(tag==="SELECT"){
+            [...copy.options].forEach((option,optionIndex)=>{
+              if(original.options[optionIndex]?.selected)option.setAttribute("selected","");else option.removeAttribute("selected");
+            });
+          }else if(tag==="CANVAS"){
+            try{
+              const image=page.createElement("img");
+              image.src=original.toDataURL("image/png");
+              image.width=original.width;image.height=original.height;
+              image.alt="Canvas preview";
+              image.style.cssText=original.getAttribute("style")||"";
+              copy.replaceWith(image);
+            }catch{}
+          }else if(tag==="VIDEO"&&original.readyState>=2){
+            try{
+              const canvas=page.createElement("canvas");
+              canvas.width=original.videoWidth||320;canvas.height=original.videoHeight||180;
+              canvas.getContext("2d")?.drawImage(original,0,0,canvas.width,canvas.height);
+              const image=page.createElement("img");
+              image.src=canvas.toDataURL("image/png");image.width=canvas.width;image.height=canvas.height;
+              image.alt="Video frame preview";copy.replaceWith(image);
+            }catch{if(original.poster)copy.setAttribute("poster",original.poster);}
           }
-        });
+          if(tag==="IMG")copy.setAttribute("loading","eager");
+          if(tag==="SCRIPT"||tag==="NOSCRIPT"||(tag==="META"&&copy.httpEquiv?.toLowerCase()==="refresh")){
+            copy.remove();
+            continue;
+          }
+          for(const attr of [...copy.attributes]){
+            if(/^on/i.test(attr.name)||["autoplay","autofocus"].includes(attr.name.toLowerCase()))copy.removeAttribute(attr.name);
+          }
+        }
         const head=clone.querySelector("head");
         if(head){
+          head.querySelectorAll("base").forEach(base=>base.remove());
           const base=page.createElement("base");base.href=frame.contentWindow.location.href;head.prepend(base);
           const style=page.createElement("style");
-          style.textContent="html{zoom:.32!important;overflow:hidden!important}body{width:312.5%!important;min-height:0!important;overflow:hidden!important}*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;pointer-events:none!important;cursor:default!important}img,svg{max-width:100%!important}";
+          const scrollY=page.defaultView?.scrollY||page.documentElement.scrollTop||0;
+          style.textContent="html{zoom:.32!important;overflow:hidden!important}body{width:312.5%!important;min-height:0!important;overflow:hidden!important;transform:translateY(-"+scrollY+"px)!important}*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;pointer-events:none!important;cursor:default!important}iframe,frame,object,embed,video,audio{pointer-events:none!important}img,svg{max-width:100%!important}";
           head.append(style);
         }
         return "<!doctype html>"+clone.outerHTML;
       }catch(error){console.debug("[HummingOS] Tab preview snapshot unavailable",error);return "";}
+    }
+    function showBlankTabPreview(){
+      const clone=homeView.cloneNode(true);
+      clone.hidden=false;
+      clone.removeAttribute("hidden");
+      clone.style.position="absolute";
+      clone.style.inset="0 auto auto 0";
+      clone.style.width="312.5%";
+      clone.style.height="312.5%";
+      clone.style.transform="scale(.32)";
+      clone.style.transformOrigin="top left";
+      clone.style.pointerEvents="none";
+      clone.querySelectorAll("input,button,form").forEach(element=>element.style.pointerEvents="none");
+      previewShot.append(clone);
     }
     function showTabPreview(id,node){
       const tab=state.tabs.find(item=>item.id===id);if(!tab||!node?.isConnected)return;
@@ -455,12 +507,13 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
         frame.loading="lazy";
         frame.srcdoc=source;
         previewShot.append(frame);
+      }else if(!tab.url){
+        showBlankTabPreview();
       }else{
         const fallback=document.createElement("div");
         fallback.className="humming-browser-preview-fallback";
-        const icon=document.createElement("span");icon.textContent="◎";
-        const label=document.createElement("small");label.textContent=tab.url?"Page preview unavailable":"Blank tab";
-        fallback.append(icon,label);previewShot.append(fallback);
+        const label=document.createElement("small");label.textContent="Page preview unavailable";
+        fallback.append(label);previewShot.append(fallback);
       }
     }
     function scheduleTabPreview(node){
@@ -691,7 +744,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       const shortcut=event.target.closest("[data-url]");
       if(shortcut){navigate(shortcut.dataset.url);return;}
       const button=event.target.closest("[data-action]");
-      if(button){event.preventDefault();action(button.dataset.action);}
+      if(button){event.preventDefault();event.stopPropagation();action(button.dataset.action);}
     });
     $("[data-address-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(address.value);});
     $("[data-home-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(homeSearch.value);});
@@ -1272,7 +1325,9 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
           "Session: " + session,
           "Mode: JavaScript userspace"
         ];
-        const art = HUMMINGFETCH_ASCII.split("\n").map(line => line.replace(/\s+$/, ""));
+        const art = HUMMINGFETCH_ASCII.split("\n");
+        while (art.length && !art[0].trim()) art.shift();
+        for (let index = 0; index < art.length; index++) art[index] = art[index].replace(/\s+$/, "");
         const column = Math.max(...art.map(line => line.length)) + 4;
         return Array.from({length: Math.max(art.length, details.length)}, (_, index) =>
           (art[index] || "").padEnd(column) + (details[index] || "")
@@ -1310,6 +1365,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
         form.remove();
         createPrompt();
         scrollToBottom();
+        focusActivePrompt();
         return;
       }
       vfs.history.push(source);
@@ -1347,7 +1403,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       }
       createPrompt();
       scrollToBottom();
-      promptForm?.querySelector("input")?.focus();
+      focusActivePrompt();
     }
     function completeWord(input) {
       const before = input.value.slice(0, input.selectionStart);
@@ -1419,7 +1475,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       hideContextMenu();
       createPrompt();
       scrollToBottom();
-      promptForm?.querySelector("input")?.focus();
+      focusActivePrompt();
     }
     function handleContextAction(action) {
       hideContextMenu();
@@ -1445,45 +1501,51 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     floatingCursor.className = "terminal-floating-cursor";
     floatingCursor.setAttribute("aria-hidden", "true");
     app.append(floatingCursor);
-    const placeFloatingCursor = (x, y) => {
-      floatingCursor.style.left = Math.max(0, Math.min(app.clientWidth - 9, x)) + "px";
-      floatingCursor.style.top = Math.max(0, Math.min(app.clientHeight - 18, y)) + "px";
+    function placeFloatingCursor(x,y){
+      floatingCursor.style.left=Math.max(0,Math.min(app.clientWidth-9,x))+"px";
+      floatingCursor.style.top=Math.max(0,Math.min(app.clientHeight-18,y))+"px";
       floatingCursor.classList.add("is-visible");
-    };
-    app.addEventListener("pointerdown", event => {
-      if (menu.contains(event.target)) return;
-      const rect = app.getBoundingClientRect();
-      placeFloatingCursor(event.clientX - rect.left, event.clientY - rect.top);
-      if (event.target.matches("input")) requestAnimationFrame(() => {
-        const input = event.target;
-        if (!input.isConnected) return;
-        const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
-        const style = getComputedStyle(input);
-        const prefix = input.value.slice(0, input.selectionStart);
-        if (context) {
-          context.font = style.font;
-          const inputRect = input.getBoundingClientRect(), appRect = app.getBoundingClientRect();
-          placeFloatingCursor(inputRect.left - appRect.left + context.measureText(prefix).width - input.scrollLeft,
-            inputRect.top - appRect.top + 1);
-        }
-      });
-    });
-    function placeCursorAtPrompt(input) {
-      const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
-      if (!context) return;
-      context.font = getComputedStyle(input).font;
-      const rect = input.getBoundingClientRect(), appRect = app.getBoundingClientRect();
-      placeFloatingCursor(rect.left - appRect.left + context.measureText(input.value.slice(0, input.selectionStart)).width - input.scrollLeft,
-        rect.top - appRect.top + 1);
     }
-    app.addEventListener("input", event => {
-      if (event.target.matches("#console-input")) placeCursorAtPrompt(event.target);
+    function placeCursorAtPrompt(input){
+      if(!input?.isConnected)return;
+      const canvas=document.createElement("canvas"),context=canvas.getContext("2d");
+      if(!context)return;
+      context.font=getComputedStyle(input).font;
+      const inputRect=input.getBoundingClientRect(),appRect=app.getBoundingClientRect();
+      const textBeforeCaret=input.value.slice(0,input.selectionStart);
+      placeFloatingCursor(inputRect.left-appRect.left+context.measureText(textBeforeCaret).width-input.scrollLeft,
+        inputRect.top-appRect.top+1);
+    }
+    function focusActivePrompt(){
+      const input=promptForm?.querySelector("input");
+      if(!input||input.disabled)return;
+      input.focus({preventScroll:true});
+      input.setSelectionRange(input.value.length,input.value.length);
+      requestAnimationFrame(()=>placeCursorAtPrompt(input));
+    }
+    app.addEventListener("click",event=>{
+      if(menu.contains(event.target))return;
+      const input=promptForm?.querySelector("input");
+      if(!input||input.disabled)return;
+      if(event.target===input){
+        requestAnimationFrame(()=>placeCursorAtPrompt(input));
+        return;
+      }
+      if(window.getSelection()?.toString())return;
+      focusActivePrompt();
     });
-    app.addEventListener("keyup", event => {
-      if (event.target.matches("#console-input")) placeCursorAtPrompt(event.target);
+    app.addEventListener("input",event=>{
+      if(event.target===promptForm?.querySelector("input"))placeCursorAtPrompt(event.target);
     });
-    createPrompt();
-    promptForm?.querySelector("input")?.focus();
+    app.addEventListener("keyup",event=>{
+      if(event.target===promptForm?.querySelector("input"))placeCursorAtPrompt(event.target);
+    });
+    app.addEventListener("focusin",event=>{
+      if(event.target===promptForm?.querySelector("input"))placeCursorAtPrompt(event.target);
+    });
+        createPrompt();
+    scrollToBottom();
+    focusActivePrompt();
   }
     function evaluateMath(source){if(!/^[\d\s()+\-*/%.]+$/.test(source))throw new Error("Invalid input");const tokens=source.match(/(?:\d+\.?\d*|\.\d+)|[()+\-*/%]/g);if(!tokens||tokens.join("")!==source.replace(/\s+/g,""))throw new Error("Invalid input");const values=[],ops=[],priority={"+":1,"-":1,"*":2,"/":2,"%":2,"neg":3};let prev="start";const apply=()=>{const op=ops.pop();if(op==="neg"){values.push(-values.pop());return;}const b=values.pop(),a=values.pop();if(a===undefined||b===undefined)throw new Error("Incomplete expression");values.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/"?a/b:a%b);};for(const token of tokens){if(/^\d/.test(token)||/^\.\d/.test(token)){values.push(Number(token));prev="value";}else if(token==="("){ops.push(token);prev="open";}else if(token===")"){while(ops.length&&ops.at(-1)!=="(")apply();if(ops.pop()!=="(")throw new Error("Mismatched parentheses");prev="value";}else{let op=token;if(op==="-"&&["start","operator","open"].includes(prev))op="neg";if(op!=="neg")while(ops.length&&ops.at(-1)!=="("&&priority[ops.at(-1)]>=priority[op])apply();ops.push(op);prev="operator";}}while(ops.length){if(ops.at(-1)==="(")throw new Error("Mismatched parentheses");apply();}if(values.length!==1||!Number.isFinite(values[0]))throw new Error("Cannot calculate");return Number(values[0].toPrecision(11)).toString();}
   function wireCalculator(win){let expression="";const display=$("#calc-display",win.element);win.element.addEventListener("click",guardAppHandler(win,event=>{const button=event.target.closest("[data-calc]");if(!button)return;const key=button.dataset.calc;if(key==="C")expression="";else if(key==="⌫")expression=expression.slice(0,-1);else if(key==="="){try{expression=evaluateMath(expression);}catch{display.value="Error";expression="";return;}}else if(key==="±")expression=expression.startsWith("-")?expression.slice(1):`-${expression}`;else expression+=({"÷":"/","×":"*","−":"-"})[key]||key;display.value=expression||"0";}));}

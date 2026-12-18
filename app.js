@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-hummingfetch-bird-splash-cursor-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-terminal-preview-cursor-birdmark-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 25332,
+    "bytes": 25765,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 111573,
+    "bytes": 114544,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 79485,
+    "bytes": 80776,
     "required": true
   },
   {
@@ -249,7 +249,9 @@ function buildBootHummingfetch() {
     "Applications: 7 available",
     "Mode: JavaScript userspace"
   ];
-  const art = BOOT_HUMMINGFETCH_ASCII.split("\n").map(line => line.replace(/\s+$/, ""));
+  const art = BOOT_HUMMINGFETCH_ASCII.split("\n");
+  while (art.length && !art[0].trim()) art.shift();
+  for (let index = 0; index < art.length; index++) art[index] = art[index].replace(/\s+$/, "");
   const column = Math.max(...art.map(line => line.length)) + 4;
   return Array.from({length: Math.max(art.length, details.length)}, (_, index) =>
     (art[index] || "").padEnd(column) + (details[index] || "")
@@ -262,19 +264,23 @@ async function startJavaScriptDesktop() {
   let stopped = false;
   $('[data-boot-cancel]').onclick = () => { stopped = true; showModes(); };
   const output = $('#boot-log-output');
-  if (output) output.textContent = buildBootHummingfetch() + "\n\n";
+  if (output) output.textContent = buildBootHummingfetch() + "\n";
   const bootTerminal = document.querySelector(".boot-terminal");
   const bootCursor = $("#boot-floating-cursor");
-  if (bootCursor) { bootCursor.style.left = "14px"; bootCursor.style.top = "14px"; }
-  bootTerminal?.addEventListener("pointerdown", event => {
-    if (event.target.closest(".boot-terminal-actions")) return;
-    const rect = bootTerminal.getBoundingClientRect();
-    if (bootCursor) {
-      bootCursor.style.left = Math.max(0, Math.min(bootTerminal.clientWidth - 9, event.clientX - rect.left)) + "px";
-      bootCursor.style.top = Math.max(0, Math.min(bootTerminal.clientHeight - 18, event.clientY - rect.top)) + "px";
-      bootCursor.classList.add("is-visible");
-    }
-  });
+  const placeBootCursor = () => {
+    if(!output||!bootCursor||!bootTerminal)return;
+    const outputRect=output.getBoundingClientRect(),terminalRect=bootTerminal.getBoundingClientRect();
+    const style=getComputedStyle(output),canvas=document.createElement("canvas"),context=canvas.getContext("2d");
+    const lastLine=output.textContent.split("\n").at(-1)||"";
+    const lineHeight=parseFloat(style.lineHeight)||15;
+    let x=outputRect.left-terminalRect.left;
+    if(context){context.font=style.font;x+=context.measureText(lastLine).width-output.scrollLeft;}
+    const y=outputRect.top-terminalRect.top+output.clientHeight-lineHeight;
+    bootCursor.style.left=Math.max(0,Math.min(bootTerminal.clientWidth-9,x))+"px";
+    bootCursor.style.top=Math.max(0,Math.min(bootTerminal.clientHeight-18,y))+"px";
+    bootCursor.classList.add("is-visible");
+  };
+  placeBootCursor();
   const writeLog = (level, message, detail = '') => {
     const entry = {time:new Date().toLocaleTimeString(),level:String(level||'info').toLowerCase(),message:String(message||''),detail:String(detail||'')};
     bootLog.push(entry);
@@ -284,6 +290,7 @@ async function startJavaScriptDesktop() {
       const rows=output.textContent.split('\n');
       if(rows.length>520)output.textContent=rows.slice(-520).join('\n');
       output.scrollTop=output.scrollHeight;
+      placeBootCursor();
     }
     const method=entry.level==='error'?'error':entry.level==='warn'?'warn':'log';
     console[method]('[HummingOS boot] '+entry.message,entry.detail||'');
