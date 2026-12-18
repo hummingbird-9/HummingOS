@@ -192,7 +192,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     </div>`;
   }
   function browserWrapperDocument(){
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HummingProxy</title><style>html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#111419}iframe{display:block;width:100%;height:100%;border:0;background:#111419}</style></head><body><iframe id="proxy-app-frame" title="HummingProxy"></iframe></body></html>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HummingProxy</title><style>html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><iframe id="proxy-app-frame" title="HummingProxy"></iframe></body></html>';
   }
   function proxyDocument(win){
     const frame=$("#proxy-frame-"+win.id,win.element);
@@ -202,50 +202,8 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       return nested?.contentDocument||outer||null;
     }catch{return null;}
   }
-  function installProxyChrome(doc){
-    if(!doc||!doc.getElementById("hummingProxyApp")||doc.__hummingosGalaxyTabs)return;
-    doc.__hummingosGalaxyTabs=true;
-    const style=doc.createElement("style");
-    style.id="hummingos-galaxy-tabs";
-    style.textContent=[
-      "html,body{width:100%;height:100%;min-height:0;margin:0}",
-      "body{width:100%;height:100%;padding:0!important;overflow:hidden;display:block!important}",
-      "#hummingProxyApp{position:relative;width:100%;height:100%;min-height:100%;}",
-      ".shell{width:100%!important;height:100vh!important;min-height:100vh!important;justify-content:flex-start!important}",
-      "main{width:100%!important;min-height:0!important;flex:1 1 auto!important}",
-      ".browser{width:100%!important;height:100%!important;min-height:0!important;padding-top:42px!important}",
-      ".home{width:100%!important;height:100%!important;min-height:0!important}",
-      ".tabs-header{height:38px!important;min-height:38px!important;display:flex!important;align-items:flex-end!important;gap:0!important;padding:0 5px!important;background:rgba(25,29,36,.96)!important;border-bottom:1px solid rgba(255,255,255,.08)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}",
-      ".tab-strip{height:36px!important;min-width:0;display:flex!important;align-items:flex-end!important;gap:0!important;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin}",
-      ".tab{position:relative!important;flex:0 1 190px!important;width:190px!important;min-width:50px!important;max-width:210px!important;height:32px!important;display:flex!important;align-items:center!important;gap:1px!important;margin-top:auto!important;padding:0 3px!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;background:transparent!important;animation:hummingos-galaxy-tab-expand .2s ease both!important;transition:margin-left .3s ease,margin-right .3s ease,background-color .15s ease!important}",
-      ".tab.active{border:0!important;border-radius:0!important;background:transparent!important}",
-      ".tab .tab-pick{min-width:0!important;flex:1!important;width:100%!important;height:24px!important;display:flex!important;align-items:center!important;gap:6px!important;overflow:hidden!important;padding:0 7px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#abb4c0!important;box-shadow:none!important;text-align:left!important;transition:background-color .15s ease,color .15s ease!important}",
-      ".tab:hover .tab-pick{background:rgba(255,255,255,.09)!important;color:#fff!important}",
-      ".tab.active .tab-pick{background:rgba(255,255,255,.12)!important;color:#f5f7fa!important}",
-      ".tab-site-icon,.tab-site-icon img{flex:0 0 15px!important;width:15px!important;height:15px!important;max-width:15px!important;max-height:15px!important;object-fit:contain!important}",
-      ".tab-caption{min-width:0;overflow:hidden;color:#abb4c0!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;font-size:12px!important;font-weight:300!important;text-overflow:ellipsis;white-space:nowrap}",
-      ".tab.active .tab-caption{color:#f0f3f7!important}",
-      ".tab .tab-close{flex:0 0 20px!important;width:20px!important;min-width:20px!important;height:20px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0 0 0 1px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#c1c8d1!important;box-shadow:none!important;transition:background-color .15s ease,color .15s ease!important}",
-      ".tab .tab-close:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}",
-      ".tab .tab-close-mark{width:13px!important;height:13px!important}",
-      ".tabs-header #newTab{flex:0 0 28px!important;width:28px!important;min-width:28px!important;height:25px!important;margin:0 0 3px 2px!important;padding:0!important;display:grid!important;place-items:center!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#e4e9ef!important;font-size:19px!important;line-height:1!important;box-shadow:none!important;transform:none!important;animation:none!important;transition:background-color .14s ease,color .14s ease!important}",
-      ".tabs-header #newTab:hover,.tabs-header #newTab:focus-visible{background:rgba(255,255,255,.13)!important;color:#fff!important;transform:none!important;animation:none!important}",
-      ".tabs-header #closeBrowserWindow{flex:0 0 28px!important;width:28px!important;min-width:28px!important;height:26px!important;margin:0 0 3px 5px!important;padding:0!important;border-radius:8px!important;font-size:17px!important}",
-      ".viewport-navbar{min-height:42px!important;gap:5px!important;padding:6px 9px!important;background:rgba(31,36,44,.96)!important;border-bottom:1px solid rgba(255,255,255,.08)!important}",
-      ".viewport-controls{gap:3px!important}",
-      ".viewport-navbar .viewport-controls button,.viewport-navbar>button{height:27px!important;min-width:27px!important;padding:0 8px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#c0c8d2!important;box-shadow:none!important;font-size:15px!important;transition:background-color .15s ease,color .15s ease!important}",
-      ".viewport-navbar .viewport-controls button:hover,.viewport-navbar>button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important;transform:none!important}",
-      ".browser-form{gap:5px!important}",
-      ".browser-form input{height:30px!important;padding:0 10px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:9px!important;background:rgba(7,10,14,.4)!important;color:#edf1f5!important;font-size:11px!important}",
-      ".bookmark-bar{min-height:30px!important;gap:8px!important;padding:3px 8px!important;background:rgba(28,33,40,.96)!important;border-bottom:1px solid rgba(255,255,255,.07)!important}",
-      ".bookmark-heading{color:#8f9baa!important;font-size:10px!important}",
-      ".bookmark-items .bookmark-link{height:22px!important;max-width:140px!important;padding:0 9px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:#b4bdc8!important;font-size:11px!important;box-shadow:none!important;transition:background-color .15s ease,color .15s ease!important}",
-      ".bookmark-items .bookmark-link:hover{background:rgba(255,255,255,.09)!important;color:#fff!important;transform:none!important}",
-      "@keyframes hummingos-galaxy-tab-expand{from{max-width:50px;opacity:.7}to{max-width:210px;opacity:1}}",
-      "@media(prefers-reduced-motion:reduce){.tab{animation:none!important;transition:none!important}.tab .tab-pick,.tab .tab-close{transition:none!important}}"
-    ].join("\n");
-    (doc.head||doc.documentElement).append(style);
-    if(doc.__hummingosHomeKeyBridge)return;
+  function installProxyBridge(doc){
+    if(!doc||!doc.getElementById("hummingProxyApp")||doc.__hummingosHomeKeyBridge)return;
     doc.__hummingosHomeKeyBridge=true;
     const isHomeKey=event=>{
       const key=String(event.key||"").toLowerCase();
@@ -272,14 +230,14 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const mode=browserAutoOpenMode?browserOpenMode:"normal";
     const url=proxyPageUrl();
     if(mode==="normal"){
-      frame.addEventListener("load",()=>installProxyChrome(frame.contentDocument));
+      frame.addEventListener("load",()=>installProxyBridge(frame.contentDocument));
       frame.src=url;
       return;
     }
     const connectNested=doc=>{
       try{
         const nested=doc?.getElementById("proxy-app-frame");
-        if(nested){nested.addEventListener("load",()=>installProxyChrome(nested.contentDocument),{once:true});nested.src=url;}
+        if(nested){nested.addEventListener("load",()=>installProxyBridge(nested.contentDocument),{once:true});nested.src=url;}
       }catch(error){console.error("[HummingOS] Nested proxy frame could not be opened",error);frame.src=url;}
     };
     const openAboutBlankWrapper=()=>{
@@ -392,7 +350,13 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       image.dataset.previewLoading="true";
       try{
         const filename=image.dataset.wallpaperSource.split("/").pop();
-        const original=storage?await storage.getCachedAsset("assets/wallpapers/"+filename):await fetch(image.dataset.wallpaperSource,{cache:"force-cache"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.blob();});
+        let original=null;
+        if(storage){try{original=await storage.getCachedAsset("assets/wallpapers/"+filename);}catch{}}
+        if(!original){
+          const response=await fetch(image.dataset.wallpaperSource,{cache:"force-cache"});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          original=await response.blob();
+        }
         if(!window.createImageBitmap)throw new Error("ImageBitmap resizing is not supported.");
         const bitmap=await createImageBitmap(original,{resizeWidth:360,resizeHeight:204,resizeQuality:"low"});
         const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;

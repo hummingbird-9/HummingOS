@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261217-galaxy-browser-8";
+const BOOT_CACHE_VERSION = "hummingos-20261217-galaxy-tabs-9";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 21301,
+    "bytes": 19399,
     "required": true
   },
   {
@@ -54,17 +54,17 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 57245,
+    "bytes": 50487,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 46965,
+    "bytes": 47238,
     "required": true
   },
   {
     "path": "styles.css",
-    "bytes": 11274,
+    "bytes": 14579,
     "required": true
   },
   {
@@ -177,7 +177,7 @@ const BOOT_FILES = [
     "bytes": 134959,
     "required": true
   }
-];
+].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
 function showModes() {
   layout(`<p class="setup-kicker">Welcome</p><h1>Choose how to start HummingOS</h1><p class="setup-lede">Choose an environment. The HummingOS desktop remains consistent across modes.</p><div class="mode-grid">${[
     ['gex','⌘','GEX','Run compatible Linux programs and desktop environments in the browser','Linux userspace'],
@@ -190,36 +190,33 @@ function showModes() {
 }
 async function startJavaScriptDesktop() {
   const bootLog = [];
-  layout('<section class="boot-screen"><div class="boot-heading-row"><div><p class="setup-kicker">JavaScript runtime · local install</p><h1>Preparing HummingOS</h1><p class="setup-lede">First download the HummingOS files. Then install the downloaded data into the Origin Private File System and IndexedDB cache.</p></div><span class="boot-orb">H</span></div><section class="boot-step active" id="boot-download-step"><div class="boot-step-heading"><span><i>1</i><b>Download HummingOS files</b></span><strong id="boot-download-percent">0%</strong></div><progress id="boot-download-progress" max="100" value="0"></progress><pre id="boot-download-ascii">[----------------------------] 0%</pre><div class="boot-step-detail"><span id="boot-download-status">Preparing download list…</span><span id="boot-download-count">0 / ' + BOOT_FILES.length + ' files</span></div></section><section class="boot-step pending" id="boot-install-step"><div class="boot-step-heading"><span><i>2</i><b>Install to OPFS + IndexedDB</b></span><strong id="boot-install-percent">Waiting</strong></div><progress id="boot-install-progress" max="100" value="0"></progress><pre id="boot-install-ascii">[----------------------------] waiting</pre><div class="boot-step-detail"><span id="boot-install-status">Waiting for download to finish…</span><span id="boot-install-count">0 / ' + BOOT_FILES.length + ' files</span></div></section><section class="boot-console"><header><span>HummingOS boot console</span><span id="boot-log-count">0 lines</span></header><pre id="boot-log-output" aria-live="polite"></pre></section><div class="boot-actions"><span>OPFS file contents · IndexedDB metadata and cache index</span><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
+  layout('<section class="boot-terminal"><pre id="boot-log-output" aria-live="polite">HummingOS JavaScript runtime\nBoot sequence starting...\nDOWNLOAD: waiting for storage\nINSTALL: waiting for download\n</pre><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
   let stopped = false;
   $('[data-boot-cancel]').onclick = () => { stopped = true; showModes(); };
   const output = $('#boot-log-output');
   const writeLog = (level, message, detail = '') => {
     const entry = {time:new Date().toLocaleTimeString(),level:String(level||'info').toLowerCase(),message:String(message||''),detail:String(detail||'')};
     bootLog.push(entry);
-    const line=document.createElement('div');
-    line.className='boot-log-row boot-log-'+entry.level;
-    line.textContent='['+entry.time+'] '+entry.level.toUpperCase().padEnd(5)+' '+entry.message+(entry.detail?'  '+entry.detail:'');
-    output?.append(line);
-    if(output){while(output.childElementCount>420)output.firstElementChild.remove();output.scrollTop=output.scrollHeight;}
-    const count=$('#boot-log-count');if(count)count.textContent=bootLog.length+' lines';
+    const line='['+entry.time+'] '+entry.level.toUpperCase().padEnd(5)+' '+entry.message+(entry.detail?'  '+entry.detail:'');
+    if(output){
+      output.textContent += line+'\n';
+      const rows=output.textContent.split('\n');
+      if(rows.length>520)output.textContent=rows.slice(-520).join('\n');
+      output.scrollTop=output.scrollHeight;
+    }
     const method=entry.level==='error'?'error':entry.level==='warn'?'warn':'log';
     console[method]('[HummingOS boot] '+entry.message,entry.detail||'');
   };
+  const lastProgress = new Map();
   const setStageProgress = (stage, percent, phase, index = 0, total = BOOT_FILES.length, bytes = 0) => {
     if(stopped)return;
     const value=Math.max(0,Math.min(100,Math.round(percent)));
-    const prefix='boot-'+stage;
-    const progress=$('#'+prefix+'-progress'),percentText=$('#'+prefix+'-percent'),ascii=$('#'+prefix+'-ascii'),status=$('#'+prefix+'-status'),count=$('#'+prefix+'-count');
-    if(progress)progress.value=value;
-    if(percentText)percentText.textContent=value+'%';
-    if(ascii){const filled=Math.round(value/100*28);ascii.textContent='['+'#'.repeat(filled)+'-'.repeat(28-filled)+'] '+value+'%';}
-    if(status)status.textContent=phase;
-    if(count)count.textContent=Math.min(index,total)+' / '+total+' files · '+(bytes/1048576).toFixed(1)+' MB';
-  };
-  const finishStage = stage => {
-    const element=$('#boot-'+stage+'-step');
-    if(element){element.classList.remove('active','pending');element.classList.add('complete');}
+    const bucket=Math.floor(value/5);
+    const previous=lastProgress.get(stage);
+    if(!previous||previous.phase!==phase||previous.bucket!==bucket||value===100){
+      writeLog('info',stage.toUpperCase()+' '+value+'%',phase+' · '+Math.min(index,total)+'/'+total+' files · '+(bytes/1048576).toFixed(1)+' MB');
+      lastProgress.set(stage,{phase,bucket});
+    }
   };
   try {
     writeLog('info','Boot sequence entered','mode=javascript-only · build='+BOOT_CACHE_VERSION);
@@ -236,19 +233,16 @@ async function startJavaScriptDesktop() {
       onProgress:(percent,phase,index,total,bytes)=>setStageProgress('download',percent,phase,index,total,bytes)
     });
     if(stopped)return;
-    finishStage('download');
-    const downloadStep=$('#boot-download-step');
-    if(downloadStep)$('#boot-download-status',downloadStep).textContent=downloaded.downloaded+' files downloaded · '+downloaded.reused+' already cached';
+    writeLog('info','DOWNLOAD RESULT',downloaded.downloaded+' files downloaded · '+downloaded.reused+' already cached');
     writeLog('info','DOWNLOAD PHASE FINISHED','All available files have been fetched before any install writes begin.');
     writeLog('code','installResources(downloadedBatch, { target: "OPFS + IndexedDB" })');
-    const installStep=$('#boot-install-step');
-    if(installStep){installStep.classList.remove('pending');installStep.classList.add('active');}
+    writeLog('info','INSTALL PHASE STARTED','Writing the completed download batch to persistent storage.');
     setStageProgress('install',0,'Opening OPFS destinations and IndexedDB transactions…',0,downloaded.files.length,0);
     const installed=await storage.installResources(downloaded,{
       onProgress:(percent,phase,index,total,bytes)=>setStageProgress('install',percent,phase,index,total,bytes)
     });
     if(stopped)return;
-    finishStage('install');
+    writeLog('info','INSTALL PHASE FINISHED','Persistent storage is ready.');
     const [initialState,initialFiles]=await Promise.all([storage.loadAppState(),storage.listFiles()]);
     writeLog('info','Desktop preferences loaded',Object.keys(initialState).join(', ')||'first run');
     writeLog('info','Workspace metadata loaded',initialFiles.length+' files');
@@ -266,7 +260,7 @@ async function startJavaScriptDesktop() {
     desktop.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog});
   } catch(error) {
     writeLog('error','HummingOS boot failed',error?.stack||error?.message||String(error));
-    const actions=document.querySelector('.boot-actions');
+    const actions=document.querySelector('#boot-actions');
     if(actions)actions.innerHTML='<span>Storage could not finish preparing.</span><button class="setup-primary" id="boot-retry">Retry</button>';
     $('#boot-retry')?.addEventListener('click',()=>startJavaScriptDesktop());
   }
