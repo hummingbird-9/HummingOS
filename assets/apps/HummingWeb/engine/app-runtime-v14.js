@@ -1054,7 +1054,7 @@ function beginGalaxyTabDrag(event,item){
   document.addEventListener('pointercancel',finish);
 }
 function makeTab(data={}){
-  const tab={id:++seq,url:typeof data.url==='string'?data.url:'',title:data.title||shortTitle(data.url||''),icon:typeof data.icon==='string'?(popupDestination(data.icon,data.url||location.href)||''):'',history:Array.isArray(data.history)?data.history.slice(-25):[],index:Number.isInteger(data.index)?data.index:-1,frame:null,busy:false};
+  const tab={id:++seq,key:typeof data.key==='string'?data.key:'',url:typeof data.url==='string'?data.url:'',title:data.title||shortTitle(data.url||''),icon:typeof data.icon==='string'?(popupDestination(data.icon,data.url||location.href)||''):'',history:Array.isArray(data.history)?data.history.slice(-25):[],index:Number.isInteger(data.index)?data.index:-1,frame:null,busy:false};
   tabs.push(tab);return tab;
 }
 function drawTabs(){
@@ -1157,12 +1157,13 @@ function updateUI(){
   drawTabs();drawBookmarks();
 }
 function trimFrames(){
+  const maxLive=hummingOSHostMode?8:3;
   const live=tabs.filter(t=>t.frame?.frame?.isConnected);
-  if(live.length<=3)return;
+  if(live.length<=maxLive)return;
   for(const tab of live){
     if(tab.id===current)continue;
     dropFrame(tab);
-    if(tabs.filter(t=>t.frame).length<=3)break;
+    if(tabs.filter(t=>t.frame?.frame?.isConnected).length<=maxLive)break;
   }
 }
 function activate(id){
@@ -1657,7 +1658,8 @@ async function recoverWispRelayAfterDisconnect(previousUrl){
   logDiagnostic('Wisp relay failover',previousUrl+' → '+selected);
   return true;
 }
-async function navigate(input,push=true,relayRetry=0){
+async function navigate(input,push=true,relayRetry=0,options={}){
+  const force=Boolean(options&&options.force);
   let url;
   try{url=resolveUrl(input);if(!url)return;}catch(e){status(e.message);showRecovery(e.message);return;}
   if(!ready){
@@ -1671,7 +1673,7 @@ async function navigate(input,push=true,relayRetry=0){
   if(proxyOnlyMode()){$('home').classList.add('hidden');$('home').style.setProperty('display','none','important');$('browser').classList.remove('hidden');}
   let tab=currentTab();if(!tab||(isHomeVisible()&&!proxyOnlyMode())){tab=makeTab();current=tab.id;}
   const requestNow=performance.now();
-  if(tab.busy&&tab.url===url){
+  if(!force&&tab.busy&&tab.url===url){
     const busyFor=requestNow-(tab.navigationStartedAt||tab.pendingNavigationAt||requestNow);
     if(busyFor<30000)return;
     logDiagnostic('stalled navigation retry',url+' — retrying after '+Math.round(busyFor/1000)+'s');
@@ -1679,7 +1681,7 @@ async function navigate(input,push=true,relayRetry=0){
     tab.pendingNavigationUrl='';
     clearTimeout(tab.firstDocumentFallback);
   }
-  if(tab.pendingNavigationUrl===url&&requestNow-tab.pendingNavigationAt<1800)return;
+  if(!force&&tab.pendingNavigationUrl===url&&requestNow-tab.pendingNavigationAt<1800)return;
   tab.pendingNavigationUrl=url;tab.pendingNavigationAt=requestNow;
   hideRecovery();loading(true,'Resolving address…');setLoadPhase(12,'Resolving address…');
   try{
@@ -1706,7 +1708,7 @@ async function navigate(input,push=true,relayRetry=0){
         if(await recoverWispRelayAfterDisconnect(staticWisp)){
           tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);
           logDiagnostic('retrying interrupted navigation',url);
-          await navigate(url,false,1);return;
+          await navigate(url,false,1,{force:true});return;
         }
       }catch(recoveryError){logDiagnostic('Wisp relay failover failed',recoveryError?.message||recoveryError);}
     }
@@ -1805,10 +1807,64 @@ window.HummingProxySuggest = async value => {
     return [];
   }finally{clearTimeout(timer);}
 };
-window.HummingProxyNavigate = value => {
+function keyedTab(key){return key?tabs.find(tab=>tab.key===key)||null:null;}
+function keyedTabInfo(tab){
+  if(!tab)return null;
+  const frame=tab.frame?.frame||null;
+  let nodes=0,resourceBytes=0,connected=false;
+  if(frame){
+    connected=Boolean(frame.isConnected);
+    try{
+      const doc=frame.contentDocument;
+      if(doc&&doc.documentElement){nodes=doc.getElementsByTagName('*').length;}
+      const perf=frame.contentWindow&&frame.contentWindow.performance;
+      if(perf&&typeof perf.getEntriesByType==='function'){
+        resourceBytes=perf.getEntriesByType('resource').reduce((sum,entry)=>sum+(Number(entry.transferSize)||Number(entry.decodedBodySize)||Number(entry.encodedBodySize)||0),0);
+      }
+    }catch{}
+  }
+  const estimatedMB=connected?Math.max(12,Math.round(10+nodes*0.012+(resourceBytes/1048576)*0.9)):6;
+  return {id:tab.id,key:tab.key,url:tab.url,title:tab.title,connected,busy:Boolean(tab.busy),nodes,resourceBytes,estimatedMB};
+}
+function closeKeyedTab(tab){
+  if(!tab)return false;
+  const index=tabs.indexOf(tab);
+  if(index<0)return false;
+  if(tab.metadataObserver){tab.metadataObserver.disconnect();tab.metadataObserver=null;}
+  if(tab.frame){try{tab.frame.frame?.remove();}catch{}tab.frame=null;}
+  tabs.splice(index,1);
+  if(current===tab.id){
+    current=null;
+    const next=tabs[Math.max(0,Math.min(index,tabs.length-1))];
+    if(next)activate(next.id);
+    else{updateUI();saveData();}
+  }else{updateUI();saveData();}
+  return true;
+}
+window.HummingProxyNavigate = (value,options={}) => {
   const query=String(value||'').trim();
-  if(query)void navigate(query);
+  if(!query)return false;
+  const key=options&&options.tabKey!=null?String(options.tabKey):'';
+  const force=Boolean(options&&options.force);
+  if(key){
+    let tab=keyedTab(key);
+    if(!tab){tab=makeTab();tab.key=key;}
+    if(current!==tab.id)activate(tab.id);
+    if(force){tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);}
+    void navigate(query,true,0,{force});
+    return true;
+  }
+  void navigate(query);
+  return true;
 };
+window.HummingProxyActivate = tabKey => {
+  const tab=keyedTab(String(tabKey||''));
+  if(!tab)return false;
+  if(current!==tab.id)activate(tab.id);
+  return true;
+};
+window.HummingProxyTabInfo = tabKey => keyedTabInfo(keyedTab(String(tabKey||'')));
+window.HummingProxyCloseTab = tabKey => closeKeyedTab(keyedTab(String(tabKey||'')));
 window.HummingProxySetRelayFallback = value => {
   settings.relayFallback=value!==false;
   persist();
@@ -1937,7 +1993,7 @@ async function init(){
     logDiagnostic('initialized',fallbackLabel||activeEngineLabel);
     status(fallbackLabel?'Ready · '+fallbackLabel:'Ready · '+activeEngineLabel);
     $('go').disabled=false;
-    const valid=!searchPresentation&&Array.isArray(storedTabs)?storedTabs.filter(t=>t&&typeof t.url==='string'):[];
+    const valid=!searchPresentation&&!hummingOSHostMode&&Array.isArray(storedTabs)?storedTabs.filter(t=>t&&typeof t.url==='string'):[];
     if(valid.length){tabs=[];valid.forEach(t=>makeTab(t));current=tabs[0].id;}
     updateUI();
     const params=new URLSearchParams(location.search);

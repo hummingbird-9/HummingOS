@@ -35,184 +35,184 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-sw-revive-1";
+const BOOT_CACHE_VERSION = "hummingos-20261220-tabs-preview-1";
 const BOOT_FILES = [
   {
-    "path": "index.html",
-    "bytes": 680,
-    "required": true
-  },
+  "path": "index.html",
+  "bytes": 680,
+  "required": true
+},
   {
-    "path": "app.js",
-    "bytes": 27320,
-    "required": true
-  },
+  "path": "app.js",
+  "bytes": 20957,
+  "required": true
+},
   {
-    "path": "storage.js",
-    "bytes": 23021,
-    "required": true
-  },
+  "path": "storage.js",
+  "bytes": 23021,
+  "required": true
+},
   {
-    "path": "desktop.js",
-    "bytes": 86343,
-    "required": true
-  },
+  "path": "desktop.js",
+  "bytes": 86346,
+  "required": true
+},
   {
-    "path": "desktop.css",
-    "bytes": 103854,
-    "required": true
-  },
+  "path": "desktop.css",
+  "bytes": 103854,
+  "required": true
+},
   {
-    "path": "styles.css",
-    "bytes": 19826,
-    "required": true
-  },
+  "path": "styles.css",
+  "bytes": 19497,
+  "required": true
+},
   {
-    "path": "assets/humminglogo.png",
-    "bytes": 11218,
-    "required": true
-  },
+  "path": "assets/humminglogo.png",
+  "bytes": 11218,
+  "required": true
+},
   {
-    "path": "assets/humming.png",
-    "bytes": 423,
-    "required": true
-  },
+  "path": "assets/humming.png",
+  "bytes": 423,
+  "required": true
+},
   {
-    "path": "assets/wallpapers/blue-abstract.png",
-    "bytes": 2666616
-  },
+  "path": "assets/wallpapers/blue-abstract.png",
+  "bytes": 2666616
+},
   {
-    "path": "assets/wallpapers/cloudy-lake-mountains.png",
-    "bytes": 1763780
-  },
+  "path": "assets/wallpapers/cloudy-lake-mountains.png",
+  "bytes": 1763780
+},
   {
-    "path": "assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png",
-    "bytes": 6657988,
-    "required": true
-  },
+  "path": "assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png",
+  "bytes": 6657988,
+  "required": true
+},
   {
-    "path": "assets/wallpapers/droplet-on-feather.png",
-    "bytes": 3027765
-  },
+  "path": "assets/wallpapers/droplet-on-feather.png",
+  "bytes": 3027765
+},
   {
-    "path": "assets/wallpapers/flower.png",
-    "bytes": 6045567
-  },
+  "path": "assets/wallpapers/flower.png",
+  "bytes": 6045567
+},
   {
-    "path": "assets/wallpapers/foggy-forest.png",
-    "bytes": 3751873
-  },
+  "path": "assets/wallpapers/foggy-forest.png",
+  "bytes": 3751873
+},
   {
-    "path": "assets/wallpapers/forest-waterfall.png",
-    "bytes": 4805650
-  },
+  "path": "assets/wallpapers/forest-waterfall.png",
+  "bytes": 4805650
+},
   {
-    "path": "assets/wallpapers/ocean-horizon.png",
-    "bytes": 5709279
-  },
+  "path": "assets/wallpapers/ocean-horizon.png",
+  "bytes": 5709279
+},
   {
-    "path": "assets/wallpapers/ocean-top.png",
-    "bytes": 5678678
-  },
+  "path": "assets/wallpapers/ocean-top.png",
+  "bytes": 5678678
+},
   {
-    "path": "assets/wallpapers/sunset.png",
-    "bytes": 885691
-  },
+  "path": "assets/wallpapers/sunset.png",
+  "bytes": 885691
+},
   {
-    "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 32841,
-    "required": true
-  },
+  "path": "assets/apps/HummingWeb/engine/hummingos.html",
+  "bytes": 32844,
+  "required": true
+},
   {
-    "path": "assets/apps/HummingWeb/engine/style.css",
-    "bytes": 20678,
-    "required": true
-  },
+  "path": "assets/apps/HummingWeb/engine/style.css",
+  "bytes": 20678,
+  "required": true
+},
   {
-    "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-    "bytes": 138955,
-    "required": true
-  },
+  "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
+  "bytes": 141428,
+  "required": true
+},
   {
-    "path": "assets/apps/Files/img/icon.png",
-    "bytes": 96186,
-    "required": true
-  },
+  "path": "assets/apps/Files/img/icon.png",
+  "bytes": 96186,
+  "required": true
+},
   {
-    "path": "assets/apps/Files/img/baked-icon.png",
-    "bytes": 34831,
-    "required": false
-  },
+  "path": "assets/apps/Files/img/baked-icon.png",
+  "bytes": 34831,
+  "required": false
+},
   {
-    "path": "assets/apps/HummingWeb/img/icon.png",
-    "bytes": 340867,
-    "required": true
-  },
+  "path": "assets/apps/HummingWeb/img/icon.png",
+  "bytes": 340867,
+  "required": true
+},
   {
-    "path": "assets/apps/HummingWeb/img/baked-icon.png",
-    "bytes": 91684,
-    "required": false
-  },
+  "path": "assets/apps/HummingWeb/img/baked-icon.png",
+  "bytes": 91684,
+  "required": false
+},
   {
-    "path": "assets/apps/Settings/img/icon.png",
-    "bytes": 126481,
-    "required": true
-  },
+  "path": "assets/apps/Settings/img/icon.png",
+  "bytes": 126481,
+  "required": true
+},
   {
-    "path": "assets/apps/Settings/img/baked-icon.png",
-    "bytes": 68304,
-    "required": false
-  },
+  "path": "assets/apps/Settings/img/baked-icon.png",
+  "bytes": 68304,
+  "required": false
+},
   {
-    "path": "assets/apps/Console/img/icon.png",
-    "bytes": 29007,
-    "required": true
-  },
+  "path": "assets/apps/Console/img/icon.png",
+  "bytes": 29007,
+  "required": true
+},
   {
-    "path": "assets/apps/Console/img/baked-icon.png",
-    "bytes": 26546,
-    "required": false
-  },
+  "path": "assets/apps/Console/img/baked-icon.png",
+  "bytes": 26546,
+  "required": false
+},
   {
-    "path": "assets/apps/x86Terminal/img/icon.png",
-    "bytes": 47808,
-    "required": false
-  },
+  "path": "assets/apps/x86Terminal/img/icon.png",
+  "bytes": 47808,
+  "required": false
+},
   {
-    "path": "assets/apps/x86Terminal/img/baked-icon.png",
-    "bytes": 30715,
-    "required": false
-  },
+  "path": "assets/apps/x86Terminal/img/baked-icon.png",
+  "bytes": 30715,
+  "required": false
+},
   {
-    "path": "assets/apps/Files/index.html",
-    "bytes": 3916,
-    "required": true
-  },
+  "path": "assets/apps/Files/index.html",
+  "bytes": 3916,
+  "required": true
+},
   {
-    "path": "assets/apps/Calculator/index.html",
-    "bytes": 1940,
-    "required": true
-  },
+  "path": "assets/apps/Calculator/index.html",
+  "bytes": 1940,
+  "required": true
+},
   {
-    "path": "assets/apps/Console/index.html",
-    "bytes": 7189,
-    "required": true
-  },
+  "path": "assets/apps/Console/index.html",
+  "bytes": 7189,
+  "required": true
+},
   {
-    "path": "assets/apps/Settings/index.html",
-    "bytes": 6404,
-    "required": true
-  },
+  "path": "assets/apps/Settings/index.html",
+  "bytes": 6404,
+  "required": true
+},
   {
-    "path": "assets/apps/About/index.html",
-    "bytes": 1575,
-    "required": true
-  },
+  "path": "assets/apps/About/index.html",
+  "bytes": 1575,
+  "required": true
+},
   {
-    "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 82595,
-    "required": true
-  }
+  "path": "assets/apps/HummingWeb/index.html",
+  "bytes": 90293,
+  "required": true
+}
 ].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
 function showModes() {
   document.body.classList.remove("hummingos-booting");
@@ -225,47 +225,13 @@ function showModes() {
   $('[data-continue]').onclick = () => state.mode === 'gex' ? showGex() : state.mode === 'v64' ? showV64() : startJavaScriptDesktop();
   if (state.mode === 'javascript') document.querySelector('.setup-lede')?.insertAdjacentHTML('afterend','<p class="setup-hint">JavaScript mode downloads the desktop files and caches them in OPFS + IndexedDB before opening.</p>');
 }
-const BOOT_HUMMINGFETCH_ASCII = "                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                             ':>~\"\n                                                                                     .''`'.           .`,>(CM$$L_.\n                                                                                  ']/|\\/\\tff}}[_>+[jva$$q<^....\n                                                                                ,tY0mC@o$qMBkqq&$$$$jI..\n                                                                               +Opo#Xw$$$$&Xff0p%t`\n                  '^,,\"`.                                                     `chh0Ja@$aQcxxYm%a;\n            lcko*#MMWWMM#*hpmQu\\]>;\"'                                         ;kaOLZbamJur\\rwa$i\n           .C$$$$$$$@B%%8888%%%BB@$$$$8wv)<,`. .                              -hLuCLmLXYYOq0M%r\n             IL*8$$$$$$@8M#**M&%$$$$$$$$$$$$$$$$pJUj<\"'..                    '|rUC0X0UmmZQm$wo'\n                `\\qdqmOLUYXXYUC0wb*&%B@@$$$$$$$$$$$$o$$$#kX_\".             :-l\\vxzLvYYXbqd@$q<\n                  '!xhM&&M*akbqZ0LCCQOZwdha**M@$$$$$$$a%8&*$$@%dY/+:..   ;j|]~<_\\zj{1fxYJ*$k>.\n                     .<LZOLUXcunnuvcXUJCL0OmwmOOdW$$$$$$$$MaMW$$BdhqZu\\?}\\ju\\+iil++<_<<??[|i\n                        `-uqbdqZLUvrt\\((|txcULLYcvcXq#8%%B$$8*#$$&$$@*bCnuXvx|-~-t_+[1)11|/`\n                           luCQLQ0OmwmOQYx({1|xYXc/)rnuLb#a&&$*&@$$$$$*wUxntuxru|1{[~+unrY<\n                               ;xXzvvuuvYQZ0v(})vJu{fXn(uLB$bdoh*@$$$$kpmOmXczrr[/xrtYnxUz\n                                  `-tzzcvxrvQpJ\\\\nZY|xQYrLjJ0ad0*%@&#&ww0nUUJYcOCzUjYOzQZ]\n                                     .\"~/vYUzzJp0uxUdCz0JnOrYpYko$kq#LpJ0u0wCCmqQJZJbqUw0;\n                                           ^l>|JLZwQLbOzLZcZpXqo$aMhZLQbpJmdwwCLXCYCcCt[<.\n                                                  i1rX0mCJabQak%$%%MOmdbphdqkbbZdwOQwLdx;\n                                                       <rqZqWh8@$$%@$hWWpkW%*hbwkdUpphq1.\n                                                          'v8WM@$$$@#paWWM&aooh&oh**a$X\n                                                         lwha@$@&B$$$WoB$MM$kd$$&M$$%c'\n                                                       ^rCmmh#W%%B$$$$%$&bW#b$$$8@$a+\n                                                    '-(uXwkkp#$$8@$$$$$$$oB$%$$$$%).\n                                                \"]jvJYYLXwbhk*a$$$$$$$$$$$$$$$$*(`\n                                          \"i?(rJZpJwQUUa$Mh*W$$WbWM@$$$$$$@$$b+\n                                   ^i_)Z$$$$&W&%$$$$$$W*$@#$@$%8QunzCLb$$$$$$i\n                               .+jb$$$$$$$$$$$$$$$$$$$$$$$@8$oM$$&QUYOM$$$$$C.\n                               ;\\\"..IUX#$$$*X-l\\zYzCM$$$$$$$$$$$B0l....fj$$$`\n                                   .^'                   .\">!l\".      ,vf!.\n                                                                      ..";
-function buildBootHummingfetch() {
-  const agent = navigator.userAgent || "";
-  const browser = /Edg\//.test(agent) ? "Microsoft Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chromium" : /Safari\//.test(agent) ? "Safari" : "Unknown browser";
-  const display = (screen?.width || "unknown") + " × " + (screen?.height || "unknown") + " CSS px";
-  const details = [
-    "hummingbird@hummingos",
-    "----------------------",
-    "OS: HummingOS JavaScript Desktop",
-    "Release: Browser-hosted desktop",
-    "Host: " + (navigator.userAgentData?.platform || navigator.platform || "Browser device"),
-    "Kernel: Browser JavaScript runtime",
-    "Shell: HummingOS virtual shell",
-    "Display: " + display,
-    "Browser: " + browser,
-    "CPU: " + (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " logical threads" : "not exposed"),
-    "Memory: " + (navigator.deviceMemory ? navigator.deviceMemory + " GiB reported" : "not exposed"),
-    "Desktop: HummingOS window manager",
-    "Storage: OPFS + IndexedDB",
-    "Filesystem: Virtual shell + Workspace",
-    "Workspace: /home/hummingbird/Workspace",
-    "Applications: 7 available",
-    "Mode: JavaScript userspace"
-  ];
-  const art = BOOT_HUMMINGFETCH_ASCII.split("\n");
-  while (art.length && !art[0].trim()) art.shift();
-  for (let index = 0; index < art.length; index++) art[index] = art[index].replace(/\s+$/, "");
-  const column = Math.max(...art.map(line => line.length)) + 4;
-  return Array.from({length: Math.max(art.length, details.length)}, (_, index) =>
-    (art[index] || "").padEnd(column) + (details[index] || "")
-  ).join("\n");
-}
 async function startJavaScriptDesktop() {
   const bootLog = [];
   document.body.classList.add("hummingos-booting");
-  layout('<section class="boot-terminal"><pre id="boot-hummingfetch-output" class="boot-hummingfetch-output" aria-label="Hummingfetch system summary"></pre><pre id="boot-log-output" class="boot-log-output" aria-live="polite"></pre><span id="boot-floating-cursor" class="terminal-floating-cursor is-visible" aria-hidden="true"></span><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
+  layout('<section class="boot-terminal"><pre id="boot-log-output" class="boot-log-output" aria-live="polite"></pre><span id="boot-floating-cursor" class="terminal-floating-cursor is-visible" aria-hidden="true"></span><div class="boot-terminal-actions" id="boot-actions"><button class="setup-back" data-boot-cancel>Cancel</button></div></section>');
   let stopped = false;
   $('[data-boot-cancel]').onclick = () => { stopped = true; showModes(); };
   const output = $('#boot-log-output');
-  const intro = $('#boot-hummingfetch-output');
-  if (intro) intro.textContent = buildBootHummingfetch();
   if (output) output.textContent = "";
   const bootTerminal = document.querySelector(".boot-terminal");
   const bootCursor = $("#boot-floating-cursor");

@@ -210,16 +210,11 @@ body.hummingos-booting .boot-terminal-actions button{
 }
 
 
-/* Boot Hummingfetch stays visible above the independent scrolling boot log. */
-body.hummingos-booting .boot-terminal{gap:7px!important}
-body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
-  flex:0 0 auto!important;width:max-content!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:43vh!important;overflow:hidden!important;
-  font:8px/1.16 ui-monospace,SFMono-Regular,Consolas,monospace!important;
-  white-space:pre!important;overflow-wrap:normal!important
-}
+/* Boot log fills the full screen. */
+body.hummingos-booting .boot-terminal{gap:0!important}
+body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{display:none!important}
 body.hummingos-booting .boot-terminal pre.boot-log-output{
   flex:1 1 auto!important;width:100%!important;min-height:0!important;max-height:none!important;
-  overflow:auto!important;font:10px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace!important;
-  white-space:pre!important;overflow-wrap:normal!important
+  overflow:auto!important;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important
 }

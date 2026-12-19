@@ -144,8 +144,11 @@
   }
   .tab-preview.visible { opacity: 1; transform: translateY(0) scale(1); }
   .tab-preview-title { overflow: hidden; margin: 0 0 8px; color: #3c4043; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-  .tab-preview-frame { width: 314px; height: 177px; overflow: hidden; border: 1px solid #e8eaed; border-radius: 6px; background: #fff; }
-  .tab-preview-frame .preview-page { display: flex; width: 960px; height: 540px; min-height: 540px; overflow: hidden; transform: scale(.325); transform-origin: top left; pointer-events: none; }
+  .tab-preview-frame { display: block; width: 314px; height: 177px; overflow: hidden; border: 1px solid #e8eaed; border-radius: 6px; background: #fff; }
+  .tab-preview-shot { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tab-preview-loading, .tab-preview-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; padding: 14px; color: #5f6368; font-size: 12px; text-align: center; }
+  .tab-preview-fallback strong, .tab-preview-fallback small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-preview-fallback small { font-size: 11px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   }
@@ -326,6 +329,7 @@
   .page-preview h1 { margin-bottom: 8px; font-size: 30px; font-weight: 500; }
   .page-preview p { color: #5f6368; }
   .tab-preview-memory { margin: 9px 2px 0; color: #5f6368; font-size: 12px; }
+  body[data-theme="dark"] .tab-preview-loading, body[data-theme="dark"] .tab-preview-fallback { color: #bdc1c6; }
   .tab-picker {
     position: absolute;
     z-index: 30;
@@ -581,6 +585,7 @@
     <div class="humming-list" id="hummingList"></div>
     <p id="hummingStatus" role="status"></p>
   </section>
+<script src="./vendor/html2canvas.min.js?v=20261220-tabs-preview-1"></script>
 <script>
 (() => {
   const tabsContainer = document.getElementById('tabsContainer');
@@ -597,7 +602,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-sw-revive-20261220-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-tabs-preview-20261220-1', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -605,10 +610,10 @@
     blue: { bg: '#d7e5f5', text: '#12283a', muted: '#3f5a70', track: '#00000024', accent: '#2f7fd0', glow: '#2f7fd044', buttonBg: '#2f7fd0', buttonText: '#ffffff', buttonBorder: '#2f7fd0' },
     rose: { bg: '#f2dfe5', text: '#3a1f28', muted: '#6f4a57', track: '#00000024', accent: '#b8506f', glow: '#b8506f44', buttonBg: '#b8506f', buttonText: '#ffffff', buttonBorder: '#b8506f' }
   };
-  let proxyCurrentUrl = '';
-  let pendingProxyUrl = '';
+  let pendingProxyNavigation = null;
   let proxyReadyPromise = null;
   let engineReconnectUrl = '';
+  const engineTabKey = tab => 'hw-' + tab.id;
   const proxyEngineStyle = `
     html,body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
     #hummingProxyApp{display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
@@ -665,12 +670,11 @@
       const target = engineReconnectUrl;
       engineReconnectUrl = '';
       waitForProxyReady().then(readyEngine => {
-        const wanted = activeTab()?.url || '';
-        if (!readyEngine || !wanted) return;
-        pendingProxyUrl = '';
-        proxyCurrentUrl = wanted;
-        proxyEngineFrame.classList.remove('is-idle');
-        readyEngine.HummingProxyNavigate(wanted);
+        const tab = activeTab();
+        if (!readyEngine || !tab?.url) return;
+        pendingProxyNavigation = null;
+        if (target) tab.url = target;
+        sendProxyNavigation(readyEngine, tab, true);
       });
     }
   });
@@ -711,10 +715,23 @@
     return proxyReadyPromise;
   }
 
-  function navigateThroughProxy(url) {
-    const target = String(url || '').trim();
-    if (!target || target === proxyCurrentUrl) return;
-    proxyCurrentUrl = target;
+  function sendProxyNavigation(engine, tab, force) {
+    if (!engine || !tab?.url) return;
+    const key = engineTabKey(tab);
+    proxyEngineFrame.classList.remove('is-idle');
+    let exists = false;
+    try {
+      exists = typeof engine.HummingProxyActivate === 'function' && engine.HummingProxyActivate(key);
+    } catch {}
+    if (!exists || force) {
+      if (typeof engine.HummingProxyNavigate === 'function') {
+        engine.HummingProxyNavigate(tab.url, { tabKey: key, force: Boolean(force) });
+      }
+    }
+  }
+
+  function navigateThroughProxy(tab, force = false) {
+    if (!tab || !tab.url) return;
     proxyEngineFrame.classList.remove('is-idle');
     styleProxyEngine();
     let engine = null;
@@ -724,15 +741,16 @@
       status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
     } catch {}
     if (engine && typeof engine.HummingProxyNavigate === 'function' && !engineNotReady(status)) {
-      engine.HummingProxyNavigate(target);
+      sendProxyNavigation(engine, tab, force);
       return;
     }
-    pendingProxyUrl = target;
+    const request = { tabId: tab.id, url: tab.url, key: engineTabKey(tab), force, tab };
+    pendingProxyNavigation = request;
     waitForProxyReady().then(readyEngine => {
-      if (readyEngine && pendingProxyUrl === target) {
-        pendingProxyUrl = '';
-        readyEngine.HummingProxyNavigate(target);
-      }
+      if (!readyEngine || pendingProxyNavigation !== request) return;
+      pendingProxyNavigation = null;
+      if (!tabs.some(item => item.id === request.tabId) || request.tabId !== activeTabId) return;
+      sendProxyNavigation(readyEngine, request.tab, request.force);
     });
   }
   const tabPreview = document.createElement('aside');
@@ -740,6 +758,8 @@
   tabPreview.setAttribute('aria-hidden', 'true');
   document.body.appendChild(tabPreview);
   let previewTimer;
+  let previewRequestId = 0;
+  const snapshotCache = new Map();
   let nextId = 5;
   let tabs = [1, 2, 3, 4].map(id => ({ id, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0 }));
   let activeTabId = 4;
@@ -878,7 +898,9 @@
     if (tab.url) {
       [...viewport.children].forEach(child => { if (child !== proxyEngineFrame) child.remove(); });
       proxyEngineFrame.classList.remove('is-idle');
-      navigateThroughProxy(tab.url);
+      const force = Boolean(tab.forceEngine);
+      tab.forceEngine = false;
+      navigateThroughProxy(tab, force);
     } else {
       [...viewport.children].forEach(child => { if (child !== proxyEngineFrame && child !== tab.page) child.remove(); });
       if (viewport.lastElementChild !== tab.page) viewport.append(tab.page);
@@ -890,27 +912,164 @@
 
   function render() { hideTabPreview(); renderTabs(); renderPage(); }
 
+  function engineTabInfo(tab) {
+    if (!tab) return null;
+    try {
+      const engine = proxyEngineFrame.contentWindow;
+      if (engine && typeof engine.HummingProxyTabInfo === 'function') return engine.HummingProxyTabInfo(engineTabKey(tab));
+    } catch {}
+    return null;
+  }
+
+  function estimateTabMemory(tab, info) {
+    if (!tab.url) return 9;
+    if (info && Number.isFinite(info.estimatedMB)) return info.estimatedMB;
+    return 14;
+  }
+
+  async function captureNewTabSnapshot(tab) {
+    const h2c = window.html2canvas;
+    if (typeof h2c !== 'function') return null;
+    ensureTabPage(tab);
+    const page = tab.page;
+    if (!page) return null;
+    const temporary = !page.isConnected;
+    if (temporary) {
+      const width = Math.max(640, viewport.clientWidth || 960);
+      const height = Math.max(360, viewport.clientHeight || 540);
+      page.style.setProperty('position', 'fixed', 'important');
+      page.style.setProperty('left', '-20000px', 'important');
+      page.style.setProperty('top', '0', 'important');
+      page.style.setProperty('width', width + 'px', 'important');
+      page.style.setProperty('height', height + 'px', 'important');
+      page.style.setProperty('min-height', height + 'px', 'important');
+      page.style.setProperty('z-index', '-1', 'important');
+      page.style.setProperty('pointer-events', 'none', 'important');
+      page.style.setProperty('display', 'flex', 'important');
+      page.style.setProperty('flex-direction', 'column', 'important');
+      page.style.setProperty('overflow', 'hidden', 'important');
+      page.style.setProperty('background', '#fff', 'important');
+      document.body.appendChild(page);
+    }
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    try {
+      const width = Math.max(320, page.clientWidth || 960);
+      const height = Math.max(180, page.clientHeight || 540);
+      const canvas = await h2c(page, {
+        backgroundColor: '#ffffff',
+        logging: false,
+        scale: Math.min(1, 640 / width),
+        width, height, windowWidth: width, windowHeight: height,
+        scrollX: 0, scrollY: 0
+      });
+      return canvas.toDataURL('image/jpeg', 0.82);
+    } catch { return null; }
+    finally {
+      if (temporary) { page.removeAttribute('style'); page.remove(); }
+    }
+  }
+
+  async function captureWebsiteSnapshot(tab) {
+    const h2c = window.html2canvas;
+    if (typeof h2c !== 'function') return null;
+    const info = engineTabInfo(tab);
+    if (!info) return null;
+    let engineDoc = null;
+    try { engineDoc = proxyEngineFrame.contentDocument; } catch { return null; }
+    const frame = engineDoc?.querySelector(`iframe[data-humming-proxy-tab-id="${info.id}"]`);
+    if (!frame) return null;
+    let doc = null;
+    try { doc = frame.contentDocument; } catch { return null; }
+    if (!doc || !doc.body || doc.readyState === 'loading') return null;
+    const isActiveTab = tab.id === activeTabId;
+    const host = frame.parentElement;
+    const width = Math.max(640, Math.round(host?.clientWidth || frame.clientWidth || 1100));
+    const height = Math.max(360, Math.round(host?.clientHeight || frame.clientHeight || 620));
+    const savedStyle = frame.getAttribute('style');
+    const wasHidden = frame.classList.contains('hidden');
+    if (!isActiveTab) {
+      frame.classList.remove('hidden');
+      frame.style.cssText = `position:fixed!important;left:-20000px!important;top:0!important;width:${width}px!important;height:${height}px!important;z-index:-1!important;pointer-events:none!important;display:block!important;visibility:visible!important;opacity:1!important`;
+    }
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    try {
+      const renderedWidth = Math.max(320, frame.clientWidth || width);
+      const renderedHeight = Math.max(180, frame.clientHeight || height);
+      const canvas = await h2c(doc.documentElement, {
+        backgroundColor: '#ffffff',
+        logging: false,
+        useCORS: true,
+        scale: Math.min(1, 640 / renderedWidth),
+        width: renderedWidth, height: renderedHeight,
+        windowWidth: renderedWidth, windowHeight: renderedHeight,
+        scrollX: 0, scrollY: 0
+      });
+      return canvas.toDataURL('image/jpeg', 0.82);
+    } catch { return null; }
+    finally {
+      if (!isActiveTab) {
+        if (savedStyle == null) frame.removeAttribute('style'); else frame.setAttribute('style', savedStyle);
+        if (wasHidden) frame.classList.add('hidden');
+        else frame.classList.remove('hidden');
+      }
+    }
+  }
+
+  async function captureTabSnapshot(tab) {
+    const info = tab.url ? engineTabInfo(tab) : null;
+    if (!tab.url) return captureNewTabSnapshot(tab);
+    if (!info) return null;
+    return captureWebsiteSnapshot(tab);
+  }
+
   function scheduleTabPreview(element, tab) {
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => {
-      ensureTabPage(tab);
-      tabPreview.innerHTML = `<p class="tab-preview-title">${escapeHtml(tab.title)}</p><div class="tab-preview-frame"></div><p class="tab-preview-memory">Memory usage: — (placeholder; actual usage unavailable)</p>`;
-      const clone = tab.page.cloneNode(true);
-      clone.classList.add('preview-page');
-      clone.inert = true;
-      tab.page.querySelectorAll('input').forEach((input, index) => {
-        clone.querySelectorAll('input')[index].value = input.value;
-      });
-      tabPreview.querySelector('.tab-preview-frame').appendChild(clone);
-      const bounds = element.getBoundingClientRect();
-      tabPreview.style.left = `${Math.max(8, Math.min(bounds.left, innerWidth - 344))}px`;
-      tabPreview.style.top = `${Math.max(8, Math.min(bounds.bottom + 8, innerHeight - 235))}px`;
-      tabPreview.classList.add('visible');
-      tabPreview.setAttribute('aria-hidden', 'false');
-    }, 380);
+    const requestId = ++previewRequestId;
+    previewTimer = setTimeout(() => { void showTabPreview(element, tab, requestId); }, 380);
+  }
+
+  async function showTabPreview(element, tab, requestId) {
+    if (requestId !== previewRequestId || !tabs.some(item => item.id === tab.id)) return;
+    const info = tab.url ? engineTabInfo(tab) : null;
+    const memory = estimateTabMemory(tab, info);
+    tabPreview.innerHTML = `<p class="tab-preview-title">${escapeHtml(tab.title)}</p><div class="tab-preview-frame"><div class="tab-preview-loading">Taking a picture of the tab…</div></div><p class="tab-preview-memory" title="The browser does not give pages exact memory numbers, so this is an estimate.">Estimated RAM: ~${memory} MB</p>`;
+    const bounds = element.getBoundingClientRect();
+    tabPreview.style.left = `${Math.max(8, Math.min(bounds.left, innerWidth - 344))}px`;
+    tabPreview.style.top = `${Math.max(8, Math.min(bounds.bottom + 8, innerHeight - 235))}px`;
+    tabPreview.classList.add('visible');
+    tabPreview.setAttribute('aria-hidden', 'false');
+    let snapshot = snapshotCache.get(tab.id);
+    const fresh = snapshot && snapshot.url === tab.url && Date.now() - snapshot.time < 8000;
+    if (!fresh) {
+      const captured = await captureTabSnapshot(tab);
+      if (requestId !== previewRequestId) return;
+      if (captured) {
+        snapshot = { url: tab.url, time: Date.now(), dataUrl: captured };
+        snapshotCache.set(tab.id, snapshot);
+      }
+    }
+    if (requestId !== previewRequestId) return;
+    if (snapshot && snapshot.url !== tab.url) snapshot = null;
+    const frame = tabPreview.querySelector('.tab-preview-frame');
+    if (!frame) return;
+    if (snapshot) {
+      const image = new Image();
+      image.className = 'tab-preview-shot';
+      image.alt = '';
+      image.src = snapshot.dataUrl;
+      frame.replaceChildren(image);
+    } else {
+      const address = tab.url ? tab.url.replace(/^https?:\/\//i, '') : 'New Tab';
+      frame.innerHTML = `<div class="tab-preview-fallback"><strong>${escapeHtml(tab.title)}</strong><small>${escapeHtml(address)}</small></div>`;
+    }
+    const infoNow = tab.url ? engineTabInfo(tab) : null;
+    const memoryNow = estimateTabMemory(tab, infoNow);
+    const memoryLine = tabPreview.querySelector('.tab-preview-memory');
+    if (memoryLine) memoryLine.textContent = `Estimated RAM: ~${memoryNow} MB`;
   }
 
   function hideTabPreview() {
+    previewRequestId++;
     clearTimeout(previewTimer);
     tabPreview.classList.remove('visible');
     tabPreview.setAttribute('aria-hidden', 'true');
@@ -962,6 +1121,8 @@
         return;
       }
       if (activeTabId === id) activeTabId = tabs[Math.min(currentIndex, tabs.length - 1)].id;
+      snapshotCache.delete(id);
+      try { proxyEngineFrame.contentWindow?.HummingProxyCloseTab?.(engineTabKey({ id })); } catch {}
       tabs.forEach(tab => {
         if (widths.has(tab.id)) tab.lockedWidth = widths.get(tab.id);
       });
@@ -999,6 +1160,7 @@
     tab.historyIndex = tab.history.length - 1;
     tab.title = title;
     tab.url = url;
+    tab.forceEngine = true;
     render();
     notifyHummingNavigation(url, title);
   }
@@ -1011,6 +1173,7 @@
     tab.historyIndex = nextIndex;
     tab.title = tab.history[nextIndex].title;
     tab.url = tab.history[nextIndex].url;
+    tab.forceEngine = true;
     render();
   }
 
@@ -1363,10 +1526,7 @@
     const engineDocument = proxyEngineFrame.contentDocument;
     const reload = engineDocument?.getElementById('reload');
     if (reload) reload.click();
-    else if (activeTab()?.url) {
-      proxyCurrentUrl = '';
-      navigateThroughProxy(activeTab().url);
-    }
+    else if (activeTab()?.url) navigateThroughProxy(activeTab(), true);
   });
   tabMenu.addEventListener('click', () => {
     tabPicker.hidden = !tabPicker.hidden;
@@ -1450,8 +1610,7 @@
   function reconnectProxyEngine() {
     const target = activeTab()?.url || '';
     engineReconnectUrl = target;
-    pendingProxyUrl = target;
-    proxyCurrentUrl = '';
+    pendingProxyNavigation = null;
     proxyReadyPromise = null;
     try { proxyEngineFrame.contentWindow.location.reload(); }
     catch { proxyEngineFrame.src = proxyEngineFrame.src; }
@@ -1461,8 +1620,7 @@
     if (value === readProxySettings().scramjetVersion) return;
     const target = activeTab()?.url || '';
     engineReconnectUrl = target;
-    pendingProxyUrl = target;
-    proxyCurrentUrl = '';
+    pendingProxyNavigation = null;
     if (!applyProxySetting('scramjetVersion', value)) {
       proxyReadyPromise = null;
       try { proxyEngineFrame.contentWindow.location.reload(); }
