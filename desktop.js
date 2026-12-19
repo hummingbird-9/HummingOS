@@ -331,7 +331,12 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const tabsNode=$("[data-tabs]",root),address=$("[data-address]",root),homeSearch=$("[data-home-search]",root);
     const homeView=$("[data-home]",root),historyPanel=$("[data-history-panel]",root),historyItems=$("[data-history-items]",root),settingsPanel=$("[data-settings-panel]",root);
     const status=$("[data-status]",root),bookmarkBar=$("[data-bookmarks]",root),outerFrame=$("#proxy-frame-"+win.id,win.element);
-    const state={tabs:[],active:null,next:0,dragId:null,proxyDoc:null,proxyFrame:null,proxyReady:false,initialTabRequested:false,proxyObserver:null,connectTimer:0,connectGeneration:0,pendingUrl:"",lastSubmittedUrl:"",showHistory:false,showSettings:false};
+    const tabMenu=$("[data-action='tab-menu']",root),tabPicker=$("[data-tab-picker]",root),tabPickerSearch=$("[data-tab-picker-search]",root),tabPickerList=$("[data-tab-picker-list]",root),customizePanel=$("[data-customize-panel]",root),customizeOpen=$("[data-action='customize']",root);
+    const browserThemeKey="hummingos.browser.theme.v1";
+    let browserTheme=read(browserThemeKey,"light");
+    if(!["light","dark","blue","rose"].includes(browserTheme))browserTheme="light";
+    root.dataset.browserTheme=browserTheme;
+    const state={tabs:[],active:null,next:0,dragId:null,proxyDoc:null,proxyFrame:null,proxyReady:false,initialTabRequested:false,proxyObserver:null,connectTimer:0,connectGeneration:0,pendingUrl:"",lastSubmittedUrl:"",showHistory:false,showSettings:false,showCustomize:false,showTabPicker:false};
     win.browserState=state;win.browserTabs=state.tabs;
     const current=()=>state.tabs.find(tab=>tab.id===state.active)||state.tabs[0]||null;
     const proxyDoc=()=>state.proxyDoc?.documentElement?.isConnected?state.proxyDoc:proxyDocument(win);
@@ -355,10 +360,23 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     }
     function renderTabs(){
       tabsNode.innerHTML=state.tabs.map(tab=>{
-        const icon=tab.icon?'<img src="'+esc(tab.icon)+'" alt="">':'<span class="browser-tab-globe">◎</span>';
+        const icon=tab.icon?'<img data-site-icon="true" src="'+esc(tab.icon)+'" alt="">':'<span class="browser-tab-globe"><img src="./assets/apps/HummingWeb/wikipedia-globe.svg" alt=""></span>';
         return '<div class="humming-browser-tab '+(tab.id===state.active?"active":"")+'" data-tab="'+esc(tab.id)+'" draggable="true" role="presentation"><div class="humming-browser-tab-pill"><button class="humming-browser-tab-select" type="button" title="'+esc(tab.title||"New tab")+'" role="tab" aria-selected="'+(tab.id===state.active)+'">'+icon+'<span>'+esc(tab.title||"New tab")+'</span></button><button class="humming-browser-tab-close" type="button" data-close-tab="'+esc(tab.id)+'" title="Close tab" aria-label="Close '+esc(tab.title||"tab")+'">×</button></div></div>';
       }).join("");
+      tabsNode.querySelectorAll("img[data-site-icon]").forEach(image=>image.addEventListener("error",()=>{image.src=FALLBACK_FAVICON;image.removeAttribute("data-site-icon");},{once:true}));
       sizeTabStrip();
+    }
+    function renderTabPicker(){
+      if(!tabPickerList)return;
+      const query=String(tabPickerSearch?.value||"").trim().toLowerCase();
+      const matches=state.tabs.filter(tab=>(String(tab.title||"New tab")+" "+String(tab.url||"")).toLowerCase().includes(query));
+      tabPickerList.innerHTML=matches.length?matches.map(tab=>'<button type="button" class="humming-browser-tab-picker-row" data-picker-tab="'+esc(tab.id)+'" aria-current="'+(tab.id===state.active)+'"><span class="humming-browser-tab-picker-icon">'+(tab.icon?'<img src="'+esc(tab.icon)+'" alt="">':'<img src="./assets/apps/HummingWeb/wikipedia-globe.svg" alt="">')+'</span><span class="humming-browser-tab-picker-copy"><b>'+esc(tab.title||"New tab")+'</b><small>'+esc(tab.url?tab.url.replace(/^https?:\/\//i,""):"New Tab")+'</small></span></button>').join(""):'<p class="humming-browser-tab-picker-empty">No matching tabs</p>';
+      if(tabMenu)tabMenu.setAttribute("aria-expanded",String(state.showTabPicker));
+    }
+    function setBrowserTheme(value){
+      if(!["light","dark","blue","rose"].includes(value))return;
+      browserTheme=value;root.dataset.browserTheme=value;write(browserThemeKey,value);
+      $$("[data-browser-theme-choice]",root).forEach(button=>{const selected=button.dataset.browserThemeChoice===value;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));});
     }
     const preview=$("[data-tab-preview]",root),previewShot=$("[data-preview-shot]",root),previewTitle=$("[data-preview-title]",root),previewUrl=$("[data-preview-url]",root);
     let hoverTimer=0,hidePreviewTimer=0,hoveredTabId=null;
@@ -489,6 +507,11 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       homeView.hidden=!isStart;
       historyPanel.hidden=!state.showHistory;
       settingsPanel.hidden=!state.showSettings;
+      customizePanel.hidden=!state.showCustomize;
+      if(customizeOpen)customizeOpen.hidden=!isStart;
+      if(tabPicker)tabPicker.hidden=!state.showTabPicker;
+      if(state.showTabPicker)renderTabPicker();
+      setBrowserTheme(browserTheme);
       const engine=proxyDoc();
       const back=engine?.getElementById("back"),forward=engine?.getElementById("forward");
       $("[data-action='back']",root).disabled=!back||back.disabled;
@@ -616,7 +639,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       const tab=state.tabs.find(item=>item.id===id);if(!tab)return;
       const doc=proxyDoc(),pick=doc?.querySelector('.tab[data-tab-id="'+tab.proxyId+'"] .tab-pick');
       if(!pick)return;
-      pick.click();state.active=id;state.lastSubmittedUrl=tab.url||"";state.showHistory=false;state.showSettings=false;
+      pick.click();state.active=id;state.lastSubmittedUrl=tab.url||"";state.showHistory=false;state.showSettings=false;state.showCustomize=false;state.showTabPicker=false;
       syncProxyState();
     }
     function closeTab(id){
@@ -651,7 +674,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       persistState("bookmarks",savedBookmarks);render();showToast(index>=0?"Bookmark removed":"Bookmark saved");
     }
     function showHistory(){
-      state.showHistory=!state.showHistory;state.showSettings=false;
+      state.showHistory=!state.showHistory;state.showSettings=false;state.showCustomize=false;state.showTabPicker=false;
       if(state.showHistory)renderHistory();
       render();
     }
@@ -663,7 +686,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       });
     }
     function showSettings(){
-      state.showSettings=!state.showSettings;state.showHistory=false;
+      state.showSettings=!state.showSettings;state.showHistory=false;state.showCustomize=false;state.showTabPicker=false;
       if(state.showSettings)syncSettings();
       render();
     }
@@ -681,10 +704,17 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       if(name==="bookmark"){bookmark();return;}
       if(name==="history"){showHistory();return;}
       if(name==="settings"){showSettings();return;}
-      if(name==="close-panel"){state.showHistory=false;state.showSettings=false;render();}
+      if(name==="customize"){state.showCustomize=!state.showCustomize;state.showHistory=false;state.showSettings=false;state.showTabPicker=false;render();return;}
+      if(name==="close-customize"){state.showCustomize=false;render();return;}
+      if(name==="tab-menu"){state.showTabPicker=!state.showTabPicker;state.showCustomize=false;state.showSettings=false;state.showHistory=false;if(state.showTabPicker)renderTabPicker();render();return;}
+      if(name==="close-panel"){state.showHistory=false;state.showSettings=false;state.showCustomize=false;state.showTabPicker=false;render();}
     }
     root.addEventListener("click",event=>{
       hideTabPreview();
+      const themeChoice=event.target.closest("[data-browser-theme-choice]");
+      if(themeChoice){setBrowserTheme(themeChoice.dataset.browserThemeChoice);return;}
+      const pickerTab=event.target.closest("[data-picker-tab]");
+      if(pickerTab){selectTab(pickerTab.dataset.pickerTab);state.showTabPicker=false;render();return;}
       const close=event.target.closest("[data-close-tab]");
       if(close){event.preventDefault();event.stopPropagation();closeTab(close.dataset.closeTab);return;}
       const tab=event.target.closest("[data-tab]");
@@ -698,8 +728,57 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       const button=event.target.closest("[data-action]");
       if(button){event.preventDefault();event.stopPropagation();action(button.dataset.action);}
     });
+    function installSearchSuggestions(input){
+      if(!input||!input.form)return;
+      const form=input.form,panel=document.createElement("div");
+      panel.className="humming-browser-suggestions";panel.hidden=true;panel.setAttribute("role","listbox");panel.setAttribute("aria-label","Search suggestions");form.append(panel);
+      let timer=0,requestId=0,values=[],activeIndex=-1;
+      const close=()=>{panel.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");activeIndex=-1;};
+      const renderSuggestions=()=>{
+        panel.replaceChildren();
+        values.forEach((value,index)=>{
+          const button=document.createElement("button");button.type="button";button.className="humming-browser-suggestion";button.id=panel.id+"-"+index;button.setAttribute("role","option");button.setAttribute("aria-selected",String(index===activeIndex));
+          const icon=document.createElement("span");icon.className="humming-browser-suggestion-icon";icon.textContent="⌕";
+          const label=document.createElement("span");label.className="humming-browser-suggestion-label";label.textContent=value;
+          button.append(icon,label);button.addEventListener("pointerdown",event=>event.preventDefault());button.addEventListener("click",()=>choose(value));panel.append(button);
+        });
+        panel.hidden=!values.length;input.setAttribute("aria-expanded",String(values.length>0));
+      };
+      const choose=value=>{input.value=value;close();if(form.requestSubmit)form.requestSubmit();else navigate(value);};
+      const request=async(query,id)=>{
+        const proxy=proxyWindow(),suggest=proxy?.HummingProxySuggest;
+        if(typeof suggest!=="function")return;
+        try{
+          const result=await suggest.call(proxy,query);
+          if(id!==requestId||input.value.trim()!==query||document.activeElement!==input)return;
+          values=Array.isArray(result)?result.filter(item=>typeof item==="string"&&item.trim()).slice(0,8):[];
+          activeIndex=-1;renderSuggestions();
+        }catch{if(id===requestId)close();}
+      };
+      input.addEventListener("input",()=>{
+        clearTimeout(timer);const query=input.value.trim(),id=++requestId;values=[];close();
+        if(query.length<2||/^(?:https?:\/\/|ftp:\/\/|www\.)/i.test(query)||/^[^\s/]+\.[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i.test(query))return;
+        timer=setTimeout(()=>request(query,id),230);
+      });
+      input.addEventListener("keydown",event=>{
+        if(panel.hidden)return;
+        if(event.key==="ArrowDown"||event.key==="ArrowUp"){
+          event.preventDefault();if(!values.length)return;
+          activeIndex=event.key==="ArrowDown"?(activeIndex+1)%values.length:(activeIndex<=0?values.length-1:activeIndex-1);renderSuggestions();
+        }else if(event.key==="Enter"&&activeIndex>=0){event.preventDefault();event.stopPropagation();choose(values[activeIndex]);}
+        else if(event.key==="Escape"){event.preventDefault();close();}
+      });
+      form.addEventListener("submit",close);
+      document.addEventListener("pointerdown",event=>{if(!form.contains(event.target))close();});
+    }
+    installSearchSuggestions(address);
+    installSearchSuggestions(homeSearch);
     $("[data-address-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(address.value);});
     $("[data-home-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(homeSearch.value);});
+    tabPickerSearch?.addEventListener("input",renderTabPicker);
+    tabPickerList?.addEventListener("click",event=>{const row=event.target.closest("[data-picker-tab]");if(row){selectTab(row.dataset.pickerTab);state.showTabPicker=false;render();}});
+    root.addEventListener("pointerdown",event=>{if(state.showTabPicker&&!tabPicker.contains(event.target)&&!tabMenu.contains(event.target)){state.showTabPicker=false;render();}});
+    root.addEventListener("keydown",event=>{if(event.key==="Escape"&&state.showCustomize){state.showCustomize=false;render();}else if(event.key==="Escape"&&state.showTabPicker){state.showTabPicker=false;render();}});
     $$("[data-proxy-setting]",root).forEach(control=>control.addEventListener("change",()=>setProxySetting(control)));
     tabsNode.addEventListener("pointerover",event=>{
       const item=event.target.closest("[data-tab]");
