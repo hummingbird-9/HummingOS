@@ -508,7 +508,8 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-local-engine-20261219-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-loading-screen-20261220-1', location.href).href;
+  const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   let proxyCurrentUrl = '';
   let pendingProxyUrl = '';
   let proxyReadyPromise = null;
@@ -517,7 +518,20 @@
     #hummingProxyApp{display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
     #hummingProxyApp .shell{display:flex!important;width:100%!important;height:100%!important;min-height:0!important;align-items:stretch!important;justify-content:flex-start!important;padding:0!important;background:#fff!important}
     #hummingProxyApp main{display:flex!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;align-items:stretch!important;justify-content:flex-start!important}
-    #hummingProxyApp .top-button-container,#hummingProxyApp .utility-controls-container,#hummingProxyApp footer,#hummingProxyApp #home,#hummingProxyApp .tabs-header,#hummingProxyApp .viewport-navbar,#hummingProxyApp .bookmark-bar,#hummingProxyApp #emptyTab,#hummingProxyApp #settings,#hummingProxyApp #diagnosticsPanel,#hummingProxyApp #recoveryHelp,#hummingProxyApp .loader{display:none!important}
+    #hummingProxyApp .top-button-container,#hummingProxyApp .utility-controls-container,#hummingProxyApp footer,#hummingProxyApp #home,#hummingProxyApp .tabs-header,#hummingProxyApp .viewport-navbar,#hummingProxyApp .bookmark-bar,#hummingProxyApp #emptyTab,#hummingProxyApp #settings,#hummingProxyApp #diagnosticsPanel,#hummingProxyApp #recoveryHelp{display:none!important}
+    html.proxy-only #hummingProxyApp .loader{position:fixed!important;inset:0!important;z-index:90!important;display:flex!important;width:auto!important;height:auto!important;margin:0!important;padding:25px!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;overflow:hidden!important;background:#091d0b!important;color:#eee!important;font-family:"Segoe UI",Arial,sans-serif!important;text-align:center!important;pointer-events:auto!important;backdrop-filter:none!important}
+    html.proxy-only #hummingProxyApp .loader.hidden{display:none!important}
+    html.proxy-only #hummingProxyApp .loader > .loading-bird{display:flex!important;width:96px!important;height:96px!important;align-items:center!important;justify-content:center!important;animation:bob 1.4s ease-in-out infinite alternate!important;filter:drop-shadow(0 0 10px #90e4c155)!important}
+    html.proxy-only #hummingProxyApp .loader > .loading-bird img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+    html.proxy-only #hummingProxyApp .loader > p{display:block!important;margin:1em 0!important;color:#eee!important;font:400 clamp(17px,3vw,24px)/1.4 "Segoe UI",Arial,sans-serif!important}
+    html.proxy-only #hummingProxyApp .loader > small{display:block!important;color:#b4d6bf!important;font-size:13px!important}
+    html.proxy-only #hummingProxyApp .loader > button{display:inline-block!important;margin-top:24px!important;padding:9px 16px!important;border:1px solid #4e7559!important;border-radius:8px!important;background:#214d2b!important;color:#f1fff4!important;box-shadow:none!important;font-size:14px!important;cursor:pointer!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress{display:block!important;width:min(460px,88vw)!important;height:5px!important;margin:16px 0 10px!important;border:0!important;border-radius:8px!important;overflow:hidden!important;background:#ffffff28!important;appearance:none!important;-webkit-appearance:none!important;opacity:0!important;transition:opacity .18s ease!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress.active{opacity:1!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress::-webkit-progress-bar{background:#ffffff28!important;border-radius:8px!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress::-webkit-progress-value{background:#90e4c1!important;border-radius:8px!important;transition:width .2s ease!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress::-moz-progress-bar{background:#90e4c1!important;border-radius:8px!important}
+    @media (prefers-reduced-motion: reduce){html.proxy-only #hummingProxyApp .loader > .loading-bird{animation:none!important}}
     #hummingProxyApp #browser,#hummingProxyApp #browser.browser:not(.hidden){position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#fff!important}
     #hummingProxyApp #frameHost{position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
     #hummingProxyApp #frameHost iframe{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;border:0!important;background:#fff!important}
@@ -533,6 +547,8 @@
       style.textContent = proxyEngineStyle;
       (doc.head || doc.documentElement).append(style);
     }
+    const bird = doc.querySelector('#hummingProxyApp .loader .loading-bird img');
+    if (bird && bird.src !== localBirdUrl) bird.src = localBirdUrl;
     doc.documentElement.classList.add('proxy-only');
   }
   proxyEngineFrame.addEventListener('load', () => {
