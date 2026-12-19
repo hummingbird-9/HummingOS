@@ -6,12 +6,12 @@ const STORE = {
 };
 
 const APPS = [
-  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/assets/icon.png","./assets/apps/HummingWeb/assets/icon.png"],
-  ["files","▰","Files","Workspace and downloads","./assets/apps/Files/assets/icon.png","./assets/apps/Files/assets/baked-icon.png"],
-  ["calculator","＋","Calculator","Quick calculations","./assets/apps/Calculator/assets/icon.png","./assets/apps/Calculator/assets/icon.png"],
-  ["console",">_","Console","Desktop command panel","./assets/apps/Console/assets/icon.png","./assets/apps/Console/assets/baked-icon.png"],
-  ["settings","⚙","Settings","Appearance and desktop","./assets/apps/Settings/assets/icon.png","./assets/apps/Settings/assets/baked-icon.png"],
-  ["about","ⓘ","About HummingOS","Version and credits","./assets/apps/About/assets/icon.png","./assets/apps/About/assets/icon.png"]
+  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/img/icon.png","./assets/apps/HummingWeb/img/icon.png"],
+  ["files","▰","Files","Workspace and downloads","./assets/apps/Files/img/icon.png","./assets/apps/Files/img/baked-icon.png"],
+  ["calculator","＋","Calculator","Quick calculations","./assets/apps/Calculator/img/icon.png","./assets/apps/Calculator/img/icon.png"],
+  ["console",">_","Console","Desktop command panel","./assets/apps/Console/img/icon.png","./assets/apps/Console/img/baked-icon.png"],
+  ["settings","⚙","Settings","Appearance and desktop","./assets/apps/Settings/img/icon.png","./assets/apps/Settings/img/baked-icon.png"],
+  ["about","ⓘ","About HummingOS","Version and credits","./assets/apps/About/img/icon.png","./assets/apps/About/img/icon.png"]
 ];
 const APP_CATEGORIES = {browser:"Internet",files:"System",calculator:"Utilities",console:"Development",settings:"System",about:"Help"};
 const FAVORITE_APPS = new Set(["browser","files","settings"]);
