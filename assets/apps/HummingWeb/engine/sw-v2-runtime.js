@@ -1,5 +1,5 @@
 const scramjetControllerUrl = new URL('./v2-controller/controller.sw.js', self.location.href);
-scramjetControllerUrl.searchParams.set('humming-runtime', '20261215-scramjet2-rpc-constructor-fix-v1');
+scramjetControllerUrl.searchParams.set('humming-runtime', '20261220-scramjet2-rpc-constructor-fix-v2');
 importScripts(scramjetControllerUrl.href);
 const proxyPrefix=new URL('p/',self.registration.scope).pathname;
 
@@ -112,36 +112,54 @@ async function hummingRouteWithBodyBytes(event){
   });
 }
 
+async function hummingReviveClients(){
+  try{
+    const list=await self.clients.matchAll({includeUncontrolled:true,type:'window'});
+    for(const client of list)client.postMessage({$controller$swrevive:{}});
+  }catch{}
+}
+async function hummingWaitForController(event,timeout=1800){
+  if($scramjetController.shouldRoute(event))return true;
+  const started=Date.now();
+  let nextRevive=0;
+  while(!$scramjetController.shouldRoute(event)&&Date.now()-started<timeout){
+    if(Date.now()>=nextRevive){await hummingReviveClients();nextRevive=Date.now()+300;}
+    await new Promise(resolve=>setTimeout(resolve,40));
+  }
+  return $scramjetController.shouldRoute(event);
+}
+async function hummingHandleProxiedRequest(event,url){
+  const destination=hummingDecodeDestination(url,proxyPrefix);
+  if(destination&&await hummingGetAdblockEnabled()&&hummingIsBlockedAdOrTracker(destination)){
+    return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+  }
+  const response=await hummingRouteWithBodyBytes(event);
+  // Some Google /goto tokens expose the real target in Location but return
+  // a non-3xx status. Browsers ignore Location on those responses, so turn
+  // only this Google redirect endpoint into a normal HTTP redirect.
+  if(destination&&
+    (destination.hostname==='google.com'||destination.hostname==='www.google.com')&&
+    destination.pathname==='/goto'&&
+    response.headers.has('location')&&
+    !(response.status>=300&&response.status<400)){
+    const headers=new Headers(response.headers);
+    headers.delete('content-length');
+    headers.delete('content-encoding');
+    headers.delete('content-type');
+    headers.set('cache-control','no-store');
+    return new Response(null,{status:302,statusText:'Found',headers});
+  }
+  return response;
+}
+
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(url.origin!==self.location.origin||!url.pathname.startsWith(proxyPrefix))return;
-  if($scramjetController.shouldRoute(event)){
-    event.respondWith((async()=>{
-      const destination=hummingDecodeDestination(url,proxyPrefix);
-      if(destination&&await hummingGetAdblockEnabled()&&hummingIsBlockedAdOrTracker(destination)){
-        return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
-      }
-      const response=await hummingRouteWithBodyBytes(event);
-      // Some Google /goto tokens expose the real target in Location but return
-      // a non-3xx status. Browsers ignore Location on those responses, so turn
-      // only this Google redirect endpoint into a normal HTTP redirect.
-      if(destination&&
-        (destination.hostname==='google.com'||destination.hostname==='www.google.com')&&
-        destination.pathname==='/goto'&&
-        response.headers.has('location')&&
-        !(response.status>=300&&response.status<400)){
-        const headers=new Headers(response.headers);
-        headers.delete('content-length');
-        headers.delete('content-encoding');
-        headers.delete('content-type');
-        headers.set('cache-control','no-store');
-        return new Response(null,{status:302,statusText:'Found',headers});
-      }
-      return response;
-    })());
-    return;
-  }
-  if(event.request.mode==='navigate')event.respondWith(new Response('<!doctype html><html><head><meta charset="utf-8"><title>Scramjet 2 connection lost</title></head><body style="font:16px sans-serif;padding:24px"><h2>Scramjet 2 needs to reconnect</h2><p>The proxy controller is no longer connected to its service worker. Return to HummingProxy and reload the page. If it keeps happening, clear HummingProxy site data and retry.</p></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}));
+  event.respondWith((async()=>{
+    if(await hummingWaitForController(event))return hummingHandleProxiedRequest(event,url);
+    if(event.request.mode==='navigate')return new Response('<!doctype html><html><head><meta charset="utf-8"><title>Scramjet 2 needs to reconnect</title></head><body style="font:16px sans-serif;padding:24px"><h2>Scramjet 2 needs to reconnect</h2><p>The proxy controller is no longer connected to its service worker. Return to HummingProxy and reload the page. If it keeps happening, clear HummingProxy site data and retry.</p></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+    return new Response('',{status:503,statusText:'Service Unavailable',headers:{'Cache-Control':'no-store'}});
+  })());
 });
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));

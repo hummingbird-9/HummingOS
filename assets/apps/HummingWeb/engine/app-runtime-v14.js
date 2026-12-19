@@ -76,7 +76,10 @@ const runtimeAsset = path => {
     '/proxy/HummingEngine/scram/scramjet.wasm.wasm':'/proxy/scramjet-runtime/v1/scramjet.wasm.wasm'
   };
   const url = new URL(aliases[assetPath] || assetPath, location.origin);
-  url.searchParams.set('humming-runtime', '20261220-worker-relay-v1');
+  // Keep service worker registration URLs stable across releases so a deploy
+  // does not replace the active worker and drop the proxy connection.
+  const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-sw-revive-v2');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1838,11 +1841,16 @@ async function refreshTor(){
 }
 function waitForWorker(registration,timeout=18000){
   return new Promise((resolve,reject)=>{
-    if(registration.active&&registration.active.state==='activated'){resolve(registration.active);return;}
+    // A newer worker may be installing while the previous one is still active
+    // (for example right after an update). Wait for the installing worker so
+    // the controller does not connect to a worker that is about to be replaced.
+    const candidate=()=>registration.installing||registration.waiting||registration.active;
+    const current=candidate();
+    if(current&&current.state==='activated'&&!registration.installing&&!registration.waiting){resolve(current);return;}
     let settled=false;
     const finish=(error,worker)=>{if(settled)return;settled=true;clearTimeout(timer);registration.removeEventListener('updatefound',inspect);if(error)reject(error);else resolve(worker);};
     const inspect=()=>{
-      const worker=registration.active||registration.waiting||registration.installing;
+      const worker=candidate();
       if(!worker)return;
       if(worker.state==='activated'){finish(null,worker);return;}
       if(worker.state==='redundant'){finish(Error('Service worker became redundant. Reload this page.'));return;}
@@ -2025,7 +2033,7 @@ async function initializeV2(variant='2'){
   await v2Controller.wait();
   activeTransport=initialTransport.name+'|'+initialRoute.url;
   runtimeEngine=variant;
-  const keepV2WorkerAlive=()=>{try{registration.active?.postMessage('keepalive');}catch{}};
+  const keepV2WorkerAlive=()=>{try{if(v2Controller&&registration.active)v2Controller.serviceWorkerController=registration.active;registration.active?.postMessage('keepalive');}catch{}};
   setInterval(keepV2WorkerAlive,15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepV2WorkerAlive();});
 }
