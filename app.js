@@ -119,18 +119,18 @@ const BOOT_FILES = [
     "bytes": 885691
   },
   {
-    "path": "../proxy/HummingEngine/hummingos.html",
-    "bytes": 15425,
+    "path": "assets/apps/HummingWeb/engine/hummingos.html",
+    "bytes": 32795,
     "required": true
   },
   {
-    "path": "../proxy/HummingEngine/style.css",
+    "path": "assets/apps/HummingWeb/engine/style.css",
     "bytes": 20678,
     "required": true
   },
   {
-    "path": "../proxy/runtime/HummingProxy/app-runtime-v14.js",
-    "bytes": 134959,
+    "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
+    "bytes": 136192,
     "required": true
   },
   {

@@ -408,6 +408,25 @@
     .ntp-search-box { gap: 8px; }
     .shortcut { flex-basis: 86px; }
   }
+  #viewport { position: relative; overflow: hidden; }
+  .proxy-engine-frame {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+  .proxy-engine-frame.is-idle { visibility: hidden; pointer-events: none; }
+  #viewport > .viewport {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    min-height: 0;
+    overflow: auto;
+  }
 </style>
 </head>
 <body>
@@ -485,6 +504,92 @@
   const viewport = document.getElementById('viewport');
   const backBtn = document.getElementById('backBtn');
   const forwardBtn = document.getElementById('forwardBtn');
+  const proxyEngineFrame = document.createElement('iframe');
+  proxyEngineFrame.className = 'proxy-engine-frame is-idle';
+  proxyEngineFrame.title = 'HummingProxy';
+  proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-local-engine-20261219-1', location.href).href;
+  let proxyCurrentUrl = '';
+  let pendingProxyUrl = '';
+  let proxyReadyPromise = null;
+  const proxyEngineStyle = `
+    html,body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+    #hummingProxyApp{display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
+    #hummingProxyApp .shell{display:flex!important;width:100%!important;height:100%!important;min-height:0!important;align-items:stretch!important;justify-content:flex-start!important;padding:0!important;background:#fff!important}
+    #hummingProxyApp main{display:flex!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;align-items:stretch!important;justify-content:flex-start!important}
+    #hummingProxyApp .top-button-container,#hummingProxyApp .utility-controls-container,#hummingProxyApp footer,#hummingProxyApp #home,#hummingProxyApp .tabs-header,#hummingProxyApp .viewport-navbar,#hummingProxyApp .bookmark-bar,#hummingProxyApp #emptyTab,#hummingProxyApp #settings,#hummingProxyApp #diagnosticsPanel,#hummingProxyApp #recoveryHelp,#hummingProxyApp .loader{display:none!important}
+    #hummingProxyApp #browser,#hummingProxyApp #browser.browser:not(.hidden){position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#fff!important}
+    #hummingProxyApp #frameHost{position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+    #hummingProxyApp #frameHost iframe{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;border:0!important;background:#fff!important}
+  `;
+
+  function styleProxyEngine() {
+    let doc = null;
+    try { doc = proxyEngineFrame.contentDocument; } catch {}
+    if (!doc || !doc.getElementById('hummingProxyApp')) return;
+    if (!doc.getElementById('hummingweb-engine-style')) {
+      const style = doc.createElement('style');
+      style.id = 'hummingweb-engine-style';
+      style.textContent = proxyEngineStyle;
+      (doc.head || doc.documentElement).append(style);
+    }
+    doc.documentElement.classList.add('proxy-only');
+  }
+  proxyEngineFrame.addEventListener('load', styleProxyEngine);
+
+  function waitForProxyReady() {
+    if (proxyReadyPromise) return proxyReadyPromise;
+    proxyReadyPromise = new Promise(resolve => {
+      let elapsed = 0;
+      const timer = setInterval(() => {
+        styleProxyEngine();
+        let engine = null;
+        let status = '';
+        try {
+          engine = proxyEngineFrame.contentWindow;
+          status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
+        } catch {}
+        if (engine && typeof engine.HummingProxyNavigate === 'function' &&
+            typeof engine.HummingProxySuggest === 'function' && status.startsWith('Ready')) {
+          clearInterval(timer);
+          resolve(engine);
+          return;
+        }
+        if (/setup failed/i.test(status) || elapsed >= 30000) {
+          clearInterval(timer);
+          resolve(null);
+          return;
+        }
+        elapsed += 150;
+      }, 150);
+    });
+    return proxyReadyPromise;
+  }
+
+  function navigateThroughProxy(url) {
+    const target = String(url || '').trim();
+    if (!target || target === proxyCurrentUrl) return;
+    proxyCurrentUrl = target;
+    proxyEngineFrame.classList.remove('is-idle');
+    styleProxyEngine();
+    let engine = null;
+    let status = '';
+    try {
+      engine = proxyEngineFrame.contentWindow;
+      status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
+    } catch {}
+    if (engine && typeof engine.HummingProxyNavigate === 'function' && status.startsWith('Ready')) {
+      engine.HummingProxyNavigate(target);
+      return;
+    }
+    pendingProxyUrl = target;
+    waitForProxyReady().then(readyEngine => {
+      if (readyEngine && pendingProxyUrl === target) {
+        pendingProxyUrl = '';
+        readyEngine.HummingProxyNavigate(target);
+      }
+    });
+  }
   const tabPreview = document.createElement('aside');
   tabPreview.className = 'tab-preview';
   tabPreview.setAttribute('aria-hidden', 'true');
@@ -624,7 +729,14 @@
     if (!tab) return;
     omniboxInput.value = tab.url;
     ensureTabPage(tab);
-    viewport.replaceChildren(tab.page);
+    if (tab.url) {
+      viewport.replaceChildren(proxyEngineFrame);
+      proxyEngineFrame.classList.remove('is-idle');
+      navigateThroughProxy(tab.url);
+    } else {
+      viewport.replaceChildren(proxyEngineFrame, tab.page);
+      proxyEngineFrame.classList.add('is-idle');
+    }
     backBtn.disabled = tab.historyIndex <= 0;
     forwardBtn.disabled = tab.historyIndex >= tab.history.length - 1;
   }
@@ -986,15 +1098,14 @@
     suggestions.hidden = true;
     omniboxInput.setAttribute('aria-expanded', 'false');
     try {
-      const endpoint = `https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(query)}`;
-      const response = await fetch(endpoint);
-      if (!response.ok) throw new Error('Autocomplete request failed');
-      const data = await response.json();
+      const proxy = await waitForProxyReady();
+      if (!proxy || typeof proxy.HummingProxySuggest !== 'function') throw new Error('HummingProxy is not ready');
+      const data = await proxy.HummingProxySuggest(query);
       if (requestId !== suggestionRequestId || query !== omniboxInput.value.trim()) return;
 
       const answer = calculateExpression(query);
-      const googleSuggestions = Array.isArray(data?.[1])
-        ? data[1].filter(value => typeof value === 'string' && value.trim()).slice(0, 8)
+      const googleSuggestions = Array.isArray(data)
+        ? data.filter(value => typeof value === 'string' && value.trim()).slice(0, 8)
         : [];
       choices = [
         ...(answer === null ? [] : [{ value: query, label: `${query} = ${answer}`, history: false }]),
@@ -1094,7 +1205,15 @@
   });
   backBtn.addEventListener('click', () => goHistory(-1));
   forwardBtn.addEventListener('click', () => goHistory(1));
-  document.getElementById('reloadBtn').addEventListener('click', () => renderPage());
+  document.getElementById('reloadBtn').addEventListener('click', () => {
+    const engineDocument = proxyEngineFrame.contentDocument;
+    const reload = engineDocument?.getElementById('reload');
+    if (reload) reload.click();
+    else if (activeTab()?.url) {
+      proxyCurrentUrl = '';
+      navigateThroughProxy(activeTab().url);
+    }
+  });
   tabMenu.addEventListener('click', () => {
     tabPicker.hidden = !tabPicker.hidden;
     tabMenu.setAttribute('aria-expanded', String(!tabPicker.hidden));
