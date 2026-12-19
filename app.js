@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-menu-4";
+const BOOT_CACHE_VERSION = "hummingos-20261220-relay-fallback-2";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 705,
+    "bytes": 715,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 21228,
+    "bytes": 21238,
     "required": true
   },
   {
@@ -54,7 +54,7 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 93061,
+    "bytes": 93071,
     "required": true
   },
   {
@@ -120,7 +120,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 32847,
+    "bytes": 32857,
     "required": true
   },
   {
@@ -130,7 +130,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-    "bytes": 144151,
+    "bytes": 147692,
     "required": true
   },
   {
@@ -210,7 +210,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 103609,
+    "bytes": 104032,
     "required": true
   }
 ].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));

@@ -338,6 +338,7 @@
   .shortcut-label { max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .customize-btn { position: fixed; z-index: 45; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 10px; padding: 11px 18px; border: 0; border-radius: 24px; background: #d3e3fd; color: #041e49; box-shadow: 0 1px 4px #0003; cursor: pointer; font-size: 14px; }
   .customize-btn:hover { background: #c5d8f5; }
+  .customize-btn[hidden] { display: none; }
   .page-preview { width: min(760px, 90%); margin: 10vh auto; color: #202124; }
   .page-preview h1 { margin-bottom: 8px; font-size: 30px; font-weight: 500; }
   .page-preview p { color: #5f6368; }
@@ -647,11 +648,14 @@
   const viewport = document.getElementById('viewport');
   const backBtn = document.getElementById('backBtn');
   const forwardBtn = document.getElementById('forwardBtn');
+  const customizeBtn = document.getElementById('customizeBtn');
+  const proxyDrawer = document.getElementById('proxyDrawer');
+  let proxyStatusTimer = null;
   const proxyEngineFrame = document.createElement('iframe');
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-menu-20261220-3', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-relay-fallback-20261220-2', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -956,6 +960,15 @@
     }
     backBtn.disabled = tab.historyIndex <= 0;
     forwardBtn.disabled = tab.historyIndex >= tab.history.length - 1;
+    syncCustomizeVisibility();
+  }
+
+  function syncCustomizeVisibility() {
+    const tab = activeTab();
+    const show = Boolean(tab && !tab.url);
+    customizeBtn.hidden = !show;
+    customizeBtn.setAttribute('aria-hidden', String(!show));
+    if (!show && proxyDrawer.classList.contains('open')) setProxyDrawer(false);
   }
 
   function render() { hideTabPreview(); renderTabs(); renderPage(); }
@@ -1818,8 +1831,6 @@
       activateTab(tabs[(index + (event.shiftKey ? tabs.length - 1 : 1)) % tabs.length].id);
     }
   });
-  const customizeBtn = document.getElementById('customizeBtn');
-  const proxyDrawer = document.getElementById('proxyDrawer');
   const proxyEngineStatus = document.getElementById('proxyEngineStatus');
   const proxyScramjetVersion = document.getElementById('proxyScramjetVersion');
   const proxyTransport = document.getElementById('proxyTransport');
@@ -1906,8 +1917,8 @@
     const engineRelay = doc?.getElementById('relayMode');
     if (engineRelay && ['auto', 'workers', 'anura', 'mercury'].includes(engineRelay.value)) proxyRelay.value = engineRelay.value;
   }
-  let proxyStatusTimer = null;
   function setProxyDrawer(open) {
+    if (open && activeTab()?.url) open = false;
     proxyDrawer.classList.toggle('open', open);
     proxyDrawer.setAttribute('aria-hidden', String(!open));
     customizeBtn.setAttribute('aria-expanded', String(open));

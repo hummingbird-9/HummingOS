@@ -79,7 +79,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-sw-revive-v2');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-relay-fallback-v4');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -131,6 +131,9 @@ let fallbackV2=false, fallbackV2Stable=false, fallbackV1=false, fallbackStatic=f
 let staticWisp='wss://anura.pro/';
 let staticWispProtocol=2;
 let staticWispLoadPromise=null;
+let configuredStaticWisp='wss://hummingproxy-wisp-router.humming6ird-9.workers.dev/';
+let configuredStaticWispProtocol=1;
+let relayProbeAt=0,relayProbeUrl='',relayProbeOk=true;
 function syncAdblockWithServiceWorker(){
   try{
     activeServiceWorker?.postMessage({
@@ -1696,6 +1699,29 @@ function ensureFrame(tab){
     tab.busy=false;
     tab.pendingNavigationUrl='';
     clearTimeout(tab.firstDocumentFallback);
+    let responseStatus=0;
+    try{const navEntry=tab.frame?.frame?.contentWindow?.performance?.getEntriesByType?.('navigation')?.[0];responseStatus=Number(navEntry?.responseStatus)||0;}catch{}
+    let bodyMarkup='';
+    try{bodyMarkup=(tab.frame?.frame?.contentDocument?.body?.innerHTML||'').trim();}catch{}
+    const failedResponse=responseStatus>=500;
+    const emptyDocument=bodyMarkup.length<30;
+    if((failedResponse||emptyDocument)&&isPagesHost&&!settings.tor&&settings.relayFallback!==false&&(tab.relayRecoveries||0)<2){
+      const failedUrl=tab.url,navId=tab.navigationId;
+      void (async()=>{
+        let shouldRecover=failedResponse;
+        if(!shouldRecover){try{shouldRecover=!(await probeStaticWispRelay(staticWisp,1800));}catch{}}
+        if(!shouldRecover||tab.url!==failedUrl||tab.navigationId!==navId)return;
+        logDiagnostic('blank page relay recovery',(failedResponse?'HTTP '+responseStatus:'empty document')+' · '+failedUrl);
+        try{
+          if(await recoverWispRelayAfterDisconnect(staticWisp)){
+            if(tab.id!==current||tab.url!==failedUrl||tab.navigationId!==navId)return;
+            tab.relayRecoveries=(tab.relayRecoveries||0)+1;
+            tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);
+            await navigate(failedUrl,false,1,{force:true});
+          }
+        }catch(error){logDiagnostic('blank page relay recovery failed',error?.message||error);}
+      })();
+    }
     const frameLoadMs=tab.navigationStartedAt?Math.round(performance.now()-tab.navigationStartedAt):null;
     const responseWaitMs=tab.requestSentAt?Math.round(performance.now()-tab.requestSentAt):null;
     tab.lastFrameLoadMs=frameLoadMs;
@@ -1713,22 +1739,43 @@ function ensureFrame(tab){
   tab.frame.addEventListener?.('urlchange',e=>handleFrameUrlChange(tab,e.url||tab.frame.url));
   return bootstrapReady;
 }
-async function recoverWispRelayAfterDisconnect(previousUrl){
-  if(!isPagesHost||settings.tor||settings.relayFallback===false)return false;
-  const alternatives=['wss://anura.pro/','wss://wisp.mercurywork.shop/'].filter(url=>url!==previousUrl);
-  if(!alternatives.length)return false;
-  status('Proxy relay disconnected — trying the alternate relay…');
-  const selected=await probeStaticWispRelays(alternatives,2600);
-  if(!selected)return false;
-  staticWisp=selected;staticWispProtocol=2;staticWispLoadPromise=Promise.resolve(selected);
-  if(['workers','anura','mercury'].includes(settings.relayMode)){
-    const picked=selected==='wss://wisp.mercurywork.shop/'?'mercury':'anura';
-    if(picked!==settings.relayMode){settings.relayMode=picked;persist();if($('relayMode'))$('relayMode').value=picked;}
-  }
-  window.HummingProxyActiveRelay={mode:settings.relayMode,url:staticWisp,protocol:staticWispProtocol};
-  activeTransport='';await switchTransport();
-  logDiagnostic('Wisp relay failover',previousUrl+' → '+selected);
-  return true;
+let relayRecoveryPromise=null;
+function recoverWispRelayAfterDisconnect(previousUrl){
+  if(relayRecoveryPromise)return relayRecoveryPromise;
+  relayRecoveryPromise=(async()=>{
+    if(!isPagesHost||settings.tor||settings.relayFallback===false)return false;
+    const alternatives=[configuredStaticWisp,'wss://anura.pro/','wss://wisp.mercurywork.shop/'].filter((url,index,list)=>url&&url!==previousUrl&&list.indexOf(url)===index);
+    if(!alternatives.length)return false;
+    status('Proxy relay disconnected — trying the alternate relay…');
+    const selected=await probeStaticWispRelays(alternatives,2600);
+    if(!selected)return false;
+    staticWisp=selected;staticWispProtocol=selected===configuredStaticWisp?configuredStaticWispProtocol:2;staticWispLoadPromise=Promise.resolve(selected);
+    const picked=selected===configuredStaticWisp?'workers':selected==='wss://wisp.mercurywork.shop/'?'mercury':'anura';
+    if(['workers','anura','mercury'].includes(settings.relayMode)&&picked!==settings.relayMode){
+      settings.relayMode=picked;persist();if($('relayMode'))$('relayMode').value=picked;
+    }
+    window.HummingProxyActiveRelay={mode:['workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:picked,url:staticWisp,protocol:staticWispProtocol};
+    if(hummingSuggestionTab){try{if(hummingSuggestionTab.frame)dropFrame(hummingSuggestionTab);}catch{}hummingSuggestionTab=null;}
+    activeTransport='';relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=true;await switchTransport();
+    logDiagnostic('Wisp relay failover',previousUrl+' → '+selected);
+    return true;
+  })();
+  relayRecoveryPromise.then(()=>{relayRecoveryPromise=null;},()=>{relayRecoveryPromise=null;});
+  return relayRecoveryPromise;
+}
+async function ensureStaticRelayReachable(reason=''){
+  if(!isPagesHost||settings.tor||settings.relayFallback===false)return true;
+  const now=Date.now();
+  if(!reason&&relayProbeUrl===staticWisp&&now-relayProbeAt<2500&&relayProbeOk)return true;
+  const ok=await probeStaticWispRelay(staticWisp,2000);
+  relayProbeAt=now;relayProbeUrl=staticWisp;relayProbeOk=Boolean(ok);
+  if(ok)return true;
+  logDiagnostic('Wisp relay unreachable',(reason?reason+' · ':'')+staticWisp);
+  try{
+    const recovered=await recoverWispRelayAfterDisconnect(staticWisp);
+    if(recovered){relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=true;return true;}
+  }catch(error){logDiagnostic('Wisp relay failover failed',error?.message||error);}
+  return false;
 }
 async function navigate(input,push=true,relayRetry=0,options={}){
   const force=Boolean(options&&options.force);
@@ -1757,7 +1804,9 @@ async function navigate(input,push=true,relayRetry=0,options={}){
   tab.pendingNavigationUrl=url;tab.pendingNavigationAt=requestNow;
   hideRecovery();loading(true,'Resolving address…');setLoadPhase(12,'Resolving address…');
   try{
-    setLoadPhase(27,'Connecting proxy transport…');await switchTransport();setLoadPhase(43,'Preparing browser frame…');await ensureFrame(tab);
+    setLoadPhase(27,'Connecting proxy transport…');
+    if(isPagesHost&&!settings.tor&&relayRetry===0)await ensureStaticRelayReachable();
+    await switchTransport();setLoadPhase(43,'Preparing browser frame…');await ensureFrame(tab);
     tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.busy=true;tab.navigationStartedAt=performance.now();tab.requestSentAt=0;tab.documentReady=false;clearTimeout(tab.firstDocumentFallback);tab.frame.frame.classList.add('frame-pending');
     const navigationId=tab.navigationId=(tab.navigationId||0)+1;
     tab.firstDocumentFallback=setTimeout(()=>{
@@ -1766,7 +1815,7 @@ async function navigate(input,push=true,relayRetry=0,options={}){
       logDiagnostic('slow first-document fallback','Revealed the frame after 8 seconds; the destination document has not signalled init.post yet');
       if(current===tab.id){loading(false);status('Still waiting for the page response; it will appear when received.');}
     },8000);
-    if(push)recordTabHistory(tab,url);
+    if(push){recordTabHistory(tab,url);tab.relayRecoveries=0;}
     if(settings.pathSearch){history.replaceState(null,'',searchRoutePath()+'?q='+encodeURIComponent(input.trim()));}
     $('home').classList.add('hidden');$('home').style.setProperty('display','none','important');$('browser').classList.remove('hidden');$('emptyTab').classList.add('hidden');updateUI();saveData();
     logDiagnostic('navigate',url);setLoadPhase(68,'Request sent to '+new URL(url).hostname+'; waiting for response…');
@@ -1875,7 +1924,9 @@ window.HummingProxySuggest = async value => {
     const suggestions=Array.isArray(payload)&&Array.isArray(payload[1])?payload[1]:[];
     return suggestions.filter(item=>typeof item==='string'&&item.trim()).slice(0,8);
   }catch(error){
-    logDiagnostic('proxied autocomplete failed','request '+requestId+': '+(error?.message||String(error)));
+    const message=String(error?.message||String(error));
+    logDiagnostic('proxied autocomplete failed','request '+requestId+': '+message);
+    if(isPagesHost&&!settings.tor&&settings.relayFallback!==false&&/WebSocket|HTTP 5\d\d|timed out|error code|connect|closed|ended/i.test(message))void ensureStaticRelayReachable('autocomplete failed');
     return [];
   }finally{clearTimeout(timer);}
 };
@@ -2234,6 +2285,7 @@ async function loadStaticWisp(){
     }catch(error){
       logDiagnostic('Wisp relay config unavailable',error?.message||error);
     }
+    configuredStaticWisp=configured;configuredStaticWispProtocol=configuredProtocol;
     const anura='wss://anura.pro/';
     const mercury='wss://wisp.mercurywork.shop/';
     const mode=['auto','workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:'auto';
