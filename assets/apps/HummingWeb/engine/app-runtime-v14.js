@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-worker-pool-v7');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-link-launcher-v8');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1393,6 +1393,21 @@ function popupDestination(value,base){
     return destination.href;
   }catch{return '';}
 }
+function sameDocumentLink(destination,current){
+  try{
+    const next=new URL(destination),cur=current?new URL(current):null;
+    return Boolean(cur&&next.origin===cur.origin&&next.pathname===cur.pathname&&next.search===cur.search);
+  }catch{return false;}
+}
+function googleRedirectDestination(value){
+  try{
+    const url=new URL(String(value||''));
+    if(!/(^|\.)google\.com$/i.test(url.hostname))return '';
+    const direct=url.searchParams.get('q')||url.searchParams.get('url')||'';
+    if(/^https?:\/\//i.test(direct))return direct;
+  }catch{}
+  return '';
+}
 function isGoogleGoto(value,base){
   try{
     const url=new URL(String(value||''),base||location.href);
@@ -1554,6 +1569,8 @@ function installPopupHandling(tab){
       }catch{}
       return;
     }
+    const rawHref=anchor.getAttribute('href')||'';
+    if(!rawHref||rawHref.startsWith('#')||/^\s*javascript:/i.test(rawHref))return;
     const target=(anchor.getAttribute('target')||doc.querySelector('base[target]')?.getAttribute('target')||'').toLowerCase();
     const wantsNewContext=(target&&target!=='_self')||event.ctrlKey||event.metaKey||event.shiftKey||event.type==='auxclick';
     const destination=popupDestination(anchor.href,doc.baseURI);
@@ -1573,10 +1590,16 @@ function installPopupHandling(tab){
       }
       return;
     }
-    if(!wantsNewContext)return;
+    const googleTarget=googleRedirectDestination(destination);
+    if(!googleTarget&&sameDocumentLink(destination,tab.url))return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    openProxyPopup(destination,doc.baseURI);
+    if(wantsNewContext){
+      openProxyPopup(googleTarget||destination,doc.baseURI);
+      return;
+    }
+    activate(tab.id);
+    void navigate(googleTarget||destination,true);
   };
   frameWindow.addEventListener('click',handleLink,true);
   frameWindow.addEventListener('auxclick',handleLink,true);

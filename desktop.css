@@ -251,7 +251,7 @@
 .os-tray-clock{padding:0 8px!important;color:#26333d!important}
 .os-tray-clock strong{font-size:11px!important;color:#26333d!important}
 .os-tray-clock small{font-size:9px!important;color:#5c6a74!important}
-.os-launcher{left:7px!important;bottom:51px!important;width:min(565px,calc(100% - 14px))!important;height:min(444px,calc(100% - 58px))!important;max-height:calc(100% - 58px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;border:1px solid rgba(68,88,104,.27)!important;border-radius:4px!important;background:rgba(241,244,247,.97)!important;color:#202b33!important;box-shadow:0 12px 38px rgba(16,30,42,.3)!important;backdrop-filter:blur(24px) saturate(1.08)!important}
+.os-launcher{left:7px!important;bottom:4px!important;width:min(565px,calc(100% - 14px))!important;height:min(444px,calc(100% - 58px))!important;max-height:calc(100% - 58px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;border:1px solid rgba(68,88,104,.27)!important;border-radius:4px!important;background:rgba(241,244,247,.97)!important;color:#202b33!important;box-shadow:0 12px 38px rgba(16,30,42,.3)!important;backdrop-filter:blur(24px) saturate(1.08)!important}
 .os-launcher[hidden]{display:none!important}
 .os-menu-header{height:45px;min-height:45px;display:flex;align-items:center;gap:9px;padding:5px 9px;border-bottom:1px solid rgba(65,84,99,.18);background:rgba(255,255,255,.46)}
 .os-launch-user{display:flex;align-items:center;gap:7px;min-width:172px;color:#283640;font-size:11px;font-weight:550}

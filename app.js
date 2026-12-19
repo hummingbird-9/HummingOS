@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-worker-pool-4";
+const BOOT_CACHE_VERSION = "hummingos-20261220-link-launcher-5";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 712,
+    "bytes": 713,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 21237,
+    "bytes": 21239,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 93068,
+    "bytes": 93070,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 104304,
+    "bytes": 104303,
     "required": true
   },
   {
@@ -120,7 +120,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 32878,
+    "bytes": 32880,
     "required": true
   },
   {
@@ -130,7 +130,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-    "bytes": 152117,
+    "bytes": 153051,
     "required": true
   },
   {
@@ -210,7 +210,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 104137,
+    "bytes": 104139,
     "required": true
   }
 ]
