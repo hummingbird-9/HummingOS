@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-app-folders-1";
+const BOOT_CACHE_VERSION = "hummingos-20261219-hummingweb-source-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 671,
+    "bytes": 680,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 27240,
+    "bytes": 27344,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 129707,
+    "bytes": 86378,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 103716,
+    "bytes": 103854,
     "required": true
   },
   {
@@ -208,6 +208,11 @@ const BOOT_FILES = [
     "bytes": 1575,
     "required": true
   }
+  {
+    "path": "assets/apps/HummingWeb/index.html",
+    "bytes": 61069,
+    "required": true
+  },
 ].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
 function showModes() {
   document.body.classList.remove("hummingos-booting");
