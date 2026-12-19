@@ -17,7 +17,7 @@ const APP_CATEGORIES = {browser:"Internet",files:"System",calculator:"Utilities"
 const FAVORITE_APPS = new Set(["browser","files","settings"]);
   const APP_SOURCE_FOLDERS={files:"Files",calculator:"Calculator",console:"Console",settings:"Settings",about:"About"};
   const APP_SOURCE_CACHE=new Map();
-  const APP_SOURCE_VERSION="20261218-1";
+  const APP_SOURCE_VERSION="20261219-img-1";
   async function loadAppSource(appId){
     const folder=APP_SOURCE_FOLDERS[appId];
     if(!folder)return null;
