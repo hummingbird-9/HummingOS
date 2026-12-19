@@ -207,12 +207,12 @@ const BOOT_FILES = [
     "path": "assets/apps/About/index.html",
     "bytes": 1575,
     "required": true
-  }
+  },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 61069,
+    "bytes": 61223,
     "required": true
-  },
+  }
 ].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
 function showModes() {
   document.body.classList.remove("hummingos-booting");

@@ -526,7 +526,7 @@
           status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
         } catch {}
         if (engine && typeof engine.HummingProxyNavigate === 'function' &&
-            typeof engine.HummingProxySuggest === 'function' && /^Ready\\b/.test(status)) {
+            typeof engine.HummingProxySuggest === 'function' && status.startsWith('Ready')) {
           clearInterval(timer);
           resolve(engine);
           return;
@@ -553,7 +553,7 @@
       engine = proxyEngineFrame.contentWindow;
       status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
     } catch {}
-    if (engine && typeof engine.HummingProxyNavigate === 'function' && /^Ready\\b/.test(status)) {
+    if (engine && typeof engine.HummingProxyNavigate === 'function' && status.startsWith('Ready')) {
       engine.HummingProxyNavigate(target);
       return;
     }
@@ -1034,8 +1034,10 @@
   async function renderSuggestions() {
     const query = omniboxInput.value.trim();
     const requestId = ++suggestionRequestId;
-    const looksLikeUrl = /^(?:https?:\\/\\/|ftp:\\/\\/|www\\.)/i.test(query) ||
-      /^[^\\s/]+\\.[a-z]{2,}(?::\\d+)?(?:[/?#]|$)/i.test(query);
+    const lowerQuery = query.toLowerCase();
+    const looksLikeUrl = lowerQuery.startsWith('http://') || lowerQuery.startsWith('https://') ||
+      lowerQuery.startsWith('ftp://') || lowerQuery.startsWith('www.') ||
+      (!query.includes(' ') && query.includes('.') && query.indexOf('.') > 0);
     if (!query || query.length < 2 || looksLikeUrl) { hideSuggestions(); return; }
 
     suggestions.hidden = true;
