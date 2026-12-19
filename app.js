@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-remove-notes-cleanup-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-app-folders-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 26740,
+    "bytes": 27240,
     "required": true
   },
   {
@@ -54,7 +54,7 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 124420,
+    "bytes": 129707,
     "required": true
   },
   {
@@ -76,50 +76,6 @@ const BOOT_FILES = [
     "path": "assets/humming.png",
     "bytes": 423,
     "required": true
-  },
-  {
-    "path": "assets/apps/Files/humming-files-baked-icon.png",
-    "bytes": 34831
-  },
-  {
-    "path": "assets/apps/Files/humming-files-icon.png",
-    "bytes": 96186,
-    "required": true
-  },
-  {
-    "path": "assets/apps/HummingWeb/humming-browser-baked-icon.png",
-    "bytes": 91684
-  },
-  {
-    "path": "assets/apps/HummingWeb/humming-browser-icon.png",
-    "bytes": 340867,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Settings/humming-settings-baked-icon.png",
-    "bytes": 68304
-  },
-  {
-    "path": "assets/apps/Settings/humming-settings-icon.png",
-    "bytes": 126481,
-    "required": true
-  },
-  {
-    "path": "assets/apps/jsTerminal/humming-console-baked-icon.png",
-    "bytes": 26546
-  },
-  {
-    "path": "assets/apps/jsTerminal/humming-console-icon.png",
-    "bytes": 29007,
-    "required": true
-  },
-  {
-    "path": "assets/apps/x86Terminal/humming-x86-terminal-baked-icon.png",
-    "bytes": 30715
-  },
-  {
-    "path": "assets/apps/x86Terminal/humming-x86-terminal-icon.png",
-    "bytes": 47808
   },
   {
     "path": "assets/wallpapers/blue-abstract.png",
@@ -175,6 +131,81 @@ const BOOT_FILES = [
   {
     "path": "../proxy/runtime/HummingProxy/app-runtime-v14.js",
     "bytes": 134959,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Files/assets/icon.png",
+    "bytes": 96186,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Files/assets/baked-icon.png",
+    "bytes": 34831,
+    "required": false
+  },
+  {
+    "path": "assets/apps/HummingWeb/assets/icon.png",
+    "bytes": 340867,
+    "required": true
+  },
+  {
+    "path": "assets/apps/HummingWeb/assets/baked-icon.png",
+    "bytes": 91684,
+    "required": false
+  },
+  {
+    "path": "assets/apps/Settings/assets/icon.png",
+    "bytes": 126481,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Settings/assets/baked-icon.png",
+    "bytes": 68304,
+    "required": false
+  },
+  {
+    "path": "assets/apps/Console/assets/icon.png",
+    "bytes": 29007,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Console/assets/baked-icon.png",
+    "bytes": 26546,
+    "required": false
+  },
+  {
+    "path": "assets/apps/x86Terminal/assets/icon.png",
+    "bytes": 47808,
+    "required": false
+  },
+  {
+    "path": "assets/apps/x86Terminal/assets/baked-icon.png",
+    "bytes": 30715,
+    "required": false
+  },
+  {
+    "path": "assets/apps/Files/index.html",
+    "bytes": 3916,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Calculator/index.html",
+    "bytes": 1940,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Console/index.html",
+    "bytes": 7189,
+    "required": true
+  },
+  {
+    "path": "assets/apps/Settings/index.html",
+    "bytes": 6404,
+    "required": true
+  },
+  {
+    "path": "assets/apps/About/index.html",
+    "bytes": 1575,
     "required": true
   }
 ].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));

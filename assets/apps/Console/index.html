@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console</title>
+<style>
+.console-app{height:100%;display:flex;flex-direction:column;padding:13px;background:#111916;color:#c4edc9;font:10px/1.6 ui-monospace,monospace}
+
+.console-output{flex:1;overflow:auto}
+
+.console-output p{margin:0 0 6px;white-space:pre-wrap}
+
+.console-output .console-command{margin-top:10px;color:#f2f3f4}
+
+.console-form{display:flex;gap:8px;padding-top:9px;border-top:1px solid #ffffff22}
+
+.console-form span{white-space:nowrap}
+
+.console-form input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:white;font:inherit}
+
+.console-app{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  padding:10px 12px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  background:#000!important;
+  color:#dedede!important;
+  font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace!important;
+}
+
+.console-output{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-color:#555 #111;
+  font:inherit!important;
+  color:inherit!important;
+}
+
+.console-output p{margin:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+
+.console-output .terminal-banner{margin:0 0 7px!important;color:#fff!important}
+
+.console-output .console-boot{margin:0!important;color:#999!important;white-space:pre-wrap!important}
+
+.terminal-command-line,.console-form{
+  display:flex!important;
+  align-items:baseline!important;
+  gap:7px!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#eee!important;
+  font:inherit!important;
+  line-height:inherit!important;
+}
+
+.terminal-prompt{flex:0 0 auto!important;white-space:pre!important}
+
+.terminal-prompt-user{color:#8dbb8b!important}
+
+.terminal-prompt-path{color:#86a9d7!important}
+
+.terminal-command-text{color:#eee!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+
+.console-form input{
+  display:block!important;
+  width:0!important;
+  min-width:24px!important;
+  flex:1 1 auto!important;
+  height:1.4em!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#eee!important;
+  caret-color:#fff!important;
+  font:inherit!important;
+  line-height:inherit!important;
+  box-shadow:none!important;
+}
+
+.console-form input:disabled{opacity:1!important;color:#dedede!important;caret-color:transparent!important}
+
+.console-form.terminal-submitted-line{margin:0!important}
+
+.terminal-result{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 0 2px!important;
+  padding:0!important;
+  overflow:visible!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  background:transparent!important;
+  color:#dedede!important;
+  font:inherit!important;
+  line-height:inherit!important;
+}
+
+.terminal-result.terminal-error{color:#e58b83!important}
+
+.terminal-result.terminal-muted{color:#888!important}
+
+.terminal-submitted-input{opacity:1!important;color:#dedede!important}
+
+.terminal-context-menu{
+  position:absolute!important;
+  z-index:1000!important;
+  min-width:186px!important;
+  padding:4px!important;
+  border:1px solid #444!important;
+  background:#181818!important;
+  color:#eee!important;
+  box-shadow:0 8px 24px #000b!important;
+  font:12px/1.35 system-ui,sans-serif!important;
+}
+
+.terminal-context-menu[hidden]{display:none!important}
+
+.terminal-context-menu button{
+  display:block!important;
+  width:100%!important;
+  padding:7px 10px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  text-align:left!important;
+  font:inherit!important;
+  cursor:pointer!important;
+}
+
+.terminal-context-menu button:hover{background:#303030!important}
+
+.terminal-context-divider{height:1px;margin:4px 2px;background:#444}
+
+/* Hummingfetch artwork and a free-position terminal block cursor. */
+.console-app{position:relative!important}
+
+.terminal-result.hummingfetch-output{
+  width:max-content!important;min-width:100%!important;max-width:none!important;
+  margin:0 0 10px!important;white-space:pre!important;overflow-wrap:normal!important;
+  font-size:11px!important;line-height:1.12!important
+}
+
+.console-form input{caret-color:transparent!important}
+
+.terminal-floating-cursor{
+  position:absolute!important;z-index:50!important;display:none;
+  width:8px!important;height:1.12em!important;min-height:13px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#dedede!important;color:#dedede!important;opacity:1;pointer-events:none!important;
+  animation:terminal-cursor-blink 1s steps(2,start) infinite!important
+}
+
+.terminal-floating-cursor.is-visible{display:block!important}
+
+/* Terminal cursor stays on the live command prompt, even when scrollback is clicked. */
+.console-app{position:relative!important}
+
+.console-form input{caret-color:transparent!important}
+
+.terminal-floating-cursor{
+  position:absolute!important;z-index:50!important;display:none;width:8px!important;
+  height:1.12em!important;min-height:13px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:#dedede!important;color:#dedede!important;
+  opacity:1;pointer-events:none!important;animation:terminal-cursor-blink 1s steps(2,start) infinite!important
+}
+
+.terminal-floating-cursor.is-visible{display:block!important}
+
+.terminal-result.hummingfetch-output{width:max-content!important;min-width:100%!important;max-width:none!important;white-space:pre!important;overflow-wrap:normal!important}
+
+/* Keep the custom Hummingfetch bird and system summary together in the terminal. */
+.terminal-result.hummingfetch-output{font-size:8px!important;line-height:1.16!important}
+</style>
+<script>
+window.HummingOSAppModules = window.HummingOSAppModules || {};
+window.HummingOSAppModules["console"] = window.HummingOSAppModules["console"] || {};
+</script>
+</head>
+<body>
+<div class="console-app">
+  <div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback"><p class="terminal-banner">HummingOS terminal</p>{{BOOT_LOG}}</div>
+  <div class="terminal-context-menu" id="terminal-context-menu" role="menu" hidden>
+    <button type="button" data-terminal-action="copy" role="menuitem">Copy selected text</button><button type="button" data-terminal-action="paste" role="menuitem">Paste</button><button type="button" data-terminal-action="select-all" role="menuitem">Select all</button>
+    <div class="terminal-context-divider"></div><button type="button" data-terminal-action="clear" role="menuitem">Clear scrollback</button><button type="button" data-terminal-action="reset" role="menuitem">Reset terminal</button>
+  </div>
+</div>
+</body>
+</html>
