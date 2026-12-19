@@ -44,6 +44,125 @@ const FAVORITE_APPS = new Set(["browser","files","settings"]);
     APP_SOURCE_CACHE.set(appId,record);return record;
   }
   function appSourceMarkup(appId){return APP_SOURCE_CACHE.get(appId)?.markup||"";}
+  const DISCOVERED_APPS_KEY="hummingos.discovered-apps.v1";
+  const KNOWN_APP_FOLDERS=new Set([...Object.values(APP_SOURCE_FOLDERS),"HummingWeb"].map(name=>name.toLowerCase()));
+  const DYNAMIC_APP_FOLDERS=new Map();
+  const APP_CATEGORY_NAMES=["Development","Graphics","Help","Internet","Multimedia","Office","System","Utilities"];
+  function appFolderFor(appId){return APP_SOURCE_FOLDERS[appId]||DYNAMIC_APP_FOLDERS.get(appId)||"";}
+  function appSlug(value,used){
+    const base=String(value||"").replace(/([a-z0-9])([A-Z])/g,"$1-$2").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"app";
+    let id=base,n=2;
+    while(used.has(id)||APP_CATEGORIES[id]||id==="computer")id=base+"-"+(n++);
+    used.add(id);return id;
+  }
+  function cleanAppTitle(raw,folder){
+    let title=String(raw||"").replace(/\s+/g," ").trim().replace(/\s*[·|–—-]\s*HummingOS\s*$/i,"").trim();
+    if(!title)title=String(folder||"").replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/\b\w/g,char=>char.toUpperCase()).trim();
+    return (title||"App").slice(0,50);
+  }
+  function registerDiscoveredApp(app){
+    if(!app||typeof app.id!=="string"||typeof app.folder!=="string")return false;
+    const existing=APPS.find(item=>item[0]===app.id);
+    const icon=typeof app.icon==="string"?app.icon:"";
+    const row=[app.id,app.mark||"▣",app.title||app.id,app.desc||"App from assets/apps",icon,icon];
+    if(existing){for(let i=0;i<row.length;i++)existing[i]=row[i];}
+    else APPS.push(row);
+    APP_CATEGORIES[app.id]=APP_CATEGORY_NAMES.includes(app.category)?app.category:"Utilities";
+    DYNAMIC_APP_FOLDERS.set(app.id,app.folder);
+    return !existing;
+  }
+  function loadCachedDiscoveredApps(){
+    try{
+      const cached=JSON.parse(localStorage.getItem(DISCOVERED_APPS_KEY)||"null");
+      if(cached&&Array.isArray(cached.apps))cached.apps.forEach(registerDiscoveredApp);
+    }catch{}
+  }
+  async function fetchWithTimeout(url,options={},timeout=5000){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+    try{return await fetch(url,{...options,signal:controller.signal});}
+    finally{clearTimeout(timer);}
+  }
+  async function discoverAppFolderNames(){
+    try{
+      const base=new URL("./assets/apps/",location.href);
+      const response=await fetchWithTimeout(base.href,{cache:"no-cache"},3000);
+      if(response.ok&&/text\/html/i.test(response.headers.get("content-type")||"")){
+        const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+        const prefix=decodeURIComponent(base.pathname);
+        const folders=[];
+        doc.querySelectorAll("a[href]").forEach(link=>{
+          try{
+            const target=new URL(link.getAttribute("href"),base);
+            if(target.origin!==location.origin)return;
+            const path=decodeURIComponent(target.pathname);
+            if(!path.startsWith(prefix))return;
+            const rest=path.slice(prefix.length);
+            if(/^[^/]+\/$/.test(rest))folders.push(rest.replace(/\/$/,""));
+          }catch{}
+        });
+        if(folders.length)return folders;
+      }
+    }catch{}
+    try{
+      const response=await fetchWithTimeout("https://api.github.com/repos/hummingbird-9/HummingOS/contents/assets/apps",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"},5000);
+      if(response.ok){
+        const list=await response.json();
+        if(Array.isArray(list))return list.filter(item=>item&&item.type==="dir"&&typeof item.name==="string").map(item=>item.name);
+      }
+    }catch{}
+    return [];
+  }
+  function probeImage(url){
+    return new Promise(resolve=>{
+      const image=new Image();
+      let done=false;
+      const finish=value=>{if(done)return;done=true;clearTimeout(timer);image.onload=image.onerror=null;resolve(value);};
+      const timer=setTimeout(()=>finish(false),2500);
+      image.onload=()=>finish(true);
+      image.onerror=()=>finish(false);
+      image.src=url;
+    });
+  }
+  async function buildDiscoveredApp(folder,usedIds){
+    const encoded=encodeURIComponent(folder);
+    let html="";
+    try{
+      const response=await fetchWithTimeout("./assets/apps/"+encoded+"/index.html",{cache:"no-cache"},5000);
+      if(!response.ok)return null;
+      html=await response.text();
+    }catch{return null;}
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    const title=cleanAppTitle(doc.querySelector("title")?.textContent||"",folder);
+    const desc=(doc.querySelector('meta[name="description"]')?.getAttribute("content")||"").replace(/\s+/g," ").trim().slice(0,120)||"App from assets/apps";
+    const categoryValue=(doc.querySelector('meta[name="hummingos-category"]')?.getAttribute("content")||"").trim().toLowerCase();
+    const category=APP_CATEGORY_NAMES.find(name=>name.toLowerCase()===categoryValue)||"Utilities";
+    const id=appSlug(folder,usedIds);
+    let icon="";
+    for(const candidate of ["./assets/apps/"+encoded+"/img/icon.png","./assets/apps/"+encoded+"/img/baked-icon.png"]){
+      if(await probeImage(candidate)){icon=candidate;break;}
+    }
+    const mark=(title.match(/[A-Za-z0-9]/)||["A"])[0].toUpperCase();
+    return {id,folder,title,desc,icon,mark,category};
+  }
+  async function loadDiscoveredApps(){
+    const folderNames=await discoverAppFolderNames();
+    if(!folderNames.length)return false;
+    const usedIds=new Set(APPS.map(item=>item[0]));
+    const seen=new Set();
+    const fresh=[];
+    let added=false;
+    for(const folder of folderNames){
+      const key=folder.toLowerCase();
+      if(!folder||KNOWN_APP_FOLDERS.has(key)||seen.has(key))continue;
+      seen.add(key);
+      const app=await buildDiscoveredApp(folder,usedIds);
+      if(!app)continue;
+      fresh.push(app);
+      if(registerDiscoveredApp(app))added=true;
+    }
+    try{localStorage.setItem(DISCOVERED_APPS_KEY,JSON.stringify({time:Date.now(),apps:fresh}));}catch{}
+    return added;
+  }
 
 const WALLPAPERS = [
   ["hummingbird","Hummingbird","defaulthummingbirdwallpaperwowthisnameislong.png"],
@@ -70,6 +189,7 @@ const hostName = url => { try { return new URL(url).hostname.replace(/^www\./, "
 function addressFor(value) { const text=value.trim(); if(!text||text==="hummingos://start"||text==="about:home")return "hummingos://start"; if(/^(https?:\/\/|ftp:\/\/)/i.test(text))return text; if(/^[\w-]+\.[\w.-]{2,}(\/.*)?$/.test(text)||/^localhost(?::\d+)?(\/.*)?$/i.test(text))return `https://${text}`; return `https://www.google.com/search?q=${encodeURIComponent(text)}`; }
 
 export function startDesktop({ onExit = () => {}, storage = null, initialState = {}, initialFiles = [], bootLog = [] } = {}) {
+  loadCachedDiscoveredApps();
   const prefs=initialState.prefs??read(STORE.prefs,{}), savedFiles=Array.isArray(initialFiles)?initialFiles:read(STORE.files,[]), bookmarks=initialState.bookmarks??read(STORE.bookmarks,[{title:"Google",url:"https://www.google.com/"},{title:"Wikipedia",url:"https://www.wikipedia.org/"},{title:"YouTube",url:"https://www.youtube.com/"},{title:"GitHub",url:"https://github.com/"}]), visitHistory=initialState.history??read(STORE.history,[]);
   let files=Array.isArray(savedFiles)?savedFiles:[], fileResults=files, savedBookmarks=Array.isArray(bookmarks)?bookmarks:[], history=Array.isArray(visitHistory)?visitHistory:[];
   let theme=prefs.theme||"night", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion);
@@ -150,6 +270,13 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const grid=$("#os-launch-grid");
     grid.innerHTML=matches.length?matches.map(item=>`<button class="os-launch-item" data-launch-app="${item[0]}" type="button"><span class="os-app-icon" data-app-icon="${item[0]}">${appIconMarkup(item)}</span><b>${item[2]}</b><small>${item[3]}</small></button>`).join(""):`<p class="os-no-results">${term?"No applications match your search.":"No applications in this category yet."}</p>`;
     grid.querySelectorAll("[data-launch-app]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openApp(button.dataset.launchApp);}));
+  }
+  async function refreshDiscoveredApps(){
+    try{
+      await loadDiscoveredApps();
+      const launcher=$("#os-launcher");
+      if(launcher&&!launcher.hidden)renderLauncher($("#os-launch-search").value);
+    }catch(error){console.warn("[HummingOS] App discovery failed",error);}
   }
   function toggleLauncher(force){
     const next=typeof force==="boolean"?force:!launcherVisible;
@@ -257,6 +384,10 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       return source?source.replace("{{BOOT_LOG}}",logs):'<div class="console-app"><div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback"><p class="terminal-banner">HummingOS terminal</p>'+logs+'</div><div class="terminal-context-menu" id="terminal-context-menu" role="menu" hidden><button type="button" data-terminal-action="copy" role="menuitem">Copy selected text</button><button type="button" data-terminal-action="paste" role="menuitem">Paste</button><button type="button" data-terminal-action="select-all" role="menuitem">Select all</button><div class="terminal-context-divider"></div><button type="button" data-terminal-action="clear" role="menuitem">Clear scrollback</button><button type="button" data-terminal-action="reset" role="menuitem">Reset terminal</button></div></div>';
     }
     if(win.appId==="settings")return settingsMarkup();
+    const discoveredFolder=DYNAMIC_APP_FOLDERS.get(win.appId);
+    if(discoveredFolder){
+      return '<iframe class="hummingos-discovered-app-frame" title="'+esc(appFor(win.appId)[2])+'" src="./assets/apps/'+encodeURIComponent(discoveredFolder)+'/index.html" allow="fullscreen; autoplay; clipboard-read; clipboard-write" style="display:block;width:100%;height:100%;border:0;background:#fff"></iframe>';
+    }
     return aboutMarkup();
   }
   function browserMarkup(win){
@@ -1103,7 +1234,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     function evaluateMath(source){if(!/^[\d\s()+\-*/%.]+$/.test(source))throw new Error("Invalid input");const tokens=source.match(/(?:\d+\.?\d*|\.\d+)|[()+\-*/%]/g);if(!tokens||tokens.join("")!==source.replace(/\s+/g,""))throw new Error("Invalid input");const values=[],ops=[],priority={"+":1,"-":1,"*":2,"/":2,"%":2,"neg":3};let prev="start";const apply=()=>{const op=ops.pop();if(op==="neg"){values.push(-values.pop());return;}const b=values.pop(),a=values.pop();if(a===undefined||b===undefined)throw new Error("Incomplete expression");values.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/"?a/b:a%b);};for(const token of tokens){if(/^\d/.test(token)||/^\.\d/.test(token)){values.push(Number(token));prev="value";}else if(token==="("){ops.push(token);prev="open";}else if(token===")"){while(ops.length&&ops.at(-1)!=="(")apply();if(ops.pop()!=="(")throw new Error("Mismatched parentheses");prev="value";}else{let op=token;if(op==="-"&&["start","operator","open"].includes(prev))op="neg";if(op!=="neg")while(ops.length&&ops.at(-1)!=="("&&priority[ops.at(-1)]>=priority[op])apply();ops.push(op);prev="operator";}}while(ops.length){if(ops.at(-1)==="(")throw new Error("Mismatched parentheses");apply();}if(values.length!==1||!Number.isFinite(values[0]))throw new Error("Cannot calculate");return Number(values[0].toPrecision(11)).toString();}
   function wireCalculator(win){let expression="";const display=$("#calc-display",win.element);win.element.addEventListener("click",guardAppHandler(win,event=>{const button=event.target.closest("[data-calc]");if(!button)return;const key=button.dataset.calc;if(key==="C")expression="";else if(key==="⌫")expression=expression.slice(0,-1);else if(key==="="){try{expression=evaluateMath(expression);}catch{display.value="Error";expression="";return;}}else if(key==="±")expression=expression.startsWith("-")?expression.slice(1):`-${expression}`;else expression+=({"÷":"/","×":"*","−":"-"})[key]||key;display.value=expression||"0";}));}
   function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup")onExit();else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");}}
+  function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup")onExit();else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");void refreshDiscoveredApps();}}
   root.addEventListener("click",event=>{
     const actionButton=event.target.closest("[data-action]");
     if(actionButton){const owner=actionButton.closest(".os-window"),ownerWin=owner&&[...windows.values()].find(item=>item.id===owner.dataset.window);if(ownerWin)runAppSafely(ownerWin,()=>action(actionButton.dataset.action));else action(actionButton.dataset.action);return;}
@@ -1126,6 +1257,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   }));
   $("#os-workspace").addEventListener("contextmenu",event=>{if(event.target.closest(".os-window")||event.target.closest(".os-desktop-icon"))return;event.preventDefault();closePanels();contextVisible=true;const menu=$("#os-context");menu.hidden=false;menu.style.left=`${Math.min(event.clientX,innerWidth-200)}px`;menu.style.top=`${Math.min(event.clientY,innerHeight-170)}px`;});
   $$(".os-desktop-icon").forEach(button=>button.ondblclick=()=>openApp(button.dataset.desktopApp));
+  setTimeout(()=>{void refreshDiscoveredApps();},0);
   function updateClock(){const time=timeText(),date=dateText();$$("[data-clock]").forEach(element=>element.textContent=time);$$("[data-date]").forEach(element=>element.textContent=date);}
   const clock=setInterval(()=>{if(!root.isConnected){clearInterval(clock);return;}updateClock();},15000);
   let superKeyHandled=false;
