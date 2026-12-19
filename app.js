@@ -35,31 +35,31 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261218-chrome-hummingweb-customize-1";
+const BOOT_CACHE_VERSION = "hummingos-20261218-remove-notes-cleanup-1";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 685,
+    "bytes": 671,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 27151,
+    "bytes": 26740,
     "required": true
   },
   {
     "path": "storage.js",
-    "bytes": 23101,
+    "bytes": 23021,
     "required": true
   },
   {
     "path": "desktop.js",
-    "bytes": 125756,
+    "bytes": 124420,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 104086,
+    "bytes": 103716,
     "required": true
   },
   {
@@ -75,26 +75,6 @@ const BOOT_FILES = [
   {
     "path": "assets/humming.png",
     "bytes": 423,
-    "required": true
-  },
-  {
-    "path": "assets/apps/HummingWeb/wikipedia-globe.svg",
-    "bytes": 532,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Notes/notes-icon.svg",
-    "bytes": 404,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Calculator/calculator-icon.svg",
-    "bytes": 716,
-    "required": true
-  },
-  {
-    "path": "assets/apps/About/about-icon.svg",
-    "bytes": 296,
     "required": true
   },
   {

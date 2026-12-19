@@ -2,7 +2,6 @@ const DB_NAME = "hummingos-runtime";
 const DB_VERSION = 1;
 const LEGACY = {
   prefs: "hummingos.desktop.prefs.v1",
-  notes: "hummingos.desktop.notes.v1",
   files: "hummingos.desktop.files.v1",
   bookmarks: "hummingos.desktop.bookmarks.v1",
   history: "hummingos.desktop.history.v1"
@@ -146,7 +145,6 @@ export class HummingStorage {
     this.log("info", "Checking existing HummingOS browser storage");
     const pairs = [
       ["prefs", LEGACY.prefs, {} , false],
-      ["notes", LEGACY.notes, "", true],
       ["bookmarks", LEGACY.bookmarks, [], false],
       ["history", LEGACY.history, [], false]
     ];
