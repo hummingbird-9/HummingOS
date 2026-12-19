@@ -79,7 +79,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-worker-pool-v6');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-worker-pool-v7');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -218,7 +218,7 @@ function holdTabWidthsAfterClose(closingId){
   });
   // Keep the next tab's close button under the pointer while repeated closes happen.
   // Once the short hold expires, the surviving tabs smoothly share the freed space.
-  tabWidthReleaseTimer=setTimeout(releaseHeldTabWidths,750);
+  tabWidthReleaseTimer=setTimeout(releaseHeldTabWidths,150);
 }
 function applyTabLayout(){
   if(!directIntegrated)return;

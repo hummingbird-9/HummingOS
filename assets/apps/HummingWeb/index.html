@@ -79,7 +79,7 @@
     color: #444;
     cursor: default;
     font-size: 13px;
-    transition: flex-basis 720ms cubic-bezier(.2, .8, .2, 1), flex-grow 720ms cubic-bezier(.2, .8, .2, 1), background-color 100ms ease, transform 100ms ease;
+    transition: flex-basis 180ms cubic-bezier(.2, .8, .2, 1), flex-grow 180ms cubic-bezier(.2, .8, .2, 1), background-color 100ms ease, transform 100ms ease;
   }
   .tab.adding { animation: tab-add-in 160ms ease-out both; }
   .tab.closing { animation: tab-close-out 140ms ease-in both; pointer-events: none; }
@@ -655,7 +655,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-worker-pool-20261220-3', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-worker-pool-20261220-4', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -817,7 +817,7 @@
   let tabs = [{ id: 1, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0 }];
   let activeTabId = 1;
   let tabWidthLockTimer = null;
-  const TAB_EXPAND_DELAY = 550;
+  const TAB_EXPAND_DELAY = 120;
 
   const chromeIcon = '<img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Globe_icon_2014-06-26_22-09.png" alt="" referrerpolicy="no-referrer">';
   const icon = (mark, color = '') => `<div class="shortcut-icon"${color ? ` style="color:${color}"` : ''}>${mark}</div>`;

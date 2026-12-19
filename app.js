@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-worker-pool-3";
+const BOOT_CACHE_VERSION = "hummingos-20261220-worker-pool-4";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 21235,
+    "bytes": 21236,
     "required": true
   },
   {
@@ -120,7 +120,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 32876,
+    "bytes": 32878,
     "required": true
   },
   {
@@ -213,7 +213,8 @@ const BOOT_FILES = [
     "bytes": 104137,
     "required": true
   }
-].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
+]
+.filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
 function showModes() {
   document.body.classList.remove("hummingos-booting");
   layout(`<p class="setup-kicker">Welcome</p><h1>Choose how to start HummingOS</h1><p class="setup-lede">Choose an environment. The HummingOS desktop remains consistent across modes.</p><div class="mode-grid">${[

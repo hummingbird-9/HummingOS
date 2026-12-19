@@ -14,13 +14,20 @@ const REASON = {
   THROTTLED: 73
 };
 const CONFIRM_EXTENSION = 5;
-const BUFFER_CHUNKS = 512;
+const BUFFER_CHUNKS = 128;
 const MAX_STREAMS = 256;
 const MAX_DATA = 64 * 1024;
 const CONNECT_TIMEOUT_MS = 30000;
+// Cloudflare Workers count unsent WebSocket data as isolate memory (128 MB limit).
+// Keep the outgoing queue small so slow clients cannot get the worker stopped.
+const OUTGOING_HIGH_WATER = 2 * 1024 * 1024;
+const OUTGOING_WAIT_MS = 2;
 
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const encoder = new TextEncoder();
+const pause = ms => (typeof scheduler !== 'undefined' && scheduler && typeof scheduler.wait === 'function')
+  ? scheduler.wait(ms)
+  : new Promise(resolve => setTimeout(resolve, ms));
 
 function makeFrame(kind, stream, size) {
   const out = new Uint8Array(5 + size);
@@ -69,6 +76,12 @@ function acceptRelay(request, ws) {
       ws.send(frame);
     } catch {
       shutdown(REASON.NETWORK);
+    }
+  };
+
+  const waitForSendRoom = async () => {
+    while (!closed && typeof ws.bufferedAmount === 'number' && ws.bufferedAmount > OUTGOING_HIGH_WATER) {
+      await pause(OUTGOING_WAIT_MS);
     }
   };
 
@@ -130,6 +143,8 @@ function acceptRelay(request, ws) {
         if (stream.done) return;
         for (let at = 0; at < value.length; at += MAX_DATA) {
           if (stream.done) return;
+          await waitForSendRoom();
+          if (stream.done || closed) return;
           send(dataFrame(id, value.subarray(at, Math.min(at + MAX_DATA, value.length))));
         }
       }
