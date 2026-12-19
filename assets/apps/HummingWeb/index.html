@@ -616,7 +616,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-popup-tab-20261220-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-popup-tab-20261220-2', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -774,9 +774,9 @@
   let previewTimer;
   let previewRequestId = 0;
   const snapshotCache = new Map();
-  let nextId = 5;
-  let tabs = [1, 2, 3, 4].map(id => ({ id, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0 }));
-  let activeTabId = 4;
+  let nextId = 2;
+  let tabs = [{ id: 1, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0 }];
+  let activeTabId = 1;
   let tabWidthLockTimer = null;
   const TAB_EXPAND_DELAY = 550;
 

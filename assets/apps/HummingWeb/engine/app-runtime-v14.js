@@ -1364,15 +1364,23 @@ function popupDestination(value,base){
     const destination=new URL(String(value||''),base||location.href);
     if(!['http:','https:'].includes(destination.protocol))return '';
     if(destination.origin===location.origin){
-      const pathname=decodeURIComponent(destination.pathname);
+      const pathname=destination.pathname;
       for(const prefix of [appPath('/static/scramjet/'),appPath('/v2/p/'),appPath('/v2-stable/p/'),appPath('/service/')]){
         if(pathname.startsWith(prefix)){
-          const original=pathname.slice(prefix.length).replace(/^\/+/, '');
-          if(/^https?:\/\//i.test(original)){
-            const resolved=new URL(original);
-            if(destination.search)resolved.search=destination.search;
-            if(destination.hash)resolved.hash=destination.hash;
-            return resolved.href;
+          const rest=pathname.slice(prefix.length).replace(/^\/+/, '');
+          const match=rest.match(/(https?%3A%2F%2F.+)$/i);
+          if(match){
+            let original='';
+            try{original=decodeURIComponent(match[1]);}catch{original='';}
+            if(/^https?:\/\//i.test(original)){
+              const resolved=new URL(original);
+              for(const [key,val] of destination.searchParams){
+                if(key.startsWith('$'))continue;
+                if(!resolved.searchParams.has(key))resolved.searchParams.set(key,val);
+              }
+              if(destination.hash)resolved.hash=destination.hash;
+              return resolved.href;
+            }
           }
         }
       }
@@ -1450,6 +1458,15 @@ async function followGoogleGoto(tab,frameWindow,gotoUrl){
 function hummingWebTabHost(){
   try{return typeof window.parent?.HummingWebOpenTab==='function'?window.parent:null;}catch{return null;}
 }
+function hummingWebParent(){
+  try{
+    const parent=window.parent;
+    if(!parent||parent===window)return null;
+    const doc=parent.document;
+    if(doc&&doc.getElementById('tabsContainer')&&doc.getElementById('newTabBtn')&&doc.getElementById('omniboxInput'))return parent;
+  }catch{}
+  return null;
+}
 function openProxyPopup(value,base){
   const destination=popupDestination(value,base||location.href);
   const host=hummingWebTabHost();
@@ -1457,6 +1474,33 @@ function openProxyPopup(value,base){
     try{
       const handle=host.HummingWebOpenTab(destination||'');
       if(handle)return handle;
+    }catch{}
+  }
+  const parent=hummingWebParent();
+  if(parent){
+    try{
+      const pdoc=parent.document;
+      const setUrl=url=>{
+        const text=String(url==null?'':url).trim();
+        if(!text)return;
+        const input=pdoc.getElementById('omniboxInput');
+        if(!input)return;
+        input.value=text;
+        input.dispatchEvent(new parent.Event('input',{bubbles:true}));
+        input.dispatchEvent(new parent.KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true}));
+      };
+      pdoc.getElementById('newTabBtn')?.click();
+      setUrl(destination);
+      const locationFacade={};
+      Object.defineProperties(locationFacade,{
+        href:{get:()=>destination||'',set:setUrl},
+        assign:{value:setUrl},
+        replace:{value:setUrl},
+        reload:{value:()=>{}}
+      });
+      const handle={focus(){},close(){},postMessage(){}};
+      Object.defineProperty(handle,'location',{get:()=>locationFacade,set:setUrl});
+      return handle;
     }catch{}
   }
   if(proxyOnlyMode()){
