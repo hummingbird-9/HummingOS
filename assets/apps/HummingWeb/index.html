@@ -320,7 +320,7 @@
   .shortcut:hover { background: #f1f3f4; }
   .shortcut-icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #edf2fa; color: #4285f4; font-size: 25px; font-weight: 700; }
   .shortcut-label { max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .customize-btn { position: fixed; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 10px; padding: 11px 18px; border: 0; border-radius: 24px; background: #d3e3fd; color: #041e49; box-shadow: 0 1px 4px #0003; cursor: pointer; font-size: 14px; }
+  .customize-btn { position: fixed; z-index: 45; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 10px; padding: 11px 18px; border: 0; border-radius: 24px; background: #d3e3fd; color: #041e49; box-shadow: 0 1px 4px #0003; cursor: pointer; font-size: 14px; }
   .customize-btn:hover { background: #c5d8f5; }
   .page-preview { width: min(760px, 90%); margin: 10vh auto; color: #202124; }
   .page-preview h1 { margin-bottom: 8px; font-size: 30px; font-weight: 500; }
@@ -382,7 +382,36 @@
   .bookmark-list { display: grid; gap: 6px; max-height: 200px; overflow: auto; margin-top: 14px; }
   .bookmark-row { display: flex; align-items: center; gap: 8px; }
   .bookmark-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-  .customize-btn { padding: 8px 12px; font-size: 12px; }
+  .customize-btn { padding: 10px 16px; font-size: 13px; }
+  .proxy-drawer { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; display: flex; width: min(380px, 100vw); flex-direction: column; border-left: 1px solid var(--line); background: #fff; color: #202124; box-shadow: -8px 0 24px #20212426; visibility: hidden; transform: translateX(100%); transition: transform 180ms ease, visibility 180ms; }
+  .proxy-drawer.open { visibility: visible; transform: translateX(0); }
+  .proxy-drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .proxy-drawer-header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  .proxy-drawer-close { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; }
+  .proxy-drawer-close:hover { background: #f1f3f4; }
+  .proxy-drawer-body { flex: 1 1 auto; overflow-y: auto; padding: 16px; }
+  .proxy-section { margin-bottom: 22px; }
+  .proxy-section h3 { margin: 0 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .proxy-field { display: grid; gap: 6px; margin: 0 0 14px; font-size: 13px; }
+  .proxy-field select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; font-size: 14px; }
+  .proxy-field small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .proxy-toggle { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+  .proxy-toggle span { display: grid; gap: 3px; }
+  .proxy-toggle small { color: var(--muted); font-size: 12px; }
+  .proxy-toggle input { width: 18px; height: 18px; margin-top: 2px; accent-color: #397a45; }
+  .theme-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .theme-option { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; background: transparent; cursor: pointer; font-size: 12px; }
+  .theme-option .swatch { width: 26px; height: 26px; border: 1px solid #0002; border-radius: 50%; }
+  .theme-option[aria-pressed="true"] { border-color: #397a45; box-shadow: inset 0 0 0 1px #397a45; font-weight: 700; }
+  .proxy-engine-status { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: #f1f3f4; color: #3c4043; font-size: 12px; overflow-wrap: anywhere; }
+  .proxy-action-btn { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #f8f9fa; color: inherit; cursor: pointer; font-size: 13px; text-align: left; }
+  .proxy-action-btn:hover { background: #eef1f4; }
+  body[data-theme="dark"] .proxy-drawer { background: #202124; color: #e8eaed; }
+  body[data-theme="dark"] .proxy-field select { background: #2b2e31; }
+  body[data-theme="dark"] .proxy-drawer-close:hover, body[data-theme="dark"] .proxy-action-btn, body[data-theme="dark"] .proxy-engine-status { background: #2b2e31; color: #e8eaed; }
+  body[data-theme="dark"] .proxy-action-btn:hover { background: #3a3e42; }
+  body[data-theme="blue"] .proxy-drawer { background: #eef5fc; }
+  body[data-theme="rose"] .proxy-drawer { background: #fbf1f4; }
   body[data-theme="blue"] { --strip: #d7e5f5; --tab-hover: #c4d8ec; }
   body[data-theme="rose"] { --strip: #f2dfe5; --tab-hover: #e7cbd4; }
   body[data-theme="dark"] { --strip: #303438; --tab-hover: #454a4f; --text: #e8eaed; --muted: #bdc1c6; --line: #50555a; color-scheme: dark; background: #202124; }
@@ -468,7 +497,7 @@
     <button class="bookmark-item bookmark-button" id="manageBookmarks" type="button">☆ &nbsp; All Bookmarks</button>
   </nav>
   <main class="viewport" id="viewport"></main>
-  <button class="customize-btn" id="customizeBtn" type="button">Customize HummingWeb</button>
+  <button class="customize-btn" id="customizeBtn" type="button">Customize HummingProxy</button>
   <dialog class="dialog" id="bookmarkDialog">
     <h2>Bookmarks</h2>
     <form id="bookmarkForm">
@@ -478,11 +507,64 @@
     </form>
     <div class="bookmark-list" id="bookmarkList"></div>
   </dialog>
-  <dialog class="dialog" id="customizeDialog">
-    <h2>Customize HummingWeb</h2>
-    <label>Theme<select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="blue">Blue</option><option value="rose">Rose</option></select></label>
-    <div class="dialog-actions"><button type="button" data-close="customizeDialog">Done</button></div>
-  </dialog>
+  <aside class="proxy-drawer" id="proxyDrawer" aria-label="Customize HummingProxy" aria-hidden="true">
+    <header class="proxy-drawer-header">
+      <h2>Customize HummingProxy</h2>
+      <button class="proxy-drawer-close" id="proxyDrawerClose" type="button" aria-label="Close customize panel">×</button>
+    </header>
+    <div class="proxy-drawer-body">
+      <section class="proxy-section">
+        <h3>Theme</h3>
+        <div class="theme-options" id="proxyThemeOptions" role="group" aria-label="Theme">
+          <button class="theme-option" type="button" data-theme="light" aria-pressed="false"><span class="swatch" style="background:#ffffff"></span>Light</button>
+          <button class="theme-option" type="button" data-theme="dark" aria-pressed="false"><span class="swatch" style="background:#202124"></span>Dark</button>
+          <button class="theme-option" type="button" data-theme="blue" aria-pressed="false"><span class="swatch" style="background:#d7e5f5"></span>Blue</button>
+          <button class="theme-option" type="button" data-theme="rose" aria-pressed="false"><span class="swatch" style="background:#f2dfe5"></span>Rose</button>
+        </div>
+        <p class="proxy-field"><small>Sets the HummingWeb colors and the loading screen background.</small></p>
+      </section>
+      <section class="proxy-section">
+        <h3>Proxy engine</h3>
+        <label class="proxy-field">Scramjet build
+          <select id="proxyScramjetVersion">
+            <option value="2-stable">Scramjet 2.1.0 (stable)</option>
+            <option value="2">Scramjet 2.0.67 (alpha)</option>
+            <option value="1">Scramjet 1.1.0 (stable)</option>
+          </select>
+          <small>Older builds can work when the newest build fails. Changing this reloads the proxy.</small>
+        </label>
+        <label class="proxy-field">Transport
+          <select id="proxyTransport">
+            <option value="libcurl">libcurl (default)</option>
+            <option value="epoxy">Epoxy</option>
+          </select>
+          <small>The library that sends the proxied requests.</small>
+        </label>
+        <label class="proxy-field">WebSocket relay
+          <select id="proxyRelay">
+            <option value="auto">Automatic (anura.pro, then Mercury)</option>
+            <option value="anura">anura.pro</option>
+            <option value="mercury">wisp.mercurywork.shop</option>
+          </select>
+          <small>The relay that carries site traffic. The Cloudflare Worker pool stays off.</small>
+        </label>
+        <label class="proxy-field">Search engine
+          <select id="proxyEngine">
+            <option value="google">Google</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="firefox">Firefox (Google results)</option>
+          </select>
+        </label>
+        <label class="proxy-toggle"><span>Automatic fallback<small>Try the next Scramjet build when one fails.</small></span><input id="proxyAutoFallback" type="checkbox"></label>
+        <label class="proxy-toggle"><span>Block ads and trackers<small>Use the proxy's built-in filter.</small></span><input id="proxyAdblock" type="checkbox"></label>
+      </section>
+      <section class="proxy-section">
+        <h3>Engine</h3>
+        <p class="proxy-engine-status" id="proxyEngineStatus">Starting proxy…</p>
+        <button class="proxy-action-btn" id="proxyReloadEngine" type="button">Reload proxy engine</button>
+      </section>
+    </div>
+  </aside>
   <section class="humming-panel" id="hummingPanel" aria-label="HummingExtensions" hidden>
     <h2>HummingExtensions</h2>
     <p>Add a JSON shortcut (<code>{"name":"Example","url":"https://example.com"}</code>) or a JavaScript extension (<code>{"name":"Block example","code":"humming.block('ads.example.com')"}</code>).</p>
@@ -510,27 +592,34 @@
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
   proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-loading-screen-20261220-1', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
+  const PROXY_THEME_COLORS = {
+    light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
+    dark: { bg: '#202124', text: '#e8eaed', muted: '#bdc1c6', track: '#ffffff2e', accent: '#a1fca7', glow: '#a1fca755', buttonBg: '#214d2b', buttonText: '#f1fff4', buttonBorder: '#4e7559' },
+    blue: { bg: '#d7e5f5', text: '#12283a', muted: '#3f5a70', track: '#00000024', accent: '#2f7fd0', glow: '#2f7fd044', buttonBg: '#2f7fd0', buttonText: '#ffffff', buttonBorder: '#2f7fd0' },
+    rose: { bg: '#f2dfe5', text: '#3a1f28', muted: '#6f4a57', track: '#00000024', accent: '#b8506f', glow: '#b8506f44', buttonBg: '#b8506f', buttonText: '#ffffff', buttonBorder: '#b8506f' }
+  };
   let proxyCurrentUrl = '';
   let pendingProxyUrl = '';
   let proxyReadyPromise = null;
+  let engineReconnectUrl = '';
   const proxyEngineStyle = `
     html,body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
     #hummingProxyApp{display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
     #hummingProxyApp .shell{display:flex!important;width:100%!important;height:100%!important;min-height:0!important;align-items:stretch!important;justify-content:flex-start!important;padding:0!important;background:#fff!important}
     #hummingProxyApp main{display:flex!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;align-items:stretch!important;justify-content:flex-start!important}
     #hummingProxyApp .top-button-container,#hummingProxyApp .utility-controls-container,#hummingProxyApp footer,#hummingProxyApp #home,#hummingProxyApp .tabs-header,#hummingProxyApp .viewport-navbar,#hummingProxyApp .bookmark-bar,#hummingProxyApp #emptyTab,#hummingProxyApp #settings,#hummingProxyApp #diagnosticsPanel,#hummingProxyApp #recoveryHelp{display:none!important}
-    html.proxy-only #hummingProxyApp .loader{position:fixed!important;inset:0!important;z-index:90!important;display:flex!important;width:auto!important;height:auto!important;margin:0!important;padding:25px!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;overflow:hidden!important;background:#091d0b!important;color:#eee!important;font-family:"Segoe UI",Arial,sans-serif!important;text-align:center!important;pointer-events:auto!important;backdrop-filter:none!important}
+    html.proxy-only #hummingProxyApp .loader{position:fixed!important;inset:0!important;z-index:90!important;display:flex!important;width:auto!important;height:auto!important;margin:0!important;padding:25px!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;overflow:hidden!important;background:var(--hw-loader-bg,#091d0b)!important;color:var(--hw-loader-text,#eee)!important;font-family:"Segoe UI",Arial,sans-serif!important;text-align:center!important;pointer-events:auto!important;backdrop-filter:none!important}
     html.proxy-only #hummingProxyApp .loader.hidden{display:none!important}
-    html.proxy-only #hummingProxyApp .loader > .loading-bird{display:flex!important;width:96px!important;height:96px!important;align-items:center!important;justify-content:center!important;animation:bob 1.4s ease-in-out infinite alternate!important;filter:drop-shadow(0 0 10px #90e4c155)!important}
+    html.proxy-only #hummingProxyApp .loader > .loading-bird{display:flex!important;width:96px!important;height:96px!important;align-items:center!important;justify-content:center!important;animation:bob 1.4s ease-in-out infinite alternate!important;filter:drop-shadow(0 0 10px var(--hw-loader-glow,#90e4c155))!important}
     html.proxy-only #hummingProxyApp .loader > .loading-bird img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
-    html.proxy-only #hummingProxyApp .loader > p{display:block!important;margin:1em 0!important;color:#eee!important;font:400 clamp(17px,3vw,24px)/1.4 "Segoe UI",Arial,sans-serif!important}
-    html.proxy-only #hummingProxyApp .loader > small{display:block!important;color:#b4d6bf!important;font-size:13px!important}
-    html.proxy-only #hummingProxyApp .loader > button{display:inline-block!important;margin-top:24px!important;padding:9px 16px!important;border:1px solid #4e7559!important;border-radius:8px!important;background:#214d2b!important;color:#f1fff4!important;box-shadow:none!important;font-size:14px!important;cursor:pointer!important}
-    html.proxy-only #hummingProxyApp .loader > .load-progress{display:block!important;width:min(460px,88vw)!important;height:5px!important;margin:16px 0 10px!important;border:0!important;border-radius:8px!important;overflow:hidden!important;background:#ffffff28!important;appearance:none!important;-webkit-appearance:none!important;opacity:0!important;transition:opacity .18s ease!important}
+    html.proxy-only #hummingProxyApp .loader > p{display:block!important;margin:1em 0!important;color:var(--hw-loader-text,#eee)!important;font:400 clamp(17px,3vw,24px)/1.4 "Segoe UI",Arial,sans-serif!important}
+    html.proxy-only #hummingProxyApp .loader > small{display:block!important;color:var(--hw-loader-muted,#b4d6bf)!important;font-size:13px!important}
+    html.proxy-only #hummingProxyApp .loader > button{display:inline-block!important;margin-top:24px!important;padding:9px 16px!important;border:1px solid var(--hw-loader-button-border,#4e7559)!important;border-radius:8px!important;background:var(--hw-loader-button-bg,#214d2b)!important;color:var(--hw-loader-button-text,#f1fff4)!important;box-shadow:none!important;font-size:14px!important;cursor:pointer!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress{display:block!important;width:min(460px,88vw)!important;height:5px!important;margin:16px 0 10px!important;border:0!important;border-radius:8px!important;overflow:hidden!important;background:var(--hw-loader-track,#ffffff28)!important;appearance:none!important;-webkit-appearance:none!important;opacity:0!important;transition:opacity .18s ease!important}
     html.proxy-only #hummingProxyApp .loader > .load-progress.active{opacity:1!important}
-    html.proxy-only #hummingProxyApp .loader > .load-progress::-webkit-progress-bar{background:#ffffff28!important;border-radius:8px!important}
-    html.proxy-only #hummingProxyApp .loader > .load-progress::-webkit-progress-value{background:#90e4c1!important;border-radius:8px!important;transition:width .2s ease!important}
-    html.proxy-only #hummingProxyApp .loader > .load-progress::-moz-progress-bar{background:#90e4c1!important;border-radius:8px!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress::-webkit-progress-bar{background:var(--hw-loader-track,#ffffff28)!important;border-radius:8px!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress::-webkit-progress-value{background:var(--hw-loader-accent,#90e4c1)!important;border-radius:8px!important;transition:width .2s ease!important}
+    html.proxy-only #hummingProxyApp .loader > .load-progress::-moz-progress-bar{background:var(--hw-loader-accent,#90e4c1)!important;border-radius:8px!important}
     @media (prefers-reduced-motion: reduce){html.proxy-only #hummingProxyApp .loader > .loading-bird{animation:none!important}}
     #hummingProxyApp #browser,#hummingProxyApp #browser.browser:not(.hidden){position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#fff!important}
     #hummingProxyApp #frameHost{position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
@@ -547,6 +636,17 @@
       style.textContent = proxyEngineStyle;
       (doc.head || doc.documentElement).append(style);
     }
+    const palette = PROXY_THEME_COLORS[document.body.dataset.theme] || PROXY_THEME_COLORS.light;
+    const rootStyle = doc.documentElement.style;
+    rootStyle.setProperty('--hw-loader-bg', palette.bg);
+    rootStyle.setProperty('--hw-loader-text', palette.text);
+    rootStyle.setProperty('--hw-loader-muted', palette.muted);
+    rootStyle.setProperty('--hw-loader-track', palette.track);
+    rootStyle.setProperty('--hw-loader-accent', palette.accent);
+    rootStyle.setProperty('--hw-loader-glow', palette.glow);
+    rootStyle.setProperty('--hw-loader-button-bg', palette.buttonBg);
+    rootStyle.setProperty('--hw-loader-button-text', palette.buttonText);
+    rootStyle.setProperty('--hw-loader-button-border', palette.buttonBorder);
     const bird = doc.querySelector('#hummingProxyApp .loader .loading-bird img');
     if (bird && bird.src !== localBirdUrl) bird.src = localBirdUrl;
     doc.documentElement.classList.add('proxy-only');
@@ -554,6 +654,18 @@
   proxyEngineFrame.addEventListener('load', () => {
     proxyReadyPromise = null;
     styleProxyEngine();
+    if (engineReconnectUrl) {
+      const target = engineReconnectUrl;
+      engineReconnectUrl = '';
+      waitForProxyReady().then(readyEngine => {
+        const wanted = activeTab()?.url || '';
+        if (!readyEngine || !wanted) return;
+        pendingProxyUrl = '';
+        proxyCurrentUrl = wanted;
+        proxyEngineFrame.classList.remove('is-idle');
+        readyEngine.HummingProxyNavigate(wanted);
+      });
+    }
   });
 
   function waitForProxyReady() {
@@ -1044,7 +1156,6 @@
   const bookmarkBar = document.getElementById('bookmarkBar');
   const bookmarksBar = document.getElementById('bookmarksBar');
   const bookmarkList = document.getElementById('bookmarkList');
-  const themeSelect = document.getElementById('themeSelect');
   const readSaved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const saveData = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be unavailable. */ } };
   let bookmarks = readSaved('mockBookmarks', []);
@@ -1194,11 +1305,19 @@
   bookmarkUrl.addEventListener('input', () => bookmarkUrl.setCustomValidity(''));
   bookmarkName.addEventListener('input', () => bookmarkName.setCustomValidity(''));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
-  const savedTheme = readSaved('mockTheme', 'light');
-  themeSelect.value = ['light', 'dark', 'blue', 'rose'].includes(savedTheme) ? savedTheme : 'light';
-  document.body.dataset.theme = themeSelect.value;
-  themeSelect.addEventListener('change', () => { document.body.dataset.theme = themeSelect.value; saveData('mockTheme', themeSelect.value); });
-  document.getElementById('customizeBtn').addEventListener('click', () => document.getElementById('customizeDialog').showModal());
+  const THEMES = ['light', 'dark', 'blue', 'rose'];
+  const themeButtons = [...document.querySelectorAll('#proxyThemeOptions [data-theme]')];
+  function applyTheme(theme) {
+    const next = THEMES.includes(theme) ? theme : 'light';
+    document.body.dataset.theme = next;
+    themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === next)));
+    styleProxyEngine();
+  }
+  applyTheme(readSaved('mockTheme', 'light'));
+  themeButtons.forEach(button => button.addEventListener('click', () => {
+    applyTheme(button.dataset.theme);
+    saveData('mockTheme', button.dataset.theme);
+  }));
   renderBookmarks();
 
   newTabBtn.addEventListener('click', openNewTab);
@@ -1270,6 +1389,106 @@
       activateTab(tabs[(index + (event.shiftKey ? tabs.length - 1 : 1)) % tabs.length].id);
     }
   });
+  const customizeBtn = document.getElementById('customizeBtn');
+  const proxyDrawer = document.getElementById('proxyDrawer');
+  const proxyEngineStatus = document.getElementById('proxyEngineStatus');
+  const proxyScramjetVersion = document.getElementById('proxyScramjetVersion');
+  const proxyTransport = document.getElementById('proxyTransport');
+  const proxyRelay = document.getElementById('proxyRelay');
+  const proxyEngineSelect = document.getElementById('proxyEngine');
+  const proxyAutoFallback = document.getElementById('proxyAutoFallback');
+  const proxyAdblock = document.getElementById('proxyAdblock');
+  const PROXY_SETTINGS_DEFAULTS = { engine: 'google', transport: 'libcurl', relayMode: 'auto', adblock: true, scramjetVersion: '2-stable', autoFallback: true };
+  function readProxySettings() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('hummingproxy-settings') || '{}') || {}; } catch { /* Storage may be unavailable. */ }
+    return { ...PROXY_SETTINGS_DEFAULTS, ...saved };
+  }
+  function updateStoredProxySettings(patch) {
+    const next = { ...readProxySettings(), ...patch };
+    try { localStorage.setItem('hummingproxy-settings', JSON.stringify(next)); } catch { /* Storage may be unavailable. */ }
+    return next;
+  }
+  function engineDoc() {
+    try { return proxyEngineFrame.contentDocument; } catch { return null; }
+  }
+  function syncProxyPanel() {
+    const saved = readProxySettings();
+    const version = saved.scramjetVersion === 'static' ? '2-stable' : saved.scramjetVersion;
+    proxyScramjetVersion.value = ['2-stable', '2', '1'].includes(version) ? version : '2-stable';
+    proxyTransport.value = saved.transport === 'epoxy' ? 'epoxy' : 'libcurl';
+    proxyRelay.value = ['auto', 'anura', 'mercury'].includes(saved.relayMode) ? saved.relayMode : 'auto';
+    proxyEngineSelect.value = ['google', 'duckduckgo', 'firefox'].includes(saved.engine) ? saved.engine : 'google';
+    proxyAutoFallback.checked = saved.autoFallback !== false;
+    proxyAdblock.checked = saved.adblock !== false;
+  }
+  function applyProxySetting(id, value) {
+    const control = engineDoc()?.getElementById(id);
+    if (control) {
+      if (control.type === 'checkbox') control.checked = Boolean(value);
+      else control.value = String(value);
+      control.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    }
+    updateStoredProxySettings({ [id]: value });
+    return false;
+  }
+  function reconnectProxyEngine() {
+    const target = activeTab()?.url || '';
+    engineReconnectUrl = target;
+    pendingProxyUrl = target;
+    proxyCurrentUrl = '';
+    proxyReadyPromise = null;
+    try { proxyEngineFrame.contentWindow.location.reload(); }
+    catch { proxyEngineFrame.src = proxyEngineFrame.src; }
+  }
+  proxyScramjetVersion.addEventListener('change', () => {
+    const value = proxyScramjetVersion.value;
+    if (value === readProxySettings().scramjetVersion) return;
+    const target = activeTab()?.url || '';
+    engineReconnectUrl = target;
+    pendingProxyUrl = target;
+    proxyCurrentUrl = '';
+    if (!applyProxySetting('scramjetVersion', value)) {
+      proxyReadyPromise = null;
+      try { proxyEngineFrame.contentWindow.location.reload(); }
+      catch { proxyEngineFrame.src = proxyEngineFrame.src; }
+    }
+  });
+  proxyTransport.addEventListener('change', () => { applyProxySetting('transport', proxyTransport.value); });
+  proxyRelay.addEventListener('change', () => { applyProxySetting('relayMode', proxyRelay.value); });
+  proxyEngineSelect.addEventListener('change', () => { applyProxySetting('engine', proxyEngineSelect.value); });
+  proxyAutoFallback.addEventListener('change', () => { applyProxySetting('autoFallback', proxyAutoFallback.checked); });
+  proxyAdblock.addEventListener('change', () => { applyProxySetting('adblock', proxyAdblock.checked); });
+  document.getElementById('proxyReloadEngine').addEventListener('click', reconnectProxyEngine);
+  function updateProxyEngineStatus() {
+    const statusText = engineDoc()?.getElementById('status')?.textContent?.trim();
+    proxyEngineStatus.textContent = statusText || 'Starting proxy…';
+  }
+  let proxyStatusTimer = null;
+  function setProxyDrawer(open) {
+    proxyDrawer.classList.toggle('open', open);
+    proxyDrawer.setAttribute('aria-hidden', String(!open));
+    customizeBtn.setAttribute('aria-expanded', String(open));
+    clearInterval(proxyStatusTimer);
+    proxyStatusTimer = null;
+    if (open) {
+      syncProxyPanel();
+      updateProxyEngineStatus();
+      proxyStatusTimer = setInterval(updateProxyEngineStatus, 700);
+    }
+  }
+  customizeBtn.setAttribute('aria-controls', 'proxyDrawer');
+  customizeBtn.setAttribute('aria-expanded', 'false');
+  customizeBtn.addEventListener('click', () => setProxyDrawer(!proxyDrawer.classList.contains('open')));
+  document.getElementById('proxyDrawerClose').addEventListener('click', () => setProxyDrawer(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && proxyDrawer.classList.contains('open')) {
+      setProxyDrawer(false);
+      customizeBtn.focus();
+    }
+  });
+
   render();
 })();
 </script>
