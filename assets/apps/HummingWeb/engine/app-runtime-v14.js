@@ -7,7 +7,7 @@
 const $ = id => document.getElementById(id);
 const appRoot=document.getElementById('hummingProxyApp');
 const directIntegrated=Boolean(appRoot);
-const defaults = {engine:'google',transport:'libcurl',relayMode:'auto',adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false};
+const defaults = {engine:'google',transport:'libcurl',relayMode:'auto',relayFallback:true,adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false};
 const read = (key, fallback) => {try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}};
 const settings = {...defaults,...read('hummingproxy-settings',{})};
 // Remove legacy appearance overrides: the parent website now owns the shared theme.
@@ -17,7 +17,8 @@ if (!['google','duckduckgo','firefox'].includes(settings.engine)) settings.engin
 if (!['1','2','2-stable','static'].includes(settings.scramjetVersion)) settings.scramjetVersion='2';
 if (settings.scramjetVersion==='static') settings.scramjetVersion='2-stable';
 if (!['libcurl','epoxy'].includes(settings.transport)) settings.transport='libcurl';
-if (!['auto','anura','mercury'].includes(settings.relayMode)) settings.relayMode='auto';
+if (!['auto','workers','anura','mercury'].includes(settings.relayMode)) settings.relayMode='auto';
+if (typeof settings.relayFallback !== 'boolean') settings.relayFallback=true;
 if (typeof settings.newTabUseSiteColors !== 'boolean') settings.newTabUseSiteColors=true;
 if (!['gradient','solid','image'].includes(settings.newTabStyle)) settings.newTabStyle='gradient';
 if (!['midnight','ocean','forest','sunset','slate','violet'].includes(settings.newTabPreset)) settings.newTabPreset='';
@@ -75,7 +76,7 @@ const runtimeAsset = path => {
     '/proxy/HummingEngine/scram/scramjet.wasm.wasm':'/proxy/scramjet-runtime/v1/scramjet.wasm.wasm'
   };
   const url = new URL(aliases[assetPath] || assetPath, location.origin);
-  url.searchParams.set('humming-runtime', '20261218-chrome-tab-preview-v1');
+  url.searchParams.set('humming-runtime', '20261220-worker-relay-v1');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1637,13 +1638,18 @@ function ensureFrame(tab){
   return bootstrapReady;
 }
 async function recoverWispRelayAfterDisconnect(previousUrl){
-  if(!isPagesHost||settings.tor)return false;
+  if(!isPagesHost||settings.tor||settings.relayFallback===false)return false;
   const alternatives=['wss://anura.pro/','wss://wisp.mercurywork.shop/'].filter(url=>url!==previousUrl);
   if(!alternatives.length)return false;
   status('Proxy relay disconnected — trying the alternate relay…');
   const selected=await probeStaticWispRelays(alternatives,2600);
   if(!selected)return false;
   staticWisp=selected;staticWispProtocol=2;staticWispLoadPromise=Promise.resolve(selected);
+  if(['workers','anura','mercury'].includes(settings.relayMode)){
+    const picked=selected==='wss://wisp.mercurywork.shop/'?'mercury':'anura';
+    if(picked!==settings.relayMode){settings.relayMode=picked;persist();if($('relayMode'))$('relayMode').value=picked;}
+  }
+  window.HummingProxyActiveRelay={mode:settings.relayMode,url:staticWisp,protocol:staticWispProtocol};
   activeTransport='';await switchTransport();
   logDiagnostic('Wisp relay failover',previousUrl+' → '+selected);
   return true;
@@ -1799,6 +1805,12 @@ window.HummingProxySuggest = async value => {
 window.HummingProxyNavigate = value => {
   const query=String(value||'').trim();
   if(query)void navigate(query);
+};
+window.HummingProxySetRelayFallback = value => {
+  settings.relayFallback=value!==false;
+  persist();
+  staticWispLoadPromise=null;
+  return settings.relayFallback;
 };
 if(window.__HummingProxyPendingSearch){
   const queued=String(window.__HummingProxyPendingSearch);
@@ -2088,33 +2100,53 @@ async function loadStaticWisp(){
     }
     const anura='wss://anura.pro/';
     const mercury='wss://wisp.mercurywork.shop/';
-    status(settings.relayMode==='auto'&&poolEnabled?'Checking Wisp relay pool…':'Checking selected Wisp relay…');
+    const mode=['auto','workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:'auto';
+    const fallback=settings.relayFallback!==false;
+    const workerOption={name:'workers',url:configured,protocol:configuredProtocol};
+    const anuraOption={name:'anura',url:anura,protocol:2};
+    const mercuryOption={name:'mercury',url:mercury,protocol:2};
+    status(mode==='auto'&&poolEnabled?'Checking Wisp relay pool…':'Checking selected Wisp relay…');
 
-    if(settings.relayMode==='auto'&&poolEnabled&&await checkWispPoolHealth(configured)){
+    if(mode==='auto'&&poolEnabled&&await checkWispPoolHealth(configured)){
       staticWisp=configured;
       staticWispProtocol=configuredProtocol;
+      window.HummingProxyActiveRelay={mode:'workers',url:configured,protocol:configuredProtocol};
       logDiagnostic('Wisp relay pool ready',configured+' (Wisp v'+configuredProtocol+')');
       return;
     }
-    if(settings.relayMode==='auto'){
+    if(mode==='auto'){
       logDiagnostic(poolEnabled?'Wisp relay pool unavailable':'Wisp relay pool disabled',
         poolEnabled?'Using direct Wisp fallback until all three Workers are online':'Using direct Wisp fallback until the Cloudflare router is deployed');
     }
 
     // Probe one relay at a time so a successful connection is not accompanied
     // by errors from a second socket that was opened only to race it.
-    const candidates=settings.relayMode==='anura'?[anura]:
-      settings.relayMode==='mercury'?[mercury]:[anura,mercury];
-    const selected=await probeStaticWispRelays(candidates,2200);
-    if(selected){
-      staticWisp=selected;
-      staticWispProtocol=2;
-      logDiagnostic('Wisp relay selected',selected+' (Wisp v2 profile)');
-    }else{
-      staticWisp=candidates[0]||anura;
-      staticWispProtocol=2;
-      logDiagnostic('Wisp relay check inconclusive','No direct Wisp fallback completed a WebSocket handshake; proceeding with '+staticWisp);
+    let candidates;
+    if(mode==='workers')candidates=fallback?[workerOption,anuraOption,mercuryOption]:[workerOption];
+    else if(mode==='anura')candidates=fallback?[anuraOption,mercuryOption]:[anuraOption];
+    else if(mode==='mercury')candidates=fallback?[mercuryOption,anuraOption]:[mercuryOption];
+    else candidates=[anuraOption,mercuryOption];
+    let selected=null;
+    for(const candidate of candidates){
+      if(await probeStaticWispRelay(candidate.url,2200)){selected=candidate;break;}
     }
+    if(selected){
+      staticWisp=selected.url;
+      staticWispProtocol=selected.protocol;
+      logDiagnostic('Wisp relay selected',selected.url+' (Wisp v'+selected.protocol+')');
+    }else{
+      selected=candidates[0];
+      staticWisp=selected.url;
+      staticWispProtocol=selected.protocol;
+      logDiagnostic('Wisp relay check inconclusive','No direct Wisp relay completed a WebSocket handshake; proceeding with '+staticWisp);
+    }
+    if(['workers','anura','mercury'].includes(mode)&&fallback&&selected.name!==mode){
+      settings.relayMode=selected.name;persist();
+      if($('relayMode'))$('relayMode').value=settings.relayMode;
+      logDiagnostic('Wisp relay fallback',mode+' relay did not connect; switched relay to '+settings.relayMode);
+      status('Relay switched to '+selected.name+' because the '+mode+' relay did not connect');
+    }
+    window.HummingProxyActiveRelay={mode:settings.relayMode,url:staticWisp,protocol:staticWispProtocol};
   })();
   return staticWispLoadPromise;
 }
@@ -2602,10 +2634,11 @@ document.querySelectorAll('[data-newtab-preset]').forEach(button=>{
   };
 });
 async function changeRoute(key,value){
+  if(key==='relayMode'&&!['auto','workers','anura','mercury'].includes(value))value='auto';
   const old=settings[key];settings[key]=value;persist();
   try{
     if(ready){
-      if(key==='relayMode'&&value==='auto'&&isPagesHost&&!settings.tor){
+      if(key==='relayMode'&&isPagesHost&&!settings.tor){
         staticWispLoadPromise=null;
         await loadStaticWisp();
       }

@@ -543,10 +543,18 @@
         <label class="proxy-field">WebSocket relay
           <select id="proxyRelay">
             <option value="auto">Automatic (anura.pro, then Mercury)</option>
+            <option value="workers">Cloudflare Worker (wisp-rs)</option>
             <option value="anura">anura.pro</option>
             <option value="mercury">wisp.mercurywork.shop</option>
           </select>
-          <small>The relay that carries site traffic. The Cloudflare Worker pool stays off.</small>
+          <small>The relay that carries site traffic. The Cloudflare Worker URL and protocol come from static/wisp.txt.</small>
+        </label>
+        <label class="proxy-field">Automatic websocket fallback
+          <select id="proxyRelayFallback">
+            <option value="on">On (default)</option>
+            <option value="off">Off</option>
+          </select>
+          <small>When on, the relay select changes to anura.pro or wisp.mercurywork.shop if the chosen relay does not connect.</small>
         </label>
         <label class="proxy-field">Search engine
           <select id="proxyEngine">
@@ -555,7 +563,6 @@
             <option value="firefox">Firefox (Google results)</option>
           </select>
         </label>
-        <label class="proxy-toggle"><span>Automatic fallback<small>Try the next Scramjet build when one fails.</small></span><input id="proxyAutoFallback" type="checkbox"></label>
         <label class="proxy-toggle"><span>Block ads and trackers<small>Use the proxy's built-in filter.</small></span><input id="proxyAdblock" type="checkbox"></label>
       </section>
       <section class="proxy-section">
@@ -590,7 +597,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-loading-screen-20261220-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-worker-relay-20261220-1', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -668,6 +675,14 @@
     }
   });
 
+  function engineNotReady(statusText) {
+    return /setup failed/i.test(statusText) || /^(Starting proxy|Loading |Initializing |Registering |Checking |Connecting|Preparing )/i.test(statusText);
+  }
+  function proxyEngineReady(engine, statusText) {
+    return Boolean(engine) && typeof engine.HummingProxyNavigate === 'function' &&
+      typeof engine.HummingProxySuggest === 'function' && !engineNotReady(statusText);
+  }
+
   function waitForProxyReady() {
     if (proxyReadyPromise) return proxyReadyPromise;
     proxyReadyPromise = new Promise(resolve => {
@@ -680,8 +695,7 @@
           engine = proxyEngineFrame.contentWindow;
           status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
         } catch {}
-        if (engine && typeof engine.HummingProxyNavigate === 'function' &&
-            typeof engine.HummingProxySuggest === 'function' && status.startsWith('Ready')) {
+        if (proxyEngineReady(engine, status)) {
           clearInterval(timer);
           resolve(engine);
           return;
@@ -709,7 +723,7 @@
       engine = proxyEngineFrame.contentWindow;
       status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
     } catch {}
-    if (engine && typeof engine.HummingProxyNavigate === 'function' && status.startsWith('Ready')) {
+    if (engine && typeof engine.HummingProxyNavigate === 'function' && !engineNotReady(status)) {
       engine.HummingProxyNavigate(target);
       return;
     }
@@ -1396,9 +1410,9 @@
   const proxyTransport = document.getElementById('proxyTransport');
   const proxyRelay = document.getElementById('proxyRelay');
   const proxyEngineSelect = document.getElementById('proxyEngine');
-  const proxyAutoFallback = document.getElementById('proxyAutoFallback');
+  const proxyRelayFallback = document.getElementById('proxyRelayFallback');
   const proxyAdblock = document.getElementById('proxyAdblock');
-  const PROXY_SETTINGS_DEFAULTS = { engine: 'google', transport: 'libcurl', relayMode: 'auto', adblock: true, scramjetVersion: '2-stable', autoFallback: true };
+  const PROXY_SETTINGS_DEFAULTS = { engine: 'google', transport: 'libcurl', relayMode: 'auto', relayFallback: true, adblock: true, scramjetVersion: '2-stable' };
   function readProxySettings() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem('hummingproxy-settings') || '{}') || {}; } catch { /* Storage may be unavailable. */ }
@@ -1417,9 +1431,9 @@
     const version = saved.scramjetVersion === 'static' ? '2-stable' : saved.scramjetVersion;
     proxyScramjetVersion.value = ['2-stable', '2', '1'].includes(version) ? version : '2-stable';
     proxyTransport.value = saved.transport === 'epoxy' ? 'epoxy' : 'libcurl';
-    proxyRelay.value = ['auto', 'anura', 'mercury'].includes(saved.relayMode) ? saved.relayMode : 'auto';
+    proxyRelay.value = ['auto', 'workers', 'anura', 'mercury'].includes(saved.relayMode) ? saved.relayMode : 'auto';
+    proxyRelayFallback.value = saved.relayFallback === false ? 'off' : 'on';
     proxyEngineSelect.value = ['google', 'duckduckgo', 'firefox'].includes(saved.engine) ? saved.engine : 'google';
-    proxyAutoFallback.checked = saved.autoFallback !== false;
     proxyAdblock.checked = saved.adblock !== false;
   }
   function applyProxySetting(id, value) {
@@ -1458,12 +1472,26 @@
   proxyTransport.addEventListener('change', () => { applyProxySetting('transport', proxyTransport.value); });
   proxyRelay.addEventListener('change', () => { applyProxySetting('relayMode', proxyRelay.value); });
   proxyEngineSelect.addEventListener('change', () => { applyProxySetting('engine', proxyEngineSelect.value); });
-  proxyAutoFallback.addEventListener('change', () => { applyProxySetting('autoFallback', proxyAutoFallback.checked); });
+  proxyRelayFallback.addEventListener('change', () => {
+    const enabled = proxyRelayFallback.value !== 'off';
+    let applied = false;
+    try {
+      const win = proxyEngineFrame.contentWindow;
+      if (typeof win.HummingProxySetRelayFallback === 'function') {
+        win.HummingProxySetRelayFallback(enabled);
+        applied = true;
+      }
+    } catch { /* The engine may still be starting. */ }
+    if (!applied) updateStoredProxySettings({ relayFallback: enabled });
+  });
   proxyAdblock.addEventListener('change', () => { applyProxySetting('adblock', proxyAdblock.checked); });
   document.getElementById('proxyReloadEngine').addEventListener('click', reconnectProxyEngine);
   function updateProxyEngineStatus() {
-    const statusText = engineDoc()?.getElementById('status')?.textContent?.trim();
+    const doc = engineDoc();
+    const statusText = doc?.getElementById('status')?.textContent?.trim();
     proxyEngineStatus.textContent = statusText || 'Starting proxy…';
+    const engineRelay = doc?.getElementById('relayMode');
+    if (engineRelay && ['auto', 'workers', 'anura', 'mercury'].includes(engineRelay.value)) proxyRelay.value = engineRelay.value;
   }
   let proxyStatusTimer = null;
   function setProxyDrawer(open) {
