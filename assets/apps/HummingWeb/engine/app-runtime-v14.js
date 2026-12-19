@@ -1,7 +1,3 @@
-// HummingProxy runtime v18: initialize V2 transports before activation; make libcurl the Pages default.
-// HummingProxy runtime v14: keep in-session history when persistent-history saving is disabled.
-// HummingProxy runtime v13: session navigation history works independently of persistent-history opt-in.
-// HummingProxy runtime v12. Kept outside /HummingEngine because the Pages sync workflow replaces that generated directory.
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
