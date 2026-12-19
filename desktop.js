@@ -31,7 +31,7 @@ const WALLPAPERS = [
 ];
 const HUMMINGFETCH_ASCII = "                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                            \n                                                                                             ':>~\"\n                                                                                     .''`'.           .`,>(CM$$L_.\n                                                                                  ']/|\\/\\tff}}[_>+[jva$$q<^....\n                                                                                ,tY0mC@o$qMBkqq&$$$$jI..\n                                                                               +Opo#Xw$$$$&Xff0p%t`\n                  '^,,\"`.                                                     `chh0Ja@$aQcxxYm%a;\n            lcko*#MMWWMM#*hpmQu\\]>;\"'                                         ;kaOLZbamJur\\rwa$i\n           .C$$$$$$$@B%%8888%%%BB@$$$$8wv)<,`. .                              -hLuCLmLXYYOq0M%r\n             IL*8$$$$$$@8M#**M&%$$$$$$$$$$$$$$$$pJUj<\"'..                    '|rUC0X0UmmZQm$wo'\n                `\\qdqmOLUYXXYUC0wb*&%B@@$$$$$$$$$$$$o$$$#kX_\".             :-l\\vxzLvYYXbqd@$q<\n                  '!xhM&&M*akbqZ0LCCQOZwdha**M@$$$$$$$a%8&*$$@%dY/+:..   ;j|]~<_\\zj{1fxYJ*$k>.\n                     .<LZOLUXcunnuvcXUJCL0OmwmOOdW$$$$$$$$MaMW$$BdhqZu\\?}\\ju\\+iil++<_<<??[|i\n                        `-uqbdqZLUvrt\\((|txcULLYcvcXq#8%%B$$8*#$$&$$@*bCnuXvx|-~-t_+[1)11|/`\n                           luCQLQ0OmwmOQYx({1|xYXc/)rnuLb#a&&$*&@$$$$$*wUxntuxru|1{[~+unrY<\n                               ;xXzvvuuvYQZ0v(})vJu{fXn(uLB$bdoh*@$$$$kpmOmXczrr[/xrtYnxUz\n                                  `-tzzcvxrvQpJ\\\\nZY|xQYrLjJ0ad0*%@&#&ww0nUUJYcOCzUjYOzQZ]\n                                     .\"~/vYUzzJp0uxUdCz0JnOrYpYko$kq#LpJ0u0wCCmqQJZJbqUw0;\n                                           ^l>|JLZwQLbOzLZcZpXqo$aMhZLQbpJmdwwCLXCYCcCt[<.\n                                                  i1rX0mCJabQak%$%%MOmdbphdqkbbZdwOQwLdx;\n                                                       <rqZqWh8@$$%@$hWWpkW%*hbwkdUpphq1.\n                                                          'v8WM@$$$@#paWWM&aooh&oh**a$X\n                                                         lwha@$@&B$$$WoB$MM$kd$$&M$$%c'\n                                                       ^rCmmh#W%%B$$$$%$&bW#b$$$8@$a+\n                                                    '-(uXwkkp#$$8@$$$$$$$oB$%$$$$%).\n                                                \"]jvJYYLXwbhk*a$$$$$$$$$$$$$$$$*(`\n                                          \"i?(rJZpJwQUUa$Mh*W$$WbWM@$$$$$$@$$b+\n                                   ^i_)Z$$$$&W&%$$$$$$W*$@#$@$%8QunzCLb$$$$$$i\n                               .+jb$$$$$$$$$$$$$$$$$$$$$$$@8$oM$$&QUYOM$$$$$C.\n                               ;\\\"..IUX#$$$*X-l\\zYzCM$$$$$$$$$$$B0l....fj$$$`\n                                   .^'                   .\">!l\".      ,vf!.\n                                                                      ..";
 const WALLPAPER_ALIASES={"blue-hour":"blue-abstract","mountain-dusk":"cloudy-lake-mountains","pine":"foggy-forest","plum":"sunset","slate":"ocean-horizon"};
-const FALLBACK_FAVICON="https://upload.wikimedia.org/wikipedia/commons/7/74/Globe_icon_2014-06-26_22-09.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original";
+const FALLBACK_FAVICON="./assets/apps/HummingWeb/wikipedia-globe.svg";
 const read = (key, fallback) => { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
 const esc = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
@@ -218,71 +218,59 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   }
   function appContent(win){if(win.appId==="browser")return browserMarkup(win);if(win.appId==="files")return filesMarkup();if(win.appId==="notes")return `<div class="notes-app"><div class="app-toolbar"><span>Personal notes</span><small id="notes-status">Saved in IndexedDB</small></div><textarea id="notes-editor" placeholder="Start writing…" spellcheck="true">${esc(notes)}</textarea></div>`;if(win.appId==="calculator")return calculatorMarkup();if(win.appId==="console")return '<div class="console-app"><div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback"><p class="terminal-banner">HummingOS terminal</p>'+bootLog.map(entry=>'<p class="console-boot">['+esc(entry.time||"")+'] '+esc(entry.level||"INFO").toUpperCase()+' '+esc(entry.message||"")+(entry.detail?"  "+esc(entry.detail):"")+'</p>').join("")+'</div><div class="terminal-context-menu" id="terminal-context-menu" role="menu" hidden><button type="button" data-terminal-action="copy" role="menuitem">Copy selected text</button><button type="button" data-terminal-action="paste" role="menuitem">Paste</button><button type="button" data-terminal-action="select-all" role="menuitem">Select all</button><div class="terminal-context-divider"></div><button type="button" data-terminal-action="clear" role="menuitem">Clear scrollback</button><button type="button" data-terminal-action="reset" role="menuitem">Reset terminal</button></div></div>';if(win.appId==="settings")return settingsMarkup();return aboutMarkup();}
   const PROXY_PAGE_PATH="/proxy/HummingEngine/hummingos.html";
-  function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?popup=1&hummingos-host=1&v=hummingos-chrome-tabs-preview-20261218-2",location.origin).href;}
+  function proxyPageUrl(){return new URL(PROXY_PAGE_PATH+"?popup=1&hummingos-host=1&v=hummingos-chrome-mockup-20261218-3",location.origin).href;}
   function browserMarkup(win){
-    return `<div class="humming-browser">
-      <div class="humming-browser-windowbar">
-        <div class="humming-browser-windowbar-space"></div>
-        <div class="humming-browser-window-controls" aria-label="Window controls">
-          <button type="button" data-window-action="minimize" title="Minimize" aria-label="Minimize">−</button>
-          <button type="button" data-window-action="maximize" title="Maximize" aria-label="Maximize">□</button>
-          <button type="button" data-window-action="close" title="Close" aria-label="Close" class="close">×</button>
-        </div>
-      </div>
+    return `<div class="humming-browser" data-browser-theme="light">
+      <div class="humming-browser-windowbar"><div class="humming-browser-windowbar-space"></div><div class="humming-browser-window-controls" aria-label="Window controls">
+        <button type="button" data-window-action="minimize" title="Minimize" aria-label="Minimize">−</button><button type="button" data-window-action="maximize" title="Maximize" aria-label="Maximize">□</button><button type="button" data-window-action="close" title="Close" aria-label="Close" class="close">×</button>
+      </div></div>
       <div class="humming-browser-tabbar">
-        <div class="humming-browser-tabs" data-tabs role="tablist" aria-label="Browser tabs"></div>
-        <button class="humming-browser-newtab" data-action="new" type="button" title="New tab" aria-label="New tab">+</button>
+        <button class="humming-browser-tab-menu" data-action="tab-menu" type="button" title="Search tabs" aria-label="Search tabs" aria-expanded="false" aria-controls="humming-browser-tab-picker"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+        <section class="humming-browser-tab-picker" id="humming-browser-tab-picker" data-tab-picker hidden aria-label="Open tabs"><label class="humming-browser-tab-picker-search"><span>⌕</span><input data-tab-picker-search type="search" placeholder="Search tabs" autocomplete="off"></label><h2>Open Tabs</h2><div class="humming-browser-tab-picker-list" data-tab-picker-list role="listbox" aria-label="Open tabs"></div></section>
+        <div class="humming-browser-tabs" data-tabs role="tablist" aria-label="Browser tabs"></div><button class="humming-browser-newtab" data-action="new" type="button" title="New tab" aria-label="New tab">+</button>
       </div>
-      <div class="humming-browser-tab-preview" data-tab-preview hidden>
-        <div class="humming-browser-tab-preview-shot" data-preview-shot><span>Page preview</span></div>
-        <div class="humming-browser-tab-preview-info"><b data-preview-title>New tab</b><small data-preview-url></small></div>
-      </div>
+      <div class="humming-browser-tab-preview" data-tab-preview hidden><div class="humming-browser-tab-preview-shot" data-preview-shot><span>Page preview</span></div><div class="humming-browser-tab-preview-info"><b data-preview-title>New tab</b><small data-preview-url></small></div></div>
       <div class="humming-browser-toolbar">
-        <div class="humming-browser-nav">
-          <button data-action="back" type="button" title="Back" aria-label="Back">←</button>
-          <button data-action="forward" type="button" title="Forward" aria-label="Forward">→</button>
-          <button data-action="reload" type="button" title="Reload" aria-label="Reload">↻</button>
-          <button data-action="home" type="button" title="New tab" aria-label="New tab">⌂</button>
-        </div>
-        <form class="humming-browser-address" data-address-form>
-          <span class="humming-browser-address-icon">◎</span>
-          <input data-address type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or enter address" aria-label="Search or enter address">
-          <button data-action="bookmark" type="button" title="Bookmark this page" aria-label="Bookmark this page">☆</button>
-        </form>
-        <button class="humming-browser-tool" data-action="history" type="button" title="History" aria-label="History">◷</button>
-        <button class="humming-browser-tool" data-action="settings" type="button" title="Browser settings" aria-label="Browser settings">⚙</button>
+        <div class="humming-browser-nav"><button data-action="back" type="button" title="Back" aria-label="Back">←</button><button data-action="forward" type="button" title="Forward" aria-label="Forward">→</button><button data-action="reload" type="button" title="Reload" aria-label="Reload">↻</button><button data-action="home" type="button" title="New tab" aria-label="New tab">⌂</button></div>
+        <form class="humming-browser-address" data-address-form><span class="humming-browser-address-icon">◎</span><input data-address type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search the web" aria-label="Address bar" role="combobox" aria-autocomplete="list" aria-expanded="false"><button data-action="bookmark" type="button" title="Bookmark this page" aria-label="Bookmark this page">☆</button></form>
+        <button class="humming-browser-tool" data-action="history" type="button" title="History" aria-label="History">◷</button><button class="humming-browser-tool" data-action="settings" type="button" title="Browser settings" aria-label="Browser settings">⚙</button>
       </div>
       <div class="humming-browser-bookmarks" data-bookmarks></div>
       <main class="humming-browser-viewport">
         <iframe class="humming-browser-engine" id="proxy-frame-${win.id}" title="Browser content" allow="fullscreen; autoplay; clipboard-read; clipboard-write" loading="eager"></iframe>
         <section class="humming-browser-start" data-home>
+          <div class="humming-browser-ntp-header"><span>HummingWeb</span><span class="humming-browser-apps-grid">⠿</span><span class="humming-browser-profile">H</span></div>
           <div class="humming-browser-start-content">
-            <div class="humming-browser-mark"><img src="./assets/humming.png" alt="Hummingbird"></div>
-            <h1>Search the web</h1>
-            <form data-home-form><input data-home-search type="search" placeholder="Search or enter a website" autocomplete="off" spellcheck="false" aria-label="Search the web"><button type="submit">Search</button></form>
+            <div class="humming-browser-wordmark" aria-label="HummingWeb"><span>Humming</span><span>Web</span></div>
+            <form class="humming-browser-ntp-search" data-home-form><span class="humming-browser-search-plus">+</span><input data-home-search type="text" placeholder="Search the web" aria-label="Search the web" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false"><span class="humming-browser-search-tool">♩</span><span class="humming-browser-search-tool">◉</span></form>
+            <p class="humming-browser-tagline">We launch hummingbirds through scramjets to get search results.</p>
             <div class="humming-browser-shortcuts">
-              <button type="button" data-url="https://www.google.com/">Google</button>
-              <button type="button" data-url="https://www.wikipedia.org/">Wikipedia</button>
-              <button type="button" data-url="https://www.youtube.com/">YouTube</button>
-              <button type="button" data-url="https://github.com/">GitHub</button>
+              <button type="button" data-url="https://www.google.com/"><span class="humming-browser-shortcut-icon google">G</span><span>Google</span></button>
+              <button type="button" data-url="https://www.wikipedia.org/"><span class="humming-browser-shortcut-icon wikipedia"><img src="./assets/apps/HummingWeb/wikipedia-globe.svg" alt=""></span><span>Wikipedia</span></button>
+              <button type="button" data-url="https://www.youtube.com/"><span class="humming-browser-shortcut-icon youtube">▶</span><span>YouTube</span></button>
+              <button type="button" data-url="https://github.com/"><span class="humming-browser-shortcut-icon github">GH</span><span>GitHub</span></button>
             </div>
           </div>
+          <button class="humming-browser-customize-open" data-action="customize" type="button">Customize HummingWeb</button>
         </section>
-        <section class="humming-browser-panel" data-history-panel hidden>
-          <header><div><h2>History</h2><p>Pages visited in HummingOS Browser</p></div><button type="button" data-action="close-panel" aria-label="Close history">×</button></header>
-          <div class="humming-browser-history-list" data-history-items></div>
+        <section class="humming-browser-panel" data-history-panel hidden><header><div><h2>History</h2><p>Pages visited in HummingOS Browser</p></div><button type="button" data-action="close-panel" aria-label="Close history">×</button></header><div class="humming-browser-history-list" data-history-items></div></section>
+        <section class="humming-browser-panel humming-browser-settings" data-settings-panel hidden><header><div><h2>Browser settings</h2><p>Proxy and search preferences</p></div><button type="button" data-action="close-panel" aria-label="Close browser settings">×</button></header><div class="humming-browser-settings-content">
+          <label><span>Search engine</span><select data-proxy-setting="engine"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="firefox">Firefox search</option></select></label>
+          <label><span>Transport</span><select data-proxy-setting="transport"><option value="libcurl">libcurl</option><option value="epoxy">Epoxy</option></select></label>
+          <label><span>Relay</span><select data-proxy-setting="relayMode"><option value="auto">Automatic</option><option value="anura">Anura</option><option value="mercury">Mercury</option></select></label>
+          <label class="check"><span><b>Block ads and trackers</b><small>Uses the proxy's built-in filter.</small></span><input type="checkbox" data-proxy-setting="adblock"></label>
+          <label class="check"><span><b>Automatic engine fallback</b><small>Try a compatible Scramjet version if startup fails.</small></span><input type="checkbox" data-proxy-setting="autoFallback"></label>
+          <p class="humming-browser-settings-note">Website loading, relay handling, filtering, and search suggestions use the proxy engine configured on your website.</p></div>
         </section>
-        <section class="humming-browser-panel humming-browser-settings" data-settings-panel hidden>
-          <header><div><h2>Browser settings</h2><p>Proxy and search preferences</p></div><button type="button" data-action="close-panel" aria-label="Close settings">×</button></header>
-          <div class="humming-browser-settings-content">
-            <label><span>Search engine</span><select data-proxy-setting="engine"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="firefox">Firefox search</option></select></label>
-            <label><span>Transport</span><select data-proxy-setting="transport"><option value="libcurl">libcurl</option><option value="epoxy">Epoxy</option></select></label>
-            <label><span>Relay</span><select data-proxy-setting="relayMode"><option value="auto">Automatic</option><option value="anura">Anura</option><option value="mercury">Mercury</option></select></label>
-            <label class="check"><span><b>Block ads and trackers</b><small>Uses the proxy's built-in filter.</small></span><input type="checkbox" data-proxy-setting="adblock"></label>
-            <label class="check"><span><b>Automatic engine fallback</b><small>Try a compatible Scramjet version if startup fails.</small></span><input type="checkbox" data-proxy-setting="autoFallback"></label>
-            <p class="humming-browser-settings-note">Website loading, relay handling, and filtering are provided by the proxy engine configured on your website.</p>
-          </div>
-        </section>
+        <aside class="humming-browser-customize-panel" data-customize-panel hidden aria-label="Customize HummingWeb">
+          <header><div><h2>Customize HummingWeb</h2><p>Choose how your new tab looks.</p></div><button type="button" data-action="close-customize" aria-label="Close customization">×</button></header>
+          <section class="humming-browser-theme-section"><h3>Color and theme</h3><p>Pick a color theme for HummingWeb.</p><div class="humming-browser-theme-grid">
+            <button type="button" data-browser-theme-choice="light" aria-pressed="true"><span class="humming-browser-theme-preview theme-light"><i></i><i></i><i></i></span><b>Light</b><small>Classic light</small></button>
+            <button type="button" data-browser-theme-choice="dark" aria-pressed="false"><span class="humming-browser-theme-preview theme-dark"><i></i><i></i><i></i></span><b>Dark</b><small>Low-light browsing</small></button>
+            <button type="button" data-browser-theme-choice="blue" aria-pressed="false"><span class="humming-browser-theme-preview theme-blue"><i></i><i></i><i></i></span><b>Blue</b><small>Cool blue</small></button>
+            <button type="button" data-browser-theme-choice="rose" aria-pressed="false"><span class="humming-browser-theme-preview theme-rose"><i></i><i></i><i></i></span><b>Rose</b><small>Soft rose</small></button>
+          </div></section><div class="humming-browser-customize-footer"><button type="button" data-action="close-customize">Done</button></div>
+        </aside>
       </main>
       <footer class="humming-browser-status"><span data-status>Starting browser engine…</span><span>HummingOS Browser</span></footer>
     </div>`;
