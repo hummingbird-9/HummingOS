@@ -8,7 +8,7 @@
   <meta name="app-host" content="github-pages">
   <title>HummingProxy · HummingOS</title>
   <link rel="stylesheet" href="style.css?v=20261202-root-runtime-assets-v1">
-  <script src="./app-runtime-v14.js?v=hummingweb-relay-fallback-20261220-2" defer></script>
+  <script src="./app-runtime-v14.js?v=hummingweb-worker-pool-20261220-3" defer></script>
 <style>.hummingproxy-shell-root{position:relative;min-height:100vh;width:100%;background:#000}html,body{min-height:100%;}body{margin:0}
 :root,:root[data-theme]{
   --color-bg:#000;--color-surface:#0c0c0c;--color-surface-2:#151515;--color-surface-3:#1e1e1e;
@@ -207,7 +207,7 @@ footer{display:none!important}
       <label class="field">Scramjet version<select id="scramjetVersion"><option value="2">Scramjet 2.0.67-alpha.2 (default)</option><option value="2-stable">Scramjet 2.1.0 (stable fallback)</option><option value="1">Scramjet 1.1.0 (stable fallback)</option><option value="static">Static Scramjet 1.10 (legacy)</option></select></label>
       <label class="toggle"><span>Automatically try the next Scramjet fallback if the selected engine fails<small>The default alpha tries Scramjet 2.1.0, then Scramjet 1.1.0</small></span><input id="autoFallback" type="checkbox" checked></label>
       <label class="field">Tab position<select id="tabLayout"><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option><option value="bottom">Bottom</option></select></label>
-      <label class="field">Relay selection<select id="relayMode"><option value="auto">Automatic (recommended)</option><option value="workers">Cloudflare Worker (wisp-rs)</option><option value="anura">Anura</option><option value="mercury">Mercury</option></select></label>
+      <label class="field">Relay selection<select id="relayMode"><option value="auto">Automatic (Cloudflare Worker pool first)</option><option value="workers">Cloudflare Worker (3-relay pool)</option><option value="anura">Anura</option><option value="mercury">Mercury</option></select></label>
       <label class="field">Transport<select id="transport"><option value="libcurl">libcurl (default)</option><option value="epoxy">Epoxy (alternative)</option></select><small>libcurl is the default transport. Epoxy remains available as an alternative.</small></label>
       <label class="toggle"><span>Block ads and trackers<small>Lightweight proxy-side filter for common ad and tracking networks. This is built in; it does not install a browser extension.</small></span><input id="adblock" type="checkbox"></label>
       <label class="toggle"><span>Enable Tor browsing<small id="torNote">Checking built-in Tor…</small></span><input id="tor" type="checkbox"></label>

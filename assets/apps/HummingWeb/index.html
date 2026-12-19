@@ -596,19 +596,19 @@
         </label>
         <label class="proxy-field">WebSocket relay
           <select id="proxyRelay">
-            <option value="auto">Automatic (anura.pro, then Mercury)</option>
-            <option value="workers">Cloudflare Worker (wisp-rs)</option>
+            <option value="auto">Automatic (Cloudflare Worker pool, then Anura, then Mercury)</option>
+            <option value="workers">Cloudflare Worker (3-relay pool)</option>
             <option value="anura">anura.pro</option>
             <option value="mercury">wisp.mercurywork.shop</option>
           </select>
-          <small>The relay that carries site traffic. The Cloudflare Worker URL and protocol come from static/wisp.txt.</small>
+          <small>The relay that carries site traffic. The Cloudflare Worker pool URLs and protocol come from static/wisp.txt. A busy relay is skipped automatically.</small>
         </label>
         <label class="proxy-field">Automatic websocket fallback
           <select id="proxyRelayFallback">
             <option value="on">On (default)</option>
             <option value="off">Off</option>
           </select>
-          <small>When on, the relay select changes to anura.pro or wisp.mercurywork.shop if the chosen relay does not connect.</small>
+          <small>When on, the relay changes to another Cloudflare Worker or anura.pro or wisp.mercurywork.shop if the chosen relay does not connect or is slow.</small>
         </label>
         <label class="proxy-field">Search engine
           <select id="proxyEngine">
@@ -655,7 +655,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-relay-fallback-20261220-2', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-worker-pool-20261220-3', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
