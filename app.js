@@ -134,52 +134,52 @@ const BOOT_FILES = [
     "required": true
   },
   {
-    "path": "assets/apps/Files/assets/icon.png",
+    "path": "assets/apps/Files/img/icon.png",
     "bytes": 96186,
     "required": true
   },
   {
-    "path": "assets/apps/Files/assets/baked-icon.png",
+    "path": "assets/apps/Files/img/baked-icon.png",
     "bytes": 34831,
     "required": false
   },
   {
-    "path": "assets/apps/HummingWeb/assets/icon.png",
+    "path": "assets/apps/HummingWeb/img/icon.png",
     "bytes": 340867,
     "required": true
   },
   {
-    "path": "assets/apps/HummingWeb/assets/baked-icon.png",
+    "path": "assets/apps/HummingWeb/img/baked-icon.png",
     "bytes": 91684,
     "required": false
   },
   {
-    "path": "assets/apps/Settings/assets/icon.png",
+    "path": "assets/apps/Settings/img/icon.png",
     "bytes": 126481,
     "required": true
   },
   {
-    "path": "assets/apps/Settings/assets/baked-icon.png",
+    "path": "assets/apps/Settings/img/baked-icon.png",
     "bytes": 68304,
     "required": false
   },
   {
-    "path": "assets/apps/Console/assets/icon.png",
+    "path": "assets/apps/Console/img/icon.png",
     "bytes": 29007,
     "required": true
   },
   {
-    "path": "assets/apps/Console/assets/baked-icon.png",
+    "path": "assets/apps/Console/img/baked-icon.png",
     "bytes": 26546,
     "required": false
   },
   {
-    "path": "assets/apps/x86Terminal/assets/icon.png",
+    "path": "assets/apps/x86Terminal/img/icon.png",
     "bytes": 47808,
     "required": false
   },
   {
-    "path": "assets/apps/x86Terminal/assets/baked-icon.png",
+    "path": "assets/apps/x86Terminal/img/baked-icon.png",
     "bytes": 30715,
     "required": false
   },
