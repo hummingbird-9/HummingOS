@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261219-icons-img-1";
+const BOOT_CACHE_VERSION = "hummingos-20261220-engine-iframe-fix-1";
 const BOOT_FILES = [
   {
     "path": "index.html",

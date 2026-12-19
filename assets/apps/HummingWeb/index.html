@@ -535,7 +535,10 @@
     }
     doc.documentElement.classList.add('proxy-only');
   }
-  proxyEngineFrame.addEventListener('load', styleProxyEngine);
+  proxyEngineFrame.addEventListener('load', () => {
+    proxyReadyPromise = null;
+    styleProxyEngine();
+  });
 
   function waitForProxyReady() {
     if (proxyReadyPromise) return proxyReadyPromise;
@@ -729,12 +732,14 @@
     if (!tab) return;
     omniboxInput.value = tab.url;
     ensureTabPage(tab);
+    if (viewport.firstElementChild !== proxyEngineFrame) viewport.prepend(proxyEngineFrame);
     if (tab.url) {
-      viewport.replaceChildren(proxyEngineFrame);
+      [...viewport.children].forEach(child => { if (child !== proxyEngineFrame) child.remove(); });
       proxyEngineFrame.classList.remove('is-idle');
       navigateThroughProxy(tab.url);
     } else {
-      viewport.replaceChildren(proxyEngineFrame, tab.page);
+      [...viewport.children].forEach(child => { if (child !== proxyEngineFrame && child !== tab.page) child.remove(); });
+      if (viewport.lastElementChild !== tab.page) viewport.append(tab.page);
       proxyEngineFrame.classList.add('is-idle');
     }
     backBtn.disabled = tab.historyIndex <= 0;
