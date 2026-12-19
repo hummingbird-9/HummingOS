@@ -1,6 +1,5 @@
-# HummingProxy Wisp v2 pool entry point.
-# The router distributes new WebSocket sessions across three private Workers.
+# HummingProxy Wisp relay entry point.
+# Runs on Cloudflare Workers and supports both Wisp v1 and v2 clients.
 WISP URL: wss://hummingproxy-wisp-router.humming6ird-9.workers.dev/
 WISP PROTOCOL: 2
-# Enable only after all three v2 relays and the public router deploy successfully.
-WISP POOL ENABLED: false
+WISP POOL ENABLED: true

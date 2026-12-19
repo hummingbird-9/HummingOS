@@ -2200,7 +2200,7 @@ async function checkWispPoolHealth(endpoint,timeout=1800){
     const response=await fetch(healthUrl.href,{method:'GET',cache:'no-store',mode:'cors',signal:controller.signal});
     if(!response.ok)return false;
     const data=await response.json();
-    return data?.ready===true&&data?.relays===3;
+    return data?.ready===true&&Number(data?.relays)>=1;
   }catch{return false;}
   finally{clearTimeout(timer);}
 }
@@ -2234,7 +2234,7 @@ async function loadStaticWisp(){
     const mercuryOption={name:'mercury',url:mercury,protocol:2};
     status(mode==='auto'&&poolEnabled?'Checking Wisp relay pool…':'Checking selected Wisp relay…');
 
-    if(mode==='auto'&&poolEnabled&&await checkWispPoolHealth(configured)){
+    if(mode==='auto'&&poolEnabled&&await checkWispPoolHealth(configured)&&await probeStaticWispRelay(configured,2600)){
       staticWisp=configured;
       staticWispProtocol=configuredProtocol;
       window.HummingProxyActiveRelay={mode:'workers',url:configured,protocol:configuredProtocol};
@@ -2243,7 +2243,7 @@ async function loadStaticWisp(){
     }
     if(mode==='auto'){
       logDiagnostic(poolEnabled?'Wisp relay pool unavailable':'Wisp relay pool disabled',
-        poolEnabled?'Using direct Wisp fallback until all three Workers are online':'Using direct Wisp fallback until the Cloudflare router is deployed');
+        poolEnabled?'Using direct Wisp fallback while the Cloudflare relay is unavailable':'Using direct Wisp fallback until the Cloudflare relay is deployed');
     }
 
     // Probe one relay at a time so a successful connection is not accompanied
