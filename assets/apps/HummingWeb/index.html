@@ -616,7 +616,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-theme-contrast-20261220-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-popup-tab-20261220-1', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -1181,6 +1181,36 @@
     tab.forceEngine = true;
     render();
   }
+
+  function openTabHandle(value) {
+    openNewTab();
+    const tab = activeTab();
+    if (!tab) return null;
+    const text = String(value == null ? '' : value).trim();
+    if (text) navigate(text);
+    const targetTab = () => tabs.find(item => item.id === tab.id) || null;
+    const go = url => {
+      const next = String(url == null ? '' : url).trim();
+      if (!targetTab() || !next) return;
+      if (activeTabId !== tab.id) activateTab(tab.id);
+      navigate(next);
+    };
+    const locationFacade = {};
+    Object.defineProperties(locationFacade, {
+      href: { get: () => targetTab()?.url || '', set: go },
+      assign: { value: go },
+      replace: { value: go },
+      reload: { value: () => { const current = targetTab(); if (!current?.url) return; if (activeTabId !== tab.id) activateTab(tab.id); navigateThroughProxy(current, true); } }
+    });
+    const handle = {
+      focus() { if (targetTab()) activateTab(tab.id); },
+      close() { if (targetTab()) closeTab(tab.id); },
+      postMessage() {}
+    };
+    Object.defineProperty(handle, 'location', { get: () => locationFacade, set: go });
+    return handle;
+  }
+  window.HummingWebOpenTab = openTabHandle;
 
   const hummingBtn = document.getElementById('hummingBtn');
   const hummingPanel = document.getElementById('hummingPanel');

@@ -1447,8 +1447,18 @@ async function followGoogleGoto(tab,frameWindow,gotoUrl){
     void navigate(gotoUrl,false);
   }
 }
+function hummingWebTabHost(){
+  try{return typeof window.parent?.HummingWebOpenTab==='function'?window.parent:null;}catch{return null;}
+}
 function openProxyPopup(value,base){
   const destination=popupDestination(value,base||location.href);
+  const host=hummingWebTabHost();
+  if(host){
+    try{
+      const handle=host.HummingWebOpenTab(destination||'');
+      if(handle)return handle;
+    }catch{}
+  }
   if(proxyOnlyMode()){
     const target=appPath('/')+(destination?'?open='+encodeURIComponent(destination):'?popup=1');
     const popup=window.open(target,'_blank');
@@ -1490,10 +1500,19 @@ function installPopupHandling(tab){
     const wantsNewContext=(target&&target!=='_self')||event.ctrlKey||event.metaKey||event.shiftKey||event.type==='auxclick';
     const destination=popupDestination(anchor.href,doc.baseURI);
     if(!destination)return;
-    if(isGoogleGoto(destination,doc.baseURI)&&!wantsNewContext){
+    if(isGoogleGoto(destination,doc.baseURI)){
       event.preventDefault();
       event.stopImmediatePropagation();
-      void followGoogleGoto(tab,frameWindow,destination);
+      if(wantsNewContext){
+        void (async()=>{
+          let target=destination;
+          try{target=await resolveGoogleGoto(frameWindow,destination);}
+          catch(error){logDiagnostic('Google /goto resolution failed',error?.message||error);}
+          openProxyPopup(target,doc.baseURI);
+        })();
+      }else{
+        void followGoogleGoto(tab,frameWindow,destination);
+      }
       return;
     }
     if(!wantsNewContext)return;
