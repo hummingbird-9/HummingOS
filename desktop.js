@@ -9,11 +9,11 @@ const STORE = {
 const APPS = [
   ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/humming-browser-icon.png","./assets/apps/HummingWeb/humming-browser-icon.png"],
   ["files","▰","Files","Workspace and downloads","./assets/apps/Files/humming-files-icon.png","./assets/apps/Files/humming-files-baked-icon.png"],
-  ["notes","▤","Notes","Write something down","",""],
-  ["calculator","＋","Calculator","Quick calculations","",""],
+  ["notes","▤","Notes","Write something down","./assets/apps/Notes/notes-icon.svg","./assets/apps/Notes/notes-icon.svg"],
+  ["calculator","＋","Calculator","Quick calculations","./assets/apps/Calculator/calculator-icon.svg","./assets/apps/Calculator/calculator-icon.svg"],
   ["console",">_","Console","Desktop command panel","./assets/apps/jsTerminal/humming-console-icon.png","./assets/apps/jsTerminal/humming-console-baked-icon.png"],
   ["settings","⚙","Settings","Appearance and desktop","./assets/apps/Settings/humming-settings-icon.png","./assets/apps/Settings/humming-settings-baked-icon.png"],
-  ["about","ⓘ","About HummingOS","Version and credits","",""]
+  ["about","ⓘ","About HummingOS","Version and credits","./assets/apps/About/about-icon.svg","./assets/apps/About/about-icon.svg"]
 ];
 const APP_CATEGORIES = {browser:"Internet",files:"System",notes:"Office",calculator:"Utilities",console:"Development",settings:"System",about:"Help"};
 const FAVORITE_APPS = new Set(["browser","files","notes","settings"]);
@@ -510,6 +510,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       customizePanel.hidden=!state.showCustomize;
       if(customizeOpen)customizeOpen.hidden=!isStart;
       if(tabPicker)tabPicker.hidden=!state.showTabPicker;
+      if(tabMenu)tabMenu.setAttribute("aria-expanded",String(state.showTabPicker));
       if(state.showTabPicker)renderTabPicker();
       setBrowserTheme(browserTheme);
       const engine=proxyDoc();
@@ -776,7 +777,6 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     $("[data-address-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(address.value);});
     $("[data-home-form]",root).addEventListener("submit",event=>{event.preventDefault();navigate(homeSearch.value);});
     tabPickerSearch?.addEventListener("input",renderTabPicker);
-    tabPickerList?.addEventListener("click",event=>{const row=event.target.closest("[data-picker-tab]");if(row){selectTab(row.dataset.pickerTab);state.showTabPicker=false;render();}});
     root.addEventListener("pointerdown",event=>{if(state.showTabPicker&&!tabPicker.contains(event.target)&&!tabMenu.contains(event.target)){state.showTabPicker=false;render();}});
     root.addEventListener("keydown",event=>{if(event.key==="Escape"&&state.showCustomize){state.showCustomize=false;render();}else if(event.key==="Escape"&&state.showTabPicker){state.showTabPicker=false;render();}});
     $$("[data-proxy-setting]",root).forEach(control=>control.addEventListener("change",()=>setProxySetting(control)));
