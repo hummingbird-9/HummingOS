@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-tabs-preview-1";
+const BOOT_CACHE_VERSION = "hummingos-20261220-rapid-tab-close-1";
 const BOOT_FILES = [
   {
   "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
 },
   {
   "path": "app.js",
-  "bytes": 20957,
+  "bytes": 20960,
   "required": true
 },
   {
@@ -54,7 +54,7 @@ const BOOT_FILES = [
 },
   {
   "path": "desktop.js",
-  "bytes": 86346,
+  "bytes": 86345,
   "required": true
 },
   {
@@ -210,7 +210,7 @@ const BOOT_FILES = [
 },
   {
   "path": "assets/apps/HummingWeb/index.html",
-  "bytes": 90293,
+  "bytes": 89830,
   "required": true
 }
 ].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));

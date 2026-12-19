@@ -602,7 +602,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-tabs-preview-20261220-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-rapid-close-20261220-1', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -763,7 +763,6 @@
   let nextId = 5;
   let tabs = [1, 2, 3, 4].map(id => ({ id, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0 }));
   let activeTabId = 4;
-  const closingTabs = new Set();
   let tabWidthLockTimer = null;
   const TAB_EXPAND_DELAY = 550;
 
@@ -792,7 +791,7 @@
     tabsContainer.innerHTML = '';
     tabs.forEach(tab => {
       const element = document.createElement('div');
-      element.className = `tab${tab.id === activeTabId ? ' active' : ''}${tab.justAdded ? ' adding' : ''}${closingTabs.has(tab.id) ? ' closing' : ''}`;
+      element.className = `tab${tab.id === activeTabId ? ' active' : ''}${tab.justAdded ? ' adding' : ''}`;
       tab.justAdded = false;
       if (tab.lockedWidth != null) element.style.flex = `0 0 ${tab.lockedWidth}px`;
       element.setAttribute('role', 'tab');
@@ -1104,31 +1103,23 @@
 
   function closeTab(id) {
     const index = tabs.findIndex(tab => tab.id === id);
-    if (index === -1 || closingTabs.has(id)) return;
-    closingTabs.add(id);
+    if (index === -1) return;
     clearTimeout(tabWidthLockTimer);
     tabWidthLockTimer = null;
-    const element = tabsContainer.querySelector(`.tab[data-id="${id}"]`);
-    if (element) element.classList.add('closing');
-    setTimeout(() => {
-      closingTabs.delete(id);
-      const currentIndex = tabs.findIndex(tab => tab.id === id);
-      if (currentIndex === -1) return;
-      const widths = new Map([...tabsContainer.querySelectorAll('.tab')].map(element => [Number(element.dataset.id), element.getBoundingClientRect().width]));
-      tabs.splice(currentIndex, 1);
-      if (!tabs.length) {
-        openNewTab();
-        return;
-      }
-      if (activeTabId === id) activeTabId = tabs[Math.min(currentIndex, tabs.length - 1)].id;
-      snapshotCache.delete(id);
-      try { proxyEngineFrame.contentWindow?.HummingProxyCloseTab?.(engineTabKey({ id })); } catch {}
-      tabs.forEach(tab => {
-        if (widths.has(tab.id)) tab.lockedWidth = widths.get(tab.id);
-      });
-      render();
-      scheduleTabWidthUnlock();
-    }, 140);
+    const widths = new Map([...tabsContainer.querySelectorAll('.tab')].map(element => [Number(element.dataset.id), element.getBoundingClientRect().width]));
+    tabs.splice(index, 1);
+    snapshotCache.delete(id);
+    try { proxyEngineFrame.contentWindow?.HummingProxyCloseTab?.(engineTabKey({ id })); } catch {}
+    if (!tabs.length) {
+      openNewTab();
+      return;
+    }
+    if (activeTabId === id) activeTabId = tabs[Math.min(index, tabs.length - 1)].id;
+    tabs.forEach(tab => {
+      if (widths.has(tab.id)) tab.lockedWidth = widths.get(tab.id);
+    });
+    render();
+    scheduleTabWidthUnlock();
   }
 
   function navigate(input, preferredTitle = '') {
