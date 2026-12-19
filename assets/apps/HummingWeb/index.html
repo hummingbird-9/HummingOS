@@ -268,7 +268,20 @@
   .humming-remove { background: #f1f3f4; }
   .extension-icon { color: #5f6368; }
   .extension-icon svg { display: block; width: 20px; height: 20px; }
-  .profile-small { width: 28px; height: 28px; border-radius: 50%; background: #60676b; color: white; font-size: 12px; }
+  .more-menu-wrap { position: relative; display: flex; align-items: center; }
+  .more-menu { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; display: grid; gap: 2px; min-width: 220px; padding: 6px; border: 1px solid #dadce0; border-radius: 10px; background: #fff; color: #202124; box-shadow: 0 8px 24px #20212433; }
+  .more-menu[hidden] { display: none; }
+  .more-menu button { display: flex; width: 100%; align-items: center; padding: 9px 10px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  .more-menu button:hover, .more-menu button:focus-visible { background: #f1f3f4; outline: 0; }
+  .more-menu hr { width: 100%; height: 1px; margin: 5px 0; border: 0; background: #e0e3e5; }
+  .menu-dialog-body { display: grid; gap: 10px; font-size: 13px; line-height: 1.45; }
+  .menu-dialog-list { display: grid; gap: 6px; max-height: 45vh; overflow: auto; }
+  .menu-dialog-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 10px; border: 1px solid #dadce0; border-radius: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+  .menu-dialog-item:hover { background: #f1f3f4; }
+  .menu-dialog-item strong, .menu-dialog-item small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-dialog-item strong { font-size: 13px; font-weight: 500; }
+  .menu-dialog-item small, .menu-dialog-empty { color: #5f6368; font-size: 11px; }
+  .menu-dialog-danger { background: #d93025 !important; color: #fff !important; }
   .bookmarks-bar[hidden] { display: none; }
   .bookmarks-bar {
     display: flex;
@@ -443,6 +456,12 @@
   body[data-theme="dark"] .tab-close:hover { background: radial-gradient(circle, #454a4f 0 8px, transparent 8.5px); }
   body[data-theme="dark"] .suggestion-icon { color: #bdc1c6; }
   body[data-theme="dark"] .theme-option[aria-pressed="true"] { border-color: #9be3a8; box-shadow: inset 0 0 0 1px #9be3a8; }
+  body[data-theme="dark"] .more-menu { border-color: #50555a; background: #202124; color: #e8eaed; }
+  body[data-theme="dark"] .more-menu button:hover, body[data-theme="dark"] .more-menu button:focus-visible { background: #454a4f; }
+  body[data-theme="dark"] .more-menu hr { background: #454a4f; }
+  body[data-theme="dark"] .menu-dialog-item { border-color: #50555a; background: transparent; color: #e8eaed; }
+  body[data-theme="dark"] .menu-dialog-item:hover { background: #454a4f; }
+  body[data-theme="dark"] .menu-dialog-item small, body[data-theme="dark"] .menu-dialog-empty { color: #bdc1c6; }
   @media (max-width: 700px) {
     .window-controls { display: none; }
     .tab { flex-basis: 150px; }
@@ -502,8 +521,19 @@
     </div>
     <div class="toolbar-actions">
       <button class="icon-button extension-icon" id="hummingBtn" aria-label="HummingExtensions" aria-expanded="false" aria-controls="hummingPanel" title="HummingExtensions"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h5.2a2.8 2.8 0 1 1 5.6 0H20v5.2a2.8 2.8 0 1 0 0 5.6V20h-5.2a2.8 2.8 0 1 0-5.6 0H4v-5.2a2.8 2.8 0 1 0 0-5.6V4z"/></svg></button>
-      <button class="icon-button profile-small" aria-label="Profile">U</button>
-      <button class="icon-button" aria-label="More options">⋮</button>
+      <div class="more-menu-wrap">
+        <button class="icon-button" id="moreBtn" aria-label="More options" title="More options" aria-expanded="false" aria-controls="moreMenu">⋮</button>
+        <div class="more-menu" id="moreMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-more-action="history">History</button>
+          <button type="button" role="menuitem" data-more-action="downloads">Downloads</button>
+          <button type="button" role="menuitem" data-more-action="extensions">Extensions</button>
+          <hr>
+          <button type="button" role="menuitem" data-more-action="delete-data">Delete browsing data…</button>
+          <hr>
+          <button type="button" role="menuitem" data-more-action="print">Print…</button>
+          <button type="button" role="menuitem" data-more-action="save">Save page as…</button>
+        </div>
+      </div>
     </div>
   </nav>
   <nav class="bookmarks-bar" id="bookmarksBar" aria-label="Bookmarks" hidden>
@@ -524,6 +554,11 @@
       <div class="dialog-actions"><button type="button" data-close="bookmarkDialog">Close</button><button type="submit">Add bookmark</button></div>
     </form>
     <div class="bookmark-list" id="bookmarkList"></div>
+  </dialog>
+  <dialog class="dialog" id="browserMenuDialog">
+    <h2 id="browserMenuTitle"></h2>
+    <div class="menu-dialog-body" id="browserMenuContent"></div>
+    <div class="dialog-actions" id="browserMenuActions"><button type="button" data-close="browserMenuDialog">Close</button></div>
   </dialog>
   <aside class="proxy-drawer" id="proxyDrawer" aria-label="Customize HummingProxy" aria-hidden="true">
     <header class="proxy-drawer-header">
@@ -616,7 +651,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-worker-relay-20261220-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-menu-20261220-3', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -1160,8 +1195,9 @@
       return;
     }
     rememberSearch(text);
+    rememberBrowserHistory(url, title);
     tab.history = tab.history.slice(0, tab.historyIndex + 1);
-    tab.history.push({ title, url });
+    tab.history.push({ title, url, time: Date.now() });
     tab.historyIndex = tab.history.length - 1;
     tab.title = title;
     tab.url = url;
@@ -1376,6 +1412,24 @@
   let searchHistory = readSaved('mockSearchHistory', []);
   if (!Array.isArray(searchHistory)) searchHistory = [];
   searchHistory = searchHistory.filter(value => typeof value === 'string');
+  let browserHistory = readSaved('mockBrowserHistory', []);
+  if (!Array.isArray(browserHistory)) browserHistory = [];
+  browserHistory = browserHistory.filter(item => item && typeof item.url === 'string' && /^https?:\/\//i.test(item.url));
+  let downloads = readSaved('mockDownloads', []);
+  if (!Array.isArray(downloads)) downloads = [];
+  downloads = downloads.filter(item => item && typeof item.name === 'string');
+  function rememberBrowserHistory(url, title) {
+    if (!url || !/^https?:\/\//i.test(url)) return;
+    browserHistory = [{ title: title || url, url, time: Date.now() }, ...browserHistory.filter(item => item.url !== url || item.title !== (title || url))].slice(0, 200);
+    saveData('mockBrowserHistory', browserHistory);
+  }
+  function recordDownload(entry) {
+    const url = String(entry?.url || '');
+    if (!url) return;
+    const name = String(entry?.name || url).trim().slice(0, 160) || 'download';
+    downloads = [{ name, url, time: Date.now() }, ...downloads].slice(0, 100);
+    saveData('mockDownloads', downloads);
+  }
   let choices = [];
   let selectedSuggestion = -1;
   let suggestionRequestId = 0;
@@ -1531,6 +1585,172 @@
     saveData('mockTheme', button.dataset.theme);
   }));
   renderBookmarks();
+
+  const moreBtn = document.getElementById('moreBtn');
+  const moreMenu = document.getElementById('moreMenu');
+  const browserMenuDialog = document.getElementById('browserMenuDialog');
+  const browserMenuTitle = document.getElementById('browserMenuTitle');
+  const browserMenuContent = document.getElementById('browserMenuContent');
+  const browserMenuActions = document.getElementById('browserMenuActions');
+  function closeMoreMenu() {
+    moreMenu.hidden = true;
+    moreBtn.setAttribute('aria-expanded', 'false');
+  }
+  function openBrowserMenuDialog(title, content, actions) {
+    browserMenuTitle.textContent = title;
+    browserMenuContent.replaceChildren();
+    if (typeof content === 'string') {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = content;
+      browserMenuContent.appendChild(paragraph);
+    } else if (content) browserMenuContent.appendChild(content);
+    browserMenuActions.replaceChildren();
+    (actions || [{ label: 'Close' }]).forEach(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label;
+      if (item.className) button.className = item.className;
+      button.addEventListener('click', () => {
+        if (item.close !== false) browserMenuDialog.close();
+        item.onClick?.();
+      });
+      browserMenuActions.appendChild(button);
+    });
+    if (!browserMenuDialog.open) browserMenuDialog.showModal();
+  }
+  function formatMenuTime(time) {
+    if (!time) return '';
+    try { return new Date(time).toLocaleString(); } catch { return ''; }
+  }
+  function menuList(items, emptyText, onPick) {
+    const list = document.createElement('div');
+    list.className = 'menu-dialog-list';
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'menu-dialog-empty';
+      empty.textContent = emptyText;
+      list.appendChild(empty);
+      return list;
+    }
+    items.forEach(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'menu-dialog-item';
+      const strong = document.createElement('strong');
+      strong.textContent = item.title || item.name || item.url || 'Untitled';
+      const small = document.createElement('small');
+      small.textContent = [item.url, formatMenuTime(item.time)].filter(Boolean).join(' · ');
+      button.append(strong, small);
+      button.addEventListener('click', () => {
+        browserMenuDialog.close();
+        onPick?.(item);
+      });
+      list.appendChild(button);
+    });
+    return list;
+  }
+  function showHistoryDialog() {
+    openBrowserMenuDialog('History', menuList(browserHistory, 'No history yet.', item => { if (item?.url) navigate(item.url, item.title || ''); }));
+  }
+  function showDownloadsDialog() {
+    openBrowserMenuDialog('Downloads', menuList(downloads, 'No downloads yet.', item => { if (item?.url) navigate(item.url, item.name || ''); }));
+  }
+  function activeProxyFrame() {
+    try {
+      const engineDoc = proxyEngineFrame.contentDocument;
+      const frames = [...engineDoc.querySelectorAll('#frameHost iframe[data-humming-proxy-tab-id]')];
+      return frames.find(frame => frame.dataset.hummingProxyTabId === String(activeTabId)) || frames.find(frame => !frame.classList.contains('hidden')) || null;
+    } catch { return null; }
+  }
+  function printCurrentPage() {
+    const frame = activeProxyFrame();
+    try {
+      if (frame?.contentWindow) {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+        return;
+      }
+    } catch {}
+    window.print();
+  }
+  function saveCurrentPage() {
+    const frame = activeProxyFrame();
+    const tab = activeTab();
+    const doc = frame?.contentDocument;
+    if (!doc?.documentElement || !tab?.url) {
+      openBrowserMenuDialog('Save page as', 'Open a page before you save it.');
+      return;
+    }
+    const html = '<!doctype html>\n' + doc.documentElement.outerHTML;
+    const base = (tab.title || 'page').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'page';
+    const filename = base.toLowerCase().endsWith('.html') ? base : base + '.html';
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+    recordDownload({ name: filename, url: tab.url });
+    openBrowserMenuDialog('Page saved', `Saved ${filename} to your downloads.`);
+  }
+  function confirmDeleteBrowsingData() {
+    const body = document.createElement('p');
+    body.textContent = 'This deletes HummingWeb history, download records and search suggestions. Bookmarks and extensions stay.';
+    openBrowserMenuDialog('Delete browsing data', body, [
+      { label: 'Cancel' },
+      { label: 'Delete data', className: 'menu-dialog-danger', onClick: () => {
+        browserHistory = [];
+        downloads = [];
+        searchHistory = [];
+        ['mockBrowserHistory', 'mockDownloads', 'mockSearchHistory'].forEach(key => { try { localStorage.removeItem(key); } catch {} });
+        tabs.forEach(tab => {
+          if (tab.url) tab.history = [{ title: tab.title, url: tab.url, time: Date.now() }];
+          else tab.history = [{ title: 'New Tab', url: '' }];
+          tab.historyIndex = 0;
+        });
+        render();
+        openBrowserMenuDialog('Browsing data deleted', 'HummingWeb history, downloads and search suggestions were deleted.');
+      } }
+    ]);
+  }
+  function runMoreAction(action) {
+    closeMoreMenu();
+    if (action === 'history') showHistoryDialog();
+    else if (action === 'downloads') showDownloadsDialog();
+    else if (action === 'extensions') {
+      hummingPanel.hidden = false;
+      hummingBtn.setAttribute('aria-expanded', 'true');
+    } else if (action === 'delete-data') confirmDeleteBrowsingData();
+    else if (action === 'print') printCurrentPage();
+    else if (action === 'save') saveCurrentPage();
+  }
+  moreBtn.addEventListener('click', event => {
+    event.stopPropagation();
+    const willOpen = moreMenu.hidden;
+    closeMoreMenu();
+    if (willOpen) {
+      moreMenu.hidden = false;
+      moreBtn.setAttribute('aria-expanded', 'true');
+    }
+  });
+  moreMenu.addEventListener('click', event => {
+    event.stopPropagation();
+    const button = event.target.closest('[data-more-action]');
+    if (button) runMoreAction(button.dataset.moreAction);
+  });
+  document.addEventListener('click', event => {
+    if (!moreMenu.hidden && !moreMenu.contains(event.target) && !moreBtn.contains(event.target)) closeMoreMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !moreMenu.hidden) {
+      closeMoreMenu();
+      moreBtn.focus();
+    }
+  });
+  window.HummingWebRecordDownload = (name, url) => recordDownload({ name, url });
 
   newTabBtn.addEventListener('click', openNewTab);
   omniboxInput.addEventListener('input', renderSuggestions);

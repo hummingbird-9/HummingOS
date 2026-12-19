@@ -1539,7 +1539,16 @@ function installPopupHandling(tab){
     if(event.type==='auxclick'&&event.button!==1)return;
     const path=typeof event.composedPath==='function'?event.composedPath():[];
     const anchor=path.find(node=>node?.tagName==='A'&&node.href)||event.target?.closest?.('a[href]');
-    if(!anchor||anchor.hasAttribute('download'))return;
+    if(!anchor)return;
+    if(anchor.hasAttribute('download')){
+      try{
+        const source=popupDestination(anchor.href,doc.baseURI)||anchor.href;
+        const fallback=decodeURIComponent((String(source).split('/').pop()||'download').split('?')[0]);
+        const name=anchor.getAttribute('download')||anchor.textContent.trim()||fallback||'download';
+        window.parent?.HummingWebRecordDownload?.(name,source);
+      }catch{}
+      return;
+    }
     const target=(anchor.getAttribute('target')||doc.querySelector('base[target]')?.getAttribute('target')||'').toLowerCase();
     const wantsNewContext=(target&&target!=='_self')||event.ctrlKey||event.metaKey||event.shiftKey||event.type==='auxclick';
     const destination=popupDestination(anchor.href,doc.baseURI);
