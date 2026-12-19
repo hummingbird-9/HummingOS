@@ -35,184 +35,184 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-app-discovery-1";
+const BOOT_CACHE_VERSION = "hummingos-20261220-theme-contrast-2";
 const BOOT_FILES = [
   {
-  "path": "index.html",
-  "bytes": 680,
-  "required": true
-},
+    "path": "index.html",
+    "bytes": 677,
+    "required": true
+  },
   {
-  "path": "app.js",
-  "bytes": 20958,
-  "required": true
-},
+    "path": "app.js",
+    "bytes": 21237,
+    "required": true
+  },
   {
-  "path": "storage.js",
-  "bytes": 23021,
-  "required": true
-},
+    "path": "storage.js",
+    "bytes": 23021,
+    "required": true
+  },
   {
-  "path": "desktop.js",
-  "bytes": 93066,
-  "required": true
-},
+    "path": "desktop.js",
+    "bytes": 93071,
+    "required": true
+  },
   {
-  "path": "desktop.css",
-  "bytes": 103854,
-  "required": true
-},
+    "path": "desktop.css",
+    "bytes": 104304,
+    "required": true
+  },
   {
-  "path": "styles.css",
-  "bytes": 19497,
-  "required": true
-},
+    "path": "styles.css",
+    "bytes": 19497,
+    "required": true
+  },
   {
-  "path": "assets/humminglogo.png",
-  "bytes": 11218,
-  "required": true
-},
+    "path": "assets/humminglogo.png",
+    "bytes": 11218,
+    "required": true
+  },
   {
-  "path": "assets/humming.png",
-  "bytes": 423,
-  "required": true
-},
+    "path": "assets/humming.png",
+    "bytes": 423,
+    "required": true
+  },
   {
-  "path": "assets/wallpapers/blue-abstract.png",
-  "bytes": 2666616
-},
+    "path": "assets/wallpapers/blue-abstract.png",
+    "bytes": 2666616
+  },
   {
-  "path": "assets/wallpapers/cloudy-lake-mountains.png",
-  "bytes": 1763780
-},
+    "path": "assets/wallpapers/cloudy-lake-mountains.png",
+    "bytes": 1763780
+  },
   {
-  "path": "assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png",
-  "bytes": 6657988,
-  "required": true
-},
+    "path": "assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png",
+    "bytes": 6657988,
+    "required": true
+  },
   {
-  "path": "assets/wallpapers/droplet-on-feather.png",
-  "bytes": 3027765
-},
+    "path": "assets/wallpapers/droplet-on-feather.png",
+    "bytes": 3027765
+  },
   {
-  "path": "assets/wallpapers/flower.png",
-  "bytes": 6045567
-},
+    "path": "assets/wallpapers/flower.png",
+    "bytes": 6045567
+  },
   {
-  "path": "assets/wallpapers/foggy-forest.png",
-  "bytes": 3751873
-},
+    "path": "assets/wallpapers/foggy-forest.png",
+    "bytes": 3751873
+  },
   {
-  "path": "assets/wallpapers/forest-waterfall.png",
-  "bytes": 4805650
-},
+    "path": "assets/wallpapers/forest-waterfall.png",
+    "bytes": 4805650
+  },
   {
-  "path": "assets/wallpapers/ocean-horizon.png",
-  "bytes": 5709279
-},
+    "path": "assets/wallpapers/ocean-horizon.png",
+    "bytes": 5709279
+  },
   {
-  "path": "assets/wallpapers/ocean-top.png",
-  "bytes": 5678678
-},
+    "path": "assets/wallpapers/ocean-top.png",
+    "bytes": 5678678
+  },
   {
-  "path": "assets/wallpapers/sunset.png",
-  "bytes": 885691
-},
+    "path": "assets/wallpapers/sunset.png",
+    "bytes": 885691
+  },
   {
-  "path": "assets/apps/HummingWeb/engine/hummingos.html",
-  "bytes": 32844,
-  "required": true
-},
+    "path": "assets/apps/HummingWeb/engine/hummingos.html",
+    "bytes": 32844,
+    "required": true
+  },
   {
-  "path": "assets/apps/HummingWeb/engine/style.css",
-  "bytes": 20678,
-  "required": true
-},
+    "path": "assets/apps/HummingWeb/engine/style.css",
+    "bytes": 20678,
+    "required": true
+  },
   {
-  "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-  "bytes": 141428,
-  "required": true
-},
+    "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
+    "bytes": 141428,
+    "required": true
+  },
   {
-  "path": "assets/apps/Files/img/icon.png",
-  "bytes": 96186,
-  "required": true
-},
+    "path": "assets/apps/Files/img/icon.png",
+    "bytes": 96186,
+    "required": true
+  },
   {
-  "path": "assets/apps/Files/img/baked-icon.png",
-  "bytes": 34831,
-  "required": false
-},
+    "path": "assets/apps/Files/img/baked-icon.png",
+    "bytes": 34831,
+    "required": false
+  },
   {
-  "path": "assets/apps/HummingWeb/img/icon.png",
-  "bytes": 340867,
-  "required": true
-},
+    "path": "assets/apps/HummingWeb/img/icon.png",
+    "bytes": 340867,
+    "required": true
+  },
   {
-  "path": "assets/apps/HummingWeb/img/baked-icon.png",
-  "bytes": 91684,
-  "required": false
-},
+    "path": "assets/apps/HummingWeb/img/baked-icon.png",
+    "bytes": 91684,
+    "required": false
+  },
   {
-  "path": "assets/apps/Settings/img/icon.png",
-  "bytes": 126481,
-  "required": true
-},
+    "path": "assets/apps/Settings/img/icon.png",
+    "bytes": 126481,
+    "required": true
+  },
   {
-  "path": "assets/apps/Settings/img/baked-icon.png",
-  "bytes": 68304,
-  "required": false
-},
+    "path": "assets/apps/Settings/img/baked-icon.png",
+    "bytes": 68304,
+    "required": false
+  },
   {
-  "path": "assets/apps/Console/img/icon.png",
-  "bytes": 29007,
-  "required": true
-},
+    "path": "assets/apps/Console/img/icon.png",
+    "bytes": 29007,
+    "required": true
+  },
   {
-  "path": "assets/apps/Console/img/baked-icon.png",
-  "bytes": 26546,
-  "required": false
-},
+    "path": "assets/apps/Console/img/baked-icon.png",
+    "bytes": 26546,
+    "required": false
+  },
   {
-  "path": "assets/apps/x86Terminal/img/icon.png",
-  "bytes": 47808,
-  "required": false
-},
+    "path": "assets/apps/x86Terminal/img/icon.png",
+    "bytes": 47808,
+    "required": false
+  },
   {
-  "path": "assets/apps/x86Terminal/img/baked-icon.png",
-  "bytes": 30715,
-  "required": false
-},
+    "path": "assets/apps/x86Terminal/img/baked-icon.png",
+    "bytes": 30715,
+    "required": false
+  },
   {
-  "path": "assets/apps/Files/index.html",
-  "bytes": 3916,
-  "required": true
-},
+    "path": "assets/apps/Files/index.html",
+    "bytes": 3916,
+    "required": true
+  },
   {
-  "path": "assets/apps/Calculator/index.html",
-  "bytes": 1940,
-  "required": true
-},
+    "path": "assets/apps/Calculator/index.html",
+    "bytes": 1940,
+    "required": true
+  },
   {
-  "path": "assets/apps/Console/index.html",
-  "bytes": 7189,
-  "required": true
-},
+    "path": "assets/apps/Console/index.html",
+    "bytes": 7189,
+    "required": true
+  },
   {
-  "path": "assets/apps/Settings/index.html",
-  "bytes": 6404,
-  "required": true
-},
+    "path": "assets/apps/Settings/index.html",
+    "bytes": 6404,
+    "required": true
+  },
   {
-  "path": "assets/apps/About/index.html",
-  "bytes": 1575,
-  "required": true
-},
+    "path": "assets/apps/About/index.html",
+    "bytes": 1575,
+    "required": true
+  },
   {
-  "path": "assets/apps/HummingWeb/index.html",
-  "bytes": 89873,
-  "required": true
-}
+    "path": "assets/apps/HummingWeb/index.html",
+    "bytes": 91181,
+    "required": true
+  }
 ].filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
 function showModes() {
   document.body.classList.remove("hummingos-booting");

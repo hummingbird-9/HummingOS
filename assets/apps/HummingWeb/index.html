@@ -429,6 +429,20 @@
   body[data-theme="dark"] .suggestion:hover, body[data-theme="dark"] .suggestion.selected, body[data-theme="dark"] .shortcut:hover, body[data-theme="dark"] .icon-button:hover, body[data-theme="dark"] .bookmark-item:hover { background: #454a4f; }
   body[data-theme="dark"] .ntp-search-box input { color: #e8eaed; }
   body[data-theme="dark"] .tab-preview-memory, body[data-theme="dark"] .page-preview p { color: #bdc1c6; }
+  body[data-theme="dark"] .dialog button { background: #35383b; color: #e8eaed; }
+  body[data-theme="dark"] .dialog button:hover { background: #454a4f; }
+  body[data-theme="dark"] .humming-panel { border-color: #50555a; background: #202124; color: #e8eaed; }
+  body[data-theme="dark"] .humming-panel p { color: #bdc1c6; }
+  body[data-theme="dark"] .humming-open, body[data-theme="dark"] .humming-remove { background: #35383b; color: #e8eaed; }
+  body[data-theme="dark"] .humming-open:hover, body[data-theme="dark"] .humming-remove:hover { background: #454a4f; }
+  body[data-theme="dark"] .humming-load { background: #2f4a6b; color: #f1f5fb; }
+  body[data-theme="dark"] .omnibox-ai { background: #35383b; color: #e8eaed; }
+  body[data-theme="dark"] .apps-grid { color: #e8eaed; }
+  body[data-theme="dark"] .hummingweb-logo, body[data-theme="dark"] .brand-tagline { color: #9be3a8; }
+  body[data-theme="dark"] .tab-menu:hover, body[data-theme="dark"] .new-tab:hover::before { background: #454a4f; }
+  body[data-theme="dark"] .tab-close:hover { background: radial-gradient(circle, #454a4f 0 8px, transparent 8.5px); }
+  body[data-theme="dark"] .suggestion-icon { color: #bdc1c6; }
+  body[data-theme="dark"] .theme-option[aria-pressed="true"] { border-color: #9be3a8; box-shadow: inset 0 0 0 1px #9be3a8; }
   @media (max-width: 700px) {
     .window-controls { display: none; }
     .tab { flex-basis: 150px; }
@@ -602,7 +616,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-width-720-20261220-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-theme-contrast-20261220-1', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },

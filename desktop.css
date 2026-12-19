@@ -1,6 +1,6 @@
 /* HummingOS desktop */
 .os-root{--desk-text:#f1f3f4;--desk-muted:#b7bec3;--desk-panel:#171b20ed;--desk-line:#ffffff25;position:fixed;inset:0;overflow:hidden;background:#121817;color:var(--desk-text);font-family:Inter,ui-sans-serif,system-ui,sans-serif;isolation:isolate}
-.os-root[data-theme="light"]{--desk-text:#20272a;--desk-muted:#59646a;--desk-panel:#f0f2f0f2;--desk-line:#1b303a2b}
+.os-root[data-theme="light"]{--desk-text:#f1f3f4;--desk-muted:#b7bec3;--desk-panel:#171b20ed;--desk-line:#ffffff25}
 .os-root[data-theme="graphite"]{--desk-panel:#11161bf0;--desk-line:#ffffff20}
 .os-root[data-theme="forest"]{--desk-panel:#17231df0;--desk-line:#c4e5d02b}
 .os-wallpaper{position:absolute;inset:0;background:#15201c url("./assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png") center/cover no-repeat}
@@ -188,6 +188,10 @@
 .setting-check b,.setting-check small{display:block}
 .setting-check b{font-size:9px}.setting-check small{margin-top:4px;color:var(--desk-muted);font-size:8px}
 .settings-startup{padding:7px 10px;border:1px solid var(--desk-line);border-radius:2px;background:#ffffff08;color:var(--desk-text);font-size:8px;cursor:pointer}
+.settings-page select,.settings-page input[type="text"],.settings-page input[type="search"]{padding:6px 8px;border:1px solid var(--desk-line);border-radius:2px;background:#ffffff0f;color:var(--desk-text);font:inherit}
+.settings-page select option{background:#1a1d20;color:#f1f3f4}
+.settings-page input[type="checkbox"],.settings-page input[type="range"]{accent-color:#a1fca7}
+.settings-page .field{display:grid;gap:6px;margin:0 0 12px;font-size:9px}
 .about-app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center}
 .about-app>img{max-width:220px;max-height:75px;object-fit:contain}
 .about-app h2{margin:14px 0 3px;font-size:18px}
