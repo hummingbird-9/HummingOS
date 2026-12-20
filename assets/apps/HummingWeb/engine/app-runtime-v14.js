@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const appRoot=document.getElementById('hummingProxyApp');
 const directIntegrated=Boolean(appRoot);
-const defaults = {engine:'google',transport:'libcurl',relayMode:'auto',relayFallback:true,adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false};
+const defaults = {engine:'google',transport:'libcurl',relayMode:'anura',relayFallback:true,adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false};
 const read = (key, fallback) => {try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}};
 const settings = {...defaults,...read('hummingproxy-settings',{})};
 // Remove legacy appearance overrides: the parent website now owns the shared theme.
@@ -13,7 +13,7 @@ if (!['google','duckduckgo','firefox'].includes(settings.engine)) settings.engin
 if (!['1','2','2-stable','static'].includes(settings.scramjetVersion)) settings.scramjetVersion='2';
 if (settings.scramjetVersion==='static') settings.scramjetVersion='2-stable';
 if (!['libcurl','epoxy'].includes(settings.transport)) settings.transport='libcurl';
-if (!['auto','workers','anura','mercury'].includes(settings.relayMode)) settings.relayMode='auto';
+if (!['auto','workers','anura','mercury'].includes(settings.relayMode)) settings.relayMode='anura';
 if (typeof settings.relayFallback !== 'boolean') settings.relayFallback=true;
 if (typeof settings.newTabUseSiteColors !== 'boolean') settings.newTabUseSiteColors=true;
 if (!['gradient','solid','image'].includes(settings.newTabStyle)) settings.newTabStyle='gradient';
@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v24');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v26');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -141,16 +141,21 @@ let workerRelayCooldownUntil=new Map();
 let relayProbeAt=0,relayProbeUrl='',relayProbeOk=true;
 // Non-Cloudflare Wisp relays used when a Cloudflare Worker relay cannot open a
 // TCP connection to a site (for example Cloudflare-hosted destinations).
+// Anura is the default public relay; it measured the fastest real traffic.
 const EXTERNAL_WISP_RELAYS=[
+  {name:'anura',url:'wss://anura.pro/'},
   {name:'mercury',url:'wss://wisp.mercurywork.shop/'},
   {name:'freewisp',url:'wss://wisp.freewisp.org/'},
-  {name:'anura',url:'wss://anura.pro/'},
   {name:'tinf0il',url:'wss://tinf0il.site/wisp/'},
   {name:'gointospace',url:'wss://gointospace.app/wisp/'}
 ];
 const EXTERNAL_WISP_URLS=EXTERNAL_WISP_RELAYS.map(item=>item.url);
 const WORKER_BLOCKED_HOSTS_KEY='hummingproxy-worker-blocked-hosts-v1';
 const WORKER_BLOCK_REASON=/SSL connect error|error code 35|tls handshake|handshake failure|unreachable/i;
+// Wisp/WebSocket failures happen when a relay drops the connection (for example
+// while a tab is asleep) or when the browser cannot reopen the relay WebSocket.
+const RELAY_CONNECTION_FAILURE=/MuxTaskEnded|WebSocketConnectFailed|websocket did not open|Wisp WebSocket failed|wisp multiplexor|Wisp server closed|Wisp.*(?:ended|closed|connect)|WebSocket/i;
+const TAB_RETURN_TRANSPORT_REFRESH_MS=20000;
 let workerBlockedHosts=(()=>{try{const saved=JSON.parse(localStorage.getItem(WORKER_BLOCKED_HOSTS_KEY)||'[]');return Array.isArray(saved)?saved.filter(host=>typeof host==='string'&&host).slice(-40):[];}catch{return [];}})();
 function externalRelayName(url){return EXTERNAL_WISP_RELAYS.find(item=>item.url===url)?.name||'anura';}
 function isWorkerBlockedHost(value){
@@ -971,26 +976,44 @@ function wrapTransportRequestForFailover(transport){
   if(!transport||typeof transport.request!=='function'||transport.__hummingRelayRetry)return transport;
   const originalRequest=transport.request.bind(transport);
   transport.request=async function(remote,method,body,headers,signal){
-    let timeoutTimer=0,timedOut=false;
+    let timeoutTimer=0,timedOut=false,callerAborted=false,rejectStop=null;
     const controller=new AbortController();
-    const abortFromCaller=()=>{try{controller.abort();}catch{}};
-    if(signal){if(signal.aborted)controller.abort();else signal.addEventListener('abort',abortFromCaller,{once:true});}
+    const stopPromise=new Promise((_,reject)=>{rejectStop=reject;});
+    const timeoutMessage='Relay response timed out after '+Math.round(REQUEST_HEADERS_TIMEOUT_MS/1000)+'s';
+    const abortFromCaller=()=>{
+      callerAborted=true;try{controller.abort();}catch{}
+      try{rejectStop(Object.assign(new Error('Request aborted'),{name:'AbortError'}));}catch{}
+    };
     const cleanup=()=>{clearTimeout(timeoutTimer);try{signal?.removeEventListener('abort',abortFromCaller);}catch{}};
+    if(signal){if(signal.aborted)abortFromCaller();else signal.addEventListener('abort',abortFromCaller,{once:true});}
     // A stuck relay stream must not hold a page for 30 seconds. Limit the wait
-    // for response headers, then abort and retry on another relay.
-    timeoutTimer=setTimeout(()=>{timedOut=true;try{controller.abort();}catch{}},REQUEST_HEADERS_TIMEOUT_MS);
-    try{return await originalRequest(remote,method,body,headers,controller.signal);}
+    // for response headers, then rebuild or switch the relay and retry once.
+    // Epoxy ignores AbortSignal, so the wait is also rejected directly by the timer.
+    timeoutTimer=setTimeout(()=>{
+      timedOut=true;try{controller.abort();}catch{}
+      try{rejectStop(Object.assign(new Error(timeoutMessage),{name:'TimeoutError'}));}catch{}
+    },REQUEST_HEADERS_TIMEOUT_MS);
+    if(callerAborted||timedOut){
+      cleanup();
+      throw Object.assign(new Error(callerAborted?'Request aborted':timeoutMessage),{name:callerAborted?'AbortError':'TimeoutError'});
+    }
+    const requestPromise=Promise.resolve().then(()=>originalRequest(remote,method,body,headers,controller.signal));
+    requestPromise.catch(()=>{});
+    try{return await Promise.race([requestPromise,stopPromise]);}
     catch(error){
-      const message=timedOut?'Relay response timed out after '+Math.round(REQUEST_HEADERS_TIMEOUT_MS/1000)+'s':String(error?.message||error);
-      if(transport.__hummingRelayRetryUsed)throw error;
+      const message=timedOut?timeoutMessage:String(error?.message||error);
+      if(callerAborted||transport.__hummingRelayRetryUsed)throw error;
       let remoteUrl='';
       try{remoteUrl=new URL(remote?.href||remote).href;}catch{remoteUrl=String(remote||'');}
-      if(!isPagesHost||settings.tor||settings.relayFallback===false||!(timedOut||WORKER_BLOCK_REASON.test(message)))throw error;
+      const blockedHostFailure=WORKER_BLOCK_REASON.test(message);
+      const relayConnectionFailure=RELAY_CONNECTION_FAILURE.test(message);
+      if(!isPagesHost||settings.tor||!(timedOut||blockedHostFailure||relayConnectionFailure))throw error;
       try{
         logDiagnostic('transport relay retry',remoteUrl+' — '+message);
-        const switched=await recoverWispRelayForBlockedHost(staticWisp,remoteUrl);
+        const kind=blockedHostFailure?'blocked':relayConnectionFailure?'relay':'timeout';
+        const recovered=await recoverTransportRequestFailure(kind,remoteUrl);
         const next=v2Controller?.transport;
-        if(switched&&next&&next!==transport&&typeof next.request==='function'){
+        if(recovered&&next&&next!==transport&&typeof next.request==='function'){
           next.__hummingRelayRetryUsed=true;
           return await next.request(remote,method,body,headers,signal);
         }
@@ -1008,9 +1031,14 @@ async function createV2Transport(name,url,stable){
   const {default:Transport}=await import(runtimeAsset(appPath(root+'/index.mjs')));
   const transportOptions={wisp:url,logger:(type,text)=>{if(type==='error')logDiagnostic('transport error',String(text));else if(type==='warn')logDiagnostic('transport warning',String(text));}};
   // Set the Wisp protocol explicitly for the configured HummingProxy relay.
+  // Epoxy's Wisp v2 handshake requests a random WebSocket subprotocol. Anura
+  // and the HummingProxy Worker echo it; Mercury, FreeWISP and the other public
+  // relays do not, so the browser rejects that handshake. Use Wisp v1 on them.
   if(name==='epoxy'&&isPagesHost&&url===staticWisp){
-    transportOptions.wisp_v2=staticWispProtocol===2;
-    logDiagnostic('Epoxy Wisp protocol','Using Wisp v'+staticWispProtocol+' for the selected relay');
+    const relayEchoesWispV2=isWorkerRelay(url)||url===EXTERNAL_WISP_RELAYS[0].url;
+    const epoxyWispProtocol=staticWispProtocol===2&&relayEchoesWispV2?2:1;
+    transportOptions.wisp_v2=epoxyWispProtocol===2;
+    logDiagnostic('Epoxy Wisp protocol','Using Wisp v'+epoxyWispProtocol+' for the selected relay');
   }
   return wrapTransportRequestForFailover(await initializeTransportInstance(new Transport(transportOptions),name));
 }
@@ -1062,6 +1090,39 @@ async function switchTransport(){
   else await mux.setTransport(runtimeAsset(appPath('/epoxy/index.mjs')),[{wisp:url}]);
   activeTransport=key;
   status(settings.tor?'Tor route selected':name+' ready');
+}
+let transportRebuildPromise=null;
+function rebuildActiveTransport(){
+  if(transportRebuildPromise)return transportRebuildPromise;
+  transportRebuildPromise=(async()=>{
+    try{
+      activeTransport='';
+      await switchTransport();
+      logDiagnostic('transport rebuilt',route().name+' · '+route().url);
+      return true;
+    }catch(error){
+      logDiagnostic('transport rebuild failed',error?.message||error);
+      return false;
+    }
+  })();
+  transportRebuildPromise.then(()=>{transportRebuildPromise=null;},()=>{transportRebuildPromise=null;});
+  return transportRebuildPromise;
+}
+async function recoverTransportRequestFailure(kind,remoteUrl){
+  const canSwitchRelay=settings.relayFallback!==false;
+  if(kind==='blocked'){
+    if(canSwitchRelay&&await recoverWispRelayForBlockedHost(staticWisp,remoteUrl))return true;
+    return rebuildActiveTransport();
+  }
+  if(kind==='timeout'&&isWorkerRelay(staticWisp)&&canSwitchRelay){
+    if(await recoverWispRelayForBlockedHost(staticWisp,remoteUrl))return true;
+  }
+  const measured=await measureStaticWispRelay(staticWisp,2200);
+  relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=Boolean(measured);
+  if(measured)return rebuildActiveTransport();
+  logDiagnostic('Wisp relay unreachable','transport retry · '+staticWisp);
+  if(canSwitchRelay&&await recoverWispRelayAfterDisconnect(staticWisp))return true;
+  return rebuildActiveTransport();
 }
 function currentTab(){return tabs.find(t=>t.id===current);}
 function recordTabHistory(tab,url){
@@ -2012,9 +2073,7 @@ function recoverWispRelayAfterDisconnect(previousUrl){
     staticWispProtocol=picked==='workers'?configuredStaticWispProtocol:2;
     staticWispLoadPromise=Promise.resolve(selected);
     if(picked==='workers')rememberWorkerRelay(selected);
-    if(['workers','anura','mercury'].includes(settings.relayMode)&&['workers','anura','mercury'].includes(picked)&&picked!==settings.relayMode){
-      settings.relayMode=picked;persist();if($('relayMode'))$('relayMode').value=picked;
-    }
+    // Keep the saved relay preference so a temporary outage does not replace it.
     window.HummingProxyActiveRelay={mode:isWorkerRelay(staticWisp)?'workers':picked,url:staticWisp,protocol:staticWispProtocol};
     if(hummingSuggestionTab){try{if(hummingSuggestionTab.frame)dropFrame(hummingSuggestionTab);}catch{}hummingSuggestionTab=null;}
     activeTransport='';relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=true;await switchTransport();
@@ -2072,6 +2131,25 @@ async function ensureStaticRelayReachable(reason=''){
   }catch(error){logDiagnostic('Wisp relay failover failed',error?.message||error);}
   return false;
 }
+let pageHiddenAt=0;
+async function refreshRelayAfterTabReturn(hiddenFor){
+  if(!isPagesHost||settings.tor||!ready)return;
+  logDiagnostic('tab returned',Math.round(hiddenFor/1000)+'s hidden; refreshing relay connection');
+  try{
+    const measured=await measureStaticWispRelay(staticWisp,2500);
+    relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=Boolean(measured);
+    if(measured){await rebuildActiveTransport();return;}
+    logDiagnostic('Wisp relay unreachable','tab returned · '+staticWisp);
+    if(settings.relayFallback!==false&&await recoverWispRelayAfterDisconnect(staticWisp))return;
+    await rebuildActiveTransport();
+  }catch(error){logDiagnostic('tab return relay refresh failed',error?.message||error);}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){pageHiddenAt=Date.now();return;}
+  const hiddenFor=pageHiddenAt?Date.now()-pageHiddenAt:0;
+  pageHiddenAt=0;
+  if(hiddenFor>=TAB_RETURN_TRANSPORT_REFRESH_MS)void refreshRelayAfterTabReturn(hiddenFor);
+});
 async function navigate(input,push=true,relayRetry=0,options={}){
   const force=Boolean(options&&options.force);
   const fromHost=Boolean(options&&options.fromHost);
@@ -2902,7 +2980,7 @@ async function loadStaticWisp(){
     configuredWorkerRelays=configuredWorkers.length?configuredWorkers:[DEFAULT_WORKER_RELAY];
     configuredStaticWisp=configuredWorkerRelays[0];
     configuredStaticWispProtocol=configuredProtocol;
-    const mode=['auto','workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:'auto';
+    const mode=['auto','workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:'anura';
     const fallback=settings.relayFallback!==false;
     const externalOptions=EXTERNAL_WISP_RELAYS.map(item=>({name:item.name,url:item.url,protocol:2}));
     const anuraOption=externalOptions.find(item=>item.name==='anura');
@@ -2910,7 +2988,7 @@ async function loadStaticWisp(){
     if(mode==='auto'){
       // Cloudflare Worker relays can complete a WebSocket handshake quickly yet
       // fail to open TCP/TLS streams to some sites. Test real traffic on public
-      // relays first and use the Worker pool only as a fallback.
+      // relays first (anura.pro first) and use the Worker pool only as a fallback.
       status('Checking Wisp relays…');
       const verifiedPublic=await probeStaticWispRelays(EXTERNAL_WISP_URLS,2600);
       if(verifiedPublic){
@@ -2991,11 +3069,8 @@ async function loadStaticWisp(){
       logDiagnostic('Wisp relay check inconclusive','No direct Wisp relay completed a WebSocket handshake; proceeding with '+staticWisp);
     }
     if(['workers','anura','mercury'].includes(mode)&&fallback&&selected.name!==mode){
-      if(['anura','mercury'].includes(selected.name)){
-        settings.relayMode=selected.name;persist();
-        if($('relayMode'))$('relayMode').value=settings.relayMode;
-      }
-      logDiagnostic('Wisp relay fallback',mode+' relay did not connect; switched relay to '+selected.name);
+      // Keep the saved relay preference so a temporary outage does not replace it.
+      logDiagnostic('Wisp relay fallback',mode+' relay did not connect; using '+selected.name+' for this session');
       status('Relay switched to '+selected.name+' because the '+mode+' relay did not connect');
     }
     window.HummingProxyActiveRelay={mode:isWorkerRelay(staticWisp)?'workers':externalRelayName(staticWisp),url:staticWisp,protocol:staticWispProtocol};
@@ -3486,7 +3561,7 @@ document.querySelectorAll('[data-newtab-preset]').forEach(button=>{
   };
 });
 async function changeRoute(key,value){
-  if(key==='relayMode'&&!['auto','workers','anura','mercury'].includes(value))value='auto';
+  if(key==='relayMode'&&!['auto','workers','anura','mercury'].includes(value))value='anura';
   const old=settings[key];settings[key]=value;persist();
   try{
     if(ready){
