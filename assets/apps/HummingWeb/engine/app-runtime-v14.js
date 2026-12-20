@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v28');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v30');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -2644,6 +2644,90 @@ window.HummingProxyNavigate = (value,options={}) => {
     return true;
   }
   void navigate(query);
+  return true;
+};
+async function attachFilesToGoogleAI(tab,files,query){
+  const target='https://www.google.com/';
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  status('Opening Google AI Mode…');
+  let doc=null,win=null;
+  try{doc=tab.frame?.frame?.contentDocument;win=tab.frame?.frame?.contentWindow;}catch{}
+  let ready=Boolean(tab.url===target&&doc&&win&&doc.querySelector('textarea[name="q"]')&&doc.querySelector('input[type="file"]'));
+  if(!ready){
+    await navigate(target,true,0,{force:true});
+    const deadline=performance.now()+25000;
+    while(performance.now()<deadline){
+      try{
+        doc=tab.frame?.frame?.contentDocument;win=tab.frame?.frame?.contentWindow;
+        if(doc&&win&&doc.querySelector('textarea[name="q"]')&&doc.querySelector('input[type="file"]')){ready=true;break;}
+      }catch{}
+      await sleep(150);
+    }
+  }
+  if(!ready){
+    status('Google did not open');
+    if(query)await navigate(`https://www.google.com/search?udm=50&q=${encodeURIComponent(query)}`,true,0,{force:true});
+    return false;
+  }
+  try{
+    const FileCtor=win.File||File,DataTransferCtor=win.DataTransfer||DataTransfer;
+    const transfer=new DataTransferCtor();
+    for(const file of files){
+      let item=file;
+      try{item=new FileCtor([file],file.name,{type:file.type||'',lastModified:Number(file.lastModified)||Date.now()});}catch{}
+      transfer.items.add(item);
+    }
+    const input=doc.querySelector('input[type="file"]');
+    input.files=transfer.files;
+    input.dispatchEvent(new win.Event('change',{bubbles:true}));
+  }catch(error){
+    logDiagnostic('Google AI attachment error',error?.message||error);
+    status('Could not add files to Google AI Mode');
+    if(query)await navigate(`https://www.google.com/search?udm=50&q=${encodeURIComponent(query)}`,true,0,{force:true});
+    return false;
+  }
+  const acceptDeadline=performance.now()+25000;
+  let accepted=false,rejected='';
+  while(performance.now()<acceptDeadline){
+    if(tab.frame?.frame?.contentDocument!==doc)break;
+    try{
+      const text=doc.body?.innerText||'';
+      if(/(?:^|\n)\s*(?:\d+\s+)?(?:images?|files?|attachments?)\s+(?:has been\s+|have been\s+)?added\b/i.test(text)){accepted=true;break;}
+      if(/\b(?:not supported|couldn'?t upload|could not upload|upload failed|file is too large|limit exceeded)\b/i.test(text)){rejected='Google did not accept the file';break;}
+    }catch{}
+    await sleep(200);
+  }
+  if(!accepted){
+    status(rejected||'Could not add files to Google AI Mode');
+    if(rejected&&query)await navigate(`https://www.google.com/search?udm=50&q=${encodeURIComponent(query)}`,true,0,{force:true});
+    return false;
+  }
+  await sleep(650);
+  try{
+    const textarea=doc.querySelector('textarea[name="q"]');
+    if(query&&textarea){
+      const setter=Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype,'value')?.set;
+      if(setter)setter.call(textarea,query);else textarea.value=query;
+      textarea.dispatchEvent(new win.Event('input',{bubbles:true,composed:true}));
+      textarea.focus();
+      await sleep(700);
+      textarea.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true,composed:true}));
+      status('Asking Google AI Mode…');
+    }else{
+      textarea?.focus();
+      status('Files added. Type a question for Google AI Mode.');
+    }
+  }catch(error){logDiagnostic('Google AI submit error',error?.message||error);}
+  return true;
+}
+window.HummingProxyAskGoogleAI = (files,query,options={}) => {
+  const list=Array.from(files||[]).filter(file=>file&&typeof file.name==='string');
+  if(!list.length)return false;
+  const key=options&&options.tabKey!=null?String(options.tabKey):'';
+  let tab=key?keyedTab(key):currentTab();
+  if(!tab){tab=makeTab({key:key||''});if(key)tab.key=key;}
+  if(current!==tab.id)activate(tab.id);
+  void attachFilesToGoogleAI(tab,list,String(query||'').trim());
   return true;
 };
 window.HummingProxyActivate = tabKey => {

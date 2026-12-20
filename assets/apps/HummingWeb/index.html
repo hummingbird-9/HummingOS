@@ -347,8 +347,18 @@
   }
   .ntp-search-box:focus-within { box-shadow: 0 2px 8px #20212438; }
   .ntp-search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #202124; font-size: 16px; user-select: text; }
-  .search-plus { flex: 0 0 auto; font-size: 25px; font-weight: 300; }
-  .search-tool { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; color: #202124; font-size: 20px; }
+  .search-plus { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #202124; cursor: pointer; font-size: 25px; font-weight: 300; line-height: 1; }
+  .search-plus:hover { background: #f1f3f4; }
+  .search-arrow { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; margin-left: -4px; padding: 0; border: 0; border-radius: 50%; background: #edf2fa; color: #397a45; cursor: pointer; }
+  .search-arrow:hover { background: #dce6f7; }
+  .ntp-attachments { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(650px, 92vw); margin-top: 12px; }
+  .ntp-attachments[hidden] { display: none; }
+  .ntp-attachment { display: flex; align-items: center; gap: 8px; max-width: 230px; padding: 5px 7px 5px 8px; border: 1px solid #dadce0; border-radius: 14px; background: #fff; color: #202124; box-shadow: 0 1px 3px #20212418; font-size: 13px; }
+  .ntp-attachment img { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 6px; background: #f1f3f4; object-fit: cover; }
+  .ntp-attachment-mark { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: #edf2fa; color: #397a45; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .ntp-attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ntp-attachment-remove { display: grid; flex: 0 0 22px; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #5f6368; cursor: pointer; font-size: 16px; line-height: 1; }
+  .ntp-attachment-remove:hover { background: #f1f3f4; color: #202124; }
   .ai-pill { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 24px; background: #f1f3f4; color: #202124; cursor: pointer; font-size: 14px; font-weight: 600; }
   .ai-pill:hover, .chip:hover { background: #e8eaed; }
   .ntp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
@@ -479,6 +489,14 @@
   body[data-theme="dark"] .humming-open:hover, body[data-theme="dark"] .humming-remove:hover { background: #454a4f; }
   body[data-theme="dark"] .humming-load { background: #2f4a6b; color: #f1f5fb; }
   body[data-theme="dark"] .omnibox-ai { background: #35383b; color: #e8eaed; }
+  body[data-theme="dark"] .search-plus { color: #e8eaed; }
+  body[data-theme="dark"] .search-plus:hover { background: #454a4f; }
+  body[data-theme="dark"] .search-arrow { background: #2f4a6b; color: #f1f5fb; }
+  body[data-theme="dark"] .search-arrow:hover { background: #3c5d83; }
+  body[data-theme="dark"] .ntp-attachment { border-color: #50555a; background: #202124; color: #e8eaed; }
+  body[data-theme="dark"] .ntp-attachment-mark { background: #35383b; color: #9be3a8; }
+  body[data-theme="dark"] .ntp-attachment-remove { color: #bdc1c6; }
+  body[data-theme="dark"] .ntp-attachment-remove:hover { background: #454a4f; color: #e8eaed; }
   body[data-theme="dark"] .apps-grid { color: #e8eaed; }
   body[data-theme="dark"] .hummingweb-logo, body[data-theme="dark"] .brand-tagline { color: #9be3a8; }
   body[data-theme="dark"] .tab-menu:hover, body[data-theme="dark"] .new-tab:hover::before { background: #454a4f; }
@@ -684,7 +702,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-30', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-33', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -1004,15 +1022,90 @@
       <section class="ntp-center">
         <div class="google-logo hummingweb-logo" aria-label="HummingWeb"><span>Humming</span><span>Web</span></div>
         <form class="ntp-search-box" id="searchForm">
-          <span class="search-plus">+</span><input id="ntpSearchInput" type="text" placeholder="Search the web" aria-label="Search the web" autocomplete="off">
-          <span class="search-tool" aria-label="Voice search">♩</span><span class="search-tool" aria-label="Search by image">◉</span>
+          <button type="button" class="search-plus" id="ntpAttachBtn" aria-label="Add images or files" title="Add images or files">+</button>
+          <input id="ntpSearchInput" type="text" placeholder="Search the web or ask Google AI" aria-label="Search the web or ask Google AI" autocomplete="off">
+          <button type="submit" class="search-arrow" id="ntpSearchBtn" aria-label="Search" title="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
         </form>
+        <input type="file" id="ntpFileInput" multiple hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.json,.md">
+        <div class="ntp-attachments" id="ntpAttachments" hidden></div>
         <p class="brand-tagline">We launch hummingbirds through scramjets to get search results.</p>
       </section>`;
-    page.querySelector('#searchForm').addEventListener('submit', event => {
+    const form = page.querySelector('#searchForm');
+    const input = page.querySelector('#ntpSearchInput');
+    const attachBtn = page.querySelector('#ntpAttachBtn');
+    const fileInput = page.querySelector('#ntpFileInput');
+    const attachments = page.querySelector('#ntpAttachments');
+    let selectedFiles = [];
+    let previewUrls = new Map();
+    let askingAi = false;
+    const clearPreviewUrls = () => { for (const url of previewUrls.values()) { try { URL.revokeObjectURL(url); } catch {} } previewUrls.clear(); };
+    const renderAttachments = () => {
+      clearPreviewUrls();
+      attachments.replaceChildren();
+      attachments.hidden = selectedFiles.length === 0;
+      selectedFiles.forEach((file, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'ntp-attachment';
+        if (/^image\//i.test(file.type || '')) {
+          const url = URL.createObjectURL(file);
+          previewUrls.set(file, url);
+          const image = document.createElement('img');
+          image.src = url; image.alt = '';
+          chip.appendChild(image);
+        } else {
+          const mark = document.createElement('span');
+          mark.className = 'ntp-attachment-mark';
+          const extension = (file.name.includes('.') ? file.name.split('.').pop() : '') || 'file';
+          mark.textContent = extension.slice(0, 4);
+          chip.appendChild(mark);
+        }
+        const name = document.createElement('span');
+        name.className = 'ntp-attachment-name'; name.textContent = file.name; name.title = file.name;
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.className = 'ntp-attachment-remove'; remove.title = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${file.name}`); remove.textContent = '×';
+        remove.addEventListener('click', () => {
+          selectedFiles.splice(index, 1);
+          renderAttachments();
+          input.focus();
+        });
+        chip.append(name, remove);
+        attachments.appendChild(chip);
+      });
+    };
+    attachBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      for (const file of [...fileInput.files]) {
+        if (!selectedFiles.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) selectedFiles.push(file);
+      }
+      fileInput.value = '';
+      renderAttachments();
+    });
+    form.addEventListener('submit', event => {
       event.preventDefault();
-      const value = page.querySelector('#ntpSearchInput').value.trim();
-      if (value) navigate(value);
+      if (askingAi) return;
+      const value = input.value.trim();
+      if (!selectedFiles.length) {
+        if (value) navigate(value);
+        return;
+      }
+      askingAi = true;
+      const files = [...selectedFiles];
+      const tab = activeTab();
+      const key = tab ? engineTabKey(tab) : '';
+      proxyEngineFrame.classList.remove('is-idle');
+      styleProxyEngine();
+      [...viewport.children].forEach(child => { if (child !== proxyEngineFrame) child.remove(); });
+      if (tab) { tab.page = null; tab.busy = true; }
+      syncCustomizeVisibility();
+      waitForProxyReady().then(proxy => {
+        askingAi = false;
+        if (!proxy || typeof proxy.HummingProxyAskGoogleAI !== 'function') {
+          navigate(`https://www.google.com/search?udm=50${value ? `&q=${encodeURIComponent(value)}` : ''}`, 'AI Mode');
+          return;
+        }
+        proxy.HummingProxyAskGoogleAI(files, value, { tabKey: key });
+      });
     });
   }
 
@@ -1122,16 +1215,64 @@
     try { srcDoc = frame.contentDocument; } catch { return null; }
     if (!srcDoc?.documentElement || !srcDoc.body) return null;
     try {
-      const clone = srcDoc.documentElement.cloneNode(true);
-      clone.querySelectorAll('script,noscript,template,iframe,object,embed,video,audio').forEach(node => node.remove());
-      clone.querySelectorAll('meta[http-equiv="refresh"]').forEach(node => node.remove());
-      let head = clone.querySelector('head');
-      if (!head) { head = srcDoc.createElement('head'); clone.insertBefore(head, clone.firstChild); }
-      const base = srcDoc.createElement('base');
+      const previewDoc = document.implementation.createHTMLDocument('');
+      const decodeProxyUrl = value => {
+        if (typeof value !== 'string' || !/\/p\/[^/]+\/[^/]+\/https?%3A/i.test(value)) return value;
+        return value.replace(/(?:https?:\/\/[^\s"'()<>]*?)?\/p\/[^/\s"'()<>]+\/[^/\s"'()<>]+\/(https?%3A%2F%2F[^\s"'()<>?#]+)(?:\?[^\s"'()<>#]*)?/gi, (match, encoded) => {
+          try { return decodeURIComponent(encoded); } catch { return match; }
+        }).replace(/url\(\s*(['"]?)[^)]*?\/p\/[^/\s"'()<>]+\/[^/\s"'()<>]+\/data:[^)]*?\1\s*\)/gi, 'none');
+      };
+      const skippedTags = new Set(['script', 'noscript', 'template', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'portal', 'fencedframe', 'video', 'audio']);
+      const skippedLinkRels = new Set(['preload', 'modulepreload', 'prefetch', 'prerender', 'preconnect', 'dns-prefetch', 'compression-dictionary', 'manifest', 'expect']);
+      const urlAttributes = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'poster', 'background']);
+      const copyElement = source => {
+        const tag = (source.localName || '').toLowerCase();
+        if (skippedTags.has(tag) || tag === 'base') return null;
+        if (tag === 'link') {
+          const rels = (source.getAttribute('rel') || '').toLowerCase().split(/\s+/);
+          if (rels.some(rel => skippedLinkRels.has(rel))) return null;
+        }
+        if (tag === 'meta' && /^(refresh|content-security-policy)$/i.test((source.getAttribute('http-equiv') || '').trim())) return null;
+        let target;
+        try { target = previewDoc.importNode(source, false); } catch { target = previewDoc.createElement(tag); }
+        while (target.attributes.length) target.removeAttribute(target.attributes[0].name);
+        for (const attr of [...source.attributes]) {
+          const name = attr.name;
+          const lower = name.toLowerCase();
+          if (lower.startsWith('on') || lower === 'srcdoc' || lower === 'nonce' || lower === 'integrity' || lower === 'ping') continue;
+          let value = source.getAttribute(name);
+          if (value == null) continue;
+          value = decodeProxyUrl(value);
+          if (urlAttributes.has(lower) && /^\s*javascript:/i.test(value)) continue;
+          if (urlAttributes.has(lower) && /^\s*http:\/\//i.test(value)) value = value.replace(/^(\s*)http:\/\//i, '$1https://');
+          if ((lower === 'srcset' || lower === 'imagesrcset') && /http:\/\//i.test(value)) value = value.replace(/\bhttp:\/\//gi, 'https://');
+          if (lower === 'style' && /url\(\s*['"]?http:\/\//i.test(value)) value = value.replace(/url\(\s*(['"]?)http:\/\//gi, 'url($1https://');
+          target.setAttribute(name, value);
+        }
+        if (tag === 'style') {
+          target.textContent = decodeProxyUrl(source.textContent || '');
+          return target;
+        }
+        for (const child of [...source.childNodes]) {
+          if (child.nodeType === 1) {
+            const copied = copyElement(child);
+            if (copied) target.appendChild(copied);
+          } else if (child.nodeType === 3) {
+            const text = decodeProxyUrl(child.nodeValue || '');
+            if (text) target.appendChild(previewDoc.createTextNode(text));
+          }
+        }
+        return target;
+      };
+      const root = copyElement(srcDoc.documentElement);
+      if (!root) return null;
+      let head = root.querySelector('head');
+      if (!head) { head = previewDoc.createElement('head'); root.insertBefore(head, root.firstChild); }
+      const base = previewDoc.createElement('base');
       base.href = srcDoc.baseURI;
       head.insertBefore(base, head.firstChild);
       const realW = Math.round(frame.contentWindow?.innerWidth || proxyEngineFrame.clientWidth || 760);
-      return { html: '<!doctype html>\n' + clone.outerHTML, realW: Math.max(320, Math.min(2400, realW)) };
+      return { html: '<!doctype html>\n' + root.outerHTML, realW: Math.max(320, Math.min(2400, realW)) };
     } catch { return null; }
   }
 
@@ -1144,8 +1285,9 @@
     const scale = Math.min(1, width / snapshot.realW);
     const shot = document.createElement('iframe');
     shot.className = 'tab-preview-shot';
-    shot.setAttribute('sandbox', '');
+    shot.setAttribute('sandbox', 'allow-same-origin');
     shot.setAttribute('aria-hidden', 'true');
+    shot.setAttribute('referrerpolicy', 'no-referrer');
     shot.tabIndex = -1;
     shot.style.width = `${snapshot.realW}px`;
     shot.style.height = `${Math.ceil((height + 1) / scale)}px`;
