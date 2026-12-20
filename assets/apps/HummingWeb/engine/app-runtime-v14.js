@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-relay-fallback-v9');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-idle-relay-fallback-v10');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1731,26 +1731,25 @@ function ensureFrame(tab){
       releaseBootstrapLoad();
       return;
     }
-    if(!tab.busy){logDiagnostic('iframe idle load','Iframe loaded while no navigation was pending');return;}
-    tab.busy=false;
-    tab.pendingNavigationUrl='';
-    clearTimeout(tab.firstDocumentFallback);
+    const wasBusy=Boolean(tab.busy);
+    if(wasBusy){tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);}
     let responseStatus=0;
     try{const navEntry=tab.frame?.frame?.contentWindow?.performance?.getEntriesByType?.('navigation')?.[0];responseStatus=Number(navEntry?.responseStatus)||0;}catch{}
     let bodyMarkup='';
     try{bodyMarkup=(tab.frame?.frame?.contentDocument?.body?.innerHTML||'').trim();}catch{}
-    const failedResponse=responseStatus>=500;
-    const emptyDocument=bodyMarkup.length<30;
     let bodyText='';
-    try{bodyText=(tab.frame?.frame?.contentDocument?.body?.innerText||'')+' '+bodyMarkup;}catch{}
+    try{bodyText=(tab.frame?.frame?.contentDocument?.body?.innerText||'').trim();}catch{}
+    const errorDocumentText=bodyText.length>0&&bodyText.length<800&&/^(Internal Service Worker Error|Error:|TypeError:)/i.test(bodyText)&&/Internal Service Worker Error|SSL connect|error code \d|tls handshake|Wisp|relay|Failed to fetch/i.test(bodyText);
+    const failedResponse=responseStatus>=500||errorDocumentText;
+    const emptyDocument=bodyMarkup.length<30;
     const blockedHostFailure=failedResponse&&isWorkerRelay(staticWisp)&&/SSL connect error|error code 35|tls handshake|handshake failure|unreachable/i.test(bodyText.slice(0,600));
     if((failedResponse||emptyDocument)&&isPagesHost&&!settings.tor&&settings.relayFallback!==false&&(tab.relayRecoveries||0)<2){
       const failedUrl=tab.url,navId=tab.navigationId;
       void (async()=>{
         let shouldRecover=failedResponse;
         if(!shouldRecover){try{shouldRecover=!(await probeStaticWispRelay(staticWisp,1800));}catch{}}
-        if(!shouldRecover||tab.url!==failedUrl||tab.navigationId!==navId)return;
-        logDiagnostic(blockedHostFailure?'blocked host relay recovery':'blank page relay recovery',(failedResponse?'HTTP '+responseStatus:'empty document')+' · '+failedUrl);
+        if(!shouldRecover||!failedUrl||tab.url!==failedUrl||tab.navigationId!==navId)return;
+        logDiagnostic(blockedHostFailure?'blocked host relay recovery':'blank page relay recovery',(failedResponse?'HTTP '+(responseStatus||'error'):'empty document')+' · '+failedUrl);
         try{
           const recovered=blockedHostFailure?await recoverWispRelayForBlockedHost(staticWisp):await recoverWispRelayAfterDisconnect(staticWisp);
           if(recovered){
@@ -1762,6 +1761,7 @@ function ensureFrame(tab){
         }catch(error){logDiagnostic('blank page relay recovery failed',error?.message||error);}
       })();
     }
+    if(!wasBusy){logDiagnostic('iframe idle load',tab.url);return;}
     const frameLoadMs=tab.navigationStartedAt?Math.round(performance.now()-tab.navigationStartedAt):null;
     const responseWaitMs=tab.requestSentAt?Math.round(performance.now()-tab.requestSentAt):null;
     tab.lastFrameLoadMs=frameLoadMs;
