@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v22');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v23');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -2069,6 +2069,14 @@ async function navigate(input,push=true,relayRetry=0,options={}){
   try{url=resolveUrl(input);if(!url)return;}catch(e){status(e.message);showRecovery(e.message);return;}
   const blockedExtension=extensionBlockedBy(url);
   if(blockedExtension){status('Blocked by '+blockedExtension.name+'.');return;}
+  try{
+    if(new URL(url).origin===location.origin){
+      logDiagnostic('navigation blocked','Same-origin address cannot be proxied: '+url);
+      status('HummingOS cannot open its own address inside the proxied browser.');
+      showRecovery('HummingOS cannot load its own address inside the proxied browser. Open that address in a normal browser tab.');
+      return;
+    }
+  }catch{}
   if(!ready){
     pendingSearch={input:url,push};$('address').value=input;
     $('home').classList.add('hidden');$('home').style.setProperty('display','none','important');$('browser').classList.remove('hidden');$('emptyTab').classList.add('hidden');
@@ -2174,8 +2182,11 @@ async function getOrCreateProxiedAutocompleteWindow(){
       const frame=tab.frame?.frame;
       if(!frame)throw Error('Scramjet could not create the suggestion context');
       frame.classList.add('hidden');
+      frame.hidden=true;
+      frame.style.setProperty('display','none','important');
       frame.style.pointerEvents='none';
       frame.setAttribute('aria-hidden','true');
+      frame.dataset.hummingProxySuggestion='true';
       await tab.frame.go(tab.url);
       const deadline=performance.now()+9000;
       while(performance.now()<deadline){
