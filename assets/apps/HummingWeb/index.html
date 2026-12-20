@@ -143,12 +143,22 @@
     transition: opacity 160ms ease, transform 160ms ease;
   }
   .tab-preview.visible { opacity: 1; transform: translateY(0) scale(1); }
-  .tab-preview-title { overflow: hidden; margin: 0 0 8px; color: #3c4043; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-preview-head { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; }
+  .tab-preview-favicon { display: inline-grid; flex: 0 0 18px; place-items: center; width: 18px; height: 18px; overflow: hidden; }
+  .tab-preview-favicon img { display: block; width: 16px; height: 16px; object-fit: contain; }
+  .tab-preview-title { flex: 1; min-width: 0; overflow: hidden; margin: 0; color: #3c4043; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-preview-url { overflow: hidden; margin: 0 0 8px; color: #5f6368; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
   .tab-preview-frame { display: block; width: 314px; height: 177px; overflow: hidden; border: 1px solid #e8eaed; border-radius: 6px; background: #fff; }
-  .tab-preview-shot { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .tab-preview-loading, .tab-preview-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; padding: 14px; color: #5f6368; font-size: 12px; text-align: center; }
-  .tab-preview-fallback strong, .tab-preview-fallback small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tab-preview-fallback small { font-size: 11px; }
+  .tab-preview-page { display: flex; flex-direction: column; width: 100%; height: 100%; }
+  .tab-preview-page-bar { display: flex; align-items: center; gap: 5px; padding: 5px 7px; border-bottom: 1px solid #eceff1; background: #f8f9fa; color: #5f6368; font-size: 9px; }
+  .tab-preview-page-bar .favicon { display: inline-grid; flex: 0 0 12px; place-items: center; width: 12px; height: 12px; margin: 0; overflow: hidden; }
+  .tab-preview-page-bar .favicon img { display: block; width: 12px; height: 12px; object-fit: contain; }
+  .tab-preview-page-bar > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-preview-page-body { flex: 1; min-height: 0; overflow: hidden; padding: 8px 10px; color: #3c4043; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .tab-preview-page-body.empty { display: flex; align-items: center; justify-content: center; color: #5f6368; text-align: center; }
+  .tab-preview-page-body .ntp-mini { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 16px; }
+  .tab-preview-page-body .ntp-mini-logo { color: #397a45; font-size: 19px; font-weight: 700; }
+  .tab-preview-page-body .ntp-mini-box { width: 80%; padding: 5px 12px; border: 1px solid #dadce0; border-radius: 15px; color: #9aa0a6; font-size: 10px; text-align: left; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   }
@@ -263,9 +273,19 @@
   .humming-load, .humming-open, .humming-remove { border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .humming-load { background: #d3e3fd; color: #041e49; }
   .humming-list { display: grid; gap: 6px; margin-top: 12px; }
-  .humming-row { display: flex; gap: 6px; }
-  .humming-open { flex: 1; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+  .humming-row { display: grid; gap: 5px; padding: 9px; border: 1px solid #e3e6e8; border-radius: 10px; }
+  .humming-row.is-off { opacity: .62; }
+  .humming-row-head { display: flex; align-items: center; gap: 6px; }
+  .humming-row-head input[type="checkbox"] { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; }
+  .humming-open { flex: 1; min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+  .humming-open:disabled { cursor: default; opacity: 1; }
   .humming-remove { background: #f1f3f4; }
+  .humming-desc { margin: 0; color: #5f6368; font-size: 11px; line-height: 1.4; }
+  .humming-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .humming-badge { padding: 2px 7px; border-radius: 999px; background: #eef2f6; color: #4a5a67; font-size: 10px; }
+  body[data-theme="dark"] .humming-row { border-color: #4a4f55; }
+  body[data-theme="dark"] .humming-badge { background: #35383b; color: #c7ccd1; }
+  body[data-theme="dark"] .humming-desc { color: #bdc1c6; }
   .extension-icon { color: #5f6368; }
   .extension-icon svg { display: block; width: 20px; height: 20px; }
   .more-menu-wrap { position: relative; display: flex; align-items: center; }
@@ -442,7 +462,12 @@
   body[data-theme="dark"] input, body[data-theme="dark"] .suggestion { color: #e8eaed; }
   body[data-theme="dark"] .suggestion:hover, body[data-theme="dark"] .suggestion.selected, body[data-theme="dark"] .shortcut:hover, body[data-theme="dark"] .icon-button:hover, body[data-theme="dark"] .bookmark-item:hover { background: #454a4f; }
   body[data-theme="dark"] .ntp-search-box input { color: #e8eaed; }
-  body[data-theme="dark"] .tab-preview-memory, body[data-theme="dark"] .page-preview p { color: #bdc1c6; }
+  body[data-theme="dark"] .tab-preview-memory, body[data-theme="dark"] .page-preview p, body[data-theme="dark"] .tab-preview-url { color: #bdc1c6; }
+  body[data-theme="dark"] .tab-preview-frame { border-color: #3c4043; background: #17191c; }
+  body[data-theme="dark"] .tab-preview-page-bar { border-color: #3c4043; background: #262a2e; color: #bdc1c6; }
+  body[data-theme="dark"] .tab-preview-page-body { color: #e8eaed; }
+  body[data-theme="dark"] .tab-preview-page-body.empty { color: #bdc1c6; }
+  body[data-theme="dark"] .tab-preview-page-body .ntp-mini-box { border-color: #50555a; }
   body[data-theme="dark"] .dialog button { background: #35383b; color: #e8eaed; }
   body[data-theme="dark"] .dialog button:hover { background: #454a4f; }
   body[data-theme="dark"] .humming-panel { border-color: #50555a; background: #202124; color: #e8eaed; }
@@ -525,6 +550,7 @@
       <div class="more-menu-wrap">
         <button class="icon-button" id="moreBtn" aria-label="More options" title="More options" aria-expanded="false" aria-controls="moreMenu">⋮</button>
         <div class="more-menu" id="moreMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-more-action="reopen-tab">Reopen closed tab (Ctrl+Shift+T)</button>
           <button type="button" role="menuitem" data-more-action="history">History</button>
           <button type="button" role="menuitem" data-more-action="downloads">Downloads</button>
           <button type="button" role="menuitem" data-more-action="extensions">Extensions</button>
@@ -617,7 +643,7 @@
             <option value="firefox">Firefox (Google results)</option>
           </select>
         </label>
-        <label class="proxy-toggle"><span>Block ads and trackers<small>Use the proxy's built-in filter.</small></span><input id="proxyAdblock" type="checkbox"></label>
+        <label class="proxy-toggle"><span>Block ads and trackers<small>This is the built-in AdBlock extension. It is on by default and can also be switched in HummingExtensions.</small></span><input id="proxyAdblock" type="checkbox"></label>
       </section>
       <section class="proxy-section">
         <h3>Engine</h3>
@@ -628,14 +654,14 @@
   </aside>
   <section class="humming-panel" id="hummingPanel" aria-label="HummingExtensions" hidden>
     <h2>HummingExtensions</h2>
-    <p>Add a JSON shortcut (<code>{"name":"Example","url":"https://example.com"}</code>) or a JavaScript extension (<code>{"name":"Block example","code":"humming.block('ads.example.com')"}</code>).</p>
-    <p>Extensions run in isolated frames and can use the mock browser features <code>humming.block(text)</code> and <code>humming.onNavigate(fn)</code>. This webpage cannot provide Chrome's full extension APIs or affect real browser tabs, websites, or requests.</p>
-    <button class="humming-load" id="hummingLoad" type="button">Add extension</button>
+    <p>Load a JSON file to add an extension. AdBlock is included and on by default. Use the checkbox on an extension to turn it on or off.</p>
+    <p>Supported fields: <code>matches</code> (URL patterns), <code>css</code> (styles for matching pages), <code>js</code> (a script that can change the page), <code>background</code> (a background script), <code>block</code> (URL rules to block) and <code>url</code> (a shortcut).</p>
+    <p>Scripts can use <code>humming.css()</code>, <code>humming.hide()</code>, <code>humming.block()</code>, <code>humming.storage</code>, <code>humming.tabs</code>, <code>humming.onNavigate()</code> and <code>humming.log()</code>. These are browser-mock extensions, not real Chrome extensions.</p>
+    <button class="humming-load" id="hummingLoad" type="button">Load extension (.json)</button>
     <input id="hummingFile" type="file" accept=".json,application/json" hidden>
     <div class="humming-list" id="hummingList"></div>
     <p id="hummingStatus" role="status"></p>
   </section>
-<script src="./vendor/html2canvas.min.js?v=20261220-tabs-preview-1"></script>
 <script>
 (() => {
   const tabsContainer = document.getElementById('tabsContainer');
@@ -655,7 +681,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-history-fix-20261220-11', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-browser-upgrade-20261220-17', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -719,6 +745,7 @@
   proxyEngineFrame.addEventListener('load', () => {
     proxyReadyPromise = null;
     styleProxyEngine();
+    waitForProxyReady().then(readyEngine => { if (readyEngine) syncExtensionsToEngine(); });
     if (engineReconnectUrl) {
       const target = engineReconnectUrl;
       engineReconnectUrl = '';
@@ -754,6 +781,7 @@
         } catch {}
         if (proxyEngineReady(engine, status)) {
           clearInterval(timer);
+          syncExtensionsToEngine();
           resolve(engine);
           return;
         }
@@ -768,7 +796,7 @@
     return proxyReadyPromise;
   }
 
-  function sendProxyNavigation(engine, tab, force) {
+  function sendProxyNavigation(engine, tab, force, restoreScroll = false) {
     if (!engine || !tab?.url) return;
     const key = engineTabKey(tab);
     proxyEngineFrame.classList.remove('is-idle');
@@ -778,12 +806,12 @@
     } catch {}
     if (!exists || force) {
       if (typeof engine.HummingProxyNavigate === 'function') {
-        engine.HummingProxyNavigate(tab.url, { tabKey: key, force: Boolean(force) });
+        engine.HummingProxyNavigate(tab.url, { tabKey: key, force: Boolean(force), restoreScroll: Boolean(restoreScroll) });
       }
     }
   }
 
-  function navigateThroughProxy(tab, force = false) {
+  function navigateThroughProxy(tab, force = false, restoreScroll = false) {
     if (!tab || !tab.url) return;
     proxyEngineFrame.classList.remove('is-idle');
     styleProxyEngine();
@@ -794,16 +822,16 @@
       status = proxyEngineFrame.contentDocument?.getElementById('status')?.textContent?.trim() || '';
     } catch {}
     if (engine && typeof engine.HummingProxyNavigate === 'function' && !engineNotReady(status)) {
-      sendProxyNavigation(engine, tab, force);
+      sendProxyNavigation(engine, tab, force, restoreScroll);
       return;
     }
-    const request = { tabId: tab.id, url: tab.url, key: engineTabKey(tab), force, tab };
+    const request = { tabId: tab.id, url: tab.url, key: engineTabKey(tab), force, restoreScroll, tab };
     pendingProxyNavigation = request;
     waitForProxyReady().then(readyEngine => {
       if (!readyEngine || pendingProxyNavigation !== request) return;
       pendingProxyNavigation = null;
       if (!tabs.some(item => item.id === request.tabId) || request.tabId !== activeTabId) return;
-      sendProxyNavigation(readyEngine, request.tab, request.force);
+      sendProxyNavigation(readyEngine, request.tab, request.force, request.restoreScroll);
     });
   }
   const tabPreview = document.createElement('aside');
@@ -811,18 +839,73 @@
   tabPreview.setAttribute('aria-hidden', 'true');
   document.body.appendChild(tabPreview);
   let previewTimer;
+  let previewPollTimer = null;
   let previewRequestId = 0;
-  const snapshotCache = new Map();
-  let nextId = 2;
-  let tabs = [{ id: 1, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0 }];
-  let activeTabId = 1;
+  let previewTabId = null;
+  const recentlyClosedTabs = [];
+  const SAVED_TABS_KEY = 'mockOpenTabs';
   let tabWidthLockTimer = null;
   const TAB_EXPAND_DELAY = 120;
 
   const chromeIcon = '<img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Globe_icon_2014-06-26_22-09.png" alt="" referrerpolicy="no-referrer">';
   const icon = (mark, color = '') => `<div class="shortcut-icon"${color ? ` style="color:${color}"` : ''}>${mark}</div>`;
-  const activeTab = () => tabs.find(tab => tab.id === activeTabId);
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  const activeTab = () => tabs.find(tab => tab.id === activeTabId);
+  function loadSavedTabs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_TABS_KEY) || 'null');
+      if (!saved || !Array.isArray(saved.tabs) || !saved.tabs.length) return null;
+      const seen = new Set();
+      const list = [];
+      saved.tabs.forEach((item, index) => {
+        if (!item || typeof item !== 'object') return;
+        let id = Number.isInteger(item.id) && item.id > 0 ? item.id : index + 1;
+        while (seen.has(id)) id++;
+        seen.add(id);
+        let history = Array.isArray(item.history)
+          ? item.history.filter(entry => entry && typeof entry.url === 'string' && typeof entry.title === 'string').map(entry => ({ title: entry.title, url: entry.url, time: Number(entry.time) || Date.now() }))
+          : [];
+        if (!history.length) history = [{ title: 'New Tab', url: '' }];
+        const historyIndex = Number.isInteger(item.historyIndex) ? Math.max(0, Math.min(history.length - 1, item.historyIndex)) : history.length - 1;
+        const url = typeof item.url === 'string' ? item.url : history[historyIndex].url;
+        list.push({
+          id,
+          title: typeof item.title === 'string' && item.title ? item.title : 'New Tab',
+          url,
+          favicon: typeof item.favicon === 'string' ? item.favicon : '',
+          history,
+          historyIndex
+        });
+      });
+      if (!list.length) return null;
+      const active = Number.isInteger(saved.activeTabId) && list.some(tab => tab.id === saved.activeTabId) ? saved.activeTabId : list[0].id;
+      return { tabs: list, activeTabId: active };
+    } catch { return null; }
+  }
+  function saveTabsState() {
+    try {
+      localStorage.setItem(SAVED_TABS_KEY, JSON.stringify({
+        activeTabId,
+        tabs: tabs.map(tab => ({ id: tab.id, title: tab.title, url: tab.url, favicon: tab.favicon || '', history: tab.history, historyIndex: tab.historyIndex }))
+      }));
+    } catch { /* Storage may be unavailable. */ }
+  }
+  function faviconMarkup(tab, fallback = chromeIcon) {
+    const raw = tab && typeof tab.favicon === 'string' ? tab.favicon.trim() : '';
+    const source = raw && /^(https?:\/\/|data:image\/)/i.test(raw) ? raw : '';
+    if (!source) return fallback;
+    return `<img src="${escapeHtml(source)}" alt="" referrerpolicy="no-referrer" data-favicon-image="1">`;
+  }
+  function bindFaviconFallbacks(scope) {
+    if (!scope) return;
+    scope.querySelectorAll('img[data-favicon-image]').forEach(image => {
+      image.addEventListener('error', () => { image.outerHTML = chromeIcon; }, { once: true });
+    });
+  }
+  const savedTabs = loadSavedTabs();
+  let tabs = savedTabs ? savedTabs.tabs : [{ id: 1, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0 }];
+  let activeTabId = savedTabs ? savedTabs.activeTabId : 1;
+  let nextId = Math.max(1, ...tabs.map(tab => tab.id)) + 1;
 
   function unlockTabWidths() {
     clearTimeout(tabWidthLockTimer);
@@ -851,7 +934,8 @@
       element.setAttribute('aria-selected', String(tab.id === activeTabId));
       element.setAttribute('tabindex', tab.id === activeTabId ? '0' : '-1');
       element.dataset.id = tab.id;
-      element.innerHTML = `<span class="favicon">${chromeIcon}</span><span class="tab-title">${escapeHtml(tab.title)}</span><button class="tab-close" type="button" aria-label="Close ${escapeHtml(tab.title)}" title="Close tab">×</button>`;
+      element.innerHTML = `<span class="favicon">${faviconMarkup(tab)}</span><span class="tab-title">${escapeHtml(tab.title)}</span><button class="tab-close" type="button" aria-label="Close ${escapeHtml(tab.title)}" title="Close tab">×</button>`;
+      bindFaviconFallbacks(element);
       element.addEventListener('mousedown', event => {
         if (event.button !== 0 || event.target.closest('.tab-close')) return;
         activateTab(tab.id);
@@ -890,7 +974,8 @@
       row.setAttribute('aria-current', String(tab.id === activeTabId));
       const favicon = document.createElement('span');
       favicon.className = 'tab-picker-icon';
-      favicon.innerHTML = chromeIcon;
+      favicon.innerHTML = faviconMarkup(tab);
+      bindFaviconFallbacks(favicon);
       const copy = document.createElement('span');
       copy.className = 'tab-picker-copy';
       const title = document.createElement('span');
@@ -951,9 +1036,13 @@
       [...viewport.children].forEach(child => { if (child !== proxyEngineFrame) child.remove(); });
       proxyEngineFrame.classList.remove('is-idle');
       const force = Boolean(tab.forceEngine);
+      const restoreScroll = Boolean(tab.restoreScroll);
       tab.forceEngine = false;
-      navigateThroughProxy(tab, force);
+      tab.restoreScroll = false;
+      navigateThroughProxy(tab, force, restoreScroll);
     } else {
+      tab.forceEngine = false;
+      tab.restoreScroll = false;
       [...viewport.children].forEach(child => { if (child !== proxyEngineFrame && child !== tab.page) child.remove(); });
       if (viewport.lastElementChild !== tab.page) viewport.append(tab.page);
       proxyEngineFrame.classList.add('is-idle');
@@ -971,7 +1060,7 @@
     if (!show && proxyDrawer.classList.contains('open')) setProxyDrawer(false);
   }
 
-  function render() { hideTabPreview(); renderTabs(); renderPage(); }
+  function render() { hideTabPreview(); renderTabs(); renderPage(); saveTabsState(); }
 
   function engineTabInfo(tab) {
     if (!tab) return null;
@@ -988,150 +1077,95 @@
     return 14;
   }
 
-  async function captureNewTabSnapshot(tab) {
-    const h2c = window.html2canvas;
-    if (typeof h2c !== 'function') return null;
-    ensureTabPage(tab);
-    const page = tab.page;
-    if (!page) return null;
-    const temporary = !page.isConnected;
-    if (temporary) {
-      const width = Math.max(640, viewport.clientWidth || 960);
-      const height = Math.max(360, viewport.clientHeight || 540);
-      page.style.setProperty('position', 'fixed', 'important');
-      page.style.setProperty('left', '-20000px', 'important');
-      page.style.setProperty('top', '0', 'important');
-      page.style.setProperty('width', width + 'px', 'important');
-      page.style.setProperty('height', height + 'px', 'important');
-      page.style.setProperty('min-height', height + 'px', 'important');
-      page.style.setProperty('z-index', '-1', 'important');
-      page.style.setProperty('pointer-events', 'none', 'important');
-      page.style.setProperty('display', 'flex', 'important');
-      page.style.setProperty('flex-direction', 'column', 'important');
-      page.style.setProperty('overflow', 'hidden', 'important');
-      page.style.setProperty('background', '#fff', 'important');
-      document.body.appendChild(page);
-    }
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  function engineTabPreview(tab) {
+    if (!tab) return null;
     try {
-      const width = Math.max(320, page.clientWidth || 960);
-      const height = Math.max(180, page.clientHeight || 540);
-      const canvas = await h2c(page, {
-        backgroundColor: '#ffffff',
-        logging: false,
-        scale: Math.min(1, 640 / width),
-        width, height, windowWidth: width, windowHeight: height,
-        scrollX: 0, scrollY: 0
-      });
-      return canvas.toDataURL('image/jpeg', 0.82);
-    } catch { return null; }
-    finally {
-      if (temporary) { page.removeAttribute('style'); page.remove(); }
-    }
+      const engine = proxyEngineFrame.contentWindow;
+      if (engine && typeof engine.HummingProxyTabPreview === 'function') return engine.HummingProxyTabPreview(engineTabKey(tab));
+    } catch {}
+    return null;
   }
 
-  async function captureWebsiteSnapshot(tab) {
-    const h2c = window.html2canvas;
-    if (typeof h2c !== 'function') return null;
-    const info = engineTabInfo(tab);
-    if (!info) return null;
-    let engineDoc = null;
-    try { engineDoc = proxyEngineFrame.contentDocument; } catch { return null; }
-    const frame = engineDoc?.querySelector(`iframe[data-humming-proxy-tab-id="${info.id}"]`);
-    if (!frame) return null;
-    let doc = null;
-    try { doc = frame.contentDocument; } catch { return null; }
-    if (!doc || !doc.body || doc.readyState === 'loading') return null;
-    const isActiveTab = tab.id === activeTabId;
-    const host = frame.parentElement;
-    const width = Math.max(640, Math.round(host?.clientWidth || frame.clientWidth || 1100));
-    const height = Math.max(360, Math.round(host?.clientHeight || frame.clientHeight || 620));
-    const savedStyle = frame.getAttribute('style');
-    const wasHidden = frame.classList.contains('hidden');
-    if (!isActiveTab) {
-      frame.classList.remove('hidden');
-      frame.style.cssText = `position:fixed!important;left:-20000px!important;top:0!important;width:${width}px!important;height:${height}px!important;z-index:-1!important;pointer-events:none!important;display:block!important;visibility:visible!important;opacity:1!important`;
+  function previewFrameHtml(tab, text, busy) {
+    if (!tab.url) {
+      return `<div class="tab-preview-page"><div class="tab-preview-page-bar"><span class="favicon">${faviconMarkup(tab)}</span><span>New Tab</span></div><div class="tab-preview-page-body"><div class="ntp-mini"><span class="ntp-mini-logo">HummingWeb</span><span class="ntp-mini-box">Search the web</span></div></div></div>`;
     }
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    try {
-      const renderedWidth = Math.max(320, frame.clientWidth || width);
-      const renderedHeight = Math.max(180, frame.clientHeight || height);
-      const canvas = await h2c(doc.documentElement, {
-        backgroundColor: '#ffffff',
-        logging: false,
-        useCORS: true,
-        scale: Math.min(1, 640 / renderedWidth),
-        width: renderedWidth, height: renderedHeight,
-        windowWidth: renderedWidth, windowHeight: renderedHeight,
-        scrollX: 0, scrollY: 0
-      });
-      return canvas.toDataURL('image/jpeg', 0.82);
-    } catch { return null; }
-    finally {
-      if (!isActiveTab) {
-        if (savedStyle == null) frame.removeAttribute('style'); else frame.setAttribute('style', savedStyle);
-        if (wasHidden) frame.classList.add('hidden');
-        else frame.classList.remove('hidden');
-      }
-    }
+    const address = tab.url.replace(/^https?:\/\//i, '');
+    const bodyText = text || (busy ? 'Loading the page…' : 'The page has no visible text yet. Open the tab to see it.');
+    return `<div class="tab-preview-page"><div class="tab-preview-page-bar"><span class="favicon">${faviconMarkup(tab)}</span><span>${escapeHtml(address)}</span></div><div class="tab-preview-page-body${text ? '' : ' empty'}">${escapeHtml(bodyText)}</div></div>`;
   }
 
-  async function captureTabSnapshot(tab) {
+  function renderTabPreview(tab) {
+    if (!tab || !tabs.some(item => item.id === tab.id)) return;
     const info = tab.url ? engineTabInfo(tab) : null;
-    if (!tab.url) return captureNewTabSnapshot(tab);
-    if (!info) return null;
-    return captureWebsiteSnapshot(tab);
+    const preview = tab.url ? engineTabPreview(tab) : null;
+    const memory = estimateTabMemory(tab, info);
+    const text = preview && preview.text ? preview.text : '';
+    const busy = Boolean(preview?.busy || tab.busy);
+    tabPreview.dataset.previewUrl = tab.url || '';
+    tabPreview.innerHTML = `
+      <div class="tab-preview-head"><span class="tab-preview-favicon">${faviconMarkup(tab)}</span><strong class="tab-preview-title">${escapeHtml(tab.title || 'New Tab')}</strong></div>
+      <p class="tab-preview-url">${escapeHtml(tab.url || 'New Tab')}</p>
+      <div class="tab-preview-frame">${previewFrameHtml(tab, text, busy)}</div>
+      <p class="tab-preview-memory" title="The browser does not give pages exact memory numbers, so this is an estimate.">Estimated RAM: ~${memory} MB</p>`;
+    bindFaviconFallbacks(tabPreview);
+  }
+
+  function updateTabPreviewLive(tab) {
+    if (!tab) return;
+    const info = tab.url ? engineTabInfo(tab) : null;
+    const preview = tab.url ? engineTabPreview(tab) : null;
+    const titleEl = tabPreview.querySelector('.tab-preview-title');
+    const urlEl = tabPreview.querySelector('.tab-preview-url');
+    const bodyEl = tabPreview.querySelector('.tab-preview-page-body');
+    const memoryEl = tabPreview.querySelector('.tab-preview-memory');
+    if (titleEl) titleEl.textContent = tab.title || 'New Tab';
+    if (urlEl) urlEl.textContent = tab.url || 'New Tab';
+    const iconKey = tab.favicon || '';
+    const headIcon = tabPreview.querySelector('.tab-preview-favicon');
+    if (headIcon && headIcon.dataset.iconKey !== iconKey) { headIcon.dataset.iconKey = iconKey; headIcon.innerHTML = faviconMarkup(tab); bindFaviconFallbacks(headIcon); }
+    const barIcon = tabPreview.querySelector('.tab-preview-page-bar .favicon');
+    if (barIcon && barIcon.dataset.iconKey !== iconKey) { barIcon.dataset.iconKey = iconKey; barIcon.innerHTML = faviconMarkup(tab); bindFaviconFallbacks(barIcon); }
+    const barAddress = tabPreview.querySelector('.tab-preview-page-bar > span:last-child');
+    if (barAddress && tab.url) barAddress.textContent = tab.url.replace(/^https?:\/\//i, '');
+    const text = preview && preview.text ? preview.text : '';
+    const busy = Boolean(preview?.busy || tab.busy);
+    if (bodyEl && tab.url) {
+      bodyEl.classList.toggle('empty', !text && !busy);
+      bodyEl.textContent = text || (busy ? 'Loading the page…' : 'The page has no visible text yet. Open the tab to see it.');
+    }
+    if (memoryEl) memoryEl.textContent = `Estimated RAM: ~${estimateTabMemory(tab, info)} MB`;
   }
 
   function scheduleTabPreview(element, tab) {
     clearTimeout(previewTimer);
     const requestId = ++previewRequestId;
-    previewTimer = setTimeout(() => { void showTabPreview(element, tab, requestId); }, 380);
-  }
-
-  async function showTabPreview(element, tab, requestId) {
-    if (requestId !== previewRequestId || !tabs.some(item => item.id === tab.id)) return;
-    const info = tab.url ? engineTabInfo(tab) : null;
-    const memory = estimateTabMemory(tab, info);
-    tabPreview.innerHTML = `<p class="tab-preview-title">${escapeHtml(tab.title)}</p><div class="tab-preview-frame"><div class="tab-preview-loading">Taking a picture of the tab…</div></div><p class="tab-preview-memory" title="The browser does not give pages exact memory numbers, so this is an estimate.">Estimated RAM: ~${memory} MB</p>`;
-    const bounds = element.getBoundingClientRect();
-    tabPreview.style.left = `${Math.max(8, Math.min(bounds.left, innerWidth - 344))}px`;
-    tabPreview.style.top = `${Math.max(8, Math.min(bounds.bottom + 8, innerHeight - 235))}px`;
-    tabPreview.classList.add('visible');
-    tabPreview.setAttribute('aria-hidden', 'false');
-    let snapshot = snapshotCache.get(tab.id);
-    const fresh = snapshot && snapshot.url === tab.url && Date.now() - snapshot.time < 8000;
-    if (!fresh) {
-      const captured = await captureTabSnapshot(tab);
-      if (requestId !== previewRequestId) return;
-      if (captured) {
-        snapshot = { url: tab.url, time: Date.now(), dataUrl: captured };
-        snapshotCache.set(tab.id, snapshot);
-      }
-    }
-    if (requestId !== previewRequestId) return;
-    if (snapshot && snapshot.url !== tab.url) snapshot = null;
-    const frame = tabPreview.querySelector('.tab-preview-frame');
-    if (!frame) return;
-    if (snapshot) {
-      const image = new Image();
-      image.className = 'tab-preview-shot';
-      image.alt = '';
-      image.src = snapshot.dataUrl;
-      frame.replaceChildren(image);
-    } else {
-      const address = tab.url ? tab.url.replace(/^https?:\/\//i, '') : 'New Tab';
-      frame.innerHTML = `<div class="tab-preview-fallback"><strong>${escapeHtml(tab.title)}</strong><small>${escapeHtml(address)}</small></div>`;
-    }
-    const infoNow = tab.url ? engineTabInfo(tab) : null;
-    const memoryNow = estimateTabMemory(tab, infoNow);
-    const memoryLine = tabPreview.querySelector('.tab-preview-memory');
-    if (memoryLine) memoryLine.textContent = `Estimated RAM: ~${memoryNow} MB`;
+    previewTimer = setTimeout(() => {
+      if (requestId !== previewRequestId || !tabs.some(item => item.id === tab.id)) return;
+      const bounds = element.getBoundingClientRect();
+      tabPreview.style.left = `${Math.max(8, Math.min(bounds.left, innerWidth - 344))}px`;
+      tabPreview.style.top = `${Math.max(8, Math.min(bounds.bottom + 8, innerHeight - 235))}px`;
+      tabPreview.classList.add('visible');
+      tabPreview.setAttribute('aria-hidden', 'false');
+      previewTabId = tab.id;
+      renderTabPreview(tab);
+      clearInterval(previewPollTimer);
+      previewPollTimer = setInterval(() => {
+        if (!previewTabId) return;
+        const current = tabs.find(item => item.id === previewTabId);
+        if (!current) { hideTabPreview(); return; }
+        if (tabPreview.dataset.previewUrl !== (current.url || '')) renderTabPreview(current);
+        else updateTabPreviewLive(current);
+      }, 600);
+    }, 90);
   }
 
   function hideTabPreview() {
     previewRequestId++;
+    previewTabId = null;
     clearTimeout(previewTimer);
+    clearInterval(previewPollTimer);
+    previewPollTimer = null;
     tabPreview.classList.remove('visible');
     tabPreview.setAttribute('aria-hidden', 'true');
   }
@@ -1156,7 +1190,7 @@
   function openNewTab() {
     const previousWidths = new Map([...tabsContainer.querySelectorAll('.tab')].map(element => [Number(element.dataset.id), element.getBoundingClientRect().width]));
     unlockTabWidths();
-    const tab = { id: nextId++, title: 'New Tab', url: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0, justAdded: true };
+    const tab = { id: nextId++, title: 'New Tab', url: '', favicon: '', history: [{ title: 'New Tab', url: '' }], historyIndex: 0, justAdded: true };
     tabs.push(tab);
     activeTabId = tab.id;
     render();
@@ -1169,8 +1203,13 @@
     clearTimeout(tabWidthLockTimer);
     tabWidthLockTimer = null;
     const widths = new Map([...tabsContainer.querySelectorAll('.tab')].map(element => [Number(element.dataset.id), element.getBoundingClientRect().width]));
+    const closing = tabs[index];
+    if (closing && (closing.url || closing.history.length > 1)) {
+      recentlyClosedTabs.push({ title: closing.title, url: closing.url, favicon: closing.favicon || '', history: closing.history.map(entry => ({ ...entry })), historyIndex: closing.historyIndex });
+      if (recentlyClosedTabs.length > 20) recentlyClosedTabs.shift();
+    }
     tabs.splice(index, 1);
-    snapshotCache.delete(id);
+    if (previewTabId === id) hideTabPreview();
     try { proxyEngineFrame.contentWindow?.HummingProxyCloseTab?.(engineTabKey({ id })); } catch {}
     if (!tabs.length) {
       openNewTab();
@@ -1182,6 +1221,22 @@
     });
     render();
     scheduleTabWidthUnlock();
+  }
+
+  function restoreRecentlyClosedTab() {
+    const saved = recentlyClosedTabs.pop();
+    if (!saved) { hummingStatus.textContent = 'No recently closed tab to restore.'; return false; }
+    const previousWidths = new Map([...tabsContainer.querySelectorAll('.tab')].map(element => [Number(element.dataset.id), element.getBoundingClientRect().width]));
+    unlockTabWidths();
+    const history = Array.isArray(saved.history) && saved.history.length ? saved.history.map(entry => ({ ...entry })) : [{ title: saved.title || 'New Tab', url: saved.url || '' }];
+    let historyIndex = Number.isInteger(saved.historyIndex) ? saved.historyIndex : history.length - 1;
+    historyIndex = Math.max(0, Math.min(history.length - 1, historyIndex));
+    const tab = { id: nextId++, title: saved.title || 'New Tab', url: history[historyIndex].url || saved.url || '', favicon: saved.favicon || '', history, historyIndex, justAdded: true };
+    tabs.push(tab);
+    activeTabId = tab.id;
+    render();
+    animateTabResize(previousWidths, tab.id);
+    return true;
   }
 
   function navigate(input, preferredTitle = '') {
@@ -1209,12 +1264,19 @@
     }
     rememberSearch(text);
     rememberBrowserHistory(url, title);
+    const existingEntry = tab.history[tab.historyIndex];
     tab.history = tab.history.slice(0, tab.historyIndex + 1);
-    tab.history.push({ title, url, time: Date.now() });
-    tab.historyIndex = tab.history.length - 1;
+    if (existingEntry && existingEntry.url === url) {
+      existingEntry.title = title;
+      existingEntry.time = Date.now();
+    } else {
+      tab.history.push({ title, url, time: Date.now() });
+      tab.historyIndex = tab.history.length - 1;
+    }
     tab.title = title;
     tab.url = url;
     tab.forceEngine = true;
+    tab.restoreScroll = false;
     render();
     notifyHummingNavigation(url, title);
   }
@@ -1228,7 +1290,9 @@
     tab.title = tab.history[nextIndex].title;
     tab.url = tab.history[nextIndex].url;
     tab.forceEngine = true;
+    tab.restoreScroll = true;
     render();
+    notifyHummingNavigation(tab.url, tab.title);
   }
 
   function openTabHandle(value) {
@@ -1266,28 +1330,120 @@
   const hummingFile = document.getElementById('hummingFile');
   const hummingList = document.getElementById('hummingList');
   const hummingStatus = document.getElementById('hummingStatus');
+  const EXTENSIONS_KEY = 'hummingExtensions';
+  const ADBLOCK_CSS = '[id="google_ads_iframe"],[data-ad-slot],.adsbygoogle,[id^="div-gpt-ad"],iframe[src*="doubleclick.net"],iframe[src*="googlesyndication.com"],iframe[src*="amazon-adsystem.com"],ins.adsbygoogle{display:none!important}';
+  const EXTENSION_DEFAULT_MATCHES = ['*://*/*'];
   let hummingExtensions = [];
   const hummingRuntimes = new Map();
-  function validExtension(item) {
-    if (!item || typeof item.name !== 'string' || !item.name.trim() || item.name.length > 100) return false;
-    if (typeof item.code === 'string') return item.code.length > 0 && item.code.length <= 60000;
-    if (typeof item.url !== 'string') return false;
-    try { return ['http:', 'https:'].includes(new URL(item.url).protocol); } catch { return false; }
+  const hummingRuntimeRules = new Map();
+  const hummingRuntimeCss = new Map();
+  function extensionId() { return 'ext-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function savedAdblockEnabled() {
+    try { const saved = JSON.parse(localStorage.getItem('hummingproxy-settings') || '{}') || {}; return saved.adblock !== false; } catch { return true; }
+  }
+  function defaultAdblockExtension(enabled) {
+    return { id: 'adblock', builtin: 'adblock', name: 'AdBlock', description: 'Blocks known ad and tracker requests and hides common ad spaces. On by default.', enabled: enabled !== false, matches: [...EXTENSION_DEFAULT_MATCHES], css: ADBLOCK_CSS, js: '', background: '', block: [], url: '', runtimeRules: [] };
+  }
+  function normalizeExtension(item) {
+    if (!item || typeof item !== 'object' || typeof item.name !== 'string') return null;
+    const name = item.name.trim();
+    if (!name || name.length > 100) return null;
+    const limit = (value, max) => typeof value === 'string' ? value.slice(0, max) : '';
+    const builtin = item.builtin === 'adblock' ? 'adblock' : '';
+    if (typeof item.url === 'string' && !builtin) {
+      let valid = false;
+      try { valid = ['http:', 'https:'].includes(new URL(item.url).protocol); } catch {}
+      if (valid && !item.js && !item.css && !item.background && !item.code) {
+        return { id: typeof item.id === 'string' && item.id && item.id !== 'adblock' ? item.id.slice(0, 60) : extensionId(), name, builtin: '', description: limit(item.description, 300), enabled: item.enabled !== false, matches: [], css: '', js: '', background: '', block: [], url: item.url.slice(0, 2000), runtimeRules: [] };
+      }
+    }
+    const js = limit(item.js, 200000);
+    const background = limit(typeof item.background === 'string' ? item.background : item.code, 200000);
+    const css = limit(item.css, 200000);
+    const matches = Array.isArray(item.matches) ? item.matches.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim().slice(0, 200)).slice(0, 40) : [];
+    const block = Array.isArray(item.block) ? item.block.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim().slice(0, 300)).slice(0, 300) : [];
+    if (!builtin && !js && !background && !css && !block.length) return null;
+    return {
+      id: builtin || (typeof item.id === 'string' && item.id && item.id !== 'adblock' ? item.id.slice(0, 60) : extensionId()),
+      name,
+      builtin,
+      description: limit(item.description, 300) || (builtin ? 'Blocks known ad and tracker requests and hides common ad spaces. On by default.' : ''),
+      enabled: item.enabled !== false,
+      matches: matches.length ? matches : [...EXTENSION_DEFAULT_MATCHES],
+      css, js, background, block,
+      url: typeof item.url === 'string' ? item.url.slice(0, 2000) : '',
+      runtimeRules: []
+    };
+  }
+  function saveHumming() {
+    try {
+      localStorage.setItem(EXTENSIONS_KEY, JSON.stringify(hummingExtensions.map(extension => ({
+        id: extension.id, name: extension.name, builtin: extension.builtin || '', description: extension.description || '', enabled: extension.enabled !== false,
+        matches: extension.matches || [], css: extension.css || '', js: extension.js || '', background: extension.background || '', block: extension.block || [], url: extension.url || ''
+      }))));
+    } catch { hummingStatus.textContent = 'Could not save extensions in this browser.'; }
+  }
+  function loadHummingExtensions() {
+    let saved = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(EXTENSIONS_KEY) || '[]');
+      if (Array.isArray(parsed)) saved = parsed;
+    } catch { hummingStatus.textContent = 'Saved extensions could not be loaded.'; }
+    const list = saved.map(normalizeExtension).filter(Boolean);
+    let changed = list.length !== saved.length;
+    let adblock = list.find(extension => extension.builtin === 'adblock');
+    if (!adblock) {
+      adblock = defaultAdblockExtension(savedAdblockEnabled());
+      list.unshift(adblock);
+      changed = true;
+    } else {
+      adblock.id = 'adblock';
+      adblock.css = ADBLOCK_CSS;
+      adblock.matches = [...EXTENSION_DEFAULT_MATCHES];
+    }
+    const seen = new Set();
+    for (const extension of list) {
+      if (seen.has(extension.id)) extension.id = extensionId();
+      seen.add(extension.id);
+    }
+    hummingExtensions = list;
+    if (changed) saveHumming();
+    return list;
+  }
+  function extensionBlockRules(extension) {
+    return [...(extension.block || []), ...(hummingRuntimeRules.get(extension.id) || [])];
   }
   function startHumming(extension) {
-    if (typeof extension.code !== 'string') return;
+    const existing = hummingRuntimes.get(extension);
+    if (existing) { try { existing.frame.remove(); } catch {} hummingRuntimes.delete(extension); }
+    if (!extension || !extension.background) return;
     const frame = document.createElement('iframe');
     frame.hidden = true;
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.title = `Extension: ${extension.name}`;
-    const runtime = { frame, rules: [] };
+    const runtime = { frame };
     hummingRuntimes.set(extension, runtime);
     frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'"><script>
       const listeners = [];
+      const pending = new Map();
+      let nextRequest = 0;
+      const post = message => { try { parent.postMessage(message, '*'); } catch {} };
+      const request = (action, key, value) => new Promise(resolve => {
+        const requestId = ++nextRequest;
+        pending.set(requestId, resolve);
+        post({ type: 'storage', action, key: String(key == null ? '' : key), value, requestId });
+      });
       const humming = Object.freeze({
-        block: text => parent.postMessage({ type: 'block', text }, '*'),
+        block: text => post({ type: 'block', text: String(text == null ? '' : text) }),
+        css: text => post({ type: 'css', text: String(text == null ? '' : text) }),
         onNavigate: fn => { if (typeof fn === 'function') listeners.push(fn); },
-        log: text => parent.postMessage({ type: 'log', text: String(text) }, '*')
+        log: text => post({ type: 'log', text: String(text == null ? '' : text) }),
+        tabs: Object.freeze({ open: url => post({ type: 'open', url: String(url == null ? '' : url) }) }),
+        storage: Object.freeze({
+          get: key => request('get', key),
+          set: (key, value) => request('set', key, value),
+          remove: key => request('remove', key)
+        })
       });
       let started = false;
       addEventListener('message', event => {
@@ -1295,40 +1451,73 @@
         if (event.data.type === 'start' && !started) {
           started = true;
           try { new Function('humming', event.data.code)(humming); }
-          catch (error) { humming.log('Error: ' + error.message); }
+          catch (error) { post({ type: 'log', text: 'Error: ' + error.message }); }
         } else if (event.data.type === 'navigate') {
-          listeners.forEach(fn => { try { fn({ url: event.data.url, title: event.data.title }); } catch (error) { humming.log('Error: ' + error.message); } });
+          listeners.forEach(fn => { try { fn({ url: event.data.url, title: event.data.title }); } catch (error) { post({ type: 'log', text: 'Error: ' + error.message }); } });
+        } else if (event.data.type === 'storage-result') {
+          const resolve = pending.get(event.data.requestId);
+          if (resolve) { pending.delete(event.data.requestId); resolve(event.data.value); }
         }
       });
     <\/script>`;
-    frame.addEventListener('load', () => frame.contentWindow.postMessage({ type: 'start', code: extension.code }, '*'), { once: true });
+    frame.addEventListener('load', () => frame.contentWindow.postMessage({ type: 'start', code: extension.background }, '*'), { once: true });
     document.body.appendChild(frame);
   }
   function findHummingBlocker(url) {
-    const address = url.toLowerCase();
-    return hummingExtensions.find(extension => hummingRuntimes.get(extension)?.rules.some(rule => address.includes(rule)));
+    const address = String(url || '').toLowerCase();
+    for (const extension of hummingExtensions) {
+      if (!extension || extension.enabled === false) continue;
+      if (extensionBlockRules(extension).some(rule => rule && address.includes(rule.toLowerCase()))) return extension;
+    }
+    return null;
   }
   function notifyHummingNavigation(url, title) {
-    hummingRuntimes.forEach(({ frame }) => frame.contentWindow.postMessage({ type: 'navigate', url, title }, '*'));
+    hummingRuntimes.forEach(({ frame }) => { try { frame.contentWindow.postMessage({ type: 'navigate', url, title }, '*'); } catch {} });
   }
-  window.addEventListener('message', event => {
-    const entry = [...hummingRuntimes.entries()].find(([, runtime]) => runtime.frame.contentWindow === event.source);
-    if (!entry || !event.data || typeof event.data !== 'object') return;
-    const [extension, runtime] = entry;
-    if (event.data.type === 'block' && typeof event.data.text === 'string') {
-      const rule = event.data.text.trim().toLowerCase();
-      if (rule && rule.length <= 500 && runtime.rules.length < 100) runtime.rules.push(rule);
-    } else if (event.data.type === 'log' && typeof event.data.text === 'string') {
-      hummingStatus.textContent = `${extension.name}: ${event.data.text.slice(0, 300)}`;
+  function extensionStorageKey(extension) { return 'hummingExtStorage:' + extension.id; }
+  function handleExtensionRuntimeMessage(extension, runtime, data) {
+    if (data.type === 'block' && typeof data.text === 'string') {
+      const rule = data.text.trim().toLowerCase();
+      if (rule && rule.length <= 500) {
+        const rules = hummingRuntimeRules.get(extension.id) || [];
+        if (!rules.includes(rule) && rules.length < 100) rules.push(rule);
+        hummingRuntimeRules.set(extension.id, rules);
+        syncExtensionsToEngine();
+        renderHumming();
+      }
+    } else if (data.type === 'css' && typeof data.text === 'string') {
+      const css = hummingRuntimeCss.get(extension.id) || '';
+      if (css.length < 200000) hummingRuntimeCss.set(extension.id, (css + '\n' + data.text).slice(0, 200000));
+      syncExtensionsToEngine();
+    } else if (data.type === 'log' && typeof data.text === 'string') {
+      hummingStatus.textContent = `${extension.name}: ${data.text.slice(0, 300)}`;
+    } else if (data.type === 'open' && typeof data.url === 'string') {
+      let target = '';
+      try { const parsed = new URL(data.url); if (['http:', 'https:'].includes(parsed.protocol)) target = parsed.href; } catch {}
+      if (target) { openNewTab(); navigate(target); }
+    } else if (data.type === 'storage') {
+      let value;
+      try {
+        const key = extensionStorageKey(extension);
+        const store = JSON.parse(localStorage.getItem(key) || '{}') || {};
+        const name = typeof data.key === 'string' ? data.key.slice(0, 120) : '';
+        if (data.action === 'get') value = store[name];
+        else if (data.action === 'set') { store[name] = data.value; localStorage.setItem(key, JSON.stringify(store)); }
+        else if (data.action === 'remove') { delete store[name]; localStorage.setItem(key, JSON.stringify(store)); }
+      } catch {}
+      try { runtime.frame.contentWindow.postMessage({ type: 'storage-result', requestId: data.requestId, value }, '*'); } catch {}
     }
-  });
-  try {
-    const saved = JSON.parse(localStorage.getItem('hummingExtensions') || '[]');
-    if (Array.isArray(saved)) hummingExtensions = saved.filter(validExtension);
-  } catch { hummingStatus.textContent = 'Saved shortcuts could not be loaded.'; }
-  function saveHumming() {
-    try { localStorage.setItem('hummingExtensions', JSON.stringify(hummingExtensions)); }
-    catch { hummingStatus.textContent = 'Could not save shortcuts in this browser.'; }
+  }
+  function extensionCapabilities(extension) {
+    const badges = [];
+    if (extension.builtin === 'adblock') badges.push('Block ads');
+    const ruleCount = extensionBlockRules(extension).length;
+    if (ruleCount) badges.push('Blocks ' + ruleCount + ' URL rule' + (ruleCount === 1 ? '' : 's'));
+    if (extension.css || hummingRuntimeCss.get(extension.id)) badges.push('CSS');
+    if (extension.js) badges.push('Page script');
+    if (extension.background) badges.push('Background script');
+    if (extension.url) badges.push('Shortcut');
+    return badges;
   }
   function renderHumming() {
     hummingList.replaceChildren();
@@ -1337,45 +1526,126 @@
       empty.textContent = 'No extensions added yet.';
       hummingList.appendChild(empty);
     }
-    hummingExtensions.forEach((extension, index) => {
+    hummingExtensions.forEach(extension => {
       const row = document.createElement('div');
-      row.className = 'humming-row';
+      row.className = `humming-row${extension.enabled === false ? ' is-off' : ''}`;
+      const head = document.createElement('div');
+      head.className = 'humming-row-head';
+      const toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.checked = extension.enabled !== false;
+      toggle.setAttribute('aria-label', `Enable ${extension.name}`);
+      toggle.addEventListener('change', () => setExtensionEnabled(extension, toggle.checked));
+      head.appendChild(toggle);
       const open = document.createElement('button');
       open.className = 'humming-open';
       open.type = 'button';
       open.textContent = extension.name;
-      if (typeof extension.code === 'string') {
-        open.disabled = true;
-        open.title = 'JavaScript extension is running';
-        open.textContent += ' (running)';
-      } else {
+      if (extension.url) {
         open.title = extension.url;
         open.addEventListener('click', () => {
           hummingPanel.hidden = true;
           hummingBtn.setAttribute('aria-expanded', 'false');
           navigate(extension.url, extension.name);
         });
+      } else {
+        open.disabled = true;
+        open.title = extension.builtin === 'adblock' ? 'Built-in extension. Use the checkbox to turn it on or off.' : extension.enabled === false ? 'Extension is off' : 'Extension is active';
       }
-      const remove = document.createElement('button');
-      remove.className = 'humming-remove';
-      remove.type = 'button';
-      remove.textContent = 'Remove';
-      remove.setAttribute('aria-label', `Remove ${extension.name}`);
-      remove.addEventListener('click', () => {
-        const runtime = hummingRuntimes.get(extension);
-        if (runtime) {
-          runtime.frame.remove();
-          hummingRuntimes.delete(extension);
-        }
-        hummingExtensions.splice(index, 1);
-        hummingStatus.textContent = '';
-        saveHumming();
-        renderHumming();
-      });
-      row.append(open, remove);
+      head.appendChild(open);
+      if (!extension.builtin) {
+        const remove = document.createElement('button');
+        remove.className = 'humming-remove';
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${extension.name}`);
+        remove.addEventListener('click', () => {
+          const runtime = hummingRuntimes.get(extension);
+          if (runtime) { try { runtime.frame.remove(); } catch {} hummingRuntimes.delete(extension); }
+          hummingExtensions = hummingExtensions.filter(item => item !== extension);
+          hummingRuntimeRules.delete(extension.id);
+          hummingRuntimeCss.delete(extension.id);
+          hummingStatus.textContent = '';
+          saveHumming();
+          renderHumming();
+          syncExtensionsToEngine();
+        });
+        head.appendChild(remove);
+      }
+      row.appendChild(head);
+      if (extension.description) {
+        const desc = document.createElement('p');
+        desc.className = 'humming-desc';
+        desc.textContent = extension.description;
+        row.appendChild(desc);
+      }
+      const badges = extensionCapabilities(extension);
+      if (badges.length) {
+        const tagRow = document.createElement('div');
+        tagRow.className = 'humming-actions';
+        badges.forEach(label => { const badge = document.createElement('span'); badge.className = 'humming-badge'; badge.textContent = label; tagRow.appendChild(badge); });
+        row.appendChild(tagRow);
+      }
       hummingList.appendChild(row);
     });
   }
+  function extensionPayload() {
+    return hummingExtensions.filter(extension => extension && extension.enabled !== false && !extension.url).map(extension => ({
+      id: extension.id,
+      name: extension.name,
+      builtin: extension.builtin || '',
+      matches: extension.matches || EXTENSION_DEFAULT_MATCHES,
+      css: (extension.css || '') + (hummingRuntimeCss.get(extension.id) ? '\n' + hummingRuntimeCss.get(extension.id) : ''),
+      js: extension.js || '',
+      block: extensionBlockRules(extension)
+    }));
+  }
+  function syncExtensionsToEngine() {
+    try {
+      const engine = proxyEngineFrame.contentWindow;
+      if (engine && typeof engine.HummingProxySetExtensions === 'function') engine.HummingProxySetExtensions(extensionPayload());
+    } catch {}
+  }
+  function setAdblockExtensionEnabled(enabled, applyEngine = true) {
+    const adblock = hummingExtensions.find(extension => extension.builtin === 'adblock');
+    if (adblock) { adblock.enabled = Boolean(enabled); saveHumming(); renderHumming(); }
+    if (proxyAdblock) proxyAdblock.checked = Boolean(enabled);
+    if (applyEngine) applyProxySetting('adblock', Boolean(enabled));
+    updateStoredProxySettings({ adblock: Boolean(enabled) });
+  }
+  function setExtensionEnabled(extension, enabled) {
+    extension.enabled = Boolean(enabled);
+    saveHumming();
+    if (extension.builtin === 'adblock') {
+      hummingStatus.textContent = enabled ? 'AdBlock is on.' : 'AdBlock is off. The proxy ad filter is off.';
+      setAdblockExtensionEnabled(enabled, true);
+      syncExtensionsToEngine();
+      renderHumming();
+      return;
+    }
+    hummingStatus.textContent = `${extension.name} ${enabled ? 'enabled' : 'disabled'}.`;
+    if (enabled) startHumming(extension);
+    else { const runtime = hummingRuntimes.get(extension); if (runtime) { try { runtime.frame.remove(); } catch {} hummingRuntimes.delete(extension); } }
+    syncExtensionsToEngine();
+    renderHumming();
+  }
+  window.HummingWebExtensionBlock = (extensionIdValue, rule) => {
+    const ruleText = String(rule || '').trim().toLowerCase();
+    if (!extensionIdValue || !ruleText || ruleText.length > 500) return false;
+    const rules = hummingRuntimeRules.get(extensionIdValue) || [];
+    if (!rules.includes(ruleText)) rules.push(ruleText);
+    hummingRuntimeRules.set(extensionIdValue, rules.slice(0, 100));
+    syncExtensionsToEngine();
+    return true;
+  };
+  window.HummingWebExtensionCss = (extensionIdValue, css) => {
+    const cssText = String(css || '').trim();
+    if (!extensionIdValue || !cssText) return false;
+    const current = hummingRuntimeCss.get(extensionIdValue) || '';
+    hummingRuntimeCss.set(extensionIdValue, (current + '\n' + cssText).slice(0, 200000));
+    syncExtensionsToEngine();
+    return true;
+  };
   hummingBtn.addEventListener('click', () => {
     hummingPanel.hidden = !hummingPanel.hidden;
     hummingBtn.setAttribute('aria-expanded', String(!hummingPanel.hidden));
@@ -1386,16 +1656,15 @@
     if (!file) return;
     try {
       if (file.size > 65536) throw new Error('File is too large.');
-      const extension = JSON.parse(await file.text());
-      if (!validExtension(extension)) throw new Error('Provide a name and either JavaScript code or a valid http or https URL.');
-      const loaded = typeof extension.code === 'string'
-        ? { name: extension.name.trim(), code: extension.code }
-        : { name: extension.name.trim(), url: extension.url };
-      hummingExtensions.push(loaded);
-      startHumming(loaded);
-      hummingStatus.textContent = typeof loaded.code === 'string' ? 'Extension loaded.' : 'Shortcut loaded.';
+      const extension = normalizeExtension(JSON.parse(await file.text()));
+      if (!extension) throw new Error('Add a name and at least one of js, css, background, block or a valid http(s) url.');
+      if (extension.builtin === 'adblock' || hummingExtensions.some(item => item.id === extension.id)) extension.id = extensionId();
+      hummingExtensions.push(extension);
+      startHumming(extension);
+      hummingStatus.textContent = extension.url ? 'Shortcut loaded.' : 'Extension loaded.';
       saveHumming();
       renderHumming();
+      syncExtensionsToEngine();
     } catch (error) {
       hummingStatus.textContent = error instanceof SyntaxError ? 'Invalid JSON file.' : error.message;
     }
@@ -1407,6 +1676,18 @@
       hummingBtn.setAttribute('aria-expanded', 'false');
     }
   });
+  window.addEventListener('message', event => {
+    const entry = [...hummingRuntimes.entries()].find(([, runtime]) => runtime.frame.contentWindow === event.source);
+    if (entry && event.data && typeof event.data === 'object') {
+      handleExtensionRuntimeMessage(entry[0], entry[1], event.data);
+      return;
+    }
+    const data = event.data;
+    if (data && data.type === 'humming-extension-log') {
+      hummingStatus.textContent = `${data.name || 'Extension'}: ${String(data.text || '').slice(0, 300)}`;
+    }
+  });
+  loadHummingExtensions();
   hummingExtensions.forEach(startHumming);
   renderHumming();
 
@@ -1433,7 +1714,7 @@
   downloads = downloads.filter(item => item && typeof item.name === 'string');
   function rememberBrowserHistory(url, title) {
     if (!url || !/^https?:\/\//i.test(url)) return;
-    browserHistory = [{ title: title || url, url, time: Date.now() }, ...browserHistory.filter(item => item.url !== url || item.title !== (title || url))].slice(0, 200);
+    browserHistory = [{ title: title || url, url, time: Date.now() }, ...browserHistory.filter(item => item.url !== url)].slice(0, 200);
     saveData('mockBrowserHistory', browserHistory);
   }
   function recordDownload(entry) {
@@ -1698,15 +1979,7 @@
     const base = (tab.title || 'page').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'page';
     const filename = base.toLowerCase().endsWith('.html') ? base : base + '.html';
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-    recordDownload({ name: filename, url: tab.url });
+    downloadBlob(filename, blob, tab.url);
     openBrowserMenuDialog('Page saved', `Saved ${filename} to your downloads.`);
   }
   function confirmDeleteBrowsingData() {
@@ -1731,7 +2004,8 @@
   }
   function runMoreAction(action) {
     closeMoreMenu();
-    if (action === 'history') showHistoryDialog();
+    if (action === 'reopen-tab') restoreRecentlyClosedTab();
+    else if (action === 'history') showHistoryDialog();
     else if (action === 'downloads') showDownloadsDialog();
     else if (action === 'extensions') {
       hummingPanel.hidden = false;
@@ -1763,7 +2037,20 @@
       moreBtn.focus();
     }
   });
+  function downloadBlob(name, blob, source = '') {
+    const safeName = String(name || 'download').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || 'download';
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = safeName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+    recordDownload({ name: safeName, url: source || safeName });
+  }
   window.HummingWebRecordDownload = (name, url) => recordDownload({ name, url });
+  window.HummingWebDownloadBlob = (name, blob, source = '') => downloadBlob(name, blob, source);
 
   newTabBtn.addEventListener('click', openNewTab);
   window.addEventListener('message', event => {
@@ -1776,11 +2063,14 @@
     if (!tab) return;
     const nextUrl = typeof data.url === 'string' ? data.url : '';
     const nextTitle = typeof data.title === 'string' ? data.title : '';
+    const nextIcon = typeof data.icon === 'string' ? data.icon : '';
     let changed = false;
     if (nextUrl && nextUrl !== tab.url) {
       const entry = { title: nextTitle || nextUrl, url: nextUrl, time: Date.now() };
       const currentEntry = tab.history[tab.historyIndex];
-      if (data.history === 'replace' && currentEntry && currentEntry.url) {
+      if (currentEntry && currentEntry.url === nextUrl) {
+        if (nextTitle) currentEntry.title = nextTitle;
+      } else if (data.history === 'replace' && currentEntry && currentEntry.url) {
         tab.history[tab.historyIndex] = { ...currentEntry, ...entry };
       } else {
         tab.history = tab.history.slice(0, tab.historyIndex + 1);
@@ -1788,14 +2078,21 @@
         tab.historyIndex = tab.history.length - 1;
       }
       tab.url = nextUrl;
+      rememberBrowserHistory(nextUrl, nextTitle || nextUrl);
+      notifyHummingNavigation(nextUrl, nextTitle || nextUrl);
       changed = true;
     }
-    if (nextTitle && nextTitle !== tab.title) {
+    // A fresh engine tab reports its default "New tab" title with no URL before it navigates.
+    // Do not let that temporary title replace the title of a restored tab.
+    if (nextTitle && (nextUrl || !tab.url) && nextTitle !== tab.title) {
       tab.title = nextTitle;
       if (tab.history[tab.historyIndex]) tab.history[tab.historyIndex].title = nextTitle;
+      if (tab.url) rememberBrowserHistory(tab.url, nextTitle);
       changed = true;
     }
+    if (nextIcon !== (tab.favicon || '')) { tab.favicon = nextIcon; changed = true; }
     if (!changed) return;
+    saveTabsState();
     if (tab.id === activeTabId) {
       if (document.activeElement !== omniboxInput) omniboxInput.value = tab.url;
       backBtn.disabled = tab.historyIndex <= 0;
@@ -1860,7 +2157,7 @@
   document.addEventListener('keydown', event => {
     if (!(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
-    if (key === 't') { event.preventDefault(); openNewTab(); }
+    if (key === 't') { event.preventDefault(); if (event.shiftKey) restoreRecentlyClosedTab(); else openNewTab(); }
     else if (key === 'w') { event.preventDefault(); closeTab(activeTabId); }
     else if (key === 'l') { event.preventDefault(); omniboxInput.focus(); omniboxInput.select(); }
     else if (key === 'tab' && tabs.length > 1) {
@@ -1946,7 +2243,10 @@
     } catch { /* The engine may still be starting. */ }
     if (!applied) updateStoredProxySettings({ relayFallback: enabled });
   });
-  proxyAdblock.addEventListener('change', () => { applyProxySetting('adblock', proxyAdblock.checked); });
+  proxyAdblock.addEventListener('change', () => {
+    applyProxySetting('adblock', proxyAdblock.checked);
+    setAdblockExtensionEnabled(proxyAdblock.checked, false);
+  });
   document.getElementById('proxyReloadEngine').addEventListener('click', reconnectProxyEngine);
   function updateProxyEngineStatus() {
     const doc = engineDoc();
@@ -1979,6 +2279,9 @@
     }
   });
 
+  syncProxyPanel();
+  const initialAdblock = hummingExtensions.find(extension => extension.builtin === 'adblock');
+  if (initialAdblock) setAdblockExtensionEnabled(initialAdblock.enabled !== false, true);
   render();
 })();
 </script>

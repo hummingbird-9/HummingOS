@@ -10,6 +10,52 @@ let hummingAdblockExplicitlySet = false;
 let hummingAdblockLoadPromise = null;
 const hummingAdblockCacheName = 'hummingproxy-runtime-settings-v1';
 const hummingAdblockCacheKey = new URL('__hummingproxy_adblock_state__', self.registration.scope).href;
+const hummingBlockRulesCacheKey = new URL('__hummingproxy_block_rules__', self.registration.scope).href;
+let hummingExtraBlockRules = [];
+let hummingExtraBlockRulesLoaded = false;
+let hummingExtraBlockRulesLoadPromise = null;
+async function hummingGetExtraBlockRules(){
+  if(!hummingExtraBlockRulesLoadPromise){
+    hummingExtraBlockRulesLoadPromise=(async()=>{
+      try{
+        if(!hummingExtraBlockRulesLoaded){
+          const cache=await caches.open(hummingAdblockCacheName);
+          const saved=await cache.match(hummingBlockRulesCacheKey);
+          if(saved&&!hummingExtraBlockRules.length){
+            const parsed=JSON.parse(await saved.text());
+            if(Array.isArray(parsed))hummingExtraBlockRules=parsed.filter(rule=>typeof rule==='string'&&rule).slice(0,300);
+          }
+          hummingExtraBlockRulesLoaded=true;
+        }
+      }catch{}
+    })();
+  }
+  await hummingExtraBlockRulesLoadPromise;
+  return hummingExtraBlockRules;
+}
+async function hummingSetExtraBlockRules(rules){
+  hummingExtraBlockRules=Array.isArray(rules)?rules.filter(rule=>typeof rule==='string'&&rule.trim()).slice(0,300).map(rule=>rule.trim()):[];
+  hummingExtraBlockRulesLoaded=true;
+  hummingExtraBlockRulesLoadPromise=Promise.resolve();
+  try{
+    const cache=await caches.open(hummingAdblockCacheName);
+    await cache.put(hummingBlockRulesCacheKey,new Response(JSON.stringify(hummingExtraBlockRules),{
+      headers:{'Content-Type':'application/json','Cache-Control':'no-store'}
+    }));
+  }catch{}
+}
+function hummingExtraRuleMatches(target){
+  const href=target.href.toLowerCase();
+  const host=target.hostname.toLowerCase();
+  return hummingExtraBlockRules.some(rule=>{
+    const value=rule.toLowerCase();
+    if(value.length<3)return false;
+    if(value.startsWith('/')&&value.endsWith('/')&&value.length>2){
+      try{return new RegExp(rule.slice(1,-1),'i').test(target.href);}catch{return false;}
+    }
+    return host.includes(value)||href.includes(value);
+  });
+}
 const hummingAdblockDomains = [
   'doubleclick.net',
   'googlesyndication.com',
@@ -74,8 +120,13 @@ self.addEventListener('message',event=>{
     event.waitUntil(Promise.resolve());
     return;
   }
-  if(event.data?.type!=='HUMMINGPROXY_ADBLOCK')return;
-  event.waitUntil(hummingSetAdblockEnabled(event.data.enabled!==false));
+  if(event.data?.type==='HUMMINGPROXY_ADBLOCK'){
+    event.waitUntil(hummingSetAdblockEnabled(event.data.enabled!==false));
+    return;
+  }
+  if(event.data?.type==='HUMMINGPROXY_BLOCK_RULES'){
+    event.waitUntil(hummingSetExtraBlockRules(event.data.rules));
+  }
 });
 function hummingDecodeDestination(requestUrl,proxyPrefix){
   if(!requestUrl.pathname.startsWith(proxyPrefix))return null;
@@ -136,6 +187,12 @@ async function hummingHandleProxiedRequest(event,url){
   const destination=hummingDecodeDestination(url,proxyPrefix);
   if(destination&&await hummingGetAdblockEnabled()&&hummingIsBlockedAdOrTracker(destination)){
     return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+  }
+  if(destination){
+    await hummingGetExtraBlockRules();
+    if(hummingExtraRuleMatches(destination)){
+      return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+    }
   }
   const response=await hummingRouteWithBodyBytes(event);
   // Some Google /goto tokens expose the real target in Location but return

@@ -11,11 +11,12 @@ const APPS = [
   ["calculator","＋","Calculator","Quick calculations","./assets/apps/Calculator/img/icon.png","./assets/apps/Calculator/img/icon.png"],
   ["console",">_","Console","Desktop command panel","./assets/apps/Console/img/icon.png","./assets/apps/Console/img/baked-icon.png"],
   ["settings","⚙","Settings","Appearance and desktop","./assets/apps/Settings/img/icon.png","./assets/apps/Settings/img/baked-icon.png"],
-  ["about","ⓘ","About HummingOS","Version and credits","./assets/apps/About/img/icon.png","./assets/apps/About/img/icon.png"]
+  ["about","ⓘ","About HummingOS","Version and credits","./assets/apps/About/img/icon.png","./assets/apps/About/img/icon.png"],
+  ["appwriter","✎","App Writer","Create and edit apps","./assets/apps/AppWriter/img/icon.svg","./assets/apps/AppWriter/img/icon.svg"]
 ];
-const APP_CATEGORIES = {browser:"Internet",files:"System",calculator:"Utilities",console:"Development",settings:"System",about:"Help"};
-const FAVORITE_APPS = new Set(["browser","files","settings"]);
-  const APP_SOURCE_FOLDERS={files:"Files",calculator:"Calculator",console:"Console",settings:"Settings",about:"About"};
+const APP_CATEGORIES = {browser:"Internet",files:"System",calculator:"Utilities",console:"Development",settings:"System",about:"Help",appwriter:"Development"};
+const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
+  const APP_SOURCE_FOLDERS={files:"Files",calculator:"Calculator",console:"Console",settings:"Settings",about:"About",appwriter:"AppWriter"};
   const APP_SOURCE_CACHE=new Map();
   const APP_SOURCE_VERSION="20261219-img-1";
   async function loadAppSource(appId){
@@ -163,6 +164,64 @@ const FAVORITE_APPS = new Set(["browser","files","settings"]);
     try{localStorage.setItem(DISCOVERED_APPS_KEY,JSON.stringify({time:Date.now(),apps:fresh}));}catch{}
     return added;
   }
+  const CUSTOM_APPS_KEY="hummingos.custom-apps.v1";
+  const CUSTOM_APP_MAP=new Map();
+  function readCustomApps(){
+    try{
+      const list=JSON.parse(localStorage.getItem(CUSTOM_APPS_KEY)||"[]");
+      return Array.isArray(list)?list.filter(app=>app&&typeof app.id==="string"&&/^custom-[a-z0-9-]+$/i.test(app.id)&&typeof app.name==="string"&&app.files&&typeof app.files==="object"):[];
+    }catch{return [];}
+  }
+  function writeCustomApps(list){
+    try{localStorage.setItem(CUSTOM_APPS_KEY,JSON.stringify(list));return true;}catch{return false;}
+  }
+  function syncCustomApps(){
+    const list=readCustomApps();
+    for(let i=APPS.length-1;i>=0;i--){
+      const id=APPS[i][0];
+      if(typeof id==="string"&&id.startsWith("custom-")&&!list.some(app=>app.id===id)){delete APP_CATEGORIES[id];APPS.splice(i,1);}
+    }
+    CUSTOM_APP_MAP.clear();
+    for(const app of list){
+      const id=app.id;
+      const name=String(app.name||"Custom app").slice(0,50);
+      const desc=String(app.desc||"Custom app").slice(0,120);
+      const icon=typeof app.icon==="string"&&/^data:image\//i.test(app.icon)?app.icon:"";
+      const mark=String(app.mark||name.trim().charAt(0)||"A").slice(0,2).toUpperCase();
+      const row=[id,mark,name,desc,icon,icon];
+      const existing=APPS.find(item=>item[0]===id);
+      if(existing){for(let i=0;i<row.length;i++)existing[i]=row[i];}
+      else APPS.push(row);
+      APP_CATEGORIES[id]=APP_CATEGORY_NAMES.includes(app.category)?app.category:"Utilities";
+      CUSTOM_APP_MAP.set(id,app);
+    }
+  }
+  function buildCustomAppHtml(app){
+    const files=app&&app.files&&typeof app.files==="object"?app.files:{};
+    let html=typeof files["index.html"]==="string"?files["index.html"]:"";
+    if(!html.trim())html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(app?.name||"App")+'</title></head><body><h1>'+esc(app?.name||"App")+'</h1></body></html>';
+    for(const [rawName,rawContent] of Object.entries(files)){
+      if(rawName==="index.html"||typeof rawContent!=="string")continue;
+      const name=rawName.replace(/\\/g,"/").replace(/^\.?\//,"");
+      const safe=name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      if(/\.css$/i.test(name)){
+        const content=rawContent.replace(/<\/style/gi,"<\\/style");
+        const re=new RegExp("<link\\b[^>]*href=[\\\"'](?:\\./)?"+safe+"[\\\"'][^>]*>","gi");
+        const injection="<style>\n"+content+"\n</style>";
+        if(re.test(html))html=html.replace(re,()=>injection);
+        else if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,()=>injection+"</head>");
+        else html=injection+html;
+      }else if(/\.js$/i.test(name)){
+        const content=rawContent.replace(/<\/script/gi,"<\\/script");
+        const re=new RegExp("<script\\b[^>]*src=[\\\"'](?:\\./)?"+safe+"[\\\"'][^>]*>\\s*</script>","gi");
+        const injection="<script>\n"+content+"\n</script>";
+        if(re.test(html))html=html.replace(re,()=>injection);
+        else if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,()=>injection+"</body>");
+        else html+=injection;
+      }
+    }
+    return html;
+  }
 
 const WALLPAPERS = [
   ["hummingbird","Hummingbird","defaulthummingbirdwallpaperwowthisnameislong.png"],
@@ -190,6 +249,7 @@ function addressFor(value) { const text=value.trim(); if(!text||text==="hummingo
 
 export function startDesktop({ onExit = () => {}, storage = null, initialState = {}, initialFiles = [], bootLog = [] } = {}) {
   loadCachedDiscoveredApps();
+  syncCustomApps();
   const prefs=initialState.prefs??read(STORE.prefs,{}), savedFiles=Array.isArray(initialFiles)?initialFiles:read(STORE.files,[]), bookmarks=initialState.bookmarks??read(STORE.bookmarks,[{title:"Google",url:"https://www.google.com/"},{title:"Wikipedia",url:"https://www.wikipedia.org/"},{title:"YouTube",url:"https://www.youtube.com/"},{title:"GitHub",url:"https://github.com/"}]), visitHistory=initialState.history??read(STORE.history,[]);
   let files=Array.isArray(savedFiles)?savedFiles:[], fileResults=files, savedBookmarks=Array.isArray(bookmarks)?bookmarks:[], history=Array.isArray(visitHistory)?visitHistory:[];
   let theme=prefs.theme||"light", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion);
@@ -358,7 +418,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     if(existing){if(existing.element)focusWindow(existing);closePanels();return;}
     closePanels();
     crashedApps.delete(appId);refreshAppIcons(appId);
-    const sizes={browser:[1320,780],files:[790,545],calculator:[340,475],console:[1040,720],settings:[770,580],about:[550,420]};
+    const sizes={browser:[1320,780],files:[790,545],calculator:[340,475],console:[1040,720],settings:[770,580],about:[550,420],appwriter:[1100,720]};
     const [w,h]=sizes[appId]||[650,460],width=Math.min(w,innerWidth-28),height=Math.min(h,innerHeight-106),stagger=(windows.size%5)*14;
     const initialTop=Math.max(44,Math.min(innerHeight-height-65,(innerHeight-height-44)/2+34+stagger));
     const win={id:"w"+(++serial),appId,width,height,left:Math.max(10,(innerWidth-width)/2+stagger),top:initialTop,minimized:false,maximized:false,tabs:null,activeTab:null,element:null,crashed:false};
@@ -384,6 +444,9 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       return source?source.replace("{{BOOT_LOG}}",logs):'<div class="console-app"><div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback"><p class="terminal-banner">HummingOS terminal</p>'+logs+'</div><div class="terminal-context-menu" id="terminal-context-menu" role="menu" hidden><button type="button" data-terminal-action="copy" role="menuitem">Copy selected text</button><button type="button" data-terminal-action="paste" role="menuitem">Paste</button><button type="button" data-terminal-action="select-all" role="menuitem">Select all</button><div class="terminal-context-divider"></div><button type="button" data-terminal-action="clear" role="menuitem">Clear scrollback</button><button type="button" data-terminal-action="reset" role="menuitem">Reset terminal</button></div></div>';
     }
     if(win.appId==="settings")return settingsMarkup();
+    if(win.appId==="appwriter")return appSourceMarkup("appwriter")||'<div class="aw-fallback">App Writer could not load its files.</div>';
+    const customApp=CUSTOM_APP_MAP.get(win.appId);
+    if(customApp)return '<iframe class="hummingos-custom-app-frame" title="'+esc(customApp.name||"Custom app")+'" allow="fullscreen; autoplay; clipboard-read; clipboard-write" style="display:block;width:100%;height:100%;border:0;background:#fff"></iframe>';
     const discoveredFolder=DYNAMIC_APP_FOLDERS.get(win.appId);
     if(discoveredFolder){
       return '<iframe class="hummingos-discovered-app-frame" title="'+esc(appFor(win.appId)[2])+'" src="./assets/apps/'+encodeURIComponent(discoveredFolder)+'/index.html" allow="fullscreen; autoplay; clipboard-read; clipboard-write" style="display:block;width:100%;height:100%;border:0;background:#fff"></iframe>';
@@ -391,7 +454,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-history-fix-20261220-11" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-browser-upgrade-20261220-17" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;
@@ -489,6 +552,8 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     if(win.appId==="calculator")wireCalculator(win);
     if(win.appId==="console")wireConsole(win);
     if(win.appId==="settings")wireSettings(win);
+    const customApp=CUSTOM_APP_MAP.get(win.appId);
+    if(customApp){const frame=$(".hummingos-custom-app-frame",win.element);if(frame)frame.srcdoc=buildCustomAppHtml(customApp);}
   }
   function createAppApi(win){
     return {
@@ -503,6 +568,32 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       queryAll:(selector,scope=win.element)=>$(selector,scope)
     };
   }
+  window.HummingOSDesktop = {
+    listApps(){
+      syncCustomApps();
+      return APPS.filter(item=>item[0]!=="computer").map(item=>({
+        id:item[0],mark:item[1],name:item[2],desc:item[3],icon:item[4]||"",
+        folder:item[0]==="browser"?"HummingWeb":appFolderFor(item[0]),
+        custom:CUSTOM_APP_MAP.has(item[0]),discovered:DYNAMIC_APP_FOLDERS.has(item[0])
+      }));
+    },
+    getCustomApps(){return readCustomApps();},
+    saveCustomApps(list){
+      const ok=writeCustomApps(Array.isArray(list)?list:[]);
+      syncCustomApps();
+      for(const app of CUSTOM_APP_MAP.values())refreshAppIcons(app.id);
+      if(!$("#os-launcher").hidden)renderLauncher($("#os-launch-search").value);
+      drawTaskbar();
+      return ok;
+    },
+    refreshCustomApps(){
+      syncCustomApps();
+      for(const app of CUSTOM_APP_MAP.values())refreshAppIcons(app.id);
+      if(!$("#os-launcher").hidden)renderLauncher($("#os-launch-search").value);
+      drawTaskbar();
+    },
+    openApp
+  };
   function wireFiles(win){
     $("[data-file-new]",win.element).onclick=guardAppHandler(win,async()=>{
       const item=storage?await storage.createFile("Untitled "+(files.length+1)+".txt",""):{id:makeId(),name:"Untitled "+(files.length+1)+".txt",content:"",updated:Date.now()};

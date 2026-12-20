@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-history-fix-v13');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v18');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -122,6 +122,8 @@ let tabs=[], current=null, scramjet=null, mux=null, v2Controller=null, activeSer
 let storedTabs=read('hummingproxy-tabs',[]);
 let recentlyClosedTabs=read('hummingproxy-recently-closed-tabs-v1',[]).filter(tab=>tab&&typeof tab.url==='string').slice(-20);
 let seq=0;
+let hostedExtensions=[],extensionRuntimeBlockRules=new Map(),extensionRuntimeCss=new Map();
+const extensionDocStates=new WeakMap();
 let tabWidthReleaseTimer=0;
 let fallbackV2=false, fallbackV2Stable=false, fallbackV1=false, fallbackStatic=false, fallbackReason='', runtimeEngine='', storageRepair='not attempted', setupFailed='';
 let staticWisp='wss://anura.pro/';
@@ -172,6 +174,10 @@ function syncAdblockWithServiceWorker(){
     activeServiceWorker?.postMessage({
       type:'HUMMINGPROXY_ADBLOCK',
       enabled:settings.adblock!==false
+    });
+    activeServiceWorker?.postMessage({
+      type:'HUMMINGPROXY_BLOCK_RULES',
+      rules:hostedExtensions.flatMap(ext=>ext&&ext.enabled!==false&&Array.isArray(ext.block)?ext.block:[])
     });
   }catch{}
 }
@@ -1088,7 +1094,7 @@ function beginGalaxyTabDrag(event,item){
   document.addEventListener('pointercancel',finish);
 }
 function makeTab(data={}){
-  const tab={id:++seq,key:typeof data.key==='string'?data.key:'',url:typeof data.url==='string'?data.url:'',title:data.title||shortTitle(data.url||''),icon:typeof data.icon==='string'?(popupDestination(data.icon,data.url||location.href)||''):'',history:Array.isArray(data.history)?data.history.slice(-25):[],index:Number.isInteger(data.index)?data.index:-1,frame:null,busy:false};
+  const tab={id:++seq,key:typeof data.key==='string'?data.key:'',url:typeof data.url==='string'?data.url:'',title:data.title||shortTitle(data.url||''),icon:typeof data.icon==='string'?(popupDestination(data.icon,data.url||location.href)||''):'',history:Array.isArray(data.history)?data.history.slice(-25):[],index:Number.isInteger(data.index)?data.index:-1,scrollMemory:{},hostHistoryMode:'push',pendingScrollRestore:null,frame:null,busy:false};
   tabs.push(tab);return tab;
 }
 function drawTabs(){
@@ -1188,8 +1194,8 @@ let hostTabStateSignature='';
 function notifyHostTabState(){
   if(!hummingOSHostMode||window.parent===window)return;
   const t=currentTab();if(!t)return;
-  const payload={type:'humming-proxy-tab-state',key:t.key||'',url:t.url||'',title:t.title||'',busy:Boolean(t.busy),history:t.hostHistoryMode==='replace'?'replace':'push'};
-  const signature=payload.key+'|'+payload.url+'|'+payload.title+'|'+payload.busy+'|'+payload.history;
+  const payload={type:'humming-proxy-tab-state',key:t.key||'',url:t.url||'',title:t.title||'',icon:t.icon||'',busy:Boolean(t.busy),history:t.hostHistoryMode==='replace'?'replace':'push'};
+  const signature=payload.key+'|'+payload.url+'|'+payload.title+'|'+payload.icon+'|'+payload.busy+'|'+payload.history;
   if(signature===hostTabStateSignature)return;
   hostTabStateSignature=signature;
   try{window.parent.postMessage(payload,'*');}catch{}
@@ -1336,19 +1342,22 @@ function refreshTabMetadata(tab){
     if(raw && !/^\{[\s\S]*\}$/.test(raw) && raw!==tab.title){tab.title=raw;changed=true;}
     const link=doc.querySelector('link[rel~="icon"],link[rel="shortcut icon"],link[rel~="apple-touch-icon"]');
     const rawIcon=link?.getAttribute('href')||link?.href||'';
+    // A proxied empty data URL (for example example.com's data:, icon) is not a real icon.
+    const usableRawIcon=rawIcon&&!/\/data:(?:,|;|$)/i.test(rawIcon)?rawIcon:'';
     let next='';
     const pageUrl=popupDestination(tab.url,location.href)||tab.url||doc.baseURI;
-    if(rawIcon){
+    if(usableRawIcon){
       // Resolve relative icons against the original destination, not Scramjet's
       // rewritten frame URL. Unwrap absolute proxy URLs when Scramjet rewrites them.
-      if(/^(data:image\/|blob:)/i.test(rawIcon))next=rawIcon;
+      if(/^(data:image\/|blob:)/i.test(usableRawIcon))next=usableRawIcon;
       else{
-        const resolved=new URL(rawIcon,pageUrl).href;
+        const resolved=new URL(usableRawIcon,pageUrl).href;
         next=popupDestination(resolved,doc.baseURI)||resolved;
       }
+      if(/^data:(?!image\/)/i.test(next))next='';
     }
     // Only try the conventional root favicon when the page declares no icon.
-    if(!rawIcon&&pageUrl){
+    if(!usableRawIcon&&pageUrl){
       try{next=new URL('/favicon.ico',pageUrl).href;}catch{}
     }
     // Do not erase a previously found working icon just because a page temporarily
@@ -1624,6 +1633,35 @@ function openProxyPopup(value,base){
   Object.defineProperty(handle,'location',{get:()=>locationFacade,set:go});
   return handle;
 }
+async function saveProxiedDownload(tab,frameWindow,source,requestedName){
+  const fallbackName=decodeURIComponent((String(source).split('/').pop()||'download').split('?')[0])||'download';
+  if(tab?.id===current)status('Downloading '+(requestedName||fallbackName)+'…');
+  try{
+    if(typeof frameWindow?.fetch!=='function')throw Error('Page fetch is not available');
+    const response=await frameWindow.fetch(source,{credentials:'include'});
+    if(!response||!response.ok)throw Error('HTTP '+(response?.status||'request failed'));
+    const blob=await response.blob();
+    let name=requestedName||'';
+    try{
+      const disposition=response.headers?.get?.('content-disposition')||'';
+      const match=disposition.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i);
+      if(match){const parsed=decodeURIComponent(match[1].replace(/"/g,'').trim());if(parsed)name=parsed;}
+    }catch{}
+    if(!name||/^(download|untitled)$/i.test(name))name=fallbackName;
+    if(window.parent&&typeof window.parent.HummingWebDownloadBlob==='function'){
+      window.parent.HummingWebDownloadBlob(name,blob,source);
+    }else{
+      const blobUrl=URL.createObjectURL(blob);
+      const link=document.createElement('a');link.href=blobUrl;link.download=name;document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(blobUrl),15000);
+    }
+    if(tab?.id===current)status('Downloaded '+name);
+  }catch(error){
+    const message=String(error?.message||error);
+    logDiagnostic('download failed',message+' · '+source);
+    if(tab?.id===current)status('Download failed: '+message.slice(0,130));
+  }
+}
 function installPopupHandling(tab){
   const frameWindow=tab.frame?.frame?.contentWindow;
   const doc=tab.frame?.frame?.contentDocument;
@@ -1638,12 +1676,15 @@ function installPopupHandling(tab){
     const anchor=path.find(node=>node?.tagName==='A'&&node.href)||event.target?.closest?.('a[href]');
     if(!anchor)return;
     if(anchor.hasAttribute('download')){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      let source='',name='';
       try{
-        const source=popupDestination(anchor.href,doc.baseURI)||anchor.href;
+        source=popupDestination(anchor.href,doc.baseURI)||anchor.href;
         const fallback=decodeURIComponent((String(source).split('/').pop()||'download').split('?')[0]);
-        const name=anchor.getAttribute('download')||anchor.textContent.trim()||fallback||'download';
-        window.parent?.HummingWebRecordDownload?.(name,source);
+        name=anchor.getAttribute('download')||anchor.textContent.trim()||fallback||'download';
       }catch{}
+      if(source)void saveProxiedDownload(tab,frameWindow,source,name);
       return;
     }
     const rawHref=anchor.getAttribute('href')||'';
@@ -1703,6 +1744,7 @@ function handleFrameUrlChange(tab,value){
   if(current===tab.id)updateUI();
   saveData();
   ads(tab);
+  try{applyHummingExtensions(tab);notifyExtensionNavigate(tab,url,tab.title);}catch(error){logDiagnostic('extension navigate error',error?.message||error);}
 }
 function ensureFrame(tab){
   if(tab.frame){
@@ -1757,7 +1799,7 @@ function ensureFrame(tab){
             clearTimeout(tab.firstDocumentFallback);
             logDiagnostic('first document ready',documentWaitMs===null?tab.url:`${tab.url} — ${(documentWaitMs/1000).toFixed(2)}s after request dispatch`);
             tab.frame?.frame.classList.remove('frame-pending');
-            try{installProxyFrameShortcuts(tab);installPopupHandling(tab);monitorTabMetadata(tab);}catch(error){logDiagnostic('early frame setup',error?.message||error);}
+            try{installProxyFrameShortcuts(tab);installPopupHandling(tab);monitorTabMetadata(tab);applyHummingExtensions(tab);if(tab.pendingScrollRestore)applyPendingTabScroll(tab);}catch(error){logDiagnostic('early frame setup',error?.message||error);}
             if(current===tab.id){
               loading(false);
               status('Page is visible; remaining resources may still be loading.');
@@ -1800,6 +1842,8 @@ function ensureFrame(tab){
       releaseBootstrapLoad();
       return;
     }
+    try{applyHummingExtensions(tab);}catch(error){logDiagnostic('extension apply error',error?.message||error);}
+    if(tab.pendingScrollRestore){applyPendingTabScroll(tab);tab.pendingScrollRestore=null;}
     const wasBusy=Boolean(tab.busy);
     if(wasBusy){tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);}
     let responseStatus=0;
@@ -1957,6 +2001,8 @@ async function navigate(input,push=true,relayRetry=0,options={}){
   const historyMode=options&&options.history==='push'?'push':options&&options.history==='replace'?'replace':fromHost?'replace':push?'push':'replace';
   let url;
   try{url=resolveUrl(input);if(!url)return;}catch(e){status(e.message);showRecovery(e.message);return;}
+  const blockedExtension=extensionBlockedBy(url);
+  if(blockedExtension){status('Blocked by '+blockedExtension.name+'.');return;}
   if(!ready){
     pendingSearch={input:url,push};$('address').value=input;
     $('home').classList.add('hidden');$('home').style.setProperty('display','none','important');$('browser').classList.remove('hidden');$('emptyTab').classList.add('hidden');
@@ -1988,8 +2034,10 @@ async function navigate(input,push=true,relayRetry=0,options={}){
       }
       await ensureStaticRelayReachable();
     }
+    rememberTabScroll(tab);
+    const scrollTarget=(options&&options.restoreScroll&&tab.scrollMemory&&tab.scrollMemory[url])?{x:tab.scrollMemory[url].x,y:tab.scrollMemory[url].y}:null;
     await switchTransport();setLoadPhase(43,'Preparing browser frame…');await ensureFrame(tab);
-    tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.hostHistoryMode=historyMode;tab.busy=true;tab.navigationStartedAt=performance.now();tab.requestSentAt=0;tab.documentReady=false;clearTimeout(tab.firstDocumentFallback);tab.frame.frame.classList.add('frame-pending');
+    tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.hostHistoryMode=historyMode;tab.busy=true;tab.pendingScrollRestore=scrollTarget;tab.navigationStartedAt=performance.now();tab.requestSentAt=0;tab.documentReady=false;clearTimeout(tab.firstDocumentFallback);tab.frame.frame.classList.add('frame-pending');
     const navigationId=tab.navigationId=(tab.navigationId||0)+1;
     tab.firstDocumentFallback=setTimeout(()=>{
       if(tab.navigationId!==navigationId||tab.documentReady)return;
@@ -2124,6 +2172,215 @@ window.HummingProxySuggest = async value => {
     return [];
   }finally{clearTimeout(timer);}
 };
+function extensionStyleId(id){return 'humming-ext-style-'+String(id).replace(/[^a-z0-9_-]/gi,'_');}
+function extensionStyleIdRuntime(id){return 'humming-ext-runtime-'+String(id).replace(/[^a-z0-9_-]/gi,'_');}
+function extensionPatternMatches(pattern,url){
+  try{
+    const href=new URL(url).href;
+    const text=String(pattern||'').trim();
+    if(!text)return false;
+    if(text==='<all_urls>'||text==='*://*/*')return /^https?:/i.test(href);
+    let source='^';
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(ch==='*'){
+        if(text[i+1]==='.'){source+='(?:[^/]*\\.)?';i++;}
+        else source+='.*';
+      }else if('.+?^${}()|[]\\'.includes(ch)){source+='\\'+ch;}
+      else source+=ch;
+    }
+    return new RegExp(source+'$','i').test(href);
+  }catch{return false;}
+}
+function extensionUrlMatches(ext,url){
+  const patterns=Array.isArray(ext.matches)&&ext.matches.length?ext.matches:['*://*/*'];
+  return patterns.some(pattern=>extensionPatternMatches(pattern,url));
+}
+function extensionBlockedBy(url){
+  const address=String(url||'').toLowerCase();
+  for(const ext of hostedExtensions){
+    if(!ext||ext.enabled===false)continue;
+    const rules=[...(Array.isArray(ext.block)?ext.block:[]),...(extensionRuntimeBlockRules.get(ext.id)||[])];
+    if(rules.some(rule=>rule&&address.includes(String(rule).toLowerCase())))return ext;
+  }
+  return null;
+}
+function extensionLog(ext,text){
+  const message=String(text==null?'':text).slice(0,300);
+  logDiagnostic('extension '+(ext.name||ext.id),message);
+  try{window.parent?.postMessage({type:'humming-extension-log',id:ext.id,name:ext.name||'Extension',text:message},'*');}catch{}
+}
+function syncExtensionBlockRulesToWorker(){
+  try{activeServiceWorker?.postMessage({type:'HUMMINGPROXY_BLOCK_RULES',rules:hostedExtensions.flatMap(ext=>ext&&ext.enabled!==false&&Array.isArray(ext.block)?ext.block:[])});}catch{}
+}
+function applyRuntimeExtensionCss(ext,doc){
+  if(!doc)return;
+  const css=extensionRuntimeCss.get(ext.id)||'';
+  const styleId=extensionStyleIdRuntime(ext.id);
+  let style=doc.getElementById(styleId);
+  if(!css){if(style)style.remove();return;}
+  if(!style){style=doc.createElement('style');style.id=styleId;style.setAttribute('data-humming-extension-runtime',ext.id);(doc.head||doc.documentElement).append(style);}
+  if(style.textContent!==css)style.textContent=css;
+}
+function createExtensionApi(ext,tab,doc,win,state){
+  const storageKey='hummingExtStorage:'+ext.id;
+  const readStore=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{return {};}};
+  const writeStore=value=>{try{localStorage.setItem(storageKey,JSON.stringify(value));}catch{}};
+  const addRuntimeCss=css=>{
+    extensionRuntimeCss.set(ext.id,((extensionRuntimeCss.get(ext.id)||'')+'\n'+css).slice(0,200000));
+    applyRuntimeExtensionCss(ext,doc);
+    try{window.parent?.HummingWebExtensionCss?.(ext.id,css);}catch{}
+  };
+  return Object.freeze({
+    id:ext.id,
+    name:ext.name,
+    block:text=>{
+      const rule=String(text==null?'':text).trim();
+      if(!rule||rule.length>500)return false;
+      const rules=extensionRuntimeBlockRules.get(ext.id)||[];
+      if(!rules.includes(rule.toLowerCase()))rules.push(rule.toLowerCase());
+      extensionRuntimeBlockRules.set(ext.id,rules.slice(0,100));
+      try{window.parent?.HummingWebExtensionBlock?.(ext.id,rule);}catch{}
+      syncExtensionBlockRulesToWorker();
+      return true;
+    },
+    css:text=>{const value=String(text==null?'':text);if(value)addRuntimeCss(value);},
+    hide:selector=>{const value=String(selector==null?'':selector).trim();if(value)addRuntimeCss(value+'{display:none!important}');},
+    log:text=>extensionLog(ext,text),
+    onNavigate:fn=>{if(typeof fn==='function')state.listeners.add({id:ext.id,name:ext.name,fn});},
+    storage:Object.freeze({
+      get:key=>readStore()[String(key)],
+      set:(key,value)=>{const store=readStore();store[String(key)]=value;writeStore(store);},
+      remove:key=>{const store=readStore();delete store[String(key)];writeStore(store);}
+    }),
+    tabs:Object.freeze({
+      open:url=>{const target=popupDestination(String(url==null?'':url),tab.url||location.href);if(!target)return false;const host=hummingWebTabHost();if(host){try{return Boolean(host.HummingWebOpenTab(target));}catch{}}return false;},
+      current:()=>({url:tab.url||'',title:tab.title||''})
+    }),
+    fetch:(url,options)=>typeof win.fetch==='function'?win.fetch(url,options):Promise.reject(Error('Page fetch is not available'))
+  });
+}
+function runExtensionContentScript(ext,tab,doc,win,state){
+  let started=false;
+  const start=()=>{
+    if(started)return;
+    if(!doc.body&&doc.readyState==='loading')return;
+    started=true;
+    const api=createExtensionApi(ext,tab,doc,win,state);
+    try{
+      const runner=new Function('humming','__hummingExtWindow','with(__hummingExtWindow){return (function(humming){'+ext.js+'\n}).call(__hummingExtWindow, humming);}');
+      const result=runner(api,win);
+      if(result&&typeof result.then==='function')result.catch(error=>extensionLog(ext,'error: '+(error?.message||error)));
+    }catch(error){extensionLog(ext,'error: '+(error?.message||error));}
+  };
+  // Content scripts run at document-idle in Chrome-style extensions, so wait for the page body.
+  if(doc.readyState==='loading'||!doc.body){
+    try{doc.addEventListener('DOMContentLoaded',start,{once:true});}catch{}
+    const poll=()=>{if(started)return;if(doc.body||doc.readyState!=='loading')start();else if(typeof win.setTimeout==='function')win.setTimeout(poll,120);};
+    if(typeof win.setTimeout==='function')win.setTimeout(poll,120);
+  }else start();
+}
+function applyHummingExtensions(tab){
+  const frame=tab?.frame?.frame;
+  if(!frame||!frame.isConnected)return;
+  let doc=null,win=null;
+  try{doc=frame.contentDocument;win=frame.contentWindow;}catch{return;}
+  if(!doc||!doc.documentElement||!win)return;
+  if(doc.URL==='about:blank'&&/^https?:/i.test(tab.url||''))return;
+  const url=tab.url||'';
+  let state=extensionDocStates.get(doc);
+  if(!state){state={listeners:new Set(),ran:new Set()};extensionDocStates.set(doc,state);}
+  const activeIds=new Set();
+  for(const ext of hostedExtensions){
+    if(!ext||ext.enabled===false)continue;
+    if(!extensionUrlMatches(ext,url))continue;
+    activeIds.add(ext.id);
+    const css=typeof ext.css==='string'?ext.css:'';
+    const styleId=extensionStyleId(ext.id);
+    let style=doc.getElementById(styleId);
+    if(css){
+      if(!style){style=doc.createElement('style');style.id=styleId;style.setAttribute('data-humming-extension',ext.id);(doc.head||doc.documentElement).append(style);}
+      if(style.textContent!==css)style.textContent=css;
+    }else if(style){style.remove();}
+    applyRuntimeExtensionCss(ext,doc);
+    const runKey=ext.id+'|'+(tab.navigationId||0);
+    tab._extensionRuns=tab._extensionRuns||{};
+    if(ext.js&&!tab._extensionRuns[runKey]){
+      tab._extensionRuns[runKey]=true;
+      state.ran.add(ext.id);
+      runExtensionContentScript(ext,tab,doc,win,state);
+    }
+  }
+  for(const node of [...doc.querySelectorAll('style[data-humming-extension]')]){
+    if(!activeIds.has(node.getAttribute('data-humming-extension')))node.remove();
+  }
+  for(const node of [...doc.querySelectorAll('style[data-humming-extension-runtime]')]){
+    if(!activeIds.has(node.getAttribute('data-humming-extension-runtime')))node.remove();
+  }
+}
+function notifyExtensionNavigate(tab,url,title){
+  const frame=tab?.frame?.frame;
+  let doc=null;
+  try{doc=frame?.contentDocument||null;}catch{}
+  const state=doc&&extensionDocStates.get(doc);
+  if(!state)return;
+  for(const entry of [...state.listeners]){
+    if(!hostedExtensions.some(ext=>ext.id===entry.id&&ext.enabled!==false))continue;
+    try{
+      const result=entry.fn({url,title});
+      if(result&&typeof result.then==='function')result.catch(error=>extensionLog(entry,'error: '+(error?.message||error)));
+    }catch(error){extensionLog(entry,'error: '+(error?.message||error));}
+  }
+}
+function rememberTabScroll(tab){
+  if(!tab||!tab.url||!tab.frame?.frame||!tab.frame.frame.isConnected)return;
+  try{
+    const win=tab.frame.frame.contentWindow,doc=tab.frame.frame.contentDocument;
+    const x=Number(win.scrollX)||Number(doc?.scrollingElement?.scrollLeft)||0;
+    const y=Number(win.scrollY)||Number(doc?.scrollingElement?.scrollTop)||0;
+    tab.scrollMemory=tab.scrollMemory||{};
+    tab.scrollMemory[tab.url]={x,y};
+    const keys=Object.keys(tab.scrollMemory);
+    if(keys.length>30)delete tab.scrollMemory[keys[0]];
+  }catch{}
+}
+function applyPendingTabScroll(tab){
+  const target=tab?.pendingScrollRestore;
+  if(!target)return;
+  const run=()=>{
+    try{
+      const win=tab.frame?.frame?.contentWindow,doc=tab.frame?.frame?.contentDocument;
+      if(win&&typeof win.scrollTo==='function')win.scrollTo(target.x,target.y);
+      if(doc?.scrollingElement){doc.scrollingElement.scrollLeft=target.x;doc.scrollingElement.scrollTop=target.y;}
+    }catch{}
+  };
+  run();requestAnimationFrame(run);setTimeout(run,200);
+}
+window.HummingProxySetExtensions = list => {
+  const source=Array.isArray(list)?list:[];
+  hostedExtensions=source.filter(ext=>ext&&typeof ext.id==='string').map(ext=>({
+    id:ext.id,
+    name:typeof ext.name==='string'?ext.name:ext.id,
+    enabled:ext.enabled!==false,
+    matches:Array.isArray(ext.matches)&&ext.matches.length?ext.matches.filter(p=>typeof p==='string'):['*://*/*'],
+    css:typeof ext.css==='string'?ext.css:'',
+    js:typeof ext.js==='string'?ext.js:'',
+    block:Array.isArray(ext.block)?ext.block.filter(rule=>typeof rule==='string'):[]
+  }));
+  for(const tab of tabs)applyHummingExtensions(tab);
+  syncExtensionBlockRulesToWorker();
+  return true;
+};
+window.HummingProxyTabPreview = tabKey => {
+  const tab=keyedTab(String(tabKey||''));
+  if(!tab)return null;
+  let text='';
+  const frame=tab.frame?.frame;
+  if(frame&&frame.isConnected){
+    try{const doc=frame.contentDocument;if(doc&&doc.body)text=(doc.body.innerText||'').replace(/\s+/g,' ').trim().slice(0,420);}catch{}
+  }
+  return {url:tab.url||'',title:tab.title||'',icon:tab.icon||'',busy:Boolean(tab.busy),text};
+};
 function keyedTab(key){return key?tabs.find(tab=>tab.key===key)||null:null;}
 function keyedTabInfo(tab){
   if(!tab)return null;
@@ -2168,7 +2425,7 @@ window.HummingProxyNavigate = (value,options={}) => {
     if(!tab){tab=makeTab();tab.key=key;}
     if(current!==tab.id)activate(tab.id);
     if(force){tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);}
-    void navigate(query,true,0,{force,fromHost:true});
+    void navigate(query,true,0,{force,fromHost:true,restoreScroll:Boolean(options&&options.restoreScroll)});
     return true;
   }
   void navigate(query);
