@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-relay-fallback-v12');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-history-fix-v13');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1188,8 +1188,8 @@ let hostTabStateSignature='';
 function notifyHostTabState(){
   if(!hummingOSHostMode||window.parent===window)return;
   const t=currentTab();if(!t)return;
-  const payload={type:'humming-proxy-tab-state',key:t.key||'',url:t.url||'',title:t.title||'',busy:Boolean(t.busy)};
-  const signature=payload.key+'|'+payload.url+'|'+payload.title+'|'+payload.busy;
+  const payload={type:'humming-proxy-tab-state',key:t.key||'',url:t.url||'',title:t.title||'',busy:Boolean(t.busy),history:t.hostHistoryMode==='replace'?'replace':'push'};
+  const signature=payload.key+'|'+payload.url+'|'+payload.title+'|'+payload.busy+'|'+payload.history;
   if(signature===hostTabStateSignature)return;
   hostTabStateSignature=signature;
   try{window.parent.postMessage(payload,'*');}catch{}
@@ -1543,13 +1543,13 @@ async function followGoogleGoto(tab,frameWindow,gotoUrl){
     logDiagnostic('Google /goto resolved',target);
     if(tab.id!==current)return;
     activate(tab.id);
-    void navigate(target,false);
+    void navigate(target,false,0,{history:'push'});
   }catch(error){
     logDiagnostic('Google /goto resolution failed',error?.message||error);
     if(tab.id!==current)return;
     status('Google did not provide a redirect destination; trying the original result link.');
     activate(tab.id);
-    void navigate(gotoUrl,false);
+    void navigate(gotoUrl,false,0,{history:'push'});
   }
 }
 function hummingWebTabHost(){
@@ -1696,6 +1696,9 @@ function handleFrameUrlChange(tab,value){
   tab.url=url;
   tab.title=shortTitle(url);
   tab.icon='';
+  // A URL change while the tab is still loading is a redirect: replace the
+  // current history entry instead of adding the intermediate address.
+  tab.hostHistoryMode=tab.busy?'replace':'push';
   recordTabHistory(tab,url);
   if(current===tab.id)updateUI();
   saveData();
@@ -1950,6 +1953,8 @@ async function ensureStaticRelayReachable(reason=''){
 }
 async function navigate(input,push=true,relayRetry=0,options={}){
   const force=Boolean(options&&options.force);
+  const fromHost=Boolean(options&&options.fromHost);
+  const historyMode=options&&options.history==='push'?'push':options&&options.history==='replace'?'replace':fromHost?'replace':push?'push':'replace';
   let url;
   try{url=resolveUrl(input);if(!url)return;}catch(e){status(e.message);showRecovery(e.message);return;}
   if(!ready){
@@ -1984,7 +1989,7 @@ async function navigate(input,push=true,relayRetry=0,options={}){
       await ensureStaticRelayReachable();
     }
     await switchTransport();setLoadPhase(43,'Preparing browser frame…');await ensureFrame(tab);
-    tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.busy=true;tab.navigationStartedAt=performance.now();tab.requestSentAt=0;tab.documentReady=false;clearTimeout(tab.firstDocumentFallback);tab.frame.frame.classList.add('frame-pending');
+    tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.hostHistoryMode=historyMode;tab.busy=true;tab.navigationStartedAt=performance.now();tab.requestSentAt=0;tab.documentReady=false;clearTimeout(tab.firstDocumentFallback);tab.frame.frame.classList.add('frame-pending');
     const navigationId=tab.navigationId=(tab.navigationId||0)+1;
     tab.firstDocumentFallback=setTimeout(()=>{
       if(tab.navigationId!==navigationId||tab.documentReady)return;
@@ -2163,7 +2168,7 @@ window.HummingProxyNavigate = (value,options={}) => {
     if(!tab){tab=makeTab();tab.key=key;}
     if(current!==tab.id)activate(tab.id);
     if(force){tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);}
-    void navigate(query,true,0,{force});
+    void navigate(query,true,0,{force,fromHost:true});
     return true;
   }
   void navigate(query);

@@ -655,7 +655,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-relay-fallback-20261220-10', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-history-fix-20261220-11', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -1777,8 +1777,24 @@
     const nextUrl = typeof data.url === 'string' ? data.url : '';
     const nextTitle = typeof data.title === 'string' ? data.title : '';
     let changed = false;
-    if (nextUrl && nextUrl !== tab.url) { tab.url = nextUrl; changed = true; }
-    if (nextTitle && nextTitle !== tab.title) { tab.title = nextTitle; changed = true; }
+    if (nextUrl && nextUrl !== tab.url) {
+      const entry = { title: nextTitle || nextUrl, url: nextUrl, time: Date.now() };
+      const currentEntry = tab.history[tab.historyIndex];
+      if (data.history === 'replace' && currentEntry && currentEntry.url) {
+        tab.history[tab.historyIndex] = { ...currentEntry, ...entry };
+      } else {
+        tab.history = tab.history.slice(0, tab.historyIndex + 1);
+        tab.history.push(entry);
+        tab.historyIndex = tab.history.length - 1;
+      }
+      tab.url = nextUrl;
+      changed = true;
+    }
+    if (nextTitle && nextTitle !== tab.title) {
+      tab.title = nextTitle;
+      if (tab.history[tab.historyIndex]) tab.history[tab.historyIndex].title = nextTitle;
+      changed = true;
+    }
     if (!changed) return;
     if (tab.id === activeTabId) {
       if (document.activeElement !== omniboxInput) omniboxInput.value = tab.url;
