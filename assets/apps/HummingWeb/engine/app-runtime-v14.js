@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v23');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v24');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -132,6 +132,7 @@ let staticWispLoadPromise=null;
 const DEFAULT_WORKER_RELAY='wss://hummingproxy-wisp-router.humming6ird-9.workers.dev/';
 const WORKER_RELAY_COOLDOWN_MS=60000;
 const WORKER_SLOW_HANDSHAKE_MS=1800;
+const REQUEST_HEADERS_TIMEOUT_MS=8000;
 const WORKER_RELAY_STORAGE_KEY='hummingproxy-worker-relay-v1';
 let configuredStaticWisp=DEFAULT_WORKER_RELAY;
 let configuredStaticWispProtocol=2;
@@ -970,13 +971,21 @@ function wrapTransportRequestForFailover(transport){
   if(!transport||typeof transport.request!=='function'||transport.__hummingRelayRetry)return transport;
   const originalRequest=transport.request.bind(transport);
   transport.request=async function(remote,method,body,headers,signal){
-    try{return await originalRequest(remote,method,body,headers,signal);}
+    let timeoutTimer=0,timedOut=false;
+    const controller=new AbortController();
+    const abortFromCaller=()=>{try{controller.abort();}catch{}};
+    if(signal){if(signal.aborted)controller.abort();else signal.addEventListener('abort',abortFromCaller,{once:true});}
+    const cleanup=()=>{clearTimeout(timeoutTimer);try{signal?.removeEventListener('abort',abortFromCaller);}catch{}};
+    // A stuck relay stream must not hold a page for 30 seconds. Limit the wait
+    // for response headers, then abort and retry on another relay.
+    timeoutTimer=setTimeout(()=>{timedOut=true;try{controller.abort();}catch{}},REQUEST_HEADERS_TIMEOUT_MS);
+    try{return await originalRequest(remote,method,body,headers,controller.signal);}
     catch(error){
-      const message=String(error?.message||error);
+      const message=timedOut?'Relay response timed out after '+Math.round(REQUEST_HEADERS_TIMEOUT_MS/1000)+'s':String(error?.message||error);
       if(transport.__hummingRelayRetryUsed)throw error;
       let remoteUrl='';
       try{remoteUrl=new URL(remote?.href||remote).href;}catch{remoteUrl=String(remote||'');}
-      if(!isPagesHost||settings.tor||settings.relayFallback===false||!isWorkerRelay(staticWisp)||!WORKER_BLOCK_REASON.test(message))throw error;
+      if(!isPagesHost||settings.tor||settings.relayFallback===false||!(timedOut||WORKER_BLOCK_REASON.test(message)))throw error;
       try{
         logDiagnostic('transport relay retry',remoteUrl+' — '+message);
         const switched=await recoverWispRelayForBlockedHost(staticWisp,remoteUrl);
@@ -987,7 +996,7 @@ function wrapTransportRequestForFailover(transport){
         }
       }catch(retryError){logDiagnostic('transport relay retry failed',retryError?.message||retryError);}
       throw error;
-    }
+    }finally{cleanup();}
   };
   transport.__hummingRelayRetry=true;
   return transport;
@@ -1981,20 +1990,22 @@ function recoverWispRelayAfterDisconnect(previousUrl){
     if(isWorkerRelay(previousUrl))workerRelayCooldownUntil.set(previousUrl,Date.now()+WORKER_RELAY_COOLDOWN_MS);
     status('Proxy relay disconnected — trying another relay…');
     let selected='',picked='';
-    const workerCandidates=configuredWorkerRelays.filter(url=>url!==previousUrl);
-    if(workerCandidates.length){
-      const now=Date.now();
-      const fresh=workerCandidates.filter(url=>(workerRelayCooldownUntil.get(url)||0)<=now);
-      const ranked=await rankWorkerRelays(fresh.length?fresh:workerCandidates,2200);
-      if(ranked.length){
-        selected=ranked[0].url;picked='workers';
-        logDiagnostic('Wisp worker relay failover',previousUrl+' → '+selected+' ('+ranked[0].ms+' ms)');
-      }
-    }
-    if(!selected){
-      const external=EXTERNAL_WISP_URLS.filter(url=>url!==previousUrl);
+    const external=EXTERNAL_WISP_URLS.filter(url=>url!==previousUrl);
+    if(external.length){
       selected=await probeStaticWispRelays(external,2600);
       if(selected)picked=externalRelayName(selected);
+    }
+    if(!selected){
+      const workerCandidates=configuredWorkerRelays.filter(url=>url!==previousUrl);
+      if(workerCandidates.length){
+        const now=Date.now();
+        const fresh=workerCandidates.filter(url=>(workerRelayCooldownUntil.get(url)||0)<=now);
+        const ranked=await rankWorkerRelays(fresh.length?fresh:workerCandidates,2200);
+        if(ranked.length){
+          selected=ranked[0].url;picked='workers';
+          logDiagnostic('Wisp worker relay failover',previousUrl+' → '+selected+' ('+ranked[0].ms+' ms)');
+        }
+      }
     }
     if(!selected)return false;
     staticWisp=selected;
@@ -2896,7 +2907,23 @@ async function loadStaticWisp(){
     const externalOptions=EXTERNAL_WISP_RELAYS.map(item=>({name:item.name,url:item.url,protocol:2}));
     const anuraOption=externalOptions.find(item=>item.name==='anura');
     const mercuryOption=externalOptions.find(item=>item.name==='mercury');
-    status(mode==='auto'&&poolEnabled?'Checking Wisp relay pool…':'Checking selected Wisp relay…');
+    if(mode==='auto'){
+      // Cloudflare Worker relays can complete a WebSocket handshake quickly yet
+      // fail to open TCP/TLS streams to some sites. Test real traffic on public
+      // relays first and use the Worker pool only as a fallback.
+      status('Checking Wisp relays…');
+      const verifiedPublic=await probeStaticWispRelays(EXTERNAL_WISP_URLS,2600);
+      if(verifiedPublic){
+        staticWisp=verifiedPublic;
+        staticWispProtocol=2;
+        staticWispLoadPromise=Promise.resolve(verifiedPublic);
+        window.HummingProxyActiveRelay={mode:externalRelayName(verifiedPublic),url:staticWisp,protocol:2};
+        logDiagnostic('Wisp public relay selected',verifiedPublic+' (verified traffic)');
+        return;
+      }
+      logDiagnostic('Wisp public relays unavailable','No public relay passed the traffic check; checking the Cloudflare Worker pool');
+    }
+    status(mode==='workers'?'Checking Cloudflare Worker relays…':'Checking selected Wisp relay…');
 
     let workerPoolRanked=[];
     if((mode==='auto'&&poolEnabled)||mode==='workers'){
@@ -2944,13 +2971,19 @@ async function loadStaticWisp(){
     else if(mode==='mercury')candidates=fallback?[mercuryOption,...externalOptions.filter(item=>item!==mercuryOption)]:[mercuryOption];
     else candidates=externalOptions;
     let selected=null;
-    for(const candidate of candidates){
-      if(await verifyStaticWispRelay(candidate.url,3200)){selected=candidate;break;}
+    if(mode==='auto'){
+      // Public relays were already probed above; avoid another full timeout cycle.
+      selected=externalOptions[0];
+    }else{
+      for(const candidate of candidates){
+        if(await verifyStaticWispRelay(candidate.url,3200)){selected=candidate;break;}
+      }
     }
     if(selected){
       staticWisp=selected.url;
       staticWispProtocol=selected.protocol;
-      logDiagnostic('Wisp relay selected',selected.url+' (Wisp v'+selected.protocol+')');
+      if(mode==='auto')logDiagnostic('Wisp relay check inconclusive','No relay passed the traffic check; proceeding with '+staticWisp);
+      else logDiagnostic('Wisp relay selected',selected.url+' (Wisp v'+staticWispProtocol+')');
     }else{
       selected=candidates[0];
       staticWisp=selected.url;

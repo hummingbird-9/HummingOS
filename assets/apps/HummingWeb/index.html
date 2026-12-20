@@ -625,19 +625,19 @@
         </label>
         <label class="proxy-field">WebSocket relay
           <select id="proxyRelay">
-            <option value="auto">Automatic (Cloudflare Worker pool, then public Wisp relays)</option>
+            <option value="auto">Automatic (working public Wisp relay first, then Worker pool)</option>
             <option value="workers">Cloudflare Worker (3-relay pool)</option>
             <option value="anura">anura.pro</option>
             <option value="mercury">wisp.mercurywork.shop</option>
           </select>
-          <small>The relay that carries site traffic. The Cloudflare Worker pool URLs and protocol come from static/wisp.txt. A busy relay is skipped automatically.</small>
+          <small>The relay that carries site traffic. Automatic mode picks a public Wisp relay that passes a real traffic check first, then falls back to the Cloudflare Worker pool from static/wisp.txt. A busy or stuck relay is skipped automatically.</small>
         </label>
         <label class="proxy-field">Automatic websocket fallback
           <select id="proxyRelayFallback">
             <option value="on">On (default)</option>
             <option value="off">Off</option>
           </select>
-          <small>When on, the relay changes to another Cloudflare Worker or a public Wisp relay (Mercury, FreeWISP, Anura and others) if the chosen relay cannot connect or cannot reach a site.</small>
+          <small>When on, the relay changes to another public Wisp relay (Mercury, FreeWISP, Anura and others) or a Cloudflare Worker if the chosen relay cannot connect or cannot reach a site.</small>
         </label>
         <label class="proxy-field">Search engine
           <select id="proxyEngine">
@@ -684,7 +684,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-25', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-26', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },

@@ -17,7 +17,7 @@ const CONFIRM_EXTENSION = 5;
 const BUFFER_CHUNKS = 128;
 const MAX_STREAMS = 256;
 const MAX_DATA = 64 * 1024;
-const CONNECT_TIMEOUT_MS = 30000;
+const CONNECT_TIMEOUT_MS = 8000;
 // Cloudflare Workers count unsent WebSocket data as isolate memory (128 MB limit).
 // Keep the outgoing queue small so slow clients cannot get the worker stopped.
 const OUTGOING_HIGH_WATER = 2 * 1024 * 1024;
