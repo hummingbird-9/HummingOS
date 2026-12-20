@@ -391,7 +391,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-idle-fallback-20261220-8" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-goto-fallback-20261220-9" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;

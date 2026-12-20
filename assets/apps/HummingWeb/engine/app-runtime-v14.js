@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-idle-relay-fallback-v10');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-goto-relay-fallback-v11');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1460,6 +1460,42 @@ async function resolveGoogleGoto(frameWindow,gotoUrl){
   if(response.redirected&&response.url){
     const finalUrl=popupDestination(response.url,gotoUrl);
     if(finalUrl&&/^https?:/i.test(finalUrl)&&!isGoogleGoto(finalUrl))return finalUrl;
+  }
+  // Browsers hide the Location header of a manual redirect behind an opaque
+  // response. Follow the redirect with a GET instead: the final response URL
+  // and body still show the real destination and whether the worker relay
+  // could not reach it.
+  const followGoto=()=>frameWindow.fetch(gotoUrl,{method:'GET',redirect:'follow',credentials:'include',cache:'no-store'});
+  const finalGotoTarget=async followed=>{
+    const finalUrl=popupDestination(followed?.url||'',gotoUrl);
+    if(!finalUrl||!['http:','https:'].includes(new URL(finalUrl).protocol)||isGoogleGoto(finalUrl))return '';
+    const failed=/SSL connect error|error code \d+|tls handshake|handshake failure|unreachable/i;
+    let blocked=false,blockedBody='';
+    if(followed.status>=500||!followed.ok){
+      try{blockedBody=(await followed.clone().text()).slice(0,600);}catch{}
+      blocked=/Internal Service Worker Error/i.test(blockedBody)||failed.test(blockedBody);
+    }
+    if(blocked&&isWorkerRelay(staticWisp)){
+      logDiagnostic('Google /goto target blocked on worker relay',finalUrl);
+      try{await recoverWispRelayForBlockedHost(staticWisp);}catch(error){logDiagnostic('Google /goto relay fallback failed',error?.message||error);}
+    }
+    return finalUrl;
+  };
+  try{
+    const followed=await followGoto();
+    const target=await finalGotoTarget(followed);
+    if(target){logDiagnostic('Google /goto followed',target);return target;}
+  }catch(followError){
+    const message=String(followError?.message||followError);
+    logDiagnostic('Google /goto follow failed',message);
+    if(isWorkerRelay(staticWisp)&&/SSL connect error|error code \d+|tls handshake|handshake failure|unreachable/i.test(message)){
+      try{
+        if(await recoverWispRelayForBlockedHost(staticWisp)){
+          const target=await finalGotoTarget(await followGoto());
+          if(target){logDiagnostic('Google /goto followed after relay fallback',target);return target;}
+        }
+      }catch(retryError){logDiagnostic('Google /goto follow retry failed',retryError?.message||retryError);}
+    }
   }
   logDiagnostic('Google /goto response',JSON.stringify({
     status:response.status||0,
