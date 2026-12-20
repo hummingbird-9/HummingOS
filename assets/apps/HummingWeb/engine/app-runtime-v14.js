@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const appRoot=document.getElementById('hummingProxyApp');
 const directIntegrated=Boolean(appRoot);
-const defaults = {engine:'google',transport:'libcurl',relayMode:'anura',relayFallback:true,adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false};
+const defaults = {engine:'google',transport:'libcurl',relayMode:'workers',relayFallback:true,adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false};
 const read = (key, fallback) => {try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}};
 const settings = {...defaults,...read('hummingproxy-settings',{})};
 // Remove legacy appearance overrides: the parent website now owns the shared theme.
@@ -13,7 +13,7 @@ if (!['google','duckduckgo','firefox'].includes(settings.engine)) settings.engin
 if (!['1','2','2-stable','static'].includes(settings.scramjetVersion)) settings.scramjetVersion='2';
 if (settings.scramjetVersion==='static') settings.scramjetVersion='2-stable';
 if (!['libcurl','epoxy'].includes(settings.transport)) settings.transport='libcurl';
-if (!['auto','workers','anura','mercury'].includes(settings.relayMode)) settings.relayMode='anura';
+if (!['auto','workers','anura','mercury'].includes(settings.relayMode)) settings.relayMode='workers';
 if (typeof settings.relayFallback !== 'boolean') settings.relayFallback=true;
 if (typeof settings.newTabUseSiteColors !== 'boolean') settings.newTabUseSiteColors=true;
 if (!['gradient','solid','image'].includes(settings.newTabStyle)) settings.newTabStyle='gradient';
@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v27');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v28');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -97,6 +97,13 @@ const pagesLibcurlDefaultMigrationKey='hummingproxy-pages-libcurl-default-v1';
 if(isPagesHost&&!read(pagesLibcurlDefaultMigrationKey,false)){
   settings.transport='libcurl';
   try{localStorage.setItem(pagesLibcurlDefaultMigrationKey,'true');}catch{}
+  persist();
+}
+// Move existing Pages installs to the Cloudflare Worker pool once; later manual relay choices remain saved.
+const pagesWorkerPoolDefaultMigrationKey='hummingproxy-pages-worker-pool-default-v1';
+if(isPagesHost&&!read(pagesWorkerPoolDefaultMigrationKey,false)){
+  settings.relayMode='workers';
+  try{localStorage.setItem(pagesWorkerPoolDefaultMigrationKey,'true');}catch{}
   persist();
 }
 if(isPagesHost&&!read('hummingproxy-pages-scramjet2-default',false)){
@@ -126,10 +133,10 @@ let hostedExtensions=[],extensionRuntimeBlockRules=new Map(),extensionRuntimeCss
 const extensionDocStates=new WeakMap();
 let tabWidthReleaseTimer=0;
 let fallbackV2=false, fallbackV2Stable=false, fallbackV1=false, fallbackStatic=false, fallbackReason='', runtimeEngine='', storageRepair='not attempted', setupFailed='';
-let staticWisp='wss://anura.pro/';
+const DEFAULT_WORKER_RELAY='wss://hummingproxy-wisp-router.humming6ird-9.workers.dev/';
+let staticWisp=DEFAULT_WORKER_RELAY;
 let staticWispProtocol=2;
 let staticWispLoadPromise=null;
-const DEFAULT_WORKER_RELAY='wss://hummingproxy-wisp-router.humming6ird-9.workers.dev/';
 const WORKER_RELAY_COOLDOWN_MS=60000;
 const WORKER_SLOW_HANDSHAKE_MS=1800;
 const REQUEST_HEADERS_TIMEOUT_MS=8000;
@@ -139,9 +146,9 @@ let configuredStaticWispProtocol=2;
 let configuredWorkerRelays=[DEFAULT_WORKER_RELAY];
 let workerRelayCooldownUntil=new Map();
 let relayProbeAt=0,relayProbeUrl='',relayProbeOk=true;
-// Non-Cloudflare Wisp relays used when a Cloudflare Worker relay cannot open a
-// TCP connection to a site (for example Cloudflare-hosted destinations).
-// Anura is the default public relay; it measured the fastest real traffic.
+// Public Wisp relays used when the Cloudflare Worker pool cannot connect or
+// cannot reach a site. Anura is tried first.
+// Anura measured the fastest real traffic among the public relays.
 const EXTERNAL_WISP_RELAYS=[
   {name:'anura',url:'wss://anura.pro/'},
   {name:'mercury',url:'wss://wisp.mercurywork.shop/'},
@@ -3023,7 +3030,7 @@ async function loadStaticWisp(){
     configuredWorkerRelays=configuredWorkers.length?configuredWorkers:[DEFAULT_WORKER_RELAY];
     configuredStaticWisp=configuredWorkerRelays[0];
     configuredStaticWispProtocol=configuredProtocol;
-    const mode=['auto','workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:'anura';
+    const mode=['auto','workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:'workers';
     const fallback=settings.relayFallback!==false;
     const externalOptions=EXTERNAL_WISP_RELAYS.map(item=>({name:item.name,url:item.url,protocol:2}));
     const anuraOption=externalOptions.find(item=>item.name==='anura');
@@ -3604,7 +3611,7 @@ document.querySelectorAll('[data-newtab-preset]').forEach(button=>{
   };
 });
 async function changeRoute(key,value){
-  if(key==='relayMode'&&!['auto','workers','anura','mercury'].includes(value))value='anura';
+  if(key==='relayMode'&&!['auto','workers','anura','mercury'].includes(value))value='workers';
   const old=settings[key];settings[key]=value;persist();
   try{
     if(ready){

@@ -222,12 +222,16 @@ async function hummingHandleProxiedRequest(event,url){
   return response;
 }
 
+function hummingReconnectPage(){
+  const icon=new URL('../img/baked-icon.png',self.location.href).href;
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scramjet 2 needs to reconnect</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#fff;color:#202124;font:16px/1.5 "Segoe UI",Arial,sans-serif;text-align:center}.reconnect{max-width:520px;display:flex;flex-direction:column;align-items:center}.reconnect img{display:block;width:128px;height:auto;margin:0 0 18px}.reconnect h2{margin:0 0 10px;font-size:22px}.reconnect p{margin:0;color:#5f6368}</style></head><body><main class="reconnect"><img src="'+icon+'" alt="HummingWeb"><h2>Scramjet 2 needs to reconnect</h2><p>The proxy controller is no longer connected to its service worker. Return to HummingProxy and reload the page. If it keeps happening, clear HummingProxy site data and retry.</p></main></body></html>';
+}
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(url.origin!==self.location.origin||!url.pathname.startsWith(proxyPrefix))return;
   event.respondWith((async()=>{
     if(await hummingWaitForController(event))return hummingHandleProxiedRequest(event,url);
-    if(event.request.mode==='navigate')return new Response('<!doctype html><html><head><meta charset="utf-8"><title>Scramjet 2 needs to reconnect</title></head><body style="font:16px sans-serif;padding:24px"><h2>Scramjet 2 needs to reconnect</h2><p>The proxy controller is no longer connected to its service worker. Return to HummingProxy and reload the page. If it keeps happening, clear HummingProxy site data and retry.</p></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+    if(event.request.mode==='navigate')return new Response(hummingReconnectPage(),{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
     return new Response('',{status:503,statusText:'Service Unavailable',headers:{'Cache-Control':'no-store'}});
   })());
 });

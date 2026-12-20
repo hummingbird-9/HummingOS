@@ -6,7 +6,7 @@ const STORE = {
 };
 
 const APPS = [
-  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/img/icon.png","./assets/apps/HummingWeb/img/icon.png"],
+  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/img/icon.png","./assets/apps/HummingWeb/img/baked-icon.png"],
   ["files","▰","Files","Workspace and downloads","./assets/apps/Files/img/icon.png","./assets/apps/Files/img/baked-icon.png"],
   ["calculator","＋","Calculator","Quick calculations","./assets/apps/Calculator/img/icon.png","./assets/apps/Calculator/img/icon.png"],
   ["console",">_","Console","Desktop command panel","./assets/apps/Console/img/icon.png","./assets/apps/Console/img/baked-icon.png"],
@@ -494,7 +494,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-29" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-30" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;

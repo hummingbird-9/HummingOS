@@ -626,11 +626,11 @@
         <label class="proxy-field">WebSocket relay
           <select id="proxyRelay">
             <option value="auto">Automatic (anura.pro first, then other relays)</option>
-            <option value="workers">Cloudflare Worker (3-relay pool)</option>
-            <option value="anura" selected>anura.pro (default)</option>
+            <option value="workers" selected>Cloudflare Worker (3-relay pool, default)</option>
+            <option value="anura">anura.pro</option>
             <option value="mercury">wisp.mercurywork.shop</option>
           </select>
-          <small>The relay that carries site traffic. anura.pro is the default. Automatic mode tries anura.pro first, then the other public Wisp relays and the Cloudflare Worker pool from static/wisp.txt. A busy, stuck or disconnected relay is skipped automatically, and the relay connection is refreshed when you return to the tab.</small>
+          <small>The relay that carries site traffic. The Cloudflare Worker pool is the default. Automatic mode tries anura.pro first, then the other public Wisp relays and the Cloudflare Worker pool from static/wisp.txt. A busy, stuck or disconnected relay is skipped automatically, and the relay connection is refreshed when you return to the tab.</small>
         </label>
         <label class="proxy-field">Automatic websocket fallback
           <select id="proxyRelayFallback">
@@ -684,7 +684,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-29', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-30', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -2250,7 +2250,7 @@
   const proxyEngineSelect = document.getElementById('proxyEngine');
   const proxyRelayFallback = document.getElementById('proxyRelayFallback');
   const proxyAdblock = document.getElementById('proxyAdblock');
-  const PROXY_SETTINGS_DEFAULTS = { engine: 'google', transport: 'libcurl', relayMode: 'anura', relayFallback: true, adblock: true, scramjetVersion: '2-stable' };
+  const PROXY_SETTINGS_DEFAULTS = { engine: 'google', transport: 'libcurl', relayMode: 'workers', relayFallback: true, adblock: true, scramjetVersion: '2-stable' };
   function readProxySettings() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem('hummingproxy-settings') || '{}') || {}; } catch { /* Storage may be unavailable. */ }
@@ -2269,7 +2269,7 @@
     const version = saved.scramjetVersion === 'static' ? '2-stable' : saved.scramjetVersion;
     proxyScramjetVersion.value = ['2-stable', '2', '1'].includes(version) ? version : '2-stable';
     proxyTransport.value = saved.transport === 'epoxy' ? 'epoxy' : 'libcurl';
-    proxyRelay.value = ['auto', 'workers', 'anura', 'mercury'].includes(saved.relayMode) ? saved.relayMode : 'anura';
+    proxyRelay.value = ['auto', 'workers', 'anura', 'mercury'].includes(saved.relayMode) ? saved.relayMode : 'workers';
     proxyRelayFallback.value = saved.relayFallback === false ? 'off' : 'on';
     proxyEngineSelect.value = ['google', 'duckduckgo', 'firefox'].includes(saved.engine) ? saved.engine : 'google';
     proxyAdblock.checked = saved.adblock !== false;

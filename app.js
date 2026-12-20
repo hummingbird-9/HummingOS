@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-fixes-29";
+const BOOT_CACHE_VERSION = "hummingos-20261220-fixes-30";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -44,7 +44,7 @@ const BOOT_FILES = [
   },
   {
     "path": "app.js",
-    "bytes": 21361,
+    "bytes": 21350,
     "required": true
   },
   {
@@ -54,7 +54,7 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 103475,
+    "bytes": 103481,
     "required": true
   },
   {
@@ -130,57 +130,57 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-    "bytes": 189191,
+    "bytes": 189549,
     "required": true
   },
   {
     "path": "assets/apps/Files/img/icon.png",
-    "bytes": 96186,
+    "bytes": 4531,
     "required": true
   },
   {
     "path": "assets/apps/Files/img/baked-icon.png",
-    "bytes": 34831,
+    "bytes": 3160,
     "required": false
   },
   {
     "path": "assets/apps/HummingWeb/img/icon.png",
-    "bytes": 340867,
+    "bytes": 12291,
     "required": true
   },
   {
     "path": "assets/apps/HummingWeb/img/baked-icon.png",
-    "bytes": 91684,
+    "bytes": 8123,
     "required": false
   },
   {
     "path": "assets/apps/Settings/img/icon.png",
-    "bytes": 126481,
+    "bytes": 5093,
     "required": true
   },
   {
     "path": "assets/apps/Settings/img/baked-icon.png",
-    "bytes": 68304,
+    "bytes": 5112,
     "required": false
   },
   {
     "path": "assets/apps/Console/img/icon.png",
-    "bytes": 29007,
+    "bytes": 7850,
     "required": true
   },
   {
     "path": "assets/apps/Console/img/baked-icon.png",
-    "bytes": 26546,
+    "bytes": 2195,
     "required": false
   },
   {
     "path": "assets/apps/x86Terminal/img/icon.png",
-    "bytes": 47808,
+    "bytes": 8224,
     "required": false
   },
   {
     "path": "assets/apps/x86Terminal/img/baked-icon.png",
-    "bytes": 30715,
+    "bytes": 2944,
     "required": false
   },
   {
@@ -210,7 +210,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 129981,
+    "bytes": 130001,
     "required": true
   },
   {
