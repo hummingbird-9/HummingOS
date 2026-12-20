@@ -681,7 +681,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-browser-upgrade-20261220-17', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-window-fixes-20261220-19', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -2051,6 +2051,20 @@
   }
   window.HummingWebRecordDownload = (name, url) => recordDownload({ name, url });
   window.HummingWebDownloadBlob = (name, blob, source = '') => downloadBlob(name, blob, source);
+  window.HummingWebReopenClosedTab = () => restoreRecentlyClosedTab();
+  window.HummingWebCloseActiveTab = () => { closeTab(activeTabId); return true; };
+  window.HummingWebFocusAddress = () => { omniboxInput.focus(); omniboxInput.select(); return true; };
+  window.HummingWebCycleTab = delta => {
+    if (tabs.length < 2) return false;
+    const index = tabs.findIndex(tab => tab.id === activeTabId);
+    activateTab(tabs[(index + (Number(delta) || 0) + tabs.length) % tabs.length].id);
+    return true;
+  };
+  window.HummingWebGoBack = () => { goHistory(-1); return true; };
+  window.HummingWebGoForward = () => { goHistory(1); return true; };
+  window.HummingWebReload = () => { const tab = activeTab(); if (tab?.url) navigateThroughProxy(tab, true); return true; };
+  window.HummingWebBookmark = () => { document.getElementById('bookmarkCurrent')?.click(); return true; };
+  window.HummingWebHistory = () => { runMoreAction('history'); return true; };
 
   newTabBtn.addEventListener('click', openNewTab);
   window.addEventListener('message', event => {

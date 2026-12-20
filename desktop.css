@@ -59,7 +59,7 @@
 .os-running-item small{overflow:hidden;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
 .os-tray{margin-left:auto}
 .os-tray-clock{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 7px}
-.os-launcher,.os-quick-panel,.os-context-menu{position:absolute;z-index:20;border:1px solid #ffffff30;border-radius:5px;background:var(--desk-panel);color:var(--desk-text);box-shadow:0 15px 55px #0008;backdrop-filter:blur(26px) saturate(1.15);animation:os-panel .14s ease both}
+.os-launcher,.os-quick-panel,.os-context-menu{position:absolute;z-index:2147483000!important;border:1px solid #ffffff30;border-radius:5px;background:var(--desk-panel);color:var(--desk-text);box-shadow:0 15px 55px #0008;backdrop-filter:blur(26px) saturate(1.15);animation:os-panel .14s ease both}
 .os-launcher{left:12px;bottom:12px;width:min(410px,calc(100% - 24px));padding:14px}
 .os-panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
 .os-panel-heading strong{font-size:12px}

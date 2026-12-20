@@ -247,7 +247,7 @@ const dateText = () => new Intl.DateTimeFormat(undefined, { weekday: "short", mo
 const hostName = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "New tab"; } };
 function addressFor(value) { const text=value.trim(); if(!text||text==="hummingos://start"||text==="about:home")return "hummingos://start"; if(/^(https?:\/\/|ftp:\/\/)/i.test(text))return text; if(/^[\w-]+\.[\w.-]{2,}(\/.*)?$/.test(text)||/^localhost(?::\d+)?(\/.*)?$/i.test(text))return `https://${text}`; return `https://www.google.com/search?q=${encodeURIComponent(text)}`; }
 
-export function startDesktop({ onExit = () => {}, storage = null, initialState = {}, initialFiles = [], bootLog = [] } = {}) {
+export function startDesktop({ onExit = () => {}, storage = null, initialState = {}, initialFiles = [], bootLog = [], mode = "javascript" } = {}) {
   loadCachedDiscoveredApps();
   syncCustomApps();
   const prefs=initialState.prefs??read(STORE.prefs,{}), savedFiles=Array.isArray(initialFiles)?initialFiles:read(STORE.files,[]), bookmarks=initialState.bookmarks??read(STORE.bookmarks,[{title:"Google",url:"https://www.google.com/"},{title:"Wikipedia",url:"https://www.wikipedia.org/"},{title:"YouTube",url:"https://www.youtube.com/"},{title:"GitHub",url:"https://github.com/"}]), visitHistory=initialState.history??read(STORE.history,[]);
@@ -378,6 +378,48 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function minimizeWindow(win){if(!win)return;win.minimized=true;win.element.classList.add("minimized");if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
   function closeWindow(win){if(!win)return;win.browserDispose?.();if(win.browserBlobUrl){URL.revokeObjectURL(win.browserBlobUrl);win.browserBlobUrl=null;}if(win.element)win.element.remove();windows.delete(win.appId);if(focusedId===win.id)focusedId=null;const next=[...windows.values()].filter(item=>!item.minimized).sort((a,b)=>Number(b.element.style.zIndex)-Number(a.element.style.zIndex))[0];if(next)focusWindow(next);else drawTaskbar();}
   function toggleMaximize(win){if(!win)return;if(!win.maximized){const rect=win.element.getBoundingClientRect();win.restore={left:rect.left,top:rect.top,width:rect.width,height:rect.height};win.maximized=true;win.element.classList.add("maximized");}else{win.maximized=false;win.element.classList.remove("maximized");if(win.restore)Object.assign(win.element.style,{left:`${win.restore.left}px`,top:`${win.restore.top}px`,width:`${win.restore.width}px`,height:`${win.restore.height}px`});}focusWindow(win);}
+  const boundFocusSurfaces=new WeakSet(),boundFocusWindows=new WeakSet();
+  function bindFocusSurface(win,frameEl){
+    let doc=null,cw=null;
+    try{doc=frameEl.contentDocument;cw=frameEl.contentWindow;}catch{return;}
+    if(!doc||!cw)return;
+    if(!frameEl.dataset.osSurfaceLoad){frameEl.dataset.osSurfaceLoad="1";frameEl.addEventListener("load",()=>bindFocusSurface(win,frameEl));}
+    const raise=()=>{
+      if(windows.get(win.appId)!==win)return;
+      if(focusedId!==win.id||win.minimized)focusWindow(win);
+      if(launcherVisible||quickVisible||contextVisible)closePanels();
+    };
+    if(!boundFocusWindows.has(cw)){
+      boundFocusWindows.add(cw);
+      try{
+        cw.addEventListener("keydown",event=>{if(windows.get(win.appId)!==win)return;if(focusedId!==win.id&&!win.minimized)focusWindow(win);shortcuts(event);},true);
+        cw.addEventListener("keyup",homeKeyRelease,true);
+        cw.addEventListener("focus",raise);
+      }catch{}
+    }
+    if(boundFocusSurfaces.has(doc))return;
+    boundFocusSurfaces.add(doc);
+    try{
+      doc.addEventListener("pointerdown",raise,true);
+      doc.addEventListener("focusin",raise,true);
+    }catch{}
+    const hook=child=>{
+      if(!child||child.dataset.osFocusBound)return;
+      child.dataset.osFocusBound="1";
+      child.addEventListener("load",()=>bindFocusSurface(win,child));
+      try{if(child.contentDocument&&child.contentDocument.URL!=="about:blank")bindFocusSurface(win,child);}catch{}
+    };
+    try{
+      doc.querySelectorAll("iframe,frame").forEach(hook);
+      new MutationObserver(records=>{
+        for(const record of records)for(const node of record.addedNodes){
+          if(!node||node.nodeType!==1)continue;
+          if(node.tagName==="IFRAME"||node.tagName==="FRAME")hook(node);
+          else if(node.querySelectorAll)node.querySelectorAll("iframe,frame").forEach(hook);
+        }
+      }).observe(doc,{childList:true,subtree:true});
+    }catch{}
+  }
   function attachWindow(win){
     const bar=$(".os-window-titlebar",win.element);
     bar.addEventListener("pointerdown",event=>{
@@ -403,6 +445,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       if(!event.target.closest("button,.humming-browser-tab"))toggleMaximize(win);
     });
     win.element.addEventListener("pointerdown",()=>focusWindow(win));
+    $$("iframe",win.element).forEach(frame=>bindFocusSurface(win,frame));
     $$('[data-window-action]',win.element).forEach(button=>button.onclick=event=>{
       event.stopPropagation();
       const action=button.dataset.windowAction;
@@ -454,13 +497,13 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-browser-upgrade-20261220-17" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-window-fixes-20261220-19" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;
     if(!commands)return false;
     const key=String(event.key||"").toLowerCase(),modified=event.ctrlKey||event.metaKey;
-    if(modified&&(key==="t"||key==="n")){commands.newTab();return true;}
+    if(modified&&(key==="t"||key==="n")){if(key==="t"&&event.shiftKey)commands.reopenTab();else commands.newTab();return true;}
     if(modified&&key==="w"){commands.closeTab();return true;}
     if(modified&&key==="l"){commands.focusAddress();return true;}
     if(modified&&key==="d"){commands.bookmark();return true;}
@@ -474,20 +517,25 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   }
   function wireBrowser(win){
     const frame=$(".hummingweb-app-frame",win.element);
-    const send=(action,delta)=>{
-      try{frame?.contentWindow?.postMessage({type:"hummingos-browser-command",action,delta},location.origin);}
-      catch{}
+    const call=(name,...args)=>{
+      try{
+        const target=frame?.contentWindow;
+        if(target&&typeof target[name]==="function"){target[name](...args);return true;}
+      }catch{}
+      try{frame?.contentWindow?.postMessage({type:"hummingos-browser-command",action:name,detail:args[0]},location.origin);}catch{}
+      return false;
     };
     win.browserCommands={
-      newTab:()=>send("newTab"),
-      closeTab:()=>send("closeTab"),
-      focusAddress:()=>send("focusAddress"),
-      bookmark:()=>send("bookmark"),
-      history:()=>{},
-      back:()=>send("back"),
-      forward:()=>send("forward"),
-      reload:()=>send("reload"),
-      cycle:delta=>send("cycle",delta)
+      newTab:()=>{if(!call("HummingWebOpenTab",""))openBrowserNewTab(false);},
+      reopenTab:()=>{if(!call("HummingWebReopenClosedTab"))openBrowserNewTab(true);},
+      closeTab:()=>call("HummingWebCloseActiveTab"),
+      focusAddress:()=>call("HummingWebFocusAddress"),
+      bookmark:()=>call("HummingWebBookmark"),
+      history:()=>call("HummingWebHistory"),
+      back:()=>call("HummingWebGoBack"),
+      forward:()=>call("HummingWebGoForward"),
+      reload:()=>call("HummingWebReload"),
+      cycle:delta=>call("HummingWebCycleTab",delta)
     };
     win.browserDispose=()=>{
       try{if(frame)frame.src="about:blank";}catch{}
@@ -1326,6 +1374,11 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function wireCalculator(win){let expression="";const display=$("#calc-display",win.element);win.element.addEventListener("click",guardAppHandler(win,event=>{const button=event.target.closest("[data-calc]");if(!button)return;const key=button.dataset.calc;if(key==="C")expression="";else if(key==="⌫")expression=expression.slice(0,-1);else if(key==="="){try{expression=evaluateMath(expression);}catch{display.value="Error";expression="";return;}}else if(key==="±")expression=expression.startsWith("-")?expression.slice(1):`-${expression}`;else expression+=({"÷":"/","×":"*","−":"-"})[key]||key;display.value=expression||"0";}));}
   function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup")onExit();else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");void refreshDiscoveredApps();}}
+  root.addEventListener("pointerdown",event=>{
+    if(launcherVisible&&!event.target.closest("#os-launcher")&&!event.target.closest('[data-action="launcher"]')){launcherVisible=false;$("#os-launcher").hidden=true;}
+    if(quickVisible&&!event.target.closest("#os-quick")&&!event.target.closest('[data-action="quick"]')){quickVisible=false;$("#os-quick").hidden=true;}
+    if(contextVisible&&!event.target.closest("#os-context")){contextVisible=false;$("#os-context").hidden=true;}
+  },true);
   root.addEventListener("click",event=>{
     if(contextVisible&&!event.target.closest(".os-context-menu"))closePanels();
     else if(quickVisible&&!event.target.closest(".os-quick-panel")&&!event.target.closest("[data-action=\"quick\"]"))closePanels();
@@ -1366,13 +1419,60 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     const key=String(event.key||"").toLowerCase();
     return ["meta","os","super","hyper"].includes(key)||["MetaLeft","MetaRight","OSLeft","OSRight","Super_L","Super_R","Hyper_L","Hyper_R"].includes(event.code);
   }
+  function browserFrameFor(win){try{return win?.element?.querySelector(".hummingweb-app-frame")||null;}catch{return null;}}
+  function openBrowserNewTab(reopen=false){
+    const trigger=targetWin=>{
+      const frame=browserFrameFor(targetWin);if(!frame)return false;
+      try{
+        const cw=frame.contentWindow;
+        if(reopen){if(typeof cw?.HummingWebReopenClosedTab==="function"){cw.HummingWebReopenClosedTab();return true;}}
+        else if(typeof cw?.HummingWebOpenTab==="function"){cw.HummingWebOpenTab("");return true;}
+      }catch{}
+      return false;
+    };
+    const win=windows.get("browser");
+    if(win){
+      focusWindow(win);
+      if(trigger(win))return true;
+      const frame=browserFrameFor(win);
+      if(frame)frame.addEventListener("load",()=>{trigger(win);},{once:true});
+      return false;
+    }
+    void openApp("browser").then(()=>{
+      const opened=windows.get("browser");if(!opened)return;
+      focusWindow(opened);
+      if(trigger(opened))return;
+      const frame=browserFrameFor(opened);
+      if(frame)frame.addEventListener("load",()=>{trigger(opened);},{once:true});
+    });
+    return true;
+  }
+  function openTerminalApp(){
+    const modeName=String(mode||"").toLowerCase();
+    if(modeName!=="javascript"&&modeName!=="js"){
+      const x86=APPS.find(item=>/x86/i.test(String(item[0]))&&/terminal|console/i.test(String(item[0])+" "+String(item[2])))||APPS.find(item=>/x86/i.test(String(item[0])));
+      if(x86){void openApp(x86[0]);return;}
+    }
+    void openApp("console");
+  }
   function shortcuts(event){
     if(!root.isConnected){document.removeEventListener("keydown",shortcuts,true);document.removeEventListener("keyup",homeKeyRelease,true);return;}
     if(isHomeKey(event)){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();if(!event.repeat){superKeyHandled=true;toggleLauncher();}return;}
     if(event.key==="Escape"){closePanels();return;}
     const win=[...windows.values()].find(item=>item.id===focusedId&&!item.minimized);
     const modified=event.ctrlKey||event.metaKey,key=String(event.key||"").toLowerCase();
-    const reserved=new Set(["t","n","w","l","r","tab","d","h"]);
+    const letterT=key==="t"||event.code==="KeyT";
+    if(event.ctrlKey&&event.altKey&&letterT&&!event.metaKey){
+      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      openTerminalApp();
+      return;
+    }
+    if(modified&&letterT&&!event.altKey){
+      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      openBrowserNewTab(event.shiftKey);
+      return;
+    }
+    const reserved=new Set(["n","w","l","r","tab","d","h"]);
     const devtools=event.shiftKey&&["i","j","c"].includes(key);
     if(modified&&(reserved.has(key)||devtools)){
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();

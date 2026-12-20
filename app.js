@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-browser-upgrade-17";
+const BOOT_CACHE_VERSION = "hummingos-20261220-window-fixes-19";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 719,
+    "bytes": 713,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 21438,
+    "bytes": 21466,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 98572,
+    "bytes": 103538,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 116757,
+    "bytes": 116775,
     "required": true
   },
   {
@@ -120,7 +120,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 32883,
+    "bytes": 32880,
     "required": true
   },
   {
@@ -210,7 +210,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 125578,
+    "bytes": 126531,
     "required": true
   },
   {
@@ -326,7 +326,7 @@ async function startJavaScriptDesktop() {
     if(stopped)return;
     writeLog('info','Startup complete','Mounting the HummingOS desktop window manager.');
     document.body.classList.remove("hummingos-booting");
-    desktop.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog});
+    desktop.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog,mode:state.mode||'javascript'});
   } catch(error) {
     writeLog('error','HummingOS boot failed',error?.stack||error?.message||String(error));
     const actions=document.querySelector('#boot-actions');
