@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-goto-relay-fallback-v11');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-relay-fallback-v12');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -136,6 +136,37 @@ let configuredStaticWispProtocol=2;
 let configuredWorkerRelays=[DEFAULT_WORKER_RELAY];
 let workerRelayCooldownUntil=new Map();
 let relayProbeAt=0,relayProbeUrl='',relayProbeOk=true;
+// Non-Cloudflare Wisp relays used when a Cloudflare Worker relay cannot open a
+// TCP connection to a site (for example Cloudflare-hosted destinations).
+const EXTERNAL_WISP_RELAYS=[
+  {name:'mercury',url:'wss://wisp.mercurywork.shop/'},
+  {name:'freewisp',url:'wss://wisp.freewisp.org/'},
+  {name:'anura',url:'wss://anura.pro/'},
+  {name:'tinf0il',url:'wss://tinf0il.site/wisp/'},
+  {name:'gointospace',url:'wss://gointospace.app/wisp/'}
+];
+const EXTERNAL_WISP_URLS=EXTERNAL_WISP_RELAYS.map(item=>item.url);
+const WORKER_BLOCKED_HOSTS_KEY='hummingproxy-worker-blocked-hosts-v1';
+const WORKER_BLOCK_REASON=/SSL connect error|error code 35|tls handshake|handshake failure|unreachable/i;
+let workerBlockedHosts=(()=>{try{const saved=JSON.parse(localStorage.getItem(WORKER_BLOCKED_HOSTS_KEY)||'[]');return Array.isArray(saved)?saved.filter(host=>typeof host==='string'&&host).slice(-40):[];}catch{return [];}})();
+function externalRelayName(url){return EXTERNAL_WISP_RELAYS.find(item=>item.url===url)?.name||'anura';}
+function isWorkerBlockedHost(value){
+  try{
+    const host=new URL(value).hostname.toLowerCase();
+    return workerBlockedHosts.some(blocked=>host===blocked||host.endsWith('.'+blocked)||blocked.endsWith('.'+host));
+  }catch{return false;}
+}
+function rememberWorkerBlockedHost(value){
+  try{
+    const host=new URL(value).hostname.toLowerCase();
+    if(!host||workerBlockedHosts.includes(host))return false;
+    workerBlockedHosts.push(host);
+    if(workerBlockedHosts.length>40)workerBlockedHosts=workerBlockedHosts.slice(-40);
+    try{localStorage.setItem(WORKER_BLOCKED_HOSTS_KEY,JSON.stringify(workerBlockedHosts));}catch{}
+    logDiagnostic('worker-blocked host saved',host);
+    return true;
+  }catch{return false;}
+}
 function syncAdblockWithServiceWorker(){
   try{
     activeServiceWorker?.postMessage({
@@ -911,8 +942,6 @@ function resolveUrl(input) {
   return searchUrls[settings.engine](v);
 }
 function selectedStaticWisp(){
-  if(settings.relayMode==='anura')return 'wss://anura.pro/';
-  if(settings.relayMode==='mercury')return 'wss://wisp.mercurywork.shop/';
   return staticWisp;
 }
 function route(){const url=settings.tor?torEndpoint:(isPagesHost?selectedStaticWisp():`${location.protocol==='https:'?'wss:':'ws:'}//${location.host}${appPath('/wisp/')}`);return {name:settings.transport,url};}
@@ -1466,18 +1495,19 @@ async function resolveGoogleGoto(frameWindow,gotoUrl){
   // and body still show the real destination and whether the worker relay
   // could not reach it.
   const followGoto=()=>frameWindow.fetch(gotoUrl,{method:'GET',redirect:'follow',credentials:'include',cache:'no-store'});
-  const finalGotoTarget=async followed=>{
+  const finalGotoTarget=async(followed,rememberHost=false)=>{
     const finalUrl=popupDestination(followed?.url||'',gotoUrl);
     if(!finalUrl||!['http:','https:'].includes(new URL(finalUrl).protocol)||isGoogleGoto(finalUrl))return '';
+    if(rememberHost)rememberWorkerBlockedHost(finalUrl);
     const failed=/SSL connect error|error code \d+|tls handshake|handshake failure|unreachable/i;
     let blocked=false,blockedBody='';
     if(followed.status>=500||!followed.ok){
       try{blockedBody=(await followed.clone().text()).slice(0,600);}catch{}
       blocked=/Internal Service Worker Error/i.test(blockedBody)||failed.test(blockedBody);
     }
-    if(blocked&&isWorkerRelay(staticWisp)){
-      logDiagnostic('Google /goto target blocked on worker relay',finalUrl);
-      try{await recoverWispRelayForBlockedHost(staticWisp);}catch(error){logDiagnostic('Google /goto relay fallback failed',error?.message||error);}
+    if(blocked){
+      if(isWorkerRelay(staticWisp))logDiagnostic('Google /goto target blocked on worker relay',finalUrl);
+      try{await recoverWispRelayForBlockedHost(staticWisp,finalUrl);}catch(error){logDiagnostic('Google /goto relay fallback failed',error?.message||error);}
     }
     return finalUrl;
   };
@@ -1488,10 +1518,10 @@ async function resolveGoogleGoto(frameWindow,gotoUrl){
   }catch(followError){
     const message=String(followError?.message||followError);
     logDiagnostic('Google /goto follow failed',message);
-    if(isWorkerRelay(staticWisp)&&/SSL connect error|error code \d+|tls handshake|handshake failure|unreachable/i.test(message)){
+    if(WORKER_BLOCK_REASON.test(message)){
       try{
         if(await recoverWispRelayForBlockedHost(staticWisp)){
-          const target=await finalGotoTarget(await followGoto());
+          const target=await finalGotoTarget(await followGoto(),true);
           if(target){logDiagnostic('Google /goto followed after relay fallback',target);return target;}
         }
       }catch(retryError){logDiagnostic('Google /goto follow retry failed',retryError?.message||retryError);}
@@ -1778,16 +1808,17 @@ function ensureFrame(tab){
     const errorDocumentText=bodyText.length>0&&bodyText.length<800&&/^(Internal Service Worker Error|Error:|TypeError:)/i.test(bodyText)&&/Internal Service Worker Error|SSL connect|error code \d|tls handshake|Wisp|relay|Failed to fetch/i.test(bodyText);
     const failedResponse=responseStatus>=500||errorDocumentText;
     const emptyDocument=bodyMarkup.length<30;
-    const blockedHostFailure=failedResponse&&isWorkerRelay(staticWisp)&&/SSL connect error|error code 35|tls handshake|handshake failure|unreachable/i.test(bodyText.slice(0,600));
+    const blockedHostFailure=failedResponse&&WORKER_BLOCK_REASON.test(bodyText.slice(0,600));
     if((failedResponse||emptyDocument)&&isPagesHost&&!settings.tor&&settings.relayFallback!==false&&(tab.relayRecoveries||0)<2){
       const failedUrl=tab.url,navId=tab.navigationId;
       void (async()=>{
         let shouldRecover=failedResponse;
         if(!shouldRecover){try{shouldRecover=!(await probeStaticWispRelay(staticWisp,1800));}catch{}}
         if(!shouldRecover||!failedUrl||tab.url!==failedUrl||tab.navigationId!==navId)return;
+        if(blockedHostFailure)rememberWorkerBlockedHost(failedUrl);
         logDiagnostic(blockedHostFailure?'blocked host relay recovery':'blank page relay recovery',(failedResponse?'HTTP '+(responseStatus||'error'):'empty document')+' · '+failedUrl);
         try{
-          const recovered=blockedHostFailure?await recoverWispRelayForBlockedHost(staticWisp):await recoverWispRelayAfterDisconnect(staticWisp);
+          const recovered=blockedHostFailure?await recoverWispRelayForBlockedHost(staticWisp,failedUrl):await recoverWispRelayAfterDisconnect(staticWisp);
           if(recovered){
             if(tab.id!==current||tab.url!==failedUrl||tab.navigationId!==navId)return;
             tab.relayRecoveries=(tab.relayRecoveries||0)+1;
@@ -1848,19 +1879,19 @@ function recoverWispRelayAfterDisconnect(previousUrl){
       }
     }
     if(!selected){
-      const external=['wss://anura.pro/','wss://wisp.mercurywork.shop/'].filter(url=>url!==previousUrl);
+      const external=EXTERNAL_WISP_URLS.filter(url=>url!==previousUrl);
       selected=await probeStaticWispRelays(external,2600);
-      if(selected)picked=selected==='wss://wisp.mercurywork.shop/'?'mercury':'anura';
+      if(selected)picked=externalRelayName(selected);
     }
     if(!selected)return false;
     staticWisp=selected;
     staticWispProtocol=picked==='workers'?configuredStaticWispProtocol:2;
     staticWispLoadPromise=Promise.resolve(selected);
     if(picked==='workers')rememberWorkerRelay(selected);
-    if(['workers','anura','mercury'].includes(settings.relayMode)&&picked!==settings.relayMode){
+    if(['workers','anura','mercury'].includes(settings.relayMode)&&['workers','anura','mercury'].includes(picked)&&picked!==settings.relayMode){
       settings.relayMode=picked;persist();if($('relayMode'))$('relayMode').value=picked;
     }
-    window.HummingProxyActiveRelay={mode:['workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:picked,url:staticWisp,protocol:staticWispProtocol};
+    window.HummingProxyActiveRelay={mode:isWorkerRelay(staticWisp)?'workers':picked,url:staticWisp,protocol:staticWispProtocol};
     if(hummingSuggestionTab){try{if(hummingSuggestionTab.frame)dropFrame(hummingSuggestionTab);}catch{}hummingSuggestionTab=null;}
     activeTransport='';relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=true;await switchTransport();
     logDiagnostic('Wisp relay failover',previousUrl+' → '+selected);
@@ -1870,16 +1901,17 @@ function recoverWispRelayAfterDisconnect(previousUrl){
   return relayRecoveryPromise;
 }
 let blockedHostRecoveryPromise=null;
-function recoverWispRelayForBlockedHost(previousUrl){
+function recoverWispRelayForBlockedHost(previousUrl,failedUrl){
+  if(failedUrl)rememberWorkerBlockedHost(failedUrl);
   if(blockedHostRecoveryPromise)return blockedHostRecoveryPromise;
   blockedHostRecoveryPromise=(async()=>{
     if(!isPagesHost||settings.tor||settings.relayFallback===false)return false;
-    if(!isWorkerRelay(previousUrl))return false;
-    status('This site is blocked on the worker relay — trying another relay…');
-    const external=['wss://wisp.mercurywork.shop/','wss://anura.pro/'].filter(url=>url!==previousUrl);
+    if(!EXTERNAL_WISP_URLS.some(url=>url!==previousUrl))return false;
+    status('This site cannot load through the current relay — trying another relay…');
+    const external=EXTERNAL_WISP_URLS.filter(url=>url!==previousUrl);
     const selected=await probeStaticWispRelays(external,2600);
     if(!selected)return false;
-    const picked=selected==='wss://wisp.mercurywork.shop/'?'mercury':'anura';
+    const picked=externalRelayName(selected);
     staticWisp=selected;
     staticWispProtocol=2;
     staticWispLoadPromise=Promise.resolve(selected);
@@ -1944,7 +1976,13 @@ async function navigate(input,push=true,relayRetry=0,options={}){
   hideRecovery();loading(true,'Resolving address…');setLoadPhase(12,'Resolving address…');
   try{
     setLoadPhase(27,'Connecting proxy transport…');
-    if(isPagesHost&&!settings.tor&&relayRetry===0)await ensureStaticRelayReachable();
+    if(isPagesHost&&!settings.tor&&relayRetry===0){
+      if(settings.relayFallback!==false&&isWorkerRelay(staticWisp)&&isWorkerBlockedHost(url)){
+        logDiagnostic('remembered worker-blocked host',url);
+        try{await recoverWispRelayForBlockedHost(staticWisp,url);}catch(error){logDiagnostic('blocked host relay switch failed',error?.message||error);}
+      }
+      await ensureStaticRelayReachable();
+    }
     await switchTransport();setLoadPhase(43,'Preparing browser frame…');await ensureFrame(tab);
     tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.busy=true;tab.navigationStartedAt=performance.now();tab.requestSentAt=0;tab.documentReady=false;clearTimeout(tab.firstDocumentFallback);tab.frame.frame.classList.add('frame-pending');
     const navigationId=tab.navigationId=(tab.navigationId||0)+1;
@@ -2384,7 +2422,15 @@ function measureStaticWispRelay(url,timeout=2200){
     timer=setTimeout(()=>finish(false),timeout);
     try{
       socket=new WebSocket(url);
-      socket.addEventListener('open',()=>finish(true),{once:true});
+      socket.binaryType='arraybuffer';
+      // A relay is only ready after it sends its first Wisp control frame on
+      // stream 0. Some servers accept the socket and close it without relaying.
+      socket.addEventListener('message',event=>{
+        try{
+          const bytes=new Uint8Array(event.data);
+          if(bytes.length>=5&&(bytes[0]===3||bytes[0]===5)&&bytes[1]===0&&bytes[2]===0&&bytes[3]===0&&bytes[4]===0)finish(true);
+        }catch{}
+      });
       socket.addEventListener('error',()=>finish(false),{once:true});
       socket.addEventListener('close',()=>finish(false),{once:true});
     }catch{finish(false);}
@@ -2392,6 +2438,58 @@ function measureStaticWispRelay(url,timeout=2200){
 }
 function probeStaticWispRelay(url,timeout=2200){
   return measureStaticWispRelay(url,timeout).then(result=>result?result.url:'');
+}
+function wispProbeFrame(kind,stream,payload){
+  const out=new Uint8Array(5+payload.length);
+  out[0]=kind;out[1]=stream&255;out[2]=(stream>>8)&255;out[3]=(stream>>16)&255;out[4]=(stream>>24)&255;
+  out.set(payload,5);
+  return out;
+}
+// Confirm that the relay can carry real traffic: open a TCP stream to an HTTP
+// test host and wait for response bytes. A relay that only completes the
+// WebSocket handshake fails this check.
+function verifyStaticWispRelay(url,timeout=3200){
+  return new Promise(resolve=>{
+    let settled=false,socket=null,timer=0,sockReady=false,sent=false;
+    const started=performance.now();
+    const finish=opened=>{
+      if(settled)return;
+      settled=true;
+      clearTimeout(timer);
+      if(socket&&socket.readyState===WebSocket.OPEN){try{socket.send(wispProbeFrame(4,1,new Uint8Array([2])));}catch{}}
+      if(socket&&socket.readyState!==WebSocket.CLOSED){
+        try{socket.close(opened?1000:1001,opened?'Wisp relay probe complete':'Wisp relay probe failed');}catch{}
+      }
+      resolve(opened?{url,ms:Math.max(0,Math.round(performance.now()-started))}:null);
+    };
+    timer=setTimeout(()=>finish(false),timeout);
+    try{
+      socket=new WebSocket(url);
+      socket.binaryType='arraybuffer';
+      socket.addEventListener('message',event=>{
+        try{
+          const bytes=new Uint8Array(event.data);
+          if(bytes.length<5)return;
+          const kind=bytes[0];
+          const stream=(bytes[1]|(bytes[2]<<8)|(bytes[3]<<16)|(bytes[4]<<24))>>>0;
+          if(!sockReady&&(kind===3||kind===5)&&stream===0){
+            sockReady=true;
+            const host='example.com';
+            const body=new Uint8Array(3+host.length);
+            body[0]=1;body[1]=80;body[2]=0;
+            for(let i=0;i<host.length;i++)body[3+i]=host.charCodeAt(i);
+            socket.send(wispProbeFrame(1,1,body));
+            if(!sent){sent=true;socket.send(wispProbeFrame(2,1,new TextEncoder().encode('GET / HTTP/1.0\r\nHost: example.com\r\n\r\n')));}
+            return;
+          }
+          if(stream===1&&kind===2&&bytes.length>5)finish(true);
+          else if(kind===4)finish(false);
+        }catch{finish(false);}
+      });
+      socket.addEventListener('error',()=>finish(false),{once:true});
+      socket.addEventListener('close',()=>finish(false),{once:true});
+    }catch{finish(false);}
+  });
 }
 async function rankWorkerRelays(candidates,timeout=2200){
   const urls=[...new Set((candidates||configuredWorkerRelays).filter(Boolean))];
@@ -2404,10 +2502,10 @@ async function rankWorkerRelays(candidates,timeout=2200){
   }));
   return results.filter(Boolean).sort((a,b)=>a.ms-b.ms);
 }
-async function probeStaticWispRelays(candidates,timeout=2200){
+async function probeStaticWispRelays(candidates,timeout=2600){
   for(const url of [...new Set(candidates.filter(Boolean))]){
-    const selected=await probeStaticWispRelay(url,timeout);
-    if(selected)return selected;
+    const result=await verifyStaticWispRelay(url,timeout);
+    if(result)return result.url;
   }
   return '';
 }
@@ -2454,12 +2552,11 @@ async function loadStaticWisp(){
     configuredWorkerRelays=configuredWorkers.length?configuredWorkers:[DEFAULT_WORKER_RELAY];
     configuredStaticWisp=configuredWorkerRelays[0];
     configuredStaticWispProtocol=configuredProtocol;
-    const anura='wss://anura.pro/';
-    const mercury='wss://wisp.mercurywork.shop/';
     const mode=['auto','workers','anura','mercury'].includes(settings.relayMode)?settings.relayMode:'auto';
     const fallback=settings.relayFallback!==false;
-    const anuraOption={name:'anura',url:anura,protocol:2};
-    const mercuryOption={name:'mercury',url:mercury,protocol:2};
+    const externalOptions=EXTERNAL_WISP_RELAYS.map(item=>({name:item.name,url:item.url,protocol:2}));
+    const anuraOption=externalOptions.find(item=>item.name==='anura');
+    const mercuryOption=externalOptions.find(item=>item.name==='mercury');
     status(mode==='auto'&&poolEnabled?'Checking Wisp relay pool…':'Checking selected Wisp relay…');
 
     let workerPoolRanked=[];
@@ -2503,13 +2600,13 @@ async function loadStaticWisp(){
     // Probe one external relay at a time so a successful connection is not
     // accompanied by errors from a socket that was opened only to race it.
     let candidates;
-    if(mode==='workers')candidates=[anuraOption,mercuryOption];
-    else if(mode==='anura')candidates=fallback?[anuraOption,mercuryOption]:[anuraOption];
-    else if(mode==='mercury')candidates=fallback?[mercuryOption,anuraOption]:[mercuryOption];
-    else candidates=[anuraOption,mercuryOption];
+    if(mode==='workers'||mode==='auto')candidates=externalOptions;
+    else if(mode==='anura')candidates=fallback?[anuraOption,...externalOptions.filter(item=>item!==anuraOption)]:[anuraOption];
+    else if(mode==='mercury')candidates=fallback?[mercuryOption,...externalOptions.filter(item=>item!==mercuryOption)]:[mercuryOption];
+    else candidates=externalOptions;
     let selected=null;
     for(const candidate of candidates){
-      if(await probeStaticWispRelay(candidate.url,2200)){selected=candidate;break;}
+      if(await verifyStaticWispRelay(candidate.url,3200)){selected=candidate;break;}
     }
     if(selected){
       staticWisp=selected.url;
@@ -2522,12 +2619,14 @@ async function loadStaticWisp(){
       logDiagnostic('Wisp relay check inconclusive','No direct Wisp relay completed a WebSocket handshake; proceeding with '+staticWisp);
     }
     if(['workers','anura','mercury'].includes(mode)&&fallback&&selected.name!==mode){
-      settings.relayMode=selected.name;persist();
-      if($('relayMode'))$('relayMode').value=settings.relayMode;
-      logDiagnostic('Wisp relay fallback',mode+' relay did not connect; switched relay to '+settings.relayMode);
+      if(['anura','mercury'].includes(selected.name)){
+        settings.relayMode=selected.name;persist();
+        if($('relayMode'))$('relayMode').value=settings.relayMode;
+      }
+      logDiagnostic('Wisp relay fallback',mode+' relay did not connect; switched relay to '+selected.name);
       status('Relay switched to '+selected.name+' because the '+mode+' relay did not connect');
     }
-    window.HummingProxyActiveRelay={mode:settings.relayMode,url:staticWisp,protocol:staticWispProtocol};
+    window.HummingProxyActiveRelay={mode:isWorkerRelay(staticWisp)?'workers':externalRelayName(staticWisp),url:staticWisp,protocol:staticWispProtocol};
   })();
   return staticWispLoadPromise;
 }

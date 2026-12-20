@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-goto-fallback-9";
+const BOOT_CACHE_VERSION = "hummingos-20261220-relay-fallback-10";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 713,
+    "bytes": 717,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 21239,
+    "bytes": 21241,
     "required": true
   },
   {
@@ -54,7 +54,7 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 93619,
+    "bytes": 93621,
     "required": true
   },
   {
@@ -120,7 +120,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 32880,
+    "bytes": 32882,
     "required": true
   },
   {
@@ -130,7 +130,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-    "bytes": 157763,
+    "bytes": 162611,
     "required": true
   },
   {
@@ -210,7 +210,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 105209,
+    "bytes": 105243,
     "required": true
   }
 ]
