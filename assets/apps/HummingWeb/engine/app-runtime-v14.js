@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-link-launcher-v8');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-relay-fallback-v9');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1155,8 +1155,19 @@ function drawBookmarks(){
   bookmarkToggle.setAttribute('aria-pressed',String(isBookmarked));
   bookmarkToggle.title=isBookmarked?'Remove bookmark':'Bookmark this page';
 }
+let hostTabStateSignature='';
+function notifyHostTabState(){
+  if(!hummingOSHostMode||window.parent===window)return;
+  const t=currentTab();if(!t)return;
+  const payload={type:'humming-proxy-tab-state',key:t.key||'',url:t.url||'',title:t.title||'',busy:Boolean(t.busy)};
+  const signature=payload.key+'|'+payload.url+'|'+payload.title+'|'+payload.busy;
+  if(signature===hostTabStateSignature)return;
+  hostTabStateSignature=signature;
+  try{window.parent.postMessage(payload,'*');}catch{}
+}
 function updateUI(){
   const t=currentTab();$('browserAddress').value=t?.url||'';
+  notifyHostTabState();
   $('back').disabled=!t||t.index<=0;
   $('forward').disabled=!t||t.index>=t.history.length-1;
   drawTabs();drawBookmarks();
@@ -1730,15 +1741,19 @@ function ensureFrame(tab){
     try{bodyMarkup=(tab.frame?.frame?.contentDocument?.body?.innerHTML||'').trim();}catch{}
     const failedResponse=responseStatus>=500;
     const emptyDocument=bodyMarkup.length<30;
+    let bodyText='';
+    try{bodyText=(tab.frame?.frame?.contentDocument?.body?.innerText||'')+' '+bodyMarkup;}catch{}
+    const blockedHostFailure=failedResponse&&isWorkerRelay(staticWisp)&&/SSL connect error|error code 35|tls handshake|handshake failure|unreachable/i.test(bodyText.slice(0,600));
     if((failedResponse||emptyDocument)&&isPagesHost&&!settings.tor&&settings.relayFallback!==false&&(tab.relayRecoveries||0)<2){
       const failedUrl=tab.url,navId=tab.navigationId;
       void (async()=>{
         let shouldRecover=failedResponse;
         if(!shouldRecover){try{shouldRecover=!(await probeStaticWispRelay(staticWisp,1800));}catch{}}
         if(!shouldRecover||tab.url!==failedUrl||tab.navigationId!==navId)return;
-        logDiagnostic('blank page relay recovery',(failedResponse?'HTTP '+responseStatus:'empty document')+' · '+failedUrl);
+        logDiagnostic(blockedHostFailure?'blocked host relay recovery':'blank page relay recovery',(failedResponse?'HTTP '+responseStatus:'empty document')+' · '+failedUrl);
         try{
-          if(await recoverWispRelayAfterDisconnect(staticWisp)){
+          const recovered=blockedHostFailure?await recoverWispRelayForBlockedHost(staticWisp):await recoverWispRelayAfterDisconnect(staticWisp);
+          if(recovered){
             if(tab.id!==current||tab.url!==failedUrl||tab.navigationId!==navId)return;
             tab.relayRecoveries=(tab.relayRecoveries||0)+1;
             tab.busy=false;tab.pendingNavigationUrl='';clearTimeout(tab.firstDocumentFallback);
@@ -1817,6 +1832,29 @@ function recoverWispRelayAfterDisconnect(previousUrl){
   })();
   relayRecoveryPromise.then(()=>{relayRecoveryPromise=null;},()=>{relayRecoveryPromise=null;});
   return relayRecoveryPromise;
+}
+let blockedHostRecoveryPromise=null;
+function recoverWispRelayForBlockedHost(previousUrl){
+  if(blockedHostRecoveryPromise)return blockedHostRecoveryPromise;
+  blockedHostRecoveryPromise=(async()=>{
+    if(!isPagesHost||settings.tor||settings.relayFallback===false)return false;
+    if(!isWorkerRelay(previousUrl))return false;
+    status('This site is blocked on the worker relay — trying another relay…');
+    const external=['wss://wisp.mercurywork.shop/','wss://anura.pro/'].filter(url=>url!==previousUrl);
+    const selected=await probeStaticWispRelays(external,2600);
+    if(!selected)return false;
+    const picked=selected==='wss://wisp.mercurywork.shop/'?'mercury':'anura';
+    staticWisp=selected;
+    staticWispProtocol=2;
+    staticWispLoadPromise=Promise.resolve(selected);
+    window.HummingProxyActiveRelay={mode:picked,url:staticWisp,protocol:staticWispProtocol};
+    if(hummingSuggestionTab){try{if(hummingSuggestionTab.frame)dropFrame(hummingSuggestionTab);}catch{}hummingSuggestionTab=null;}
+    activeTransport='';relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=true;await switchTransport();
+    logDiagnostic('Wisp relay host fallback',previousUrl+' → '+selected);
+    return true;
+  })();
+  blockedHostRecoveryPromise.then(()=>{blockedHostRecoveryPromise=null;},()=>{blockedHostRecoveryPromise=null;});
+  return blockedHostRecoveryPromise;
 }
 async function ensureStaticRelayReachable(reason=''){
   if(!isPagesHost||settings.tor||settings.relayFallback===false)return true;

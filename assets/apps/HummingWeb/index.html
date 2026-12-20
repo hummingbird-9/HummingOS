@@ -655,7 +655,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-link-launcher-20261220-5', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-kde-light-20261220-7', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -1766,6 +1766,28 @@
   window.HummingWebRecordDownload = (name, url) => recordDownload({ name, url });
 
   newTabBtn.addEventListener('click', openNewTab);
+  window.addEventListener('message', event => {
+    let source = null;
+    try { source = proxyEngineFrame.contentWindow; } catch {}
+    if (!source || event.source !== source) return;
+    const data = event.data;
+    if (!data || data.type !== 'humming-proxy-tab-state' || typeof data.key !== 'string' || !data.key) return;
+    const tab = tabs.find(item => engineTabKey(item) === data.key);
+    if (!tab) return;
+    const nextUrl = typeof data.url === 'string' ? data.url : '';
+    const nextTitle = typeof data.title === 'string' ? data.title : '';
+    let changed = false;
+    if (nextUrl && nextUrl !== tab.url) { tab.url = nextUrl; changed = true; }
+    if (nextTitle && nextTitle !== tab.title) { tab.title = nextTitle; changed = true; }
+    if (!changed) return;
+    if (tab.id === activeTabId) {
+      if (document.activeElement !== omniboxInput) omniboxInput.value = tab.url;
+      backBtn.disabled = tab.historyIndex <= 0;
+      forwardBtn.disabled = tab.historyIndex >= tab.history.length - 1;
+      syncCustomizeVisibility();
+    }
+    renderTabs();
+  });
   omniboxInput.addEventListener('input', renderSuggestions);
   omniboxInput.addEventListener('focus', renderSuggestions);
   omniboxInput.addEventListener('blur', () => setTimeout(hideSuggestions, 150));

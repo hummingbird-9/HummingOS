@@ -192,7 +192,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   loadCachedDiscoveredApps();
   const prefs=initialState.prefs??read(STORE.prefs,{}), savedFiles=Array.isArray(initialFiles)?initialFiles:read(STORE.files,[]), bookmarks=initialState.bookmarks??read(STORE.bookmarks,[{title:"Google",url:"https://www.google.com/"},{title:"Wikipedia",url:"https://www.wikipedia.org/"},{title:"YouTube",url:"https://www.youtube.com/"},{title:"GitHub",url:"https://github.com/"}]), visitHistory=initialState.history??read(STORE.history,[]);
   let files=Array.isArray(savedFiles)?savedFiles:[], fileResults=files, savedBookmarks=Array.isArray(bookmarks)?bookmarks:[], history=Array.isArray(visitHistory)?visitHistory:[];
-  let theme=prefs.theme||"night", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion);
+  let theme=prefs.theme||"light", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion);
   let storedTransparency=Number(prefs.taskbarTransparency),taskbarTransparency=Number.isFinite(storedTransparency)?Math.max(0,Math.min(80,storedTransparency)):12;
   let taskbarAutoHide=prefs.taskbarAutoHide===true;
   let browserOpenMode=["normal","about:blank","blob"].includes(prefs.browserOpenMode)?prefs.browserOpenMode:"normal", browserAutoOpenMode=prefs.browserAutoOpenMode===true;
@@ -391,7 +391,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-link-launcher-20261220-5" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-kde-light-20261220-7" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;
@@ -460,13 +460,13 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function settingsMarkup(){
     const source=appSourceMarkup("settings");
     if(source){
-      const themes=[["night","Night"],["light","Light"],["graphite","Graphite"],["forest","Forest"]];
+      const themes=[["light","Light"],["night","Dark"],["graphite","Graphite"],["forest","Forest"]];
       const themeHtml=themes.map(item=>'<button data-theme-choice="'+item[0]+'" class="'+(theme===item[0]?"selected":"")+'"><i class="swatch '+item[0]+'"></i>'+item[1]+'</button>').join("");
       const walls=WALLPAPERS.map(item=>'<button data-wall-choice="'+item[0]+'" class="'+(wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":"")+'"><img class="wall-swatch" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-wallpaper-preview="'+item[0]+'" data-wallpaper-source="./assets/wallpapers/'+item[2]+'" alt="" loading="lazy" decoding="async" fetchpriority="low"><b>'+item[1]+'</b></button>').join("");
       const selected=selectedWallpaper===wallpaper;
       return source.replace("{{THEMES}}",themeHtml).replace("{{WALLPAPERS}}",walls).replace("{{WALLPAPER_STATUS}}",selected?"Current background":"Background selected — not applied yet").replace("{{WALLPAPER_DISABLED}}",selected?"disabled":"").replace("{{TASKBAR_AUTOHIDE}}",taskbarAutoHide?"checked":"").replaceAll("{{TASKBAR_TRANSPARENCY}}",String(taskbarTransparency)).replace("{{MODE_NORMAL}}",browserOpenMode==="normal"?"selected":"").replace("{{MODE_BLANK}}",browserOpenMode==="about:blank"?"selected":"").replace("{{MODE_BLOB}}",browserOpenMode==="blob"?"selected":"").replace("{{BROWSER_AUTO_OPEN}}",browserAutoOpenMode?"checked":"").replace("{{REDUCE_MOTION}}",reduceMotion?"checked":"");
     }
-    const themes=[["night","Night"],["light","Light"],["graphite","Graphite"],["forest","Forest"]];
+    const themes=[["light","Light"],["night","Dark"],["graphite","Graphite"],["forest","Forest"]];
     return `<div class="settings-app"><aside class="settings-sidebar"><b>Settings</b><span class="active">▧　Appearance</span><span>▦　Desktop</span><span>ⓘ　About</span></aside><div class="settings-page">
       <section><h2>Appearance</h2><p>Choose the interface palette.</p><div class="theme-grid">${themes.map(item=>`<button data-theme-choice="${item[0]}" class="${theme===item[0]?"selected":""}"><i class="swatch ${item[0]}"></i>${item[1]}</button>`).join("")}</div></section>
       <section><h2>Desktop background</h2><p>Choose a wallpaper, then apply it to the desktop.</p><div class="wall-grid">${WALLPAPERS.map(item=>`<button data-wall-choice="${item[0]}" class="${wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":""}"><img class="wall-swatch" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-wallpaper-preview="${item[0]}" data-wallpaper-source="./assets/wallpapers/${item[2]}" alt="" loading="lazy" decoding="async" fetchpriority="low"><b>${item[1]}</b></button>`).join("")}</div><div class="wall-apply-row"><span>${selectedWallpaper===wallpaper?"Current background":"Background selected — not applied yet"}</span><button data-wall-apply ${selectedWallpaper===wallpaper?"disabled":""}>Apply</button></div></section>
@@ -1236,8 +1236,10 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup")onExit();else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");void refreshDiscoveredApps();}}
   root.addEventListener("click",event=>{
+    if(contextVisible&&!event.target.closest(".os-context-menu"))closePanels();
+    else if(quickVisible&&!event.target.closest(".os-quick-panel")&&!event.target.closest("[data-action=\"quick\"]"))closePanels();
     const actionButton=event.target.closest("[data-action]");
-    if(actionButton){const owner=actionButton.closest(".os-window"),ownerWin=owner&&[...windows.values()].find(item=>item.id===owner.dataset.window);if(ownerWin)runAppSafely(ownerWin,()=>action(actionButton.dataset.action));else action(actionButton.dataset.action);return;}
+    if(actionButton){const owner=actionButton.closest(".os-window"),ownerWin=owner&&[...windows.values()].find(item=>item.id===owner.dataset.window);if(ownerWin)runAppSafely(ownerWin,()=>action(actionButton.dataset.action));else action(actionButton.dataset.action);if(actionButton.closest(".os-context-menu"))closePanels();return;}
     const openButton=event.target.closest("[data-open-app],[data-launch-app]");
     if(openButton){openApp(openButton.dataset.openApp||openButton.dataset.launchApp||openButton.dataset.desktopApp);return;}
     const taskButton=event.target.closest("[data-task-window]");
@@ -1255,7 +1257,15 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     $("#os-launch-search").value="";renderLauncher("");
     requestAnimationFrame(()=>$("#os-launch-search").focus({preventScroll:true}));
   }));
-  $("#os-workspace").addEventListener("contextmenu",event=>{if(event.target.closest(".os-window")||event.target.closest(".os-desktop-icon"))return;event.preventDefault();closePanels();contextVisible=true;const menu=$("#os-context");menu.hidden=false;menu.style.left=`${Math.min(event.clientX,innerWidth-200)}px`;menu.style.top=`${Math.min(event.clientY,innerHeight-170)}px`;});
+  $("#os-workspace").addEventListener("contextmenu",event=>{
+    if(event.target.closest(".os-context-menu")){event.preventDefault();return;}
+    closePanels();
+    if(event.target.closest(".os-window")||event.target.closest(".os-desktop-icon"))return;
+    event.preventDefault();contextVisible=true;const menu=$("#os-context");menu.hidden=false;
+    menu.style.left=`${Math.max(6,Math.min(event.clientX,innerWidth-204))}px`;
+    menu.style.top=`${Math.max(6,Math.min(event.clientY,innerHeight-96))}px`;
+  });
+  root.addEventListener("contextmenu",event=>{if(!event.target.closest(".os-workspace")&&!event.target.closest(".os-context-menu"))closePanels();});
   $$(".os-desktop-icon").forEach(button=>button.ondblclick=()=>openApp(button.dataset.desktopApp));
   setTimeout(()=>{void refreshDiscoveredApps();},0);
   function updateClock(){const time=timeText(),date=dateText();$$("[data-clock]").forEach(element=>element.textContent=time);$$("[data-date]").forEach(element=>element.textContent=date);}
