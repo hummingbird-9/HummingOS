@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v26');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v27');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -1073,6 +1073,7 @@ async function switchTransport(){
     const selected=await selectV2Transport(name,url,stable);
     v2Controller.setTransport(selected.transport);
     activeTransport=selected.name+'|'+url;
+    if(isPagesHost&&!settings.tor)console.info('[HummingProxy] Active relay',url,'·',selected.name+' transport');
     status(settings.tor?'Tor route selected':selected.name+' ready');
     return;
   }
@@ -2107,8 +2108,48 @@ function recoverWispRelayForBlockedHost(previousUrl,failedUrl){
   blockedHostRecoveryPromise.then(()=>{blockedHostRecoveryPromise=null;},()=>{blockedHostRecoveryPromise=null;});
   return blockedHostRecoveryPromise;
 }
+function relayMatchesPreferredMode(url){
+  const mode=settings.relayMode;
+  if(mode==='workers')return isWorkerRelay(url);
+  if(mode==='anura'||mode==='mercury')return url===EXTERNAL_WISP_RELAYS.find(item=>item.name===mode)?.url;
+  return true;
+}
+let preferredRelayRetryPromise=null,preferredRelayRetryAt=0;
+function retryPreferredRelay(reason=''){
+  if(!isPagesHost||settings.tor||settings.relayFallback===false||!ready)return Promise.resolve(false);
+  const mode=settings.relayMode;
+  if(!['anura','mercury','workers'].includes(mode)||relayMatchesPreferredMode(staticWisp))return Promise.resolve(false);
+  if(preferredRelayRetryPromise)return preferredRelayRetryPromise;
+  const now=Date.now();
+  if(reason!=='tab return'&&now-preferredRelayRetryAt<15000)return Promise.resolve(false);
+  preferredRelayRetryAt=now;
+  preferredRelayRetryPromise=(async()=>{
+    let selected='',picked='';
+    if(mode==='workers'){
+      const ranked=await rankWorkerRelays(configuredWorkerRelays,2200);
+      if(ranked.length){selected=preferredWorkerRelay(ranked).url;picked='workers';}
+    }else{
+      const target=EXTERNAL_WISP_RELAYS.find(item=>item.name===mode);
+      if(target&&await verifyStaticWispRelay(target.url,3200)){selected=target.url;picked=mode;}
+    }
+    if(!selected)return false;
+    const previous=staticWisp;
+    staticWisp=selected;
+    staticWispProtocol=picked==='workers'?configuredStaticWispProtocol:2;
+    staticWispLoadPromise=Promise.resolve(selected);
+    if(picked==='workers')rememberWorkerRelay(selected);
+    window.HummingProxyActiveRelay={mode:picked,url:staticWisp,protocol:staticWispProtocol};
+    activeTransport='';relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=true;
+    await switchTransport();
+    logDiagnostic('Wisp preferred relay restored',previous+' → '+selected);
+    return true;
+  })();
+  preferredRelayRetryPromise.then(()=>{preferredRelayRetryPromise=null;},()=>{preferredRelayRetryPromise=null;});
+  return preferredRelayRetryPromise;
+}
 async function ensureStaticRelayReachable(reason=''){
   if(!isPagesHost||settings.tor||settings.relayFallback===false)return true;
+  try{if(await retryPreferredRelay('navigation'))return true;}catch(error){logDiagnostic('preferred relay retry failed',error?.message||error);}
   const now=Date.now();
   if(!reason&&relayProbeUrl===staticWisp&&now-relayProbeAt<2500&&relayProbeOk)return true;
   const measured=await measureStaticWispRelay(staticWisp,2000);
@@ -2136,6 +2177,7 @@ async function refreshRelayAfterTabReturn(hiddenFor){
   if(!isPagesHost||settings.tor||!ready)return;
   logDiagnostic('tab returned',Math.round(hiddenFor/1000)+'s hidden; refreshing relay connection');
   try{
+    if(await retryPreferredRelay('tab return'))return;
     const measured=await measureStaticWispRelay(staticWisp,2500);
     relayProbeAt=Date.now();relayProbeUrl=staticWisp;relayProbeOk=Boolean(measured);
     if(measured){await rebuildActiveTransport();return;}
@@ -2832,6 +2874,7 @@ async function initializeV2(variant='2'){
   const keepV2WorkerAlive=()=>{try{if(v2Controller&&registration.active)v2Controller.serviceWorkerController=registration.active;registration.active?.postMessage('keepalive');}catch{}};
   setInterval(keepV2WorkerAlive,15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepV2WorkerAlive();});
+  setInterval(()=>{if(ready&&!relayMatchesPreferredMode(staticWisp))void retryPreferredRelay('background').catch(error=>logDiagnostic('preferred relay retry failed',error?.message||error));},20000);
 }
 
 function measureStaticWispRelay(url,timeout=2200){
