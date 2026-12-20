@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-fixes-20";
+const BOOT_CACHE_VERSION = "hummingos-20261220-fixes-24";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -54,7 +54,7 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 103462,
+    "bytes": 103475,
     "required": true
   },
   {
@@ -130,7 +130,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-    "bytes": 176527,
+    "bytes": 180040,
     "required": true
   },
   {
@@ -210,7 +210,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 129711,
+    "bytes": 129801,
     "required": true
   },
   {

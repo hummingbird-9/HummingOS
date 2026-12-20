@@ -183,6 +183,15 @@ async function hummingWaitForController(event,timeout=1800){
   }
   return $scramjetController.shouldRoute(event);
 }
+function hummingStripLinkIntegrity(response){
+  const link=response.headers.get('link');
+  if(!link||!/;\s*integrity\s*=/i.test(link))return response;
+  const cleaned=link.replace(/;\s*integrity\s*=\s*(?:"[^"]*"|[^,;]*)/gi,'');
+  if(cleaned===link)return response;
+  const headers=new Headers(response.headers);
+  headers.set('link',cleaned);
+  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+}
 async function hummingHandleProxiedRequest(event,url){
   const destination=hummingDecodeDestination(url,proxyPrefix);
   if(destination&&await hummingGetAdblockEnabled()&&hummingIsBlockedAdOrTracker(destination)){
@@ -194,7 +203,7 @@ async function hummingHandleProxiedRequest(event,url){
       return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
     }
   }
-  const response=await hummingRouteWithBodyBytes(event);
+  const response=hummingStripLinkIntegrity(await hummingRouteWithBodyBytes(event));
   // Some Google /goto tokens expose the real target in Location but return
   // a non-3xx status. Browsers ignore Location on those responses, so turn
   // only this Google redirect endpoint into a normal HTTP redirect.

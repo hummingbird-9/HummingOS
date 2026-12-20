@@ -18,7 +18,7 @@ const APP_CATEGORIES = {browser:"Internet",files:"System",calculator:"Utilities"
 const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
   const APP_SOURCE_FOLDERS={files:"Files",calculator:"Calculator",console:"Console",settings:"Settings",about:"About",appwriter:"AppWriter"};
   const APP_SOURCE_CACHE=new Map();
-  const APP_SOURCE_VERSION="20261220-cursor-1";
+  const APP_SOURCE_VERSION="20261220-cleanup-2";
   async function loadAppSource(appId){
     const folder=APP_SOURCE_FOLDERS[appId];
     if(!folder)return null;
@@ -46,7 +46,7 @@ const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
   }
   function appSourceMarkup(appId){return APP_SOURCE_CACHE.get(appId)?.markup||"";}
   const DISCOVERED_APPS_KEY="hummingos.discovered-apps.v1";
-  const KNOWN_APP_FOLDERS=new Set([...Object.values(APP_SOURCE_FOLDERS),"HummingWeb"].map(name=>name.toLowerCase()));
+  const KNOWN_APP_FOLDERS=new Set([...Object.values(APP_SOURCE_FOLDERS),"HummingWeb","x86Terminal"].map(name=>name.toLowerCase()));
   const DYNAMIC_APP_FOLDERS=new Map();
   const APP_CATEGORY_NAMES=["Development","Graphics","Help","Internet","Multimedia","Office","System","Utilities"];
   function appFolderFor(appId){return APP_SOURCE_FOLDERS[appId]||DYNAMIC_APP_FOLDERS.get(appId)||"";}
@@ -84,26 +84,29 @@ const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
     finally{clearTimeout(timer);}
   }
   async function discoverAppFolderNames(){
-    try{
-      const base=new URL("./assets/apps/",location.href);
-      const response=await fetchWithTimeout(base.href,{cache:"no-cache"},3000);
-      if(response.ok&&/text\/html/i.test(response.headers.get("content-type")||"")){
-        const doc=new DOMParser().parseFromString(await response.text(),"text/html");
-        const prefix=decodeURIComponent(base.pathname);
-        const folders=[];
-        doc.querySelectorAll("a[href]").forEach(link=>{
-          try{
-            const target=new URL(link.getAttribute("href"),base);
-            if(target.origin!==location.origin)return;
-            const path=decodeURIComponent(target.pathname);
-            if(!path.startsWith(prefix))return;
-            const rest=path.slice(prefix.length);
-            if(/^[^/]+\/$/.test(rest))folders.push(rest.replace(/\/$/,""));
-          }catch{}
-        });
-        if(folders.length)return folders;
-      }
-    }catch{}
+    const localHost=location.protocol==="file:"||/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+    if(localHost){
+      try{
+        const base=new URL("./assets/apps/",location.href);
+        const response=await fetchWithTimeout(base.href,{cache:"no-cache"},3000);
+        if(response.ok&&/text\/html/i.test(response.headers.get("content-type")||"")){
+          const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+          const prefix=decodeURIComponent(base.pathname);
+          const folders=[];
+          doc.querySelectorAll("a[href]").forEach(link=>{
+            try{
+              const target=new URL(link.getAttribute("href"),base);
+              if(target.origin!==location.origin)return;
+              const path=decodeURIComponent(target.pathname);
+              if(!path.startsWith(prefix))return;
+              const rest=path.slice(prefix.length);
+              if(/^[^/]+\/$/.test(rest))folders.push(rest.replace(/\/$/,""));
+            }catch{}
+          });
+          if(folders.length)return folders;
+        }
+      }catch{}
+    }
     try{
       const response=await fetchWithTimeout("https://api.github.com/repos/hummingbird-9/HummingOS/contents/assets/apps",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"},5000);
       if(response.ok){
@@ -112,17 +115,6 @@ const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
       }
     }catch{}
     return [];
-  }
-  function probeImage(url){
-    return new Promise(resolve=>{
-      const image=new Image();
-      let done=false;
-      const finish=value=>{if(done)return;done=true;clearTimeout(timer);image.onload=image.onerror=null;resolve(value);};
-      const timer=setTimeout(()=>finish(false),2500);
-      image.onload=()=>finish(true);
-      image.onerror=()=>finish(false);
-      image.src=url;
-    });
   }
   async function buildDiscoveredApp(folder,usedIds){
     const encoded=encodeURIComponent(folder);
@@ -139,8 +131,13 @@ const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
     const category=APP_CATEGORY_NAMES.find(name=>name.toLowerCase()===categoryValue)||"Utilities";
     const id=appSlug(folder,usedIds);
     let icon="";
-    for(const candidate of ["./assets/apps/"+encoded+"/img/icon.png","./assets/apps/"+encoded+"/img/baked-icon.png"]){
-      if(await probeImage(candidate)){icon=candidate;break;}
+    const iconHref=doc.querySelector('link[rel~="icon"][href],link[rel="shortcut icon"][href]')?.getAttribute("href")||"";
+    if(iconHref){
+      try{
+        const appBase=new URL("./assets/apps/"+encoded+"/",location.href);
+        const iconUrl=new URL(iconHref,appBase);
+        if(iconUrl.origin===location.origin&&iconUrl.pathname.startsWith(appBase.pathname))icon=iconUrl.href;
+      }catch{}
     }
     const mark=(title.match(/[A-Za-z0-9]/)||["A"])[0].toUpperCase();
     return {id,folder,title,desc,icon,mark,category};
@@ -497,7 +494,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-20" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-24" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;

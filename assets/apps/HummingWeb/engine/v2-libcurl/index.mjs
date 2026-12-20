@@ -6402,6 +6402,7 @@ var LibcurlClient = class {
     this.wisp = options.wisp ?? options.websocket;
     this.transport = options.transport;
     this.proxy = options.proxy;
+    if (typeof options.logger === "function") libcurl.logger = options.logger;
     this.connections = options.connections;
     if (!this.wisp.endsWith("/")) {
       throw new TypeError(

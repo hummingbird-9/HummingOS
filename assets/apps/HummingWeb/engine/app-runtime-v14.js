@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v18');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v22');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -966,18 +966,44 @@ async function initializeTransportInstance(transport,label,timeout=15000){
   if(typeof transport.ready==='boolean'&&!transport.ready)throw Error(label+' transport did not become ready');
   return transport;
 }
+function wrapTransportRequestForFailover(transport){
+  if(!transport||typeof transport.request!=='function'||transport.__hummingRelayRetry)return transport;
+  const originalRequest=transport.request.bind(transport);
+  transport.request=async function(remote,method,body,headers,signal){
+    try{return await originalRequest(remote,method,body,headers,signal);}
+    catch(error){
+      const message=String(error?.message||error);
+      if(transport.__hummingRelayRetryUsed)throw error;
+      let remoteUrl='';
+      try{remoteUrl=new URL(remote?.href||remote).href;}catch{remoteUrl=String(remote||'');}
+      if(!isPagesHost||settings.tor||settings.relayFallback===false||!isWorkerRelay(staticWisp)||!WORKER_BLOCK_REASON.test(message))throw error;
+      try{
+        logDiagnostic('transport relay retry',remoteUrl+' — '+message);
+        const switched=await recoverWispRelayForBlockedHost(staticWisp,remoteUrl);
+        const next=v2Controller?.transport;
+        if(switched&&next&&next!==transport&&typeof next.request==='function'){
+          next.__hummingRelayRetryUsed=true;
+          return await next.request(remote,method,body,headers,signal);
+        }
+      }catch(retryError){logDiagnostic('transport relay retry failed',retryError?.message||retryError);}
+      throw error;
+    }
+  };
+  transport.__hummingRelayRetry=true;
+  return transport;
+}
 async function createV2Transport(name,url,stable){
   const root=stable
     ?(name==='libcurl'?'/v2-stable-libcurl':'/v2-stable-epoxy')
     :(name==='libcurl'?'/v2-libcurl':'/v2-epoxy');
   const {default:Transport}=await import(runtimeAsset(appPath(root+'/index.mjs')));
-  const transportOptions={wisp:url};
+  const transportOptions={wisp:url,logger:(type,text)=>{if(type==='error')logDiagnostic('transport error',String(text));else if(type==='warn')logDiagnostic('transport warning',String(text));}};
   // Set the Wisp protocol explicitly for the configured HummingProxy relay.
   if(name==='epoxy'&&isPagesHost&&url===staticWisp){
     transportOptions.wisp_v2=staticWispProtocol===2;
     logDiagnostic('Epoxy Wisp protocol','Using Wisp v'+staticWispProtocol+' for the selected relay');
   }
-  return initializeTransportInstance(new Transport(transportOptions),name);
+  return wrapTransportRequestForFailover(await initializeTransportInstance(new Transport(transportOptions),name));
 }
 async function selectV2Transport(name,url,stable){
   try{
@@ -1775,9 +1801,21 @@ function ensureFrame(tab){
               if(typeof context.client?.Proxy!=='function')return;
               context.client.Proxy("Document.prototype.startViewTransition",{
                 apply(ctx){
-                  const transition=ctx.call();
-                  try{transition?.skipTransition?.();}catch{}
-                  return transition;
+                  const callback=ctx.args[0];
+                  let resolveUpdate,rejectUpdate;
+                  const update=new Promise((resolve,reject)=>{resolveUpdate=resolve;rejectUpdate=reject;});
+                  update.catch(()=>{});
+                  queueMicrotask(()=>{
+                    try{resolveUpdate(typeof callback==='function'?callback():undefined);}
+                    catch(error){rejectUpdate(error);}
+                  });
+                  ctx.return({
+                    ready:Promise.resolve(),
+                    updateCallbackDone:update,
+                    finished:update.then(()=>undefined,()=>undefined),
+                    skipTransition(){},
+                    types:{add(){},delete(){},clear(){},has(){return false;},forEach(){},get size(){return 0;}}
+                  });
                 }
               });
             }catch(error){logDiagnostic('view-transition workaround',error?.message||error);}
@@ -1786,6 +1824,34 @@ function ensureFrame(tab){
       }
       plugins.push(new SkipViewTransitionsPlugin());
       logDiagnostic('view-transition workaround','Enabled for proxied documents');
+
+      class RemoveIntegrityPlugin extends ManagedPlugin {
+        constructor(){super('hummingproxy-remove-integrity',[]);}
+        install(frame){
+          super.install(frame);
+          this.tap(frame.hooks.init.post,context=>{
+            try{
+              const client=context.client;
+              if(typeof client?.Proxy!=='function')return;
+              const isIntegrity=name=>String(name||'').toLowerCase()==='integrity';
+              client.Proxy("Element.prototype.setAttribute",{
+                apply(ctx){if(isIntegrity(ctx.args[0]))ctx.return(undefined);}
+              });
+              client.Proxy("Element.prototype.setAttributeNS",{
+                apply(ctx){if(isIntegrity(ctx.args[1]))ctx.return(undefined);}
+              });
+              if(typeof client.Trap==='function'){
+                client.Trap(["HTMLScriptElement.prototype.integrity","HTMLLinkElement.prototype.integrity"],{
+                  get:()=>"",
+                  set:()=>{}
+                });
+              }
+            }catch(error){logDiagnostic('integrity workaround',error?.message||error);}
+          });
+        }
+      }
+      plugins.push(new RemoveIntegrityPlugin());
+      logDiagnostic('integrity workaround','Strips SRI attributes that the proxy would invalidate');
 
       class FirstDocumentRevealPlugin extends ManagedPlugin {
         constructor(){super('hummingproxy-first-document-reveal',[]);}
