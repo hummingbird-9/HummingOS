@@ -965,16 +965,6 @@
   margin:0 0 10px!important;white-space:pre!important;overflow-wrap:normal!important;
   font-size:11px!important;line-height:1.12!important
 }
-.console-form input{caret-color:transparent!important}
-.terminal-floating-cursor{
-  position:absolute!important;z-index:50!important;display:none;
-  width:8px!important;height:1.12em!important;min-height:13px!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-  background:#dedede!important;color:#dedede!important;opacity:1;pointer-events:none!important;
-  animation:terminal-cursor-blink 1s steps(2,start) infinite!important
-}
-.terminal-floating-cursor.is-visible{display:block!important}
-@keyframes terminal-cursor-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 body.hummingos-booting .boot-terminal{position:relative!important}
 body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
   white-space:pre!important;overflow-wrap:normal!important;
@@ -989,7 +979,7 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
   position:absolute!important;z-index:50!important;display:none;width:8px!important;
   height:1.12em!important;min-height:13px!important;margin:0!important;padding:0!important;
   border:0!important;border-radius:0!important;background:#dedede!important;color:#dedede!important;
-  opacity:1;pointer-events:none!important;animation:terminal-cursor-blink 1s steps(2,start) infinite!important
+  opacity:1;pointer-events:none!important;animation:terminal-cursor-blink 1.2s step-end infinite!important
 }
 .terminal-floating-cursor.is-visible{display:block!important}
 @keyframes terminal-cursor-blink{0%,49%{opacity:1}50%,100%{opacity:0}}

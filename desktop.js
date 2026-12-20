@@ -12,13 +12,13 @@ const APPS = [
   ["console",">_","Console","Desktop command panel","./assets/apps/Console/img/icon.png","./assets/apps/Console/img/baked-icon.png"],
   ["settings","⚙","Settings","Appearance and desktop","./assets/apps/Settings/img/icon.png","./assets/apps/Settings/img/baked-icon.png"],
   ["about","ⓘ","About HummingOS","Version and credits","./assets/apps/About/img/icon.png","./assets/apps/About/img/icon.png"],
-  ["appwriter","✎","App Writer","Create and edit apps","./assets/apps/AppWriter/img/icon.svg","./assets/apps/AppWriter/img/icon.svg"]
+  ["appwriter","✎","App Writer","Create and edit apps","",""]
 ];
 const APP_CATEGORIES = {browser:"Internet",files:"System",calculator:"Utilities",console:"Development",settings:"System",about:"Help",appwriter:"Development"};
 const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
   const APP_SOURCE_FOLDERS={files:"Files",calculator:"Calculator",console:"Console",settings:"Settings",about:"About",appwriter:"AppWriter"};
   const APP_SOURCE_CACHE=new Map();
-  const APP_SOURCE_VERSION="20261219-img-1";
+  const APP_SOURCE_VERSION="20261220-cursor-1";
   async function loadAppSource(appId){
     const folder=APP_SOURCE_FOLDERS[appId];
     if(!folder)return null;
@@ -497,7 +497,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-window-fixes-20261220-19" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-20" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;

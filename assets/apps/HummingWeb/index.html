@@ -150,11 +150,13 @@
   .tab-preview-url { overflow: hidden; margin: 0 0 8px; color: #5f6368; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
   .tab-preview-frame { display: block; width: 314px; height: 177px; overflow: hidden; border: 1px solid #e8eaed; border-radius: 6px; background: #fff; }
   .tab-preview-page { display: flex; flex-direction: column; width: 100%; height: 100%; }
-  .tab-preview-page-bar { display: flex; align-items: center; gap: 5px; padding: 5px 7px; border-bottom: 1px solid #eceff1; background: #f8f9fa; color: #5f6368; font-size: 9px; }
+  .tab-preview-page-bar { display: flex; flex: 0 0 26px; align-items: center; gap: 5px; height: 26px; padding: 0 7px; border-bottom: 1px solid #eceff1; background: #f8f9fa; color: #5f6368; font-size: 9px; }
   .tab-preview-page-bar .favicon { display: inline-grid; flex: 0 0 12px; place-items: center; width: 12px; height: 12px; margin: 0; overflow: hidden; }
   .tab-preview-page-bar .favicon img { display: block; width: 12px; height: 12px; object-fit: contain; }
   .tab-preview-page-bar > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tab-preview-page-body { flex: 1; min-height: 0; overflow: hidden; padding: 8px 10px; color: #3c4043; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .tab-preview-view { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
+  .tab-preview-shot { display: block; border: 0; background: #fff; transform-origin: 0 0; pointer-events: none; }
+  .tab-preview-page-body { width: 100%; height: 100%; overflow: hidden; padding: 8px 10px; color: #3c4043; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
   .tab-preview-page-body.empty { display: flex; align-items: center; justify-content: center; color: #5f6368; text-align: center; }
   .tab-preview-page-body .ntp-mini { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 16px; }
   .tab-preview-page-body .ntp-mini-logo { color: #397a45; font-size: 19px; font-weight: 700; }
@@ -464,6 +466,7 @@
   body[data-theme="dark"] .ntp-search-box input { color: #e8eaed; }
   body[data-theme="dark"] .tab-preview-memory, body[data-theme="dark"] .page-preview p, body[data-theme="dark"] .tab-preview-url { color: #bdc1c6; }
   body[data-theme="dark"] .tab-preview-frame { border-color: #3c4043; background: #17191c; }
+  body[data-theme="dark"] .tab-preview-view { background: #17191c; }
   body[data-theme="dark"] .tab-preview-page-bar { border-color: #3c4043; background: #262a2e; color: #bdc1c6; }
   body[data-theme="dark"] .tab-preview-page-body { color: #e8eaed; }
   body[data-theme="dark"] .tab-preview-page-body.empty { color: #bdc1c6; }
@@ -681,7 +684,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-window-fixes-20261220-19', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-20', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -1088,11 +1091,68 @@
 
   function previewFrameHtml(tab, text, busy) {
     if (!tab.url) {
-      return `<div class="tab-preview-page"><div class="tab-preview-page-bar"><span class="favicon">${faviconMarkup(tab)}</span><span>New Tab</span></div><div class="tab-preview-page-body"><div class="ntp-mini"><span class="ntp-mini-logo">HummingWeb</span><span class="ntp-mini-box">Search the web</span></div></div></div>`;
+      return `<div class="tab-preview-page"><div class="tab-preview-page-bar"><span class="favicon">${faviconMarkup(tab)}</span><span>New Tab</span></div><div class="tab-preview-view"><div class="tab-preview-page-body"><div class="ntp-mini"><span class="ntp-mini-logo">HummingWeb</span><span class="ntp-mini-box">Search the web</span></div></div></div></div>`;
     }
     const address = tab.url.replace(/^https?:\/\//i, '');
     const bodyText = text || (busy ? 'Loading the page…' : 'The page has no visible text yet. Open the tab to see it.');
-    return `<div class="tab-preview-page"><div class="tab-preview-page-bar"><span class="favicon">${faviconMarkup(tab)}</span><span>${escapeHtml(address)}</span></div><div class="tab-preview-page-body${text ? '' : ' empty'}">${escapeHtml(bodyText)}</div></div>`;
+    return `<div class="tab-preview-page"><div class="tab-preview-page-bar"><span class="favicon">${faviconMarkup(tab)}</span><span>${escapeHtml(address)}</span></div><div class="tab-preview-view"><div class="tab-preview-page-body${text ? '' : ' empty'}">${escapeHtml(bodyText)}</div></div></div>`;
+  }
+
+  function tabPreviewFrame(tab, info) {
+    try {
+      const engineDoc = proxyEngineFrame.contentDocument;
+      if (!engineDoc) return null;
+      const frames = [...engineDoc.querySelectorAll('#frameHost iframe[data-humming-proxy-tab-id]')];
+      if (info && info.id != null) {
+        const byId = frames.find(frame => frame.dataset.hummingProxyTabId === String(info.id));
+        if (byId) return byId;
+      }
+      return frames.find(frame => {
+        try { return Boolean(tab.url) && frame.contentDocument?.URL === tab.url; } catch { return false; }
+      }) || null;
+    } catch { return null; }
+  }
+
+  function tabPreviewSnapshot(tab, info) {
+    if (!tab?.url) return null;
+    const frame = tabPreviewFrame(tab, info);
+    if (!frame) return null;
+    let srcDoc = null;
+    try { srcDoc = frame.contentDocument; } catch { return null; }
+    if (!srcDoc?.documentElement || !srcDoc.body) return null;
+    try {
+      const clone = srcDoc.documentElement.cloneNode(true);
+      clone.querySelectorAll('script,noscript,template,iframe,object,embed,video,audio').forEach(node => node.remove());
+      clone.querySelectorAll('meta[http-equiv="refresh"]').forEach(node => node.remove());
+      let head = clone.querySelector('head');
+      if (!head) { head = srcDoc.createElement('head'); clone.insertBefore(head, clone.firstChild); }
+      const base = srcDoc.createElement('base');
+      base.href = srcDoc.baseURI;
+      head.insertBefore(base, head.firstChild);
+      const realW = Math.round(frame.contentWindow?.innerWidth || proxyEngineFrame.clientWidth || 760);
+      return { html: '<!doctype html>\n' + clone.outerHTML, realW: Math.max(320, Math.min(2400, realW)) };
+    } catch { return null; }
+  }
+
+  function mountTabPreviewSnapshot(tab, info = null) {
+    const host = tabPreview.querySelector('.tab-preview-view');
+    if (!host || !tab?.url) return false;
+    const snapshot = tabPreviewSnapshot(tab, info || engineTabInfo(tab));
+    if (!snapshot) return false;
+    const width = host.clientWidth || 312, height = host.clientHeight || 149;
+    const scale = Math.min(1, width / snapshot.realW);
+    const shot = document.createElement('iframe');
+    shot.className = 'tab-preview-shot';
+    shot.setAttribute('sandbox', '');
+    shot.setAttribute('aria-hidden', 'true');
+    shot.tabIndex = -1;
+    shot.style.width = `${snapshot.realW}px`;
+    shot.style.height = `${Math.ceil((height + 1) / scale)}px`;
+    shot.style.transform = `scale(${scale})`;
+    shot.style.background = '#fff';
+    shot.srcdoc = snapshot.html;
+    host.replaceChildren(shot);
+    return true;
   }
 
   function renderTabPreview(tab) {
@@ -1109,6 +1169,7 @@
       <div class="tab-preview-frame">${previewFrameHtml(tab, text, busy)}</div>
       <p class="tab-preview-memory" title="The browser does not give pages exact memory numbers, so this is an estimate.">Estimated RAM: ~${memory} MB</p>`;
     bindFaviconFallbacks(tabPreview);
+    if (tab.url && !busy) mountTabPreviewSnapshot(tab, info);
   }
 
   function updateTabPreviewLive(tab) {
@@ -1130,7 +1191,8 @@
     if (barAddress && tab.url) barAddress.textContent = tab.url.replace(/^https?:\/\//i, '');
     const text = preview && preview.text ? preview.text : '';
     const busy = Boolean(preview?.busy || tab.busy);
-    if (bodyEl && tab.url) {
+    if (tab.url && !busy && !tabPreview.querySelector('.tab-preview-shot')) mountTabPreviewSnapshot(tab, info);
+    if (bodyEl && bodyEl.isConnected && tab.url) {
       bodyEl.classList.toggle('empty', !text && !busy);
       bodyEl.textContent = text || (busy ? 'Loading the page…' : 'The page has no visible text yet. Open the tab to see it.');
     }

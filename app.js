@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-window-fixes-19";
+const BOOT_CACHE_VERSION = "hummingos-20261220-fixes-20";
 const BOOT_FILES = [
   {
     "path": "index.html",
-    "bytes": 713,
+    "bytes": 699,
     "required": true
   },
   {
     "path": "app.js",
-    "bytes": 21466,
+    "bytes": 21361,
     "required": true
   },
   {
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 103538,
+    "bytes": 103462,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 116775,
+    "bytes": 116162,
     "required": true
   },
   {
@@ -120,7 +120,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 32880,
+    "bytes": 32873,
     "required": true
   },
   {
@@ -195,7 +195,7 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/Console/index.html",
-    "bytes": 7189,
+    "bytes": 6587,
     "required": true
   },
   {
@@ -210,17 +210,12 @@ const BOOT_FILES = [
   },
   {
     "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 126531,
+    "bytes": 129711,
     "required": true
   },
   {
     "path": "assets/apps/AppWriter/index.html",
     "bytes": 39241,
-    "required": true
-  },
-  {
-    "path": "assets/apps/AppWriter/img/icon.svg",
-    "bytes": 807,
     "required": true
   }
 ]
