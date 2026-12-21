@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { DesktopController } from '../controller.svelte';
   import AppIcon from './AppIcon.svelte';
+  import { appIconSource } from '../../applications/registry/types';
 
   let { controller }: { controller: DesktopController } = $props();
 </script>
@@ -11,7 +12,7 @@
   <div class="os-pinned-apps">
     {#each controller.pinnedApps as app (app.id)}
       <button type="button" data-open-app={app.id} title={app.name} aria-label={app.name} onclick={() => controller.openApp(app.id)}>
-        <span class="os-pinned-icon" data-app-icon={app.id}><AppIcon {app} /></span>
+        {#if appIconSource(app)}<span class="os-pinned-icon" data-app-icon={app.id}><AppIcon {app} /></span>{/if}
       </button>
     {/each}
   </div>
@@ -20,7 +21,7 @@
     {#each controller.windows as win (win.id)}
       {@const app = controller.appFor(win.appId)}
       <button type="button" class="os-running-item" class:active={win.id === controller.focusedId} class:minimized={win.minimized} data-task-window={win.id} title={win.title} onclick={() => controller.toggleTaskbarWindow(win.id)}>
-        <span class="os-task-icon" data-app-icon={win.appId}><AppIcon {app} /></span>
+        {#if app && appIconSource(app)}<span class="os-task-icon" data-app-icon={win.appId}><AppIcon {app} /></span>{/if}
         <small>{win.title}</small>
       </button>
     {/each}

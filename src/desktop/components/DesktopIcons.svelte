@@ -2,6 +2,7 @@
   import { onDestroy, onMount } from 'svelte';
   import type { DesktopController } from '../controller.svelte';
   import AppIcon from './AppIcon.svelte';
+  import { appIconSource } from '../../applications/registry/types';
   import { ICON_HEIGHT, ICON_WIDTH, clampIconPosition, resolveIconPositions, type IconPoint } from '../icon-layout';
 
   let { controller }: { controller: DesktopController } = $props();
@@ -106,7 +107,9 @@
       ondblclick={() => onDoubleClick(app.id)}
       aria-label={app.name}
     >
-      <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
+      {#if appIconSource(app)}
+        <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
+      {/if}
       <small>{app.name}</small>
     </button>
   {/each}

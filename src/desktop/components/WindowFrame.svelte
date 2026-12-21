@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import type { DesktopController, WindowRecord } from '../controller.svelte';
   import AppIcon from './AppIcon.svelte';
+  import { appIconSource } from '../../applications/registry/types';
   import AppView from './AppView.svelte';
 
   let { controller, win }: { controller: DesktopController; win: WindowRecord } = $props();
@@ -77,7 +78,7 @@
 >
   <header class="os-window-titlebar" onpointerdown={startDrag} ondblclick={event => { if (!(event.target as HTMLElement).closest('button,.humming-browser-tab,.humming-browser-tabbar')) controller.toggleMaximize(win.id); }}>
     <div class="os-window-caption">
-      <span class="os-window-app-icon" data-app-icon={win.appId}><AppIcon {app} /></span>
+      {#if app && appIconSource(app)}<span class="os-window-app-icon" data-app-icon={win.appId}><AppIcon {app} /></span>{/if}
       <strong>{win.title}</strong>
     </div>
     <div class="os-window-controls">

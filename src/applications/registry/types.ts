@@ -66,9 +66,3 @@ export function appIconSource(app: AppRecord | null | undefined): string {
   if (!app) return '';
   return app.icon || app.iconFallback || '';
 }
-
-export function appInitial(app: AppRecord | null | undefined): string {
-  if (!app) return 'A';
-  const mark = String(app.mark || app.name || 'A').trim();
-  return (mark.charAt(0) || 'A').toUpperCase();
-}

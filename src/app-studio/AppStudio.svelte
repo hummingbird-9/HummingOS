@@ -586,7 +586,6 @@
 <div class="aw-app">
   <header class="aw-topbar">
     <div class="aw-brand">
-      <span class="aw-brand-mark">✎</span>
       <strong>App Studio</strong>
       <span class="aw-kind">{apps.length} {apps.length === 1 ? 'app' : 'apps'}</span>
     </div>
@@ -618,9 +617,9 @@
           <div class="aw-group-label">{group.label}</div>
           {#each group.items as app (app.id)}
             <button type="button" class="aw-app-row {project?.savedId === app.id ? 'active' : ''}" onclick={() => void openAppEntry(app)} title={app.description}>
-              <span class="aw-app-icon">
-                {#if app.icon && /^(data:|https?:|\.?\/)/.test(app.icon)}<img src={app.icon} alt="" />{:else}{app.name.slice(0, 1).toUpperCase()}{/if}
-              </span>
+              {#if app.icon && /^(data:|https?:|\.?\/)/.test(app.icon)}
+                <span class="aw-app-icon"><img src={app.icon} alt="" /></span>
+              {/if}
               <span class="aw-app-copy">
                 <span class="aw-app-name">{app.name}</span>
                 <span class="aw-app-desc">{app.runtime || app.source} · {app.source}</span>
@@ -793,9 +792,7 @@
               </div>
               <div class="aw-field"><span>Icon</span>
                 <div class="aw-icon-row">
-                  <span class="aw-icon-preview">
-                    {#if project.icon}<img src={project.icon} alt="" />{:else}{project.name.slice(0, 1).toUpperCase() || 'A'}{/if}
-                  </span>
+                  {#if project.icon}<span class="aw-icon-preview"><img src={project.icon} alt="" /></span>{/if}
                   <button type="button" class="aw-btn" onclick={pickIcon}>Upload icon</button>
                   {#if project.icon}<button type="button" class="aw-btn" onclick={clearIcon}>Remove</button>{/if}
                 </div>

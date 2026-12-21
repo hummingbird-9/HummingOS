@@ -4,7 +4,6 @@
   "version": "1.0.0",
   "description": "A React and TypeScript application with JSX.",
   "category": "Utilities",
-  "icon": "assets/icon.svg",
   "entry": { "html": "index.html" },
   "window": { "width": 760, "height": 540 },
   "permissions": [],

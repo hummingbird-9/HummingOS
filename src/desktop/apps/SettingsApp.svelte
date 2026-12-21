@@ -11,6 +11,7 @@
   import { permissionInfo } from '../../applications/hmng/manifest';
   import { initialsFor } from '../../accounts/avatars';
   import AppIcon from '../components/AppIcon.svelte';
+  import { appIconSource } from '../../applications/registry/types';
 
   let { controller }: { controller: DesktopController } = $props();
 
@@ -292,7 +293,7 @@
           {#each installedApps as app (app.id)}
             <div class="settings-app-card">
               <div class="settings-app-head">
-                <span class="settings-app-icon"><AppIcon {app} /></span>
+                {#if appIconSource(app)}<span class="settings-app-icon"><AppIcon {app} /></span>{/if}
                 <div class="settings-app-title">
                   <b>{app.name}</b>
                   <small>v{app.version} · {runtimeLabel(app)} · {app.source === 'custom' ? 'HTML/custom app' : app.packageSize ? formatBytes(app.packageSize) : 'installed'}{app.signed ? ' · signed' : ''}</small>

@@ -3,6 +3,7 @@
   import type { DesktopController } from '../controller.svelte';
   import { LAUNCHER_CATEGORIES } from '../controller.svelte';
   import type { AppRecord } from '../../applications/registry/types';
+  import { appIconSource } from '../../applications/registry/types';
   import AppIcon from './AppIcon.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
@@ -69,7 +70,9 @@
         {#if matches.length}
           {#each matches as item (item.id)}
             <button class="os-launch-item" type="button" data-launch-app={item.id} onclick={() => controller.openApp(item.id)}>
-              <span class="os-app-icon" data-app-icon={item.id}><AppIcon app={item} /></span>
+              {#if appIconSource(item)}
+                <span class="os-app-icon" data-app-icon={item.id}><AppIcon app={item} /></span>
+              {/if}
               <b>{item.name}</b>
               <small>{item.description}</small>
             </button>
