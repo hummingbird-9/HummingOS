@@ -11,8 +11,9 @@
 </main>
 
 <style>
-  .app { max-width: 560px; margin: 48px auto; padding: 28px; border-radius: 14px; background: #fff; box-shadow: 0 8px 30px #1d273122; text-align: center; }
-  h1 { margin: 8px 0; font-size: 26px; color: #1d2731; }
-  p { line-height: 1.5; color: #465566; }
-  button { padding: 10px 16px; border: 0; border-radius: 8px; background: #ff3e00; color: #fff; font-size: 15px; cursor: pointer; }
+  .app { max-width: 560px; margin: 48px auto; padding: 28px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 8px 30px var(--shadow); text-align: center; }
+  h1 { margin: 8px 0; font-size: 26px; color: var(--text); }
+  p { line-height: 1.5; color: var(--muted); }
+  button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 15px; cursor: pointer; }
+  button:hover { filter: brightness(.92); }
 </style>

@@ -50,7 +50,6 @@
       <span id="os-user-name">{controller.activeAccount?.name || 'Sign in'}</span>
     </button>
     <label class="os-launch-search">
-      <span>⌕</span>
       <input type="search" id="os-launch-search" placeholder="Search..." autocomplete="off" spellcheck="false" bind:this={searchInput} bind:value={controller.launcherQuery} />
     </label>
     <button class="os-menu-close" type="button" aria-label="Close" onclick={() => controller.toggleLauncher(false)}>×</button>

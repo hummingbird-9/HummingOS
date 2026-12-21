@@ -35,7 +35,30 @@ const CLIENT_TEMPLATE = `(function () {
   var pending = new Map();
   var nextId = 1;
   var listeners = { event: [], theme: [], resize: [], message: [], permissions: [] };
-  var currentTheme = CONFIG.theme || 'light';
+  var currentTheme = 'light';
+  function normalizeTheme(value) {
+    var raw = typeof value === 'string' ? value : (value && value.theme) || '';
+    raw = String(raw).toLowerCase();
+    return raw === 'night' || raw === 'graphite' || raw === 'forest' || raw === 'dark' ? 'dark' : 'light';
+  }
+  function applyTheme(value) {
+    currentTheme = normalizeTheme(value);
+    try {
+      var root = document.documentElement;
+      if (root) {
+        root.setAttribute('data-hummingos-theme', currentTheme);
+        root.style.colorScheme = currentTheme;
+      }
+      if (document.body) document.body.setAttribute('data-hummingos-theme', currentTheme);
+    } catch (error) {}
+    return currentTheme;
+  }
+  applyTheme(CONFIG.theme);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      try { if (document.body) document.body.setAttribute('data-hummingos-theme', currentTheme); } catch (error) {}
+    });
+  }
   var permissions = (CONFIG.permissions || []).slice();
   var post = function (message) { try { parent.postMessage(message, '*'); } catch (error) { return false; } return true; };
 
@@ -121,8 +144,10 @@ const CLIENT_TEMPLATE = `(function () {
       var name = String(data.name || '');
       var detail = data.detail;
       if (name === 'theme') {
-        currentTheme = typeof detail === 'string' ? detail : (detail && detail.theme) || currentTheme;
+        var previousTheme = currentTheme;
+        applyTheme(detail);
         listeners.theme.forEach(function (callback) { try { callback(currentTheme); } catch (error) { console.error(error); } });
+        detail = { theme: currentTheme, previous: previousTheme };
       } else if (name === 'resize') {
         listeners.resize.forEach(function (callback) { try { callback(detail); } catch (error) { console.error(error); } });
       } else if (name === 'app-message') {
@@ -207,6 +232,7 @@ const CLIENT_TEMPLATE = `(function () {
     },
     theme: {
       current: function () { return currentTheme; },
+      isDark: function () { return currentTheme === 'dark'; },
       onChange: function (callback) { if (typeof callback === 'function') listeners.theme.push(callback); return function () { var at = listeners.theme.indexOf(callback); if (at >= 0) listeners.theme.splice(at, 1); }; }
     },
     events: {
@@ -290,6 +316,13 @@ export function buildReadableSdkReference(): string {
  * before the application runs. The application talks to the desktop through
  * window.hummingos (also available as window.HummingOS). Every request is
  * checked by the host against the permissions granted to the application.
+ *
+ * Theme: document.documentElement has data-hummingos-theme="light" or "dark"
+ * (also applied to body after load). CSS variables --hummingos-bg, --hummingos-surface,
+ * --hummingos-text, --hummingos-muted, --hummingos-border, --hummingos-accent,
+ * --hummingos-accent-contrast and --hummingos-shadow follow the desktop theme.
+ * window.hummingos.theme.current() returns "light" or "dark", isDark() returns
+ * a boolean, and onChange(callback) fires when the desktop theme changes.
  *
  * This file is a readable reference copy for documentation and tooling.
  * The runtime uses buildClientSdkSource() from src/sdk/client-source.ts.

@@ -113,6 +113,7 @@
       rootStatus = 'Saved · ' + String(result?.backend || entry.backend).toUpperCase();
       await refreshRoot(rootPath);
       selectedRootKey = entry.key;
+      void controller.refreshDesktopItems();
     } catch (error) {
       rootError = error instanceof Error ? error.message : String(error);
       rootStatus = '';
@@ -129,6 +130,7 @@
     try {
       await backend().vfsDelete(entry.path);
       await refreshRoot(rootPath);
+      void controller.refreshDesktopItems();
     } catch (error) {
       rootError = error instanceof Error ? error.message : String(error);
     }
@@ -141,6 +143,7 @@
       await backend().vfsWriteText(joinPath(rootPath, name), '');
       newFileName = '';
       await refreshRoot(rootPath);
+      void controller.refreshDesktopItems();
     } catch (error) {
       rootError = error instanceof Error ? error.message : String(error);
     }
@@ -153,6 +156,7 @@
       await backend().vfsMakeDir(joinPath(rootPath, name));
       newFolderName = '';
       await refreshRoot(rootPath);
+      void controller.refreshDesktopItems();
     } catch (error) {
       rootError = error instanceof Error ? error.message : String(error);
     }

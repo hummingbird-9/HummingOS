@@ -51,9 +51,53 @@ export function arrangePositions(ids: string[], mode: 'top' | 'left' | 'right'):
 }
 
 export function resolveIconPositions(ids: string[], saved: Record<string, IconPoint> | null | undefined): Record<string, IconPoint> {
-  const valid = saved && ids.every(id => saved[id] && Number.isFinite(Number(saved[id].x)) && Number.isFinite(Number(saved[id].y)));
-  if (!valid) return arrangePositions(ids, 'left');
   const positions: Record<string, IconPoint> = {};
-  for (const id of ids) positions[id] = clampIconPosition(Number(saved![id].x), Number(saved![id].y));
+  const occupied: IconPoint[] = [];
+  const missing: string[] = [];
+  for (const id of ids) {
+    const point = saved?.[id];
+    if (point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y))) {
+      const clamped = clampIconPosition(Number(point.x), Number(point.y));
+      positions[id] = clamped;
+      occupied.push(clamped);
+    } else {
+      missing.push(id);
+    }
+  }
+  if (!Object.keys(positions).length) return arrangePositions(ids, 'left');
+  if (!missing.length) return positions;
+  const area = workspaceSize();
+  const stepX = ICON_WIDTH + ICON_GAP;
+  const stepY = ICON_HEIGHT + ICON_GAP;
+  const cols = Math.max(1, Math.floor((area.width - ICON_MARGIN * 2 + ICON_GAP) / stepX));
+  const rows = Math.max(1, Math.floor((area.height - ICON_MARGIN * 2 + ICON_GAP) / stepY));
+  const overlaps = (x: number, y: number) => occupied.some(point => Math.abs(point.x - x) < ICON_WIDTH * 0.7 && Math.abs(point.y - y) < ICON_HEIGHT * 0.7);
+  for (const id of missing) {
+    let placed: IconPoint | null = null;
+    for (let pass = 0; pass < 3 && !placed; pass++) {
+      for (let index = 0; index < cols * rows; index++) {
+        let col = 0;
+        let row = 0;
+        if (pass === 0) {
+          col = Math.floor(index / rows);
+          row = index % rows;
+        } else if (pass === 1) {
+          row = Math.floor(index / cols);
+          col = index % cols;
+        } else {
+          col = (Math.floor(index / rows) + 1) % cols;
+          row = index % rows;
+        }
+        const x = ICON_MARGIN + col * stepX;
+        const y = ICON_MARGIN + row * stepY;
+        if (x + ICON_WIDTH > area.width || y + ICON_HEIGHT > area.height) continue;
+        if (!overlaps(x, y)) { placed = { x, y }; break; }
+      }
+    }
+    const point = placed || clampIconPosition(ICON_MARGIN + cols * stepX, ICON_MARGIN);
+    const clamped = clampIconPosition(point.x, point.y);
+    positions[id] = clamped;
+    occupied.push(clamped);
+  }
   return positions;
 }

@@ -47,7 +47,8 @@ describe('HTML inlining', () => {
 
   it('inlines local stylesheets, scripts and images', () => {
     expect(html).toContain('<style data-source="style.css">');
-    expect(html).toContain('background: #10151c');
+    expect(html).toContain('data-hummingos-theme="dark"');
+    expect(html).toContain('#1b2128');
     expect(html).toContain('document.getElementById("hello")');
     expect(html).not.toContain('<link rel="stylesheet" href="style.css">');
     expect(html).not.toContain('src="app.js"');
@@ -198,7 +199,8 @@ describe('build preparation', () => {
     expect(js).toContain('react-dom/client');
     expect(js).toContain('createElement');
     const css = new TextDecoder().decode(prepared.files['app/app.css']);
-    expect(css).toContain('#101a24');
+    expect(css).toContain('data-hummingos-theme');
+    expect(css).toContain('#1b2128');
     const html = new TextDecoder().decode(prepared.files['app/index.html']);
     expect(html).toContain('href="./app.css"');
     expect(html).toContain('src="./app.js"');
@@ -215,7 +217,8 @@ describe('build preparation', () => {
     expect(js).not.toContain('svelte/internal');
     const css = new TextDecoder().decode(prepared.files['app/app.css']);
     expect(css).toContain('border-radius');
-    expect(css).toContain('#121320');
+    expect(css).toContain('data-hummingos-theme');
+    expect(css).toContain('#1b2128');
   });
 
   it('bundles the advanced template with its WebAssembly module', async () => {

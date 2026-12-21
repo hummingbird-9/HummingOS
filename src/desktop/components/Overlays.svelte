@@ -23,6 +23,20 @@
   {/each}
 </div>
 
+{#if controller.desktopFileView}
+  {@const view = controller.desktopFileView}
+  <div class="os-dialog-scrim" role="presentation" onclick={(event) => { if (event.target === event.currentTarget) controller.closeDesktopFile(); }}>
+    <section class="os-dialog os-desktop-file-dialog" role="dialog" aria-modal="true" aria-label={view.name}>
+      <h2>{view.name}</h2>
+      <p class="os-dialog-sub">{view.source === 'terminal' ? '~' + view.path.slice('/home/hummingbird'.length) : '/' + view.path}</p>
+      <pre class="os-desktop-file-content">{view.content || 'This file is empty.'}</pre>
+      <div class="os-dialog-actions">
+        <button type="button" class="os-dialog-primary" onclick={() => controller.closeDesktopFile()}>Close</button>
+      </div>
+    </section>
+  </div>
+{/if}
+
 {#if controller.installPrompt}
   {@const prompt = controller.installPrompt}
   <div class="os-dialog-scrim" role="presentation">

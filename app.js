@@ -35,16 +35,27 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-1";
+const BOOT_CACHE_VERSION = "hummingos-fallback-3";
 const FALLBACK_BOOT_FILES = [
-  ["index.html", true], ["app.js", true], ["storage.js", true], ["desktop.js", true], ["desktop.css", true], ["styles.css", true],
-  ["assets/humminglogo.png", true], ["assets/humming.png", true],
-  ["assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png", true],
-  ["assets/apps/Files/index.html", true], ["assets/apps/Calculator/index.html", true], ["assets/apps/Console/index.html", true],
-  ["assets/apps/Settings/index.html", true], ["assets/apps/About/index.html", true],
-  ["assets/apps/HummingWeb/index.html", true], ["assets/apps/HummingWeb/engine/hummingos.html", true],
-  ["assets/apps/HummingWeb/engine/style.css", true], ["assets/apps/HummingWeb/engine/app-runtime-v14.js", true]
-].map(([path, required]) => ({ path, bytes: 0, required: Boolean(required) }));
+  ["index.html", true, 679],
+  ["app.js", true, 20392],
+  ["storage.js", true, 35380],
+  ["desktop.js", true, 546879],
+  ["desktop.css", true, 177824],
+  ["styles.css", true, 19497],
+  ["assets/humminglogo.png", true, 11218],
+  ["assets/humming.png", true, 423],
+  ["assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png", true, 6657988],
+  ["assets/apps/Files/index.html", true, 3916],
+  ["assets/apps/Calculator/index.html", true, 1940],
+  ["assets/apps/Console/index.html", true, 6587],
+  ["assets/apps/Settings/index.html", true, 6428],
+  ["assets/apps/About/index.html", true, 1575],
+  ["assets/apps/HummingWeb/index.html", true, 140691],
+  ["assets/apps/HummingWeb/engine/hummingos.html", true, 33007],
+  ["assets/apps/HummingWeb/engine/style.css", true, 20777],
+  ["assets/apps/HummingWeb/engine/app-runtime-v14.js", true, 193513]
+].map(([path, required, bytes]) => ({ path, bytes: Number(bytes) || 0, required: Boolean(required) }));
 async function loadBootManifest() {
   try {
     const response = await fetch('./assets/boot-manifest.json', { cache: 'no-cache' });

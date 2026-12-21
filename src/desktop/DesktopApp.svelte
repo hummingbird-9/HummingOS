@@ -60,6 +60,16 @@
     return ['meta', 'os', 'super', 'hyper'].includes(key) || ['MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'Super_L', 'Super_R', 'Hyper_L', 'Hyper_R'].includes(event.code);
   }
 
+  function isTerminalShortcut(event: KeyboardEvent): boolean {
+    if (!event.ctrlKey || !event.altKey || event.metaKey) return false;
+    return String(event.key || '').toLowerCase() === 't' || event.code === 'KeyT';
+  }
+
+  function openTerminalShortcut(): void {
+    if (controller.lock.visible) return;
+    controller.openApp('console');
+  }
+
   const boundFrameDocs = new WeakMap<Window, Document>();
   let frameScanTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -84,11 +94,19 @@
   }
 
   function frameKeyDown(event: KeyboardEvent): void {
-    if (!isHomeKey(event)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    homeKeyDown(event.repeat);
+    if (isHomeKey(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      homeKeyDown(event.repeat);
+      return;
+    }
+    if (isTerminalShortcut(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      openTerminalShortcut();
+    }
   }
 
   function frameKeyUp(event: KeyboardEvent): void {
@@ -141,6 +159,7 @@
     if (!detail) return;
     if (detail.phase === 'down') homeKeyDown(Boolean(detail.repeat));
     else if (detail.phase === 'up') homeKeyUp();
+    else if (detail.phase === 'terminal') openTerminalShortcut();
   }
 
   function sendBrowserShortcut(win: WindowRecord, event: KeyboardEvent): void {
@@ -209,6 +228,15 @@
       return;
     }
     if (controller.lock.visible) return;
+    const key = String(event.key || '').toLowerCase();
+    const letterT = key === 't' || event.code === 'KeyT';
+    if (isTerminalShortcut(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      openTerminalShortcut();
+      return;
+    }
     const inNano = Boolean((event.target as HTMLElement | null)?.closest?.('.console-nano-shell'));
     if (inNano) return;
     if (event.key === 'Escape') {
@@ -217,15 +245,6 @@
     }
     const win = controller.focusedWindow;
     const modified = event.ctrlKey || event.metaKey;
-    const key = String(event.key || '').toLowerCase();
-    const letterT = key === 't' || event.code === 'KeyT';
-    if (event.ctrlKey && event.altKey && letterT && !event.metaKey) {
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-      controller.openApp('console');
-      return;
-    }
     if (modified && letterT && !event.altKey) {
       event.preventDefault();
       event.stopPropagation();

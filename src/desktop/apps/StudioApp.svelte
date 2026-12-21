@@ -4,6 +4,7 @@
   import type { AppRecord } from '../../applications/registry/types';
   import type { StudioAppInfo, StudioFileRecord, StudioHost, StudioInstallResult, StudioPreview, StudioSaveRequest } from '../../app-studio/host';
   import { launchHmngApp, type LaunchedApp } from '../../applications/hmng/runtime';
+  import { injectPreviewTheme, themeBackground, themeMode } from '../../applications/hmng/theme';
   import type { HostBridge } from '../../sdk/host';
   import { parseHmng } from '../../applications/hmng/archive';
   import { loadPlatformModule } from '../platform-loader';
@@ -88,9 +89,11 @@
   function createPreview(target: HTMLElement): StudioPreview {
     let htmlFrame: HTMLIFrameElement | null = null;
     let launched: LaunchedApp | null = null;
+    let themeOff: (() => void) | null = null;
     let disposedPreview = false;
     const clear = () => {
       if (htmlFrame) { htmlFrame.remove(); htmlFrame = null; }
+      if (themeOff) { try { themeOff(); } catch {} themeOff = null; }
       if (launched) { try { launched.dispose(); } catch {} launched = null; }
       target.replaceChildren();
     };
@@ -98,12 +101,22 @@
       showHtml(html: string) {
         if (disposedPreview) return;
         clear();
+        const mode = themeMode(controller.prefs.theme);
         htmlFrame = document.createElement('iframe');
         htmlFrame.className = 'aw-preview-frame';
         htmlFrame.title = 'App preview';
         htmlFrame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups');
-        htmlFrame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#fff';
-        htmlFrame.srcdoc = html;
+        htmlFrame.style.cssText = `display:block;width:100%;height:100%;border:0;background:${themeBackground(mode)};color-scheme:${mode}`;
+        const syncTheme = (theme: string) => {
+          const next = themeMode(theme);
+          if (!htmlFrame) return;
+          htmlFrame.style.background = themeBackground(next);
+          htmlFrame.style.colorScheme = next;
+          try { htmlFrame.contentWindow?.postMessage({ __hummingosTheme: true, theme: next }, '*'); } catch {}
+        };
+        htmlFrame.srcdoc = injectPreviewTheme(html, mode);
+        htmlFrame.addEventListener('load', () => syncTheme(controller.prefs.theme));
+        themeOff = controller.onThemeChange(syncTheme);
         target.append(htmlFrame);
       },
       async showHmng(bytes: Uint8Array) {

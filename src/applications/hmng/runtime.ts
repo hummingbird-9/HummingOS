@@ -10,6 +10,7 @@ import {
   type Permission
 } from './manifest';
 import { bytesToBase64, decodeText, encodeText, escapeHtmlAttr, resolveFromPackage } from './util';
+import { HUMMINGOS_THEME_CSS, themeBackground, themeMode } from './theme';
 import { createBridgeHost, type BridgeHost, type BridgeHostExtras } from '../../sdk/bridge-host';
 import { buildClientSdkSource } from '../../sdk/client-source';
 import type { HostBridge } from '../../sdk/host';
@@ -84,6 +85,7 @@ interface IframeFileRecord {
 
 interface VfsPayload {
   token: string;
+  theme: 'light' | 'dark';
   files: Record<string, IframeFileRecord>;
   imports: Record<string, string>;
 }
@@ -207,6 +209,11 @@ function buildCsp(manifest: HmngManifest, permissions: Permission[]): string {
 const BOOTSTRAP_SOURCE = `(function () {
   'use strict';
   var payload = JSON.parse(document.getElementById('hmng-vfs').textContent);
+  var theme = payload.theme === 'dark' ? 'dark' : 'light';
+  if (document.documentElement) {
+    document.documentElement.setAttribute('data-hummingos-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+  }
   var encoder = new TextEncoder();
   var urls = {};
   function decodeBase64(value) {
@@ -249,17 +256,24 @@ const BOOTSTRAP_SOURCE = `(function () {
     var code = String((event && event.code) || '');
     return ['MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'Super_L', 'Super_R', 'Hyper_L', 'Hyper_R'].indexOf(code) >= 0;
   }
-  function forwardHomeKey(event, phase) {
-    if (!isHomeKey(event)) return;
+  function isTerminalKey(event) {
+    if (!event || !event.ctrlKey || !event.altKey || event.metaKey) return false;
+    return String(event.key || '').toLowerCase() === 't' || String(event.code || '') === 'KeyT';
+  }
+  function forwardKey(event, phase) {
+    var home = isHomeKey(event);
+    var terminal = phase === 'down' && !home && isTerminalKey(event);
+    if (!home && !terminal) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.stopImmediatePropagation) event.stopImmediatePropagation();
     try {
-      parent.postMessage({ __hummingosRuntime: true, token: payload.token, type: 'homekey', phase: phase, repeat: Boolean(event.repeat) }, '*');
+      if (terminal) parent.postMessage({ __hummingosRuntime: true, token: payload.token, type: 'homekey', phase: 'terminal', repeat: false }, '*');
+      else parent.postMessage({ __hummingosRuntime: true, token: payload.token, type: 'homekey', phase: phase, repeat: Boolean(event.repeat) }, '*');
     } catch (error) {}
   }
-  window.addEventListener('keydown', function (event) { forwardHomeKey(event, 'down'); }, true);
-  window.addEventListener('keyup', function (event) { forwardHomeKey(event, 'up'); }, true);
+  window.addEventListener('keydown', function (event) { forwardKey(event, 'down'); }, true);
+  window.addEventListener('keyup', function (event) { forwardKey(event, 'up'); }, true);
 })();`;
 
 function randomToken(): string {
@@ -300,7 +314,7 @@ function processEntryHtml(
   source: string,
   entryPath: string,
   files: Record<string, Uint8Array>,
-  options: { manifest: HmngManifest; csp: string; payloadJson: string; sdkSource: string }
+  options: { manifest: HmngManifest; csp: string; payloadJson: string; sdkSource: string; themeCss: string }
 ): string {
   const parser = new DOMParser();
   let doc: Document;
@@ -430,6 +444,10 @@ function processEntryHtml(
   vfsScript.setAttribute('id', 'hmng-vfs');
   vfsScript.textContent = options.payloadJson;
 
+  const themeStyle = doc.createElement('style');
+  themeStyle.setAttribute('data-hmng', 'theme');
+  themeStyle.textContent = options.themeCss;
+
   const bootstrap = doc.createElement('script');
   bootstrap.setAttribute('data-hmng', 'bootstrap');
   bootstrap.textContent = BOOTSTRAP_SOURCE;
@@ -438,16 +456,17 @@ function processEntryHtml(
   sdk.setAttribute('data-hmng', 'sdk');
   sdk.textContent = options.sdkSource;
 
-  insertAfterHeadStart(doc, [cspMeta, vfsScript, bootstrap, sdk]);
+  insertAfterHeadStart(doc, [cspMeta, vfsScript, themeStyle, bootstrap, sdk]);
   return '<!doctype html>\n' + doc.documentElement.outerHTML;
 }
 
 function buildVfsPayload(
   files: Record<string, Uint8Array>,
   token: string,
-  sharedImports: Record<string, string>
+  sharedImports: Record<string, string>,
+  theme: 'light' | 'dark'
 ): VfsPayload {
-  const payload: VfsPayload = { token, files: {}, imports: sharedImports };
+  const payload: VfsPayload = { token, theme, files: {}, imports: sharedImports };
   for (const path of Object.keys(files).filter(name => name.startsWith('app/')).sort()) {
     const data = files[path];
     const mime = mediaTypeForPath(path);
@@ -500,7 +519,8 @@ function launchWithImports(
   permissions: Permission[]
 ): LaunchedApp {
   const { manifest, files, entry, features } = prepared;
-  const payload = buildVfsPayload(files, token, sharedImports);
+  const theme = themeMode(safeHostTheme(options.host));
+  const payload = buildVfsPayload(files, token, sharedImports, theme);
   const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
   let htmlSource: string;
@@ -514,7 +534,7 @@ function launchWithImports(
     token,
     app: { id: manifest.id, name: manifest.name, version: manifest.version },
     permissions,
-    theme: safeHostTheme(options.host),
+    theme,
     wasmFeatures: { ...features }
   });
 
@@ -522,7 +542,8 @@ function launchWithImports(
     manifest,
     csp: buildCsp(manifest, permissions),
     payloadJson,
-    sdkSource
+    sdkSource,
+    themeCss: HUMMINGOS_THEME_CSS
   });
 
   const iframe = document.createElement('iframe');
@@ -531,13 +552,26 @@ function launchWithImports(
   iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups allow-downloads');
   iframe.setAttribute('allow', 'fullscreen; autoplay; clipboard-read; clipboard-write');
   iframe.dataset.hmngApp = manifest.id;
-  iframe.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#fff;color-scheme:normal';
+  iframe.style.cssText = `display:block;width:100%;height:100%;border:0;background:${themeBackground(theme)};color-scheme:${theme}`;
   options.container.appendChild(iframe);
 
   const host: HostBridge = {
     ...options.host,
     app: { id: manifest.id, name: manifest.name, version: manifest.version },
-    permissions
+    permissions,
+    theme: () => themeMode(safeHostTheme(options.host)),
+    onThemeChange: callback => {
+      if (typeof options.host.onThemeChange !== 'function') return () => {};
+      const off = options.host.onThemeChange(rawTheme => {
+        const next = themeMode(rawTheme);
+        try {
+          iframe.style.background = themeBackground(next);
+          iframe.style.colorScheme = next;
+        } catch {}
+        callback(next);
+      });
+      return typeof off === 'function' ? off : () => {};
+    }
   };
 
   let bridge: BridgeHost;
@@ -575,8 +609,9 @@ function launchWithImports(
       options.onError?.(message);
     }
     if (data.type === 'homekey') {
+      const phase = String(data.phase || '');
       try {
-        window.dispatchEvent(new CustomEvent('hummingos-home-key', { detail: { phase: String(data.phase || ''), repeat: data.repeat === true } }));
+        window.dispatchEvent(new CustomEvent('hummingos-home-key', { detail: { phase, repeat: data.repeat === true } }));
       } catch {}
     }
   };

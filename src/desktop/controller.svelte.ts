@@ -61,6 +61,23 @@ export interface WorkspaceFile {
   content?: string;
 }
 
+export interface DesktopVfsItem {
+  id: string;
+  kind: 'app' | 'file';
+  name: string;
+  path: string;
+  source: 'terminal' | 'vfs';
+  appId?: string;
+  size?: number;
+}
+
+export interface DesktopFileView {
+  name: string;
+  path: string;
+  source: 'terminal' | 'vfs';
+  content: string;
+}
+
 export interface NotificationItem {
   id: number;
   title: string;
@@ -170,6 +187,10 @@ const BUILTIN_STYLE_FOLDERS: Record<string, string> = {
 };
 
 const APP_AUTHOR_STORE = 'apps';
+const TERMINAL_VFS_KEY = 'hummingos.terminal.fs.v1';
+const DESKTOP_DIR = '/home/hummingbird/Desktop';
+const ROOT_DESKTOP_DIR = 'home/hummingbird/Desktop';
+const DESKTOP_TEXT_FILE = /\.(txt|md|json|css|js|mjs|csv|xml|svg|log|ya?ml|toml|ini|conf|sh|desktop)$/i;
 
 function defaultPrefs(): Prefs {
   return {
@@ -275,6 +296,8 @@ export class DesktopController {
   focusedId = $state<string | null>(null);
   files = $state<WorkspaceFile[]>([]);
   iconPositions = $state<Record<string, { x: number; y: number }>>({});
+  desktopVfsItems = $state<DesktopVfsItem[]>([]);
+  desktopFileView = $state<DesktopFileView | null>(null);
   launcherOpen = $state(false);
   launcherCategory = $state('Favorites');
   launcherQuery = $state('');
@@ -300,6 +323,8 @@ export class DesktopController {
   private autoLockTimer: ReturnType<typeof setInterval> | null = null;
   private clockTimer: ReturnType<typeof setInterval> | null = null;
   private destroyed = false;
+  private virtualApps = new Map<string, AppRecord>();
+  private desktopRefreshSerial = 0;
 
   constructor(options: StartDesktopOptions = {}) {
     this.storage = options.storage || null;
@@ -354,6 +379,7 @@ export class DesktopController {
       }
       if (this.storage?.opfsAvailable === false) console.info('[HummingOS] OPFS is not available. Application packages use IndexedDB storage.');
       this.startAutoLock();
+      await this.refreshDesktopItems();
       this.ready = true;
     } catch (error) {
       console.error('[HummingOS] Desktop initialization failed', error);
@@ -379,6 +405,10 @@ export class DesktopController {
 
   get desktopApps(): AppRecord[] {
     return DESKTOP_ICON_APPS.map(id => this.apps.find(app => app.id === id)).filter((app): app is AppRecord => Boolean(app));
+  }
+
+  get desktopIconIds(): string[] {
+    return [...this.desktopApps.map(app => app.id), ...this.desktopVfsItems.map(item => item.id)];
   }
 
   get networkInfo(): { protocol: string; origin: string; host: string; proxy: string; secure: boolean; online: boolean; webSocket: string } {
@@ -448,12 +478,158 @@ export class DesktopController {
   }
 
   appFor(id: string): AppRecord | undefined {
-    return this.apps.find(app => app.id === id);
+    return this.apps.find(app => app.id === id) || this.virtualApps.get(id);
   }
 
   async refreshApps(): Promise<void> {
     await this.registry.load();
     this.apps = this.registry.getAll();
+    await this.refreshDesktopItems();
+  }
+
+  private resolveDesktopShortcutApp(token: string): AppRecord | null {
+    const term = String(token || '').trim().toLowerCase().replace(/^["']|["']$/g, '');
+    if (!term) return null;
+    const first = term.split(/\s+/)[0];
+    const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return this.apps.find(app => app.id.toLowerCase() === term)
+      || this.apps.find(app => app.id.toLowerCase() === first)
+      || this.apps.find(app => app.id.toLowerCase().split('.').pop() === first)
+      || this.apps.find(app => app.name.toLowerCase() === term)
+      || this.apps.find(app => slug(app.name) === slug(term) || slug(app.name) === first || slug(app.id) === first)
+      || null;
+  }
+
+  private resolveDesktopShortcut(fileName: string, content?: string): { app: AppRecord; label: string } | null {
+    let target = '';
+    let label = '';
+    for (const line of String(content || '').split(/\r?\n/)) {
+      const targetMatch = /^\s*(?:Exec|App|Application|Id|Target)\s*=\s*(.+?)\s*$/i.exec(line);
+      if (targetMatch && targetMatch[1] && !target) target = targetMatch[1];
+      const nameMatch = /^\s*Name\s*=\s*(.+?)\s*$/i.exec(line);
+      if (nameMatch && nameMatch[1] && !label) label = nameMatch[1];
+    }
+    if (!target && content) target = String(content).trim().split(/\r?\n/)[0] || '';
+    const stem = fileName.replace(/\.desktop$/i, '');
+    const app = this.resolveDesktopShortcutApp(target) || this.resolveDesktopShortcutApp(stem);
+    if (!app) return null;
+    return { app, label: label ? label.slice(0, 48) : app.name };
+  }
+
+  async refreshDesktopItems(): Promise<void> {
+    const serial = ++this.desktopRefreshSerial;
+    const raw: Array<{ source: 'terminal' | 'vfs'; path: string; name: string; content?: string; size?: number }> = [];
+    const stored = this.readLocal(TERMINAL_VFS_KEY, { files: {} }) as { files?: Record<string, unknown> } | null;
+    const terminalFiles = stored && typeof stored === 'object' && stored.files && typeof stored.files === 'object' ? stored.files : {};
+    for (const [path, value] of Object.entries(terminalFiles)) {
+      if (typeof value !== 'string' || !path.startsWith(DESKTOP_DIR + '/')) continue;
+      const name = path.slice(DESKTOP_DIR.length + 1);
+      if (!name || name.includes('/')) continue;
+      raw.push({ source: 'terminal', path, name, content: value });
+    }
+    const storage = this.storage as unknown as {
+      directory?: (parts: string[], create?: boolean) => Promise<any>;
+      vfsReadText?: (path: string) => Promise<string>;
+    } | null;
+    if (storage?.directory) {
+      try {
+        const dir = await storage.directory(['home', 'hummingbird', 'Desktop'], false);
+        if (dir && typeof dir.entries === 'function') {
+          for await (const entry of dir.entries() as AsyncIterable<[string, any]>) {
+            const name = String(entry?.[0] || '');
+            const handle = entry?.[1];
+            if (!name || handle?.kind === 'directory') continue;
+            const path = '/' + ROOT_DESKTOP_DIR + '/' + name;
+            let size: number | undefined;
+            try { size = Number((await handle?.getFile?.())?.size) || undefined; } catch {}
+            let content: string | undefined;
+            if (/\.(desktop|html?)$/i.test(name) || DESKTOP_TEXT_FILE.test(name)) {
+              if (storage.vfsReadText) {
+                try { content = await storage.vfsReadText(path); } catch {}
+              }
+            }
+            raw.push({ source: 'vfs', path, name, content, size });
+          }
+        }
+      } catch {}
+    }
+    if (serial !== this.desktopRefreshSerial) return;
+    const items: DesktopVfsItem[] = [];
+    const shortcuts = new Set<string>();
+    for (const entry of raw) {
+      if (!entry.name || entry.name.startsWith('.')) continue;
+      if (/\.desktop$/i.test(entry.name)) {
+        const shortcut = this.resolveDesktopShortcut(entry.name, entry.content);
+        if (shortcut) {
+          if (DESKTOP_ICON_APPS.includes(shortcut.app.id) || shortcuts.has(shortcut.app.id)) continue;
+          shortcuts.add(shortcut.app.id);
+          items.push({ id: 'desk:app:' + entry.source + ':' + entry.path, kind: 'app', name: shortcut.label, path: entry.path, source: entry.source, appId: shortcut.app.id });
+          continue;
+        }
+      }
+      items.push({ id: 'desk:file:' + entry.source + ':' + entry.path, kind: 'file', name: entry.name, path: entry.path, source: entry.source, ...(entry.size ? { size: entry.size } : {}) });
+    }
+    items.sort((a, b) => a.name.localeCompare(b.name));
+    this.desktopVfsItems = items;
+  }
+
+  closeDesktopFile(): void {
+    this.desktopFileView = null;
+  }
+
+  private async readDesktopText(item: DesktopVfsItem): Promise<string | null> {
+    if (item.source === 'terminal') {
+      const stored = this.readLocal(TERMINAL_VFS_KEY, { files: {} }) as { files?: Record<string, unknown> } | null;
+      const files = stored && typeof stored === 'object' && stored.files && typeof stored.files === 'object' ? stored.files : {};
+      return typeof files[item.path] === 'string' ? files[item.path] as string : null;
+    }
+    const storage = this.storage as unknown as { vfsReadText?: (path: string) => Promise<string> } | null;
+    if (!storage?.vfsReadText) return null;
+    try { return await storage.vfsReadText(item.path); } catch { return null; }
+  }
+
+  async openDesktopItem(item: DesktopVfsItem): Promise<void> {
+    if (this.lock.visible) return;
+    if (item.kind === 'app' && item.appId) {
+      this.openApp(item.appId);
+      return;
+    }
+    const lower = item.name.toLowerCase();
+    if (lower.endsWith('.hmng')) {
+      const storage = this.storage as unknown as { vfsReadBlob?: (path: string) => Promise<Blob> } | null;
+      if (item.source === 'vfs' && storage?.vfsReadBlob) {
+        try {
+          const blob = await storage.vfsReadBlob(item.path);
+          await this.promptInstallHmng(new Uint8Array(await blob.arrayBuffer()), item.name);
+        } catch (error) {
+          this.showToast('Could not install ' + item.name + ': ' + formatError(error), 'error');
+        }
+      } else {
+        this.showToast('Could not install ' + item.name + ' from this folder.', 'error');
+      }
+      return;
+    }
+    if (/\.html?$/i.test(lower)) {
+      const html = await this.readDesktopText(item);
+      if (html === null) { this.showToast('Could not open ' + item.name, 'error'); return; }
+      const record: AppRecord = {
+        id: item.id, name: item.name.replace(/\.html?$/i, '') || item.name, description: 'HTML app from ~/Desktop',
+        icon: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M8 4h11l5 5v19H8z" fill="#dbe7f0" stroke="#4a6b85" stroke-width="2"/><path d="M19 4v6h5" fill="none" stroke="#4a6b85" stroke-width="2"/></svg>'),
+        mark: '<>', category: 'Utilities', runtime: 'html', entry: 'app/index.html',
+        window: { width: 860, height: 600, minWidth: 320, minHeight: 240, resizable: true }, version: '1.0.0',
+        permissions: [], grantedPermissions: [], source: 'custom', favorite: false, files: { 'index.html': html }, status: 'installed'
+      };
+      this.virtualApps.set(record.id, record);
+      this.openApp(record.id);
+      return;
+    }
+    if (item.source === 'terminal' || DESKTOP_TEXT_FILE.test(lower)) {
+      const content = await this.readDesktopText(item);
+      if (content === null) { this.showToast('Could not open ' + item.name, 'error'); return; }
+      this.desktopFileView = { name: item.name, path: item.path, source: item.source, content };
+      return;
+    }
+    this.showToast('No application can open ' + item.name, 'error');
   }
 
   private persistPrefs(): void {
@@ -1218,6 +1394,7 @@ export class DesktopController {
   writeLocal(key: string, value: unknown): boolean {
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      if (key === TERMINAL_VFS_KEY) void this.refreshDesktopItems();
       return true;
     } catch {
       return false;

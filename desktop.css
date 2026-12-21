@@ -1712,3 +1712,9 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-signin-form .os-dialog-cancel{background:#242b33!important;border-color:#3a4652!important;color:#e7edf3!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-signin-form .os-dialog-cancel:hover{background:#2f3740!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-signin-dialog .os-lock-error{color:#ffaaa3!important}
+
+/* Theme support for installed apps, desktop files from ~/Desktop and file previews. */
+.os-desktop-vfs-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.os-desktop-file-dialog{width:min(620px,100%)!important}
+.os-desktop-file-dialog .os-dialog-sub{overflow-wrap:anywhere}
+.os-desktop-file-content{margin:0 0 12px;padding:10px 12px;max-height:min(52vh,360px);overflow:auto;border:1px solid #ffffff1f;border-radius:4px;background:#141a20;color:#dbe5ee;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}

@@ -6,10 +6,11 @@ class MyCounter extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
-        button { padding: 10px 16px; border: 0; border-radius: 8px; background: #2f7fb8; color: #fff; font: 15px system-ui, sans-serif; cursor: pointer; }
-        button:hover { background: #256a9b; }
+        .box { padding: 20px 24px; border: 1px solid var(--border, #d8e1e9); border-radius: 12px; background: var(--surface, #fff); color: var(--text, #1d2731); box-shadow: 0 8px 30px var(--shadow, #1d273122); font: 15px system-ui, sans-serif; text-align: center; }
+        button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent, #6f5bd4); color: #fff; font: 15px system-ui, sans-serif; cursor: pointer; }
+        button:hover { filter: brightness(.92); }
       </style>
-      <button type="button"></button>
+      <div class="box"><button type="button"></button></div>
     `;
     this.label = root.querySelector('button') as HTMLButtonElement;
     this.render();

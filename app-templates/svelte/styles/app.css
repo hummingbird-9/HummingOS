@@ -1,2 +1,4 @@
-:root { color-scheme: light; }
-body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #f4f7fb; color: #1d2731; }
+* { box-sizing: border-box; }
+:root { color-scheme: light; --bg: #f4f7fb; --surface: #fff; --text: #1d2731; --muted: #5a6975; --border: #d8e1e9; --shadow: #1d273122; --accent: #d9532f; }
+:root[data-hummingos-theme="dark"] { color-scheme: dark; --bg: #1b2128; --surface: #202730; --text: #e7edf3; --muted: #a9b5c0; --border: #3a4652; --shadow: #00000066; --accent: #ff6b3d; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }

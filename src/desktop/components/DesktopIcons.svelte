@@ -7,7 +7,7 @@
 
   let { controller }: { controller: DesktopController } = $props();
 
-  const ids = $derived(controller.desktopApps.map(app => app.id));
+  const ids = $derived(controller.desktopIconIds);
   let dragId = $state<string | null>(null);
   let localPositions = $state<Record<string, IconPoint>>({});
   let drag = $state<{ id: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
@@ -115,6 +115,33 @@
     >
       <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
       <small>{app.name}</small>
+    </button>
+  {/each}
+  {#each controller.desktopVfsItems as item (item.id)}
+    {@const point = localPositions[item.id] || { x: 18, y: 18 }}
+    {@const shortcutApp = item.kind === 'app' ? controller.appFor(item.appId || '') : undefined}
+    <button
+      class="os-desktop-icon"
+      class:dragging={dragId === item.id}
+      data-desktop-file={item.path}
+      data-desktop-kind={item.kind}
+      style={`left:${point.x}px;top:${point.y}px`}
+      onpointerdown={event => onPointerDown(event, item.id)}
+      onpointermove={onPointerMove}
+      onpointerup={onPointerUp}
+      onpointercancel={onPointerUp}
+      ondragstart={event => event.preventDefault()}
+      ondblclick={() => void controller.openDesktopItem(item)}
+      aria-label={item.name}
+    >
+      <span class="os-app-icon os-desktop-vfs-icon" data-app-icon={item.kind === 'app' ? item.appId : item.id}>
+        {#if shortcutApp}
+          <AppIcon app={shortcutApp} />
+        {:else}
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h10l6 6v19a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M18 3v6h6" /></svg>
+        {/if}
+      </span>
+      <small>{item.name}</small>
     </button>
   {/each}
 </div>

@@ -133,9 +133,10 @@ export class HummingStorage {
     }
     await this.directory(["home", "Workspace"]);
     await this.directory(["home", "Downloads"]);
+    await this.directory(["home", "hummingbird", "Desktop"]);
     await this.directory(["system", "cache"]);
     await this.directory(["apps"]);
-    this.log("info", "OPFS virtual directories prepared", "/home/Workspace · /home/Downloads · /system/cache · /apps");
+    this.log("info", "OPFS virtual directories prepared", "/home/Workspace · /home/Downloads · /home/hummingbird/Desktop · /system/cache · /apps");
   }
 
   async migrateLegacyData() {

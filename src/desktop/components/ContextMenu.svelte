@@ -9,7 +9,7 @@
   let top = $state(0);
 
   function arrange(mode: 'top' | 'left' | 'right'): void {
-    const ids = controller.desktopApps.map(app => app.id);
+    const ids = controller.desktopIconIds;
     controller.saveIconPositions(arrangePositions(ids, mode));
     controller.closePanels();
   }
@@ -29,5 +29,5 @@
   <button type="button" role="menuitem" onclick={() => arrange('right')}>Arrange icons to right</button>
   <div class="os-context-divider"></div>
   <button type="button" role="menuitem" onclick={() => { controller.closePanels(); controller.openApp('settings'); }}>Change wallpaper</button>
-  <button type="button" role="menuitem" onclick={() => { controller.closePanels(); controller.showToast('Desktop refreshed'); }}>Refresh desktop</button>
+  <button type="button" role="menuitem" onclick={() => { controller.closePanels(); void controller.refreshDesktopItems(); controller.showToast('Desktop refreshed'); }}>Refresh desktop</button>
 </section>

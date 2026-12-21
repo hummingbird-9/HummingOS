@@ -12,7 +12,7 @@
 
   type PanelTab = 'preview' | 'build' | 'package' | 'settings';
 
-  const PLACEHOLDER_HTML = '<!doctype html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6f8;color:#5a6975;font:13px system-ui,sans-serif;text-align:center;padding:20px">Press Run preview to build and run this app.</body></html>';
+  const PLACEHOLDER_HTML = '<!doctype html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:var(--hummingos-bg,#f4f6f8);color:var(--hummingos-muted,#5a6975);font:13px system-ui,sans-serif;text-align:center;padding:20px">Press Run preview to build and run this app.</body></html>';
   const ALLOWED_FILE = /\.(html?|css|m?js|jsx|tsx?|json|svg|txt|md|svelte|wat|rs|c|cpp|h|toml|config)$/i;
 
   let apps = $state<StudioAppInfo[]>([]);
