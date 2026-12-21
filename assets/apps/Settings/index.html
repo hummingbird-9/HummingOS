@@ -98,6 +98,7 @@ window.HummingOSAppModules["settings"] = window.HummingOSAppModules["settings"] 
 <div class="settings-app">
   <aside class="settings-sidebar"><b>Settings</b><span class="active">▧　Appearance</span><span>▦　Desktop</span><span>ⓘ　About</span></aside>
   <div class="settings-page">
+    {{ACCOUNT_SECTION}}
     <section><h2>Appearance</h2><p>Choose the interface palette.</p><div class="theme-grid">{{THEMES}}</div></section>
     <section><h2>Desktop background</h2><p>Choose a wallpaper, then apply it to the desktop.</p><div class="wall-grid">{{WALLPAPERS}}</div><div class="wall-apply-row"><span>{{WALLPAPER_STATUS}}</span><button data-wall-apply {{WALLPAPER_DISABLED}}>Apply</button></div></section>
     <section><h2>Home taskbar</h2><label class="setting-check"><span><b>Automatically hide Home taskbar</b><small>Move the pointer to the bottom edge to reveal it.</small></span><input id="taskbar-autohide" type="checkbox" {{TASKBAR_AUTOHIDE}}></label><label class="setting-range"><span><b>Taskbar transparency</b><small>Increase the percentage to make the panel more transparent.</small></span><input id="taskbar-transparency" type="range" min="0" max="80" step="1" value="{{TASKBAR_TRANSPARENCY}}"><output id="taskbar-transparency-value">{{TASKBAR_TRANSPARENCY}}%</output></label></section>

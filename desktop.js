@@ -18,7 +18,7 @@ const APP_CATEGORIES = {browser:"Internet",files:"System",calculator:"Utilities"
 const FAVORITE_APPS = new Set(["browser","files","settings","appwriter"]);
   const APP_SOURCE_FOLDERS={files:"Files",calculator:"Calculator",console:"Console",settings:"Settings",about:"About",appwriter:"AppWriter"};
   const APP_SOURCE_CACHE=new Map();
-  const APP_SOURCE_VERSION="20261220-cleanup-2";
+  const APP_SOURCE_VERSION="20261221-account-1";
   async function loadAppSource(appId){
     const folder=APP_SOURCE_FOLDERS[appId];
     if(!folder)return null;
@@ -251,7 +251,8 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   let files=Array.isArray(savedFiles)?savedFiles:[], fileResults=files, savedBookmarks=Array.isArray(bookmarks)?bookmarks:[], history=Array.isArray(visitHistory)?visitHistory:[];
   let theme=prefs.theme||"light", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion);
   let userName=typeof prefs.userName==="string"?prefs.userName.trim().slice(0,40):"";
-  let loginVisible=false, loginSkipped=false;
+  let lockOnOpen=prefs.lockOnOpen===true;
+  let lockVisible=false,lockReason="signin";
   let iconPositions=prefs.desktopIcons&&typeof prefs.desktopIcons==="object"?prefs.desktopIcons:null;
   let storedTransparency=Number(prefs.taskbarTransparency),taskbarTransparency=Number.isFinite(storedTransparency)?Math.max(0,Math.min(80,storedTransparency)):12;
   let taskbarAutoHide=prefs.taskbarAutoHide===true;
@@ -294,17 +295,29 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     </section>
     <section class="os-quick-panel" id="os-quick" hidden><div class="os-panel-heading"><strong>Quick settings</strong><small data-date>${dateText()}</small></div><div class="os-quick-grid"><button data-action="theme"><span>◐</span><b>Appearance</b><small>Change theme</small></button><button data-action="settings"><span>▧</span><b>Wallpaper</b><small>Desktop background</small></button><button data-action="browser"><span>◎</span><b>Browser</b><small>Open a window</small></button><button data-action="settings"><span>⚙</span><b>Settings</b><small>Desktop settings</small></button></div><div class="os-panel-foot"><span>JavaScript desktop</span><span>Browser environment</span></div></section>
     <section class="os-context-menu" id="os-context" hidden><button data-action="arrange-top">Arrange icons to top</button><button data-action="arrange-left">Arrange icons to left</button><button data-action="arrange-right">Arrange icons to right</button><div class="os-context-divider"></div><button data-action="settings">Change wallpaper</button><button data-action="refresh">Refresh desktop</button></section></div>
-    <section class="os-login-scrim" id="os-login" hidden>
-      <section class="os-login-window" role="dialog" aria-modal="true" aria-labelledby="os-login-title">
-        <header class="os-login-titlebar"><strong id="os-login-title">Sign in to HummingOS</strong><button type="button" class="os-login-close" data-login-action="close" aria-label="Close">×</button></header>
-        <form class="os-login-form" id="os-login-form" autocomplete="off">
-          <p>Use a local profile, or skip for now. Signing in is optional.</p>
-          <label class="os-login-field"><span>User name</span><input id="os-login-name" type="text" maxlength="40" placeholder="HummingOS user" autocomplete="off" spellcheck="false"></label>
-          <label class="os-login-field"><span>Password <small>optional</small></span><input id="os-login-password" type="password" maxlength="80" autocomplete="off"></label>
-          <p class="os-login-note">This profile stays on this device. HummingOS does not check the password.</p>
-          <div class="os-login-actions"><button type="button" class="os-login-skip" data-login-action="skip">Skip</button><button type="submit" class="os-login-submit">Sign in</button></div>
-        </form>
-      </section>
+    <section class="os-lock" id="os-lock" aria-label="Sign in" hidden>
+      <div class="os-lock-brand"><img src="./assets/humminglogo.png" alt=""><span>HummingOS</span></div>
+      <div class="os-lock-clock"><strong data-clock>${timeText()}</strong><span data-date>${dateText()}</span></div>
+      <div class="os-lock-panel">
+        <div id="os-lock-signin">
+          <div class="os-lock-avatar" id="os-lock-avatar" aria-hidden="true">H</div>
+          <h1 id="os-lock-title">Sign in to HummingOS</h1>
+          <p class="os-lock-subtitle" id="os-lock-subtitle">Sign in with a local profile. Signing in is optional.</p>
+          <form class="os-lock-form" id="os-lock-form" autocomplete="off">
+            <label class="os-lock-field"><span>User name</span><input id="os-lock-name" type="text" maxlength="40" placeholder="HummingOS user" autocomplete="off" spellcheck="false"></label>
+            <label class="os-lock-field"><span>Password <small>optional</small></span><input id="os-lock-password" type="password" maxlength="80" autocomplete="off"></label>
+            <p class="os-lock-error" id="os-lock-error" role="alert" hidden></p>
+            <p class="os-lock-note">This profile stays in this browser. HummingOS does not check the password.</p>
+            <div class="os-lock-actions"><button type="button" class="os-lock-skip" data-lock-action="skip">Skip</button><button type="submit" class="os-lock-submit">Sign in</button></div>
+          </form>
+        </div>
+        <div class="os-lock-ask" id="os-lock-ask" hidden>
+          <div class="os-lock-avatar" id="os-lock-ask-avatar" aria-hidden="true">H</div>
+          <h2>Add a login screen when HummingOS opens?</h2>
+          <p>Show this sign-in screen each time you open the HummingOS website. You can change this later in Settings.</p>
+          <div class="os-lock-actions"><button type="button" class="os-lock-skip" data-lock-action="no-login">Not now</button><button type="button" class="os-lock-submit" data-lock-action="use-login">Use login screen</button></div>
+        </div>
+      </div>
     </section>
     <nav class="os-taskbar" aria-label="Home taskbar"><button class="os-start-button" data-action="launcher" aria-label="Applications"><img src="./assets/humming.png" alt=""></button><span class="os-task-separator"></span><div class="os-pinned-apps">${["browser","files","console","settings"].map(id=>{const item=appFor(id);return `<button data-open-app="${id}" title="${item[2]}" aria-label="${item[2]}"><span class="os-pinned-icon" data-app-icon="${id}">${appIconMarkup(item)}</span></button>`;}).join("")}</div><span class="os-task-separator"></span><div class="os-running-apps" id="os-running-apps"></div><div class="os-tray"><button data-action="quick" title="Quick settings">⌃</button><button class="os-tray-clock" data-action="quick"><strong data-clock>${timeText()}</strong><small data-date>${dateText()}</small></button></div></nav>
     <div class="os-toast" id="os-toast" role="status"></div>`;
@@ -326,7 +339,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function applyWallpaper(){const item=wallpaperInfo(wallpaper);root.dataset.wallpaper=item[0];root.style.setProperty("--wallpaper-image",`url("./assets/wallpapers/${item[2]}")`);}
   applyWallpaper();
   function persistState(key,value){if(storage?.setAppState){storage.setAppState(key,value).catch(error=>console.error("[HummingOS] IndexedDB write failed",key,error));}else{const legacy=STORE[key];if(legacy)write(legacy,value);}}
-  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserOpenMode,browserAutoOpenMode,taskbarAutoHide,taskbarTransparency,userName,...(iconPositions?{desktopIcons:iconPositions}:{})});}
+  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserOpenMode,browserAutoOpenMode,taskbarAutoHide,taskbarTransparency,userName,lockOnOpen,...(iconPositions?{desktopIcons:iconPositions}:{})});}
   function showToast(message){const element=$("#os-toast");element.textContent=message;element.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>element.classList.remove("visible"),2300);}
   function setTheme(value){theme=value;root.dataset.theme=theme;savePrefs();refreshSettings();}
   function setWallpaper(value){wallpaper=value;applyWallpaper();savePrefs();refreshSettings();closePanels();}
@@ -357,29 +370,70 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     if(nameEl)nameEl.textContent=label;
     if(avatarEl)avatarEl.textContent=(userName||"H").charAt(0).toUpperCase()||"H";
     if(actionEl)actionEl.textContent=userName?"Switch":"Sign in";
-    if(button)button.title=userName?"Signed in as "+userName+". Click to switch user.":"Sign in";
+    if(button)button.title=userName?"Signed in as "+userName+". Click to open the sign-in screen.":"Open the sign-in screen to sign in.";
   }
-  function openLogin(){
-    closePanels();
-    loginVisible=true;
-    const scrim=$("#os-login");scrim.hidden=false;
-    const nameInput=$("#os-login-name");nameInput.value=userName||"";$("#os-login-password").value="";
-    requestAnimationFrame(()=>{if(loginVisible)nameInput.focus({preventScroll:true});});
+  function accountSectionMarkup(){
+    const name=userName||"HummingOS user",avatar=(userName||"H").charAt(0).toUpperCase()||"H";
+    return `<section class="settings-account"><h2>Account</h2><div class="settings-account-row"><span class="settings-account-avatar" aria-hidden="true">${esc(avatar)}</span><div class="settings-account-info"><b>${esc(name)}</b><small>${userName?"Signed in on this browser":"Not signed in"}</small></div><button type="button" class="settings-signin" data-action="signin">${userName?"Switch account":"Sign in"}</button></div><label class="setting-check"><span><b>Login screen when HummingOS opens</b><small>Show the sign-in screen each time you open the HummingOS website.</small></span><input id="lock-on-open" type="checkbox" ${lockOnOpen?"checked":""}></label><p>Signing in is optional. This account stays in this browser. HummingOS does not check the password.</p></section>`;
   }
-  function closeLogin(){loginVisible=false;const scrim=$("#os-login");if(scrim)scrim.hidden=true;}
+  function updateLockUi(reason){
+    const signinEl=$("#os-lock-signin"),askEl=$("#os-lock-ask"),titleEl=$("#os-lock-title"),nameInput=$("#os-lock-name"),avatarEl=$("#os-lock-avatar"),subtitleEl=$("#os-lock-subtitle"),errorEl=$("#os-lock-error"),passwordInput=$("#os-lock-password");
+    if(signinEl)signinEl.hidden=false;if(askEl)askEl.hidden=true;
+    if(titleEl)titleEl.textContent=reason==="startup"&&userName?"Welcome back, "+userName:"Sign in to HummingOS";
+    if(subtitleEl)subtitleEl.textContent=reason==="startup"?"Sign in to open the desktop. You can also choose Skip.":"Sign in with a local profile. Signing in is optional.";
+    if(nameInput)nameInput.value=userName||"";
+    if(avatarEl)avatarEl.textContent=(userName||"H").charAt(0).toUpperCase()||"H";
+    if(errorEl){errorEl.hidden=true;errorEl.textContent="";}
+    if(passwordInput)passwordInput.value="";
+  }
+  function focusLockInput(){
+    requestAnimationFrame(()=>{
+      if(!lockVisible||!root.isConnected)return;
+      const input=$("#os-lock-name");if(!input)return;
+      input.focus({preventScroll:true});if(input.value)input.select();
+    });
+  }
+  function lockDesktop(reason="signin"){
+    const lock=$("#os-lock");if(!lock||!lock.hidden)return;
+    closePanels();lockVisible=true;lockReason=reason;
+    updateLockUi(reason);lock.hidden=false;
+    const workspace=$("#os-workspace"),taskbar=$(".os-taskbar");
+    if(workspace)workspace.inert=true;if(taskbar)taskbar.inert=true;
+    focusLockInput();
+  }
+  function unlockDesktop(){
+    lockVisible=false;
+    const lock=$("#os-lock");if(lock)lock.hidden=true;
+    const workspace=$("#os-workspace"),taskbar=$(".os-taskbar");
+    if(workspace)workspace.inert=false;if(taskbar)taskbar.inert=false;
+    const signinEl=$("#os-lock-signin"),askEl=$("#os-lock-ask");if(signinEl)signinEl.hidden=false;if(askEl)askEl.hidden=true;
+    const errorEl=$("#os-lock-error");if(errorEl){errorEl.hidden=true;errorEl.textContent="";}
+    const passwordInput=$("#os-lock-password");if(passwordInput)passwordInput.value="";
+  }
+  function showLockAsk(){
+    const signinEl=$("#os-lock-signin"),askEl=$("#os-lock-ask");
+    if(signinEl)signinEl.hidden=true;
+    if(askEl)askEl.hidden=false;
+    const avatarEl=$("#os-lock-ask-avatar");if(avatarEl)avatarEl.textContent=(userName||"H").charAt(0).toUpperCase()||"H";
+    requestAnimationFrame(()=>{if(lockVisible){const button=$('[data-lock-action="no-login"]');if(button)button.focus({preventScroll:true});}});
+  }
+  function finishSignInPrompt(useLoginScreen){
+    lockOnOpen=Boolean(useLoginScreen);savePrefs();
+    unlockDesktop();refreshSettings();
+    showToast(lockOnOpen?"Login screen will show when HummingOS opens":"Login screen off when HummingOS opens");
+  }
   function submitLogin(){
-    const nameInput=$("#os-login-name");
+    const nameInput=$("#os-lock-name"),errorEl=$("#os-lock-error");
     const name=nameInput.value.replace(/\s+/g," ").trim().slice(0,40);
-    if(!name){showToast("Enter a user name, or choose Skip.");nameInput.focus({preventScroll:true});return;}
-    userName=name;loginSkipped=false;savePrefs();updateUserUi();closeLogin();
-    showToast("Signed in as "+userName);
-    toggleLauncher(true);
+    if(!name){if(errorEl){errorEl.textContent="Enter a user name, or choose Skip.";errorEl.hidden=false;}nameInput.focus({preventScroll:true});return;}
+    userName=name;savePrefs();updateUserUi();
+    if(lockReason==="startup"){unlockDesktop();refreshSettings();showToast("Signed in as "+userName);return;}
+    showLockAsk();
   }
-  function skipLogin(){loginSkipped=true;closeLogin();toggleLauncher(true);}
+  function skipLogin(){unlockDesktop();}
   function toggleLauncher(force){
+    if(lockVisible)return;
     const next=typeof force==="boolean"?force:!launcherVisible;
-    if(next&&loginVisible){closeLogin();return;}
-    if(next&&!launcherVisible&&!userName&&!loginSkipped){openLogin();return;}
     if(next&&!launcherVisible){launcherCategory="Favorites";$("#os-launch-search").value="";}
     launcherVisible=next;quickVisible=contextVisible=false;
     $("#os-launcher").hidden=!launcherVisible;$("#os-quick").hidden=$("#os-context").hidden=true;
@@ -392,7 +446,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       });
     }
   }
-  function toggleQuick(force){quickVisible=typeof force==="boolean"?force:!quickVisible;launcherVisible=contextVisible=false;$("#os-quick").hidden=!quickVisible;$("#os-launcher").hidden=$("#os-context").hidden=true;}
+  function toggleQuick(force){if(lockVisible)return;quickVisible=typeof force==="boolean"?force:!quickVisible;launcherVisible=contextVisible=false;$("#os-quick").hidden=!quickVisible;$("#os-launcher").hidden=$("#os-context").hidden=true;}
   function appFor(id){return APPS.find(item=>item[0]===id)||APPS[0];}
   function crashApp(win,error){
     if(!win||win.crashed||windows.get(win.appId)!==win)return false;
@@ -537,7 +591,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-36" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261221-38" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;
@@ -615,10 +669,11 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       const themeHtml=themes.map(item=>'<button data-theme-choice="'+item[0]+'" class="'+(theme===item[0]?"selected":"")+'"><i class="swatch '+item[0]+'"></i>'+item[1]+'</button>').join("");
       const walls=WALLPAPERS.map(item=>'<button data-wall-choice="'+item[0]+'" class="'+(wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":"")+'"><img class="wall-swatch" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-wallpaper-preview="'+item[0]+'" data-wallpaper-source="./assets/wallpapers/'+item[2]+'" alt="" loading="lazy" decoding="async" fetchpriority="low"><b>'+item[1]+'</b></button>').join("");
       const selected=selectedWallpaper===wallpaper;
-      return source.replace("{{THEMES}}",themeHtml).replace("{{WALLPAPERS}}",walls).replace("{{WALLPAPER_STATUS}}",selected?"Current background":"Background selected — not applied yet").replace("{{WALLPAPER_DISABLED}}",selected?"disabled":"").replace("{{TASKBAR_AUTOHIDE}}",taskbarAutoHide?"checked":"").replaceAll("{{TASKBAR_TRANSPARENCY}}",String(taskbarTransparency)).replace("{{MODE_NORMAL}}",browserOpenMode==="normal"?"selected":"").replace("{{MODE_BLANK}}",browserOpenMode==="about:blank"?"selected":"").replace("{{MODE_BLOB}}",browserOpenMode==="blob"?"selected":"").replace("{{BROWSER_AUTO_OPEN}}",browserAutoOpenMode?"checked":"").replace("{{REDUCE_MOTION}}",reduceMotion?"checked":"");
+      return source.replace("{{THEMES}}",themeHtml).replace("{{WALLPAPERS}}",walls).replace("{{WALLPAPER_STATUS}}",selected?"Current background":"Background selected — not applied yet").replace("{{WALLPAPER_DISABLED}}",selected?"disabled":"").replace("{{TASKBAR_AUTOHIDE}}",taskbarAutoHide?"checked":"").replaceAll("{{TASKBAR_TRANSPARENCY}}",String(taskbarTransparency)).replace("{{MODE_NORMAL}}",browserOpenMode==="normal"?"selected":"").replace("{{MODE_BLANK}}",browserOpenMode==="about:blank"?"selected":"").replace("{{MODE_BLOB}}",browserOpenMode==="blob"?"selected":"").replace("{{BROWSER_AUTO_OPEN}}",browserAutoOpenMode?"checked":"").replace("{{REDUCE_MOTION}}",reduceMotion?"checked":"").replace("{{ACCOUNT_SECTION}}",accountSectionMarkup());
     }
     const themes=[["light","Light"],["night","Dark"],["graphite","Graphite"],["forest","Forest"]];
     return `<div class="settings-app"><aside class="settings-sidebar"><b>Settings</b><span class="active">▧　Appearance</span><span>▦　Desktop</span><span>ⓘ　About</span></aside><div class="settings-page">
+      ${accountSectionMarkup()}
       <section><h2>Appearance</h2><p>Choose the interface palette.</p><div class="theme-grid">${themes.map(item=>`<button data-theme-choice="${item[0]}" class="${theme===item[0]?"selected":""}"><i class="swatch ${item[0]}"></i>${item[1]}</button>`).join("")}</div></section>
       <section><h2>Desktop background</h2><p>Choose a wallpaper, then apply it to the desktop.</p><div class="wall-grid">${WALLPAPERS.map(item=>`<button data-wall-choice="${item[0]}" class="${wallpaperInfo(selectedWallpaper)[0]===item[0]?"selected":""}"><img class="wall-swatch" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-wallpaper-preview="${item[0]}" data-wallpaper-source="./assets/wallpapers/${item[2]}" alt="" loading="lazy" decoding="async" fetchpriority="low"><b>${item[1]}</b></button>`).join("")}</div><div class="wall-apply-row"><span>${selectedWallpaper===wallpaper?"Current background":"Background selected — not applied yet"}</span><button data-wall-apply ${selectedWallpaper===wallpaper?"disabled":""}>Apply</button></div></section>
       <section><h2>Home taskbar</h2><label class="setting-check"><span><b>Automatically hide Home taskbar</b><small>Move the pointer to the bottom edge to reveal it.</small></span><input id="taskbar-autohide" type="checkbox" ${taskbarAutoHide?"checked":""}></label><label class="setting-range"><span><b>Taskbar transparency</b><small>Increase the percentage to make the panel more transparent.</small></span><input id="taskbar-transparency" type="range" min="0" max="80" step="1" value="${taskbarTransparency}"><output id="taskbar-transparency-value">${taskbarTransparency}%</output></label></section>
@@ -793,6 +848,11 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       transparencyValue.textContent=taskbarTransparency+"%";
     });
     transparency.onchange=guardAppHandler(win,()=>savePrefs());
+    const lockOnOpenInput=$("#lock-on-open",win.element);
+    if(lockOnOpenInput)lockOnOpenInput.onchange=guardAppHandler(win,event=>{
+      lockOnOpen=event.target.checked;savePrefs();
+      showToast(lockOnOpen?"Login screen will show when HummingOS opens":"Login screen off when HummingOS opens");
+    });
     prepareWallpaperPreviews(win);
   }
   function refreshSettings(){const win=windows.get("settings");if(!win)return;const body=$(".os-window-body",win.element);const previous=$(".settings-page",body);const scrollTop=previous?previous.scrollTop:0,scrollLeft=previous?previous.scrollLeft:0;body.innerHTML=settingsMarkup();wireSettings(win);const page=$(".settings-page",body);if(page){page.scrollTop=scrollTop;page.scrollLeft=scrollLeft;}}
@@ -1413,7 +1473,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     function evaluateMath(source){if(!/^[\d\s()+\-*/%.]+$/.test(source))throw new Error("Invalid input");const tokens=source.match(/(?:\d+\.?\d*|\.\d+)|[()+\-*/%]/g);if(!tokens||tokens.join("")!==source.replace(/\s+/g,""))throw new Error("Invalid input");const values=[],ops=[],priority={"+":1,"-":1,"*":2,"/":2,"%":2,"neg":3};let prev="start";const apply=()=>{const op=ops.pop();if(op==="neg"){values.push(-values.pop());return;}const b=values.pop(),a=values.pop();if(a===undefined||b===undefined)throw new Error("Incomplete expression");values.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/"?a/b:a%b);};for(const token of tokens){if(/^\d/.test(token)||/^\.\d/.test(token)){values.push(Number(token));prev="value";}else if(token==="("){ops.push(token);prev="open";}else if(token===")"){while(ops.length&&ops.at(-1)!=="(")apply();if(ops.pop()!=="(")throw new Error("Mismatched parentheses");prev="value";}else{let op=token;if(op==="-"&&["start","operator","open"].includes(prev))op="neg";if(op!=="neg")while(ops.length&&ops.at(-1)!=="("&&priority[ops.at(-1)]>=priority[op])apply();ops.push(op);prev="operator";}}while(ops.length){if(ops.at(-1)==="(")throw new Error("Mismatched parentheses");apply();}if(values.length!==1||!Number.isFinite(values[0]))throw new Error("Cannot calculate");return Number(values[0].toPrecision(11)).toString();}
   function wireCalculator(win){let expression="";const display=$("#calc-display",win.element);win.element.addEventListener("click",guardAppHandler(win,event=>{const button=event.target.closest("[data-calc]");if(!button)return;const key=button.dataset.calc;if(key==="C")expression="";else if(key==="⌫")expression=expression.slice(0,-1);else if(key==="="){try{expression=evaluateMath(expression);}catch{display.value="Error";expression="";return;}}else if(key==="±")expression=expression.startsWith("-")?expression.slice(1):`-${expression}`;else expression+=({"÷":"/","×":"*","−":"-"})[key]||key;display.value=expression||"0";}));}
   function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup"){closeLogin();document.documentElement.classList.remove("os-desktop-active");onExit();}else if(name.startsWith("arrange-"))arrangeIcons(name.slice(8));else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");void refreshDiscoveredApps();}}
+  function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="signin")lockDesktop("signin");else if(name==="startup"){lockVisible=false;document.documentElement.classList.remove("os-desktop-active");onExit();}else if(name.startsWith("arrange-"))arrangeIcons(name.slice(8));else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");void refreshDiscoveredApps();}}
   function iconElements(){return $$(".os-desktop-icon");}
   function workspaceArea(){const el=$("#os-workspace");return {width:el.clientWidth,height:el.clientHeight};}
   function clampIconPosition(x,y,w,h){const {width:W,height:H}=workspaceArea(),margin=4;return {x:Math.round(Math.max(margin,Math.min(Math.max(margin,W-w-margin),x))),y:Math.round(Math.max(margin,Math.min(Math.max(margin,H-h-margin),y)))};}
@@ -1484,15 +1544,14 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     window.addEventListener("resize",()=>{if(root.isConnected)clampAllIcons();});
   }
   root.addEventListener("pointerdown",event=>{
-    if(loginVisible&&event.target===$("#os-login")){closeLogin();return;}
     if(launcherVisible&&!event.target.closest("#os-launcher")&&!event.target.closest('[data-action="launcher"]')){launcherVisible=false;$("#os-launcher").hidden=true;}
     if(quickVisible&&!event.target.closest("#os-quick")&&!event.target.closest('[data-action="quick"]')){quickVisible=false;$("#os-quick").hidden=true;}
     if(contextVisible&&!event.target.closest("#os-context")){contextVisible=false;$("#os-context").hidden=true;}
   },true);
   root.addEventListener("click",event=>{
-    const loginButton=event.target.closest("[data-login-action]");
-    if(loginButton){event.preventDefault();const loginAction=loginButton.dataset.loginAction;if(loginAction==="skip")skipLogin();else if(loginAction==="close")closeLogin();else if(loginAction==="open")openLogin();return;}
-    if(event.target.closest("#os-user-button")){openLogin();return;}
+    const lockButton=event.target.closest("[data-lock-action]");
+    if(lockButton){event.preventDefault();const lockAction=lockButton.dataset.lockAction;if(lockAction==="skip")skipLogin();else if(lockAction==="no-login")finishSignInPrompt(false);else if(lockAction==="use-login")finishSignInPrompt(true);return;}
+    if(event.target.closest("#os-user-button")){lockDesktop("signin");return;}
     if(contextVisible&&!event.target.closest(".os-context-menu"))closePanels();
     else if(quickVisible&&!event.target.closest(".os-quick-panel")&&!event.target.closest("[data-action=\"quick\"]"))closePanels();
     const actionButton=event.target.closest("[data-action]");
@@ -1509,7 +1568,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   },{passive:true});
   root.addEventListener("pointerleave",()=>root.classList.remove("os-taskbar-revealed"));
   $("#os-launch-search").oninput=event=>renderLauncher(event.target.value);
-  $("#os-login-form").addEventListener("submit",event=>{event.preventDefault();submitLogin();});
+  $("#os-lock-form").addEventListener("submit",event=>{event.preventDefault();submitLogin();});
   $$("#os-launch-categories [data-launch-category]").forEach(button=>button.addEventListener("click",event=>{
     event.preventDefault();event.stopPropagation();launcherCategory=button.dataset.launchCategory;
     $("#os-launch-search").value="";renderLauncher("");
@@ -1524,9 +1583,10 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     menu.style.left=`${Math.round(Math.max(6,Math.min(event.clientX-area.left,area.width-menuWidth-6)))}px`;
     menu.style.top=`${Math.round(Math.max(6,Math.min(event.clientY-area.top,area.height-menuHeight-6)))}px`;
   });
-  root.addEventListener("contextmenu",event=>{if(event.target.closest("#os-login")){event.preventDefault();return;}if(!event.target.closest(".os-workspace")&&!event.target.closest(".os-context-menu"))closePanels();});
+  root.addEventListener("contextmenu",event=>{if(lockVisible||event.target.closest("#os-lock")){event.preventDefault();return;}if(!event.target.closest(".os-workspace")&&!event.target.closest(".os-context-menu"))closePanels();});
   setupDesktopIcons();
   updateUserUi();
+  if(lockOnOpen)lockDesktop("startup");
   setTimeout(()=>{void refreshDiscoveredApps();},0);
   function updateClock(){const time=timeText(),date=dateText();$$("[data-clock]").forEach(element=>element.textContent=time);$$("[data-date]").forEach(element=>element.textContent=date);}
   const clock=setInterval(()=>{if(!root.isConnected){clearInterval(clock);return;}updateClock();},15000);
@@ -1573,8 +1633,12 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   }
   function shortcuts(event){
     if(!root.isConnected){document.removeEventListener("keydown",shortcuts,true);document.removeEventListener("keyup",homeKeyRelease,true);return;}
+    if(lockVisible){
+      if(isHomeKey(event)){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();if(!event.repeat)superKeyHandled=true;}
+      return;
+    }
     if(isHomeKey(event)){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();if(!event.repeat){superKeyHandled=true;toggleLauncher();}return;}
-    if(event.key==="Escape"){if(loginVisible){closeLogin();return;}closePanels();return;}
+    if(event.key==="Escape"){closePanels();return;}
     const win=[...windows.values()].find(item=>item.id===focusedId&&!item.minimized);
     const modified=event.ctrlKey||event.metaKey,key=String(event.key||"").toLowerCase();
     const letterT=key==="t"||event.code==="KeyT";
@@ -1610,6 +1674,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function homeKeyRelease(event){
     if(!isHomeKey(event))return;
     event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+    if(lockVisible){superKeyHandled=false;return;}
     if(!superKeyHandled)toggleLauncher();
     superKeyHandled=false;
   }
