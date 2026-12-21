@@ -12,7 +12,7 @@
   <div class="os-pinned-apps">
     {#each controller.pinnedApps as app (app.id)}
       <button type="button" data-open-app={app.id} title={app.name} aria-label={app.name} onclick={() => controller.openApp(app.id)}>
-        {#if appIconSource(app)}<span class="os-pinned-icon" data-app-icon={app.id}><AppIcon {app} /></span>{/if}
+        <span class="os-pinned-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
       </button>
     {/each}
   </div>
@@ -21,7 +21,7 @@
     {#each controller.windows as win (win.id)}
       {@const app = controller.appFor(win.appId)}
       <button type="button" class="os-running-item" class:active={win.id === controller.focusedId} class:minimized={win.minimized} data-task-window={win.id} title={win.title} onclick={() => controller.toggleTaskbarWindow(win.id)}>
-        {#if app && appIconSource(app)}<span class="os-task-icon" data-app-icon={win.appId}><AppIcon {app} /></span>{/if}
+        {#if app}<span class="os-task-icon" data-app-icon={win.appId}><AppIcon app={app} /></span>{/if}
         <small>{win.title}</small>
       </button>
     {/each}

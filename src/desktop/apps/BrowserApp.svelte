@@ -6,7 +6,7 @@
   let { controller, win }: { controller: DesktopController; win: WindowRecord } = $props();
 
   let frame: HTMLIFrameElement;
-  const HUMINGWEB_VERSION = 'hummingweb-fixes-20261221-38';
+  const HUMINGWEB_VERSION = 'hummingweb-fixes-20261221-39';
 
   function call(name: string, ...args: unknown[]): boolean {
     try {

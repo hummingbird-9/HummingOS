@@ -23,7 +23,8 @@
     calculator: 'Calculator',
     console: 'Console',
     settings: 'Settings',
-    about: 'About'
+    about: 'About',
+    appstudio: 'Studio'
   };
 
   function toInfo(app: AppRecord): StudioAppInfo {

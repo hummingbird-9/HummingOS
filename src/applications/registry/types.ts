@@ -62,7 +62,14 @@ export interface StorageLike {
   getAppState?(key: string, fallback?: unknown): Promise<unknown>;
 }
 
+export function appIconFolder(app: AppRecord): string {
+  if (app.runtime === 'builtin' && app.component) {
+    return app.id === 'browser' ? 'HummingWeb' : app.component.charAt(0).toUpperCase() + app.component.slice(1);
+  }
+  return app.id.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app';
+}
+
 export function appIconSource(app: AppRecord | null | undefined): string {
   if (!app) return '';
-  return app.icon || app.iconFallback || '';
+  return app.icon || app.iconFallback || `./assets/apps/${appIconFolder(app)}/img/icon.png`;
 }

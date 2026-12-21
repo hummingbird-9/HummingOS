@@ -107,9 +107,7 @@
       ondblclick={() => onDoubleClick(app.id)}
       aria-label={app.name}
     >
-      {#if appIconSource(app)}
-        <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
-      {/if}
+      <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
       <small>{app.name}</small>
     </button>
   {/each}

@@ -7,5 +7,5 @@
 </script>
 
 {#if source}
-  <img src={source} alt="" draggable="false" onerror={event => { (event.currentTarget as HTMLImageElement).hidden = true; }} />
+  <img src={source} alt="" draggable="false" />
 {/if}

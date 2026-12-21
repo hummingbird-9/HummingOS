@@ -12,7 +12,7 @@
 
   type PanelTab = 'preview' | 'build' | 'package' | 'settings';
 
-  const PLACEHOLDER_HTML = '<!doctype html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#11161d;color:#9fb0c3;font:13px system-ui,sans-serif;text-align:center;padding:20px">Press Run preview to build and run this app.</body></html>';
+  const PLACEHOLDER_HTML = '<!doctype html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6f8;color:#5a6975;font:13px system-ui,sans-serif;text-align:center;padding:20px">Press Run preview to build and run this app.</body></html>';
   const ALLOWED_FILE = /\.(html?|css|m?js|jsx|tsx?|json|svg|txt|md|svelte|wat|rs|c|cpp|h|toml|config)$/i;
 
   let apps = $state<StudioAppInfo[]>([]);
@@ -617,7 +617,7 @@
           <div class="aw-group-label">{group.label}</div>
           {#each group.items as app (app.id)}
             <button type="button" class="aw-app-row {project?.savedId === app.id ? 'active' : ''}" onclick={() => void openAppEntry(app)} title={app.description}>
-              {#if app.icon && /^(data:|https?:|\.?\/)/.test(app.icon)}
+              {#if app.icon}
                 <span class="aw-app-icon"><img src={app.icon} alt="" /></span>
               {/if}
               <span class="aw-app-copy">
@@ -632,7 +632,7 @@
         {/if}
       </div>
       <div class="aw-side-foot">
-        <button type="button" class="aw-primary" onclick={() => { showTemplates = true; }}>＋ New project</button>
+        <button type="button" class="aw-primary" onclick={() => { showTemplates = true; }}>New project</button>
       </div>
     </aside>
 
@@ -654,8 +654,8 @@
                 <div class="aw-file-item {activeFile === name ? 'active' : ''}">
                   <button type="button" class="aw-file-row" onclick={() => selectFile(name)} title={name}>{name}</button>
                   {#if name !== 'index.html'}
-                    <button type="button" class="aw-file-tool" title="Rename {name}" aria-label="Rename {name}" onclick={() => renameFile(name)}>✎</button>
-                    <button type="button" class="aw-file-tool" title="Remove {name}" aria-label="Remove {name}" onclick={() => removeFile(name)}>×</button>
+                    <button type="button" class="aw-file-tool" title="Rename {name}" aria-label="Rename {name}" onclick={() => renameFile(name)}>Ren</button>
+                    <button type="button" class="aw-file-tool" title="Remove {name}" aria-label="Remove {name}" onclick={() => removeFile(name)}>Del</button>
                   {/if}
                 </div>
               {/each}
@@ -702,7 +702,7 @@
                 {/if}
                 {#if report.warnings.length}
                   <div class="aw-report-warnings">
-                    {#each report.warnings as warning}<p>⚠ {warning}</p>{/each}
+                    {#each report.warnings as warning}<p>{warning}</p>{/each}
                   </div>
                 {/if}
                 <div class="aw-stat-grid">
