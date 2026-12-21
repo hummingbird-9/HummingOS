@@ -1,17 +1,11 @@
 {
-  "version": "hummingos-f2f8f37d1ec7",
-  "generatedAt": "2026-12-21T22:49:48.485Z",
+  "version": "hummingos-4948b271298c",
+  "generatedAt": "2026-12-21T22:57:13.659Z",
   "files": [
     {
       "path": "app.js",
       "bytes": 20392,
-      "sha256": "4b988a46e326100faf5b0146376a0251ef9c1a05c9b9060f3a116e6b649efcaf",
-      "required": true
-    },
-    {
-      "path": "assets/apps/About/img/icon.svg",
-      "bytes": 570,
-      "sha256": "d8e5239dc865225a7315e364f1bb0adde664e9a16e88ab2808f77262762f7480",
+      "sha256": "5edc7a1a5af4eef21f819e0d2676a4bc86a527fc2184b644ae9bc499dd24eac7",
       "required": true
     },
     {
@@ -24,12 +18,6 @@
       "path": "assets/apps/AppWriter/index.html",
       "bytes": 39241,
       "sha256": "65f084d46699e647e2636414a8d19a927d246846ca65cf190e03a3af06649d8a",
-      "required": true
-    },
-    {
-      "path": "assets/apps/Calculator/img/icon.svg",
-      "bytes": 905,
-      "sha256": "7edf668796b7512543c64078aafefac9c948472a06aefc9516cb91b086eea431",
       "required": true
     },
     {
@@ -54,12 +42,6 @@
       "path": "assets/apps/Console/index.html",
       "bytes": 6587,
       "sha256": "88c2ca99ae78dd1d9bd6098a46c92964d3c1023d4ea7fe098cebffbe75ae822a",
-      "required": true
-    },
-    {
-      "path": "assets/apps/Editor/img/icon.svg",
-      "bytes": 860,
-      "sha256": "9d2c1b18d13ce1cba8830e4b791f22140e89481cac9c294ac6bef89b4f9358fb",
       "required": true
     },
     {
@@ -141,12 +123,6 @@
       "required": true
     },
     {
-      "path": "assets/apps/Studio/img/icon.svg",
-      "bytes": 763,
-      "sha256": "317aded1a64df9bb10d9447daf8222224a9c77d9516b2ef368680eff72bdad98",
-      "required": true
-    },
-    {
       "path": "assets/apps/x86Terminal/img/baked-icon.png",
       "bytes": 2944,
       "sha256": "dc317de2f4243e886788326bd74e8558dc70a5a6cd050e9914a4425611c8b51d",
@@ -178,20 +154,20 @@
     },
     {
       "path": "desktop.css",
-      "bytes": 196502,
-      "sha256": "62db012b8a697d35454c01c5b38e82a5ad079c49ae6d7184c3500dfb7a4bae4a",
+      "bytes": 196431,
+      "sha256": "d3dd96dbcd950907062b28e4ef94e88f686f9c6b5f71570788338e807ef10b62",
       "required": true
     },
     {
       "path": "desktop.js",
-      "bytes": 616201,
-      "sha256": "2673e5f858a39e42cbd16fc147cb944ec1e2914f51f29e9c8dc20629e67c7247",
+      "bytes": 603782,
+      "sha256": "1e2a4a4f0b3e9ccc7e9393dcd9563b8fdcc4a94311c94d40cb7350dfe15918ff",
       "required": true
     },
     {
       "path": "index.html",
-      "bytes": 689,
-      "sha256": "ea8539e9c38c4aa48fa0a719db6e7406bc040872870f24964dff98794e123abb",
+      "bytes": 703,
+      "sha256": "ee5c7c7366170b5f8fe61926cb25d14b143c60def9be02c0c57c2ea13c41b71c",
       "required": true
     },
     {

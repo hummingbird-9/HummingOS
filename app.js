@@ -35,13 +35,13 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-5";
+const BOOT_CACHE_VERSION = "hummingos-fallback-6";
 const FALLBACK_BOOT_FILES = [
-  ["index.html", true, 689],
+  ["index.html", true, 703],
   ["app.js", true, 20392],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 616005],
-  ["desktop.css", true, 196331],
+  ["desktop.js", true, 603782],
+  ["desktop.css", true, 196431],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
   ["assets/humming.png", true, 423],

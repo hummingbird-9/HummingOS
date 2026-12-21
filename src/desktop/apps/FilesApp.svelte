@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import type { DesktopController, FilesOpenRequest, WindowRecord } from '../controller.svelte';
-  import FileIcon from '../components/FileIcon.svelte';
   import { fileTypeImage, fileTypeLabel, fileVisualKind, formatFileSize, guessFileMime, isTextFileName } from '../file-types';
   import {
     createSystemFolder,
@@ -58,6 +57,10 @@
     return FILES_IMG_BASE + (FOLDER_IMAGES[normalizeFsPath(path || FS_HOME)] || 'folder.png');
   }
 
+  function filesIconImage(name: string): string {
+    return FILES_IMG_BASE + name + '.png';
+  }
+
   const PLACE_ITEMS: SidebarItem[] = [
     { id: 'home', label: 'Home', icon: 'home', image: folderImage(FS_HOME), path: FS_HOME },
     { id: 'desktop', label: 'Desktop', icon: 'desktop', image: folderImage(FS_HOME + '/Desktop'), path: FS_HOME + '/Desktop' },
@@ -69,12 +72,12 @@
   ];
 
   const REMOTE_ITEMS: SidebarItem[] = [
-    { id: 'network', label: 'Network', icon: 'network', special: 'network' }
+    { id: 'network', label: 'Network', icon: 'network', image: filesIconImage('network'), special: 'network' }
   ];
 
   const RECENT_ITEMS: SidebarItem[] = [
-    { id: 'recent-files', label: 'Recent Files', icon: 'recent-files', special: 'recent-files' },
-    { id: 'recent-locations', label: 'Recent Locations', icon: 'recent-locations', special: 'recent-locations' }
+    { id: 'recent-files', label: 'Recent Files', icon: 'recent-files', image: filesIconImage('recent-files'), special: 'recent-files' },
+    { id: 'recent-locations', label: 'Recent Locations', icon: 'recent-locations', image: filesIconImage('recent-locations'), special: 'recent-locations' }
   ];
 
   let path = $state(FS_HOME);
@@ -113,9 +116,9 @@
   const currentLabel = $derived(locationLabel(path, specialView));
   const network = $derived(controller.networkInfo);
   const deviceItems = $derived<SidebarItem[]>([
-    { id: 'drive', label: 'Internal Drive (' + (Number(controller.prefs.virtualDiskGb) || 10) + ' GiB)', icon: 'drive', path: '/' },
+    { id: 'drive', label: 'Internal Drive (' + (Number(controller.prefs.virtualDiskGb) || 10) + ' GiB)', icon: 'drive', image: filesIconImage('drive'), path: '/' },
     { id: 'workspace', label: 'Workspace', icon: 'workspace', image: folderImage(FS_WORKSPACE), path: FS_WORKSPACE },
-    { id: 'root', label: 'Root file system', icon: 'root', path: '/' }
+    { id: 'root', label: 'Root file system', icon: 'root', image: filesIconImage('root'), path: '/' }
   ]);
   const breadcrumbs = $derived.by(() => {
     const clean = normalizeFsPath(path);
@@ -577,32 +580,28 @@
       <b>Places</b>
       {#each PLACE_ITEMS as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon">
-            {#if item.image}<img src={item.image} alt="" draggable="false" />{:else}<FileIcon icon={item.icon} size={18} />{/if}
-          </span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
-      <button type="button" class={activeSidebarId === 'trash' ? 'active' : ''} data-files-place="trash" onclick={() => void openSidebar({ id: 'trash', label: 'Wastebin', icon: 'trash', special: 'trash' })}>
-        <span class="files-nav-icon"><FileIcon icon="trash" size={18} /></span><span>Wastebin{trashItems.length ? ' (' + trashItems.length + ')' : ''}</span>
+      <button type="button" class={activeSidebarId === 'trash' ? 'active' : ''} data-files-place="trash" onclick={() => void openSidebar({ id: 'trash', label: 'Wastebin', icon: 'trash', image: filesIconImage('trash'), special: 'trash' })}>
+        <span class="files-nav-icon"><img src={filesIconImage('trash')} alt="" draggable="false" /></span><span>Wastebin{trashItems.length ? ' (' + trashItems.length + ')' : ''}</span>
       </button>
       <b>Remote</b>
       {#each REMOTE_ITEMS as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><FileIcon icon={item.icon} size={18} /></span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
       <b>Recent</b>
       {#each RECENT_ITEMS as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><FileIcon icon={item.icon} size={18} /></span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
       <b>Devices</b>
       {#each deviceItems as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon">
-            {#if item.image}<img src={item.image} alt="" draggable="false" />{:else}<FileIcon icon={item.icon} size={18} />{/if}
-          </span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
       <div class="files-sidebar-foot">
@@ -615,7 +614,7 @@
       <div class="files-stage">
         {#if specialView === 'network'}
           <div class="files-network" data-files-network>
-            <FileIcon icon="network" size={64} />
+            <img class="files-network-icon" src={filesIconImage('network')} alt="" draggable="false" />
             <h3>{network.online ? 'Network is online' : 'Network is offline'}</h3>
             <dl>
               <div><dt>Protocol</dt><dd>{network.protocol}</dd></div>
@@ -630,12 +629,12 @@
             {#if recentLocations.length}
               {#each recentLocations as location (location)}
                 <button type="button" data-files-recent-location={location} onclick={() => void navigate(location)}>
-                  <FileIcon icon="recent-locations" size={26} />
+                  <img class="files-recent-icon" src={filesIconImage('recent-locations')} alt="" draggable="false" />
                   <span><b>{locationLabel(location, '')}</b><small>{location}</small></span>
                 </button>
               {/each}
             {:else}
-              <div class="files-empty"><FileIcon icon="recent-locations" size={58} /><b>No recent locations yet</b><small>Folders you open will appear here.</small></div>
+              <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('recent-locations')} alt="" draggable="false" /><b>No recent locations yet</b><small>Folders you open will appear here.</small></div>
             {/if}
           </div>
         {:else if loading}
@@ -661,7 +660,7 @@
               {/each}
             </div>
           {:else}
-            <div class="files-empty"><FileIcon icon="trash" size={58} /><b>Wastebin is empty</b><small>Deleted files appear here.</small></div>
+            <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('trash')} alt="" draggable="false" /><b>Wastebin is empty</b><small>Deleted files appear here.</small></div>
           {/if}
         {:else if filteredEntries.length}
           <div class="files-grid">
