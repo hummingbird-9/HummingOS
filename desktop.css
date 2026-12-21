@@ -1593,3 +1593,52 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .settings-fixed-row small{margin-top:4px;color:var(--desk-muted);font-size:8px}
 .settings-fixed-badge{padding:3px 7px;border:1px solid var(--desk-line);border-radius:2px;font-size:8px;color:var(--desk-muted);white-space:nowrap}
 
+
+
+/* ===== Final refinement: optional sign-in, zoom, tray, square panels, nano terminal ===== */
+.os-root{zoom:var(--ui-scale,1);left:0;top:0;right:auto!important;bottom:auto!important;width:calc(100vw / var(--ui-scale,1));height:calc(100vh / var(--ui-scale,1))}
+.os-root .os-window-layer,.os-root .os-desktop-icons,.os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu,.os-root .os-taskbar{zoom:1!important}
+.os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu{border-radius:3px!important}
+.os-root .os-launch-item,.os-root .os-launch-categories button,.os-root .os-quick-grid button,.os-root .os-context-menu button{border-radius:2px!important}
+.os-root .os-taskbar{opacity:1!important}
+.os-root[data-theme="light"] .os-taskbar{background:rgba(235,240,244,var(--taskbar-alpha,.88))!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar{background:rgba(26,31,38,var(--taskbar-alpha,.88))!important}
+.os-root[data-taskbar-mode="floating"][data-theme="light"] .os-taskbar{background:rgba(240,244,247,var(--taskbar-alpha,.88))!important}
+.os-root[data-taskbar-mode="floating"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar{background:rgba(26,31,38,var(--taskbar-alpha,.88))!important}
+.os-root[data-taskbar-liquid="true"][data-taskbar-mode] .os-taskbar{background:linear-gradient(180deg,rgba(255,255,255,calc(var(--taskbar-alpha,.88) * .46)),rgba(255,255,255,calc(var(--taskbar-alpha,.88) * .16)) 45%,rgba(255,255,255,calc(var(--taskbar-alpha,.88) * .3)))!important}
+.os-root[data-taskbar-liquid="true"][data-taskbar-mode]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar{background:linear-gradient(180deg,rgba(255,255,255,calc(var(--taskbar-alpha,.88) * .2)),rgba(255,255,255,calc(var(--taskbar-alpha,.88) * .05)) 45%,rgba(255,255,255,calc(var(--taskbar-alpha,.88) * .12)))!important}
+.os-root .os-tray{gap:2px!important}
+.os-root .os-tray-clock{gap:1px!important;min-width:0!important;padding:0 9px!important}
+.os-root .os-tray-clock small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.os-root .os-tray-theme{font-weight:600}
+.os-root .os-quick-grid button>span{display:grid;place-items:center;min-width:27px}
+.settings-sidebar{display:flex!important;overflow:auto}
+.settings-sidebar button{display:block;width:100%;padding:8px 7px;border:0;border-radius:2px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:9px;cursor:pointer}
+.settings-sidebar button:hover{background:rgba(47,127,184,.1);color:var(--desk-text)}
+.settings-sidebar button.active{background:rgba(47,127,184,.18);color:var(--desk-text);font-weight:600}
+.settings-page{scroll-behavior:smooth;position:relative}
+.settings-page section{scroll-margin-top:8px}
+.settings-page .setting-check:has(#lock-on-open){display:flex;align-items:center;justify-content:space-between;gap:10px}
+.os-signin-dialog{width:min(390px,100%)!important}
+.os-signin-dialog .os-dialog-sub{margin-bottom:12px}
+.os-signin-accounts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.os-signin-accounts button{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 4px;border:1px solid #cbd6df;border-radius:2px;background:#f4f7fa;color:#1d2731;font:inherit;font-size:9px;cursor:pointer}
+.os-signin-accounts button:hover{border-color:#8fb4cf}
+.os-signin-accounts button.selected{border-color:#2f7fb8;background:#e6f1fa}
+.os-signin-accounts button>span{width:22px;height:22px;display:grid;place-items:center;overflow:hidden;border-radius:2px;background:#dce6ee;font-size:9px;font-weight:700}
+.os-signin-accounts img{width:100%;height:100%;object-fit:cover}
+.os-signin-form{display:grid;gap:8px}
+.os-signin-form label{display:grid;gap:3px;font-size:9px;color:#51606c}
+.os-signin-form input{height:29px;padding:0 8px;border:1px solid #c9d3dc;border-radius:2px;background:#fff;color:#1d2731;font:inherit;font-size:10px}
+.os-signin-form .os-dialog-actions{margin-top:4px}
+.os-signin-form .os-dialog-cancel{border:1px solid #c9d3dc!important;background:#f4f7fa!important;color:#1d2731!important}
+.os-signin-form .os-dialog-cancel:hover{background:#e7eef4!important}
+.os-signin-dialog .os-lock-error{margin:0;color:#9b2c2c;font-size:9px}
+.os-lock-actions{flex-wrap:wrap;gap:8px}
+.os-lock-skip{padding:9px 14px;border:1px solid #ffffff3d;border-radius:3px;background:#ffffff14;color:#f1f5f8;font:inherit;font-size:10px;font-weight:600;cursor:pointer}
+.os-lock-skip:hover{background:#ffffff24}
+.console-nano-shell{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#101418;overflow:hidden}
+.console-nano-terminal{flex:1 1 auto;min-height:0;width:100%;padding:4px 4px 2px 6px;background:#101418}
+.console-nano-terminal .xterm{height:100%}
+.console-nano-terminal .xterm-viewport{background:#101418!important}
+.console-nano-loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#c8d2dc;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;pointer-events:none;background:#101418}

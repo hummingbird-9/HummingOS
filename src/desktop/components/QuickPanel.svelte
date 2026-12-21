@@ -1,23 +1,35 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import type { DesktopController } from '../controller.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
 
-  const now = $derived(new Date(controller.clock.time ? Date.now() : Date.now()));
-  // A stable month view for the clock's current day.
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const monthLabel = today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const cells: Array<number | null> = [];
-  for (let i = 0; i < firstWeekday; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7) cells.push(null);
+  let now = $state(new Date());
+  let timer: ReturnType<typeof setInterval> | null = null;
 
-  function pad(n: number): string { return String(n).padStart(2, '0'); }
+  onMount(() => {
+    now = new Date();
+    timer = setInterval(() => { now = new Date(); }, 1000);
+    return () => { if (timer) clearInterval(timer); };
+  });
+
+  const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const monthLabel = $derived(now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }));
+  const calendar = $derived.by(() => {
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells: Array<number | null> = [];
+    for (let i = 0; i < firstWeekday; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    while (cells.length % 7) cells.push(null);
+    return cells;
+  });
+  const longDate = $derived(now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }));
+  const todayDay = $derived(now.getDate());
+  const timeText = $derived(controller.clock.time || now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
+  const themeLabel = $derived(controller.prefs.theme === 'light' ? 'Light theme' : controller.prefs.theme === 'night' ? 'Dark theme' : controller.prefs.theme === 'graphite' ? 'Graphite theme' : 'Forest theme');
 </script>
 
 <section class="os-quick-panel" id="os-quick" role="dialog" aria-label="Quick settings">
@@ -27,15 +39,15 @@
   </div>
 
   <div class="os-quick-clock">
-    <span class="os-quick-time">{pad(today.getHours())}:{pad(today.getMinutes())}</span>
-    <span class="os-quick-date">{today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+    <span class="os-quick-time">{timeText}</span>
+    <span class="os-quick-date">{longDate}</span>
   </div>
 
   <div class="os-quick-grid">
-    <button type="button" onclick={() => controller.setTheme(controller.prefs.theme === 'light' ? 'night' : 'light')}><span>◐</span><b>Appearance</b><small>{controller.prefs.theme === 'light' ? 'Light theme' : 'Dark theme'}</small></button>
+    <button type="button" onclick={() => controller.toggleTheme()}><span>◐</span><b>Appearance</b><small>{themeLabel} · click to switch</small></button>
     <button type="button" onclick={() => controller.openApp('settings')}><span>▧</span><b>Settings</b><small>Desktop settings</small></button>
-    <button type="button" onclick={() => controller.openApp('browser')}><span>◎</span><b>Browser</b><small>Open a window</small></button>
-    <button type="button" onclick={() => controller.openApp('files')}><span>▤</span><b>Files</b><small>Workspace files</small></button>
+    <button type="button" onclick={() => controller.openApp('browser')}><span>▣</span><b>Browser</b><small>Open a window</small></button>
+    <button type="button" onclick={() => controller.openApp('console')}><span>&gt;_</span><b>Console</b><small>Run nano and commands</small></button>
   </div>
 
   <div class="os-quick-section">
@@ -44,8 +56,8 @@
       <div class="os-quick-calendar-head"><span>{monthLabel}</span></div>
       <div class="os-quick-calendar-week">{#each weekdays as d}<span>{d}</span>{/each}</div>
       <div class="os-quick-calendar-days">
-        {#each cells as day}
-          {#if day === null}<span class="blank"></span>{:else}<span class={day === today.getDate() ? 'today' : ''}>{day}</span>{/if}
+        {#each calendar as day}
+          {#if day === null}<span class="blank"></span>{:else}<span class={day === todayDay ? 'today' : ''}>{day}</span>{/if}
         {/each}
       </div>
     </div>

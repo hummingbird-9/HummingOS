@@ -17,7 +17,7 @@ const COMMAND_NAMES = [
   'mkdir', 'touch', 'rm', 'rmdir', 'cp', 'mv', 'echo', 'printf', 'clear', 'reset', 'date',
   'cal', 'whoami', 'hostname', 'uname', 'env', 'export', 'history', 'which', 'whereis',
   'file', 'stat', 'du', 'df', 'free', 'uptime', 'hummingfetch', 'neofetch', 'apps', 'files',
-  'open', 'version', 'ping', 'sudo', 'pacman', 'git', 'exit'
+  'open', 'version', 'ping', 'sudo', 'pacman', 'git', 'nano', 'exit'
 ];
 
 interface SavedVfs {
@@ -26,12 +26,19 @@ interface SavedVfs {
   history: string[];
 }
 
+export interface ConsoleRunRequest {
+  kind: 'nano';
+  args: string[];
+  cwd: string;
+}
+
 export interface ConsoleSubmitResult {
   entries: ConsoleEntry[];
   clear: boolean;
   showBanner?: boolean;
   empty?: boolean;
   error?: boolean;
+  run?: ConsoleRunRequest;
 }
 
 export interface ConsoleCompletion {
@@ -267,7 +274,7 @@ export class ConsoleShell {
     const first = operands[0];
 
     if (command === 'help' || command === 'man') {
-      return 'Navigation: cd [dir], pwd, ls [-la] [path], tree [path]\nFiles: cat, head, tail, wc, grep, find, touch, mkdir [-p], rm [-r], rmdir, cp, mv\nShell: echo, printf, history, clear, redirection (>, >>)\nSystem: date, cal, whoami, hostname, uname, env, export, uptime, df, free, hummingfetch\nApps: apps, open [app], files, version, exit\nWorkspace files are stored in ~/Workspace. This browser terminal does not execute host binaries.';
+      return 'Navigation: cd [dir], pwd, ls [-la] [path], tree [path]\nFiles: cat, head, tail, wc, grep, find, touch, mkdir [-p], rm [-r], rmdir, cp, mv\nEditor: nano [options] [file...] (GNU nano 9.4, WebAssembly)\nShell: echo, printf, history, clear, redirection (>, >>)\nSystem: date, cal, whoami, hostname, uname, env, export, uptime, df, free, hummingfetch\nApps: apps, open [app], files, version, exit\nWorkspace files are stored in ~/Workspace. This browser terminal does not execute host binaries.';
     }
     if (command === 'pwd') return this.cwdPath;
     if (command === 'cd') {
@@ -501,6 +508,54 @@ export class ConsoleShell {
     return command + ': command not found. Type \'help\' for available commands.';
   }
 
+  nanoResolveArgs(args: string[]): string[] {
+    const resolved: string[] = [];
+    let literal = false;
+    for (const arg of args) {
+      if (!literal && arg === '--') { literal = true; resolved.push(arg); continue; }
+      if (!literal && (arg.startsWith('-') || arg.startsWith('+'))) { resolved.push(arg); continue; }
+      resolved.push(this.resolvePath(arg));
+    }
+    return resolved;
+  }
+
+  async nanoMirror(): Promise<{ directories: string[]; files: Record<string, string> }> {
+    const directories = Array.from(new Set([...BASE_DIRS, ...this.vfs.directories]));
+    const files: Record<string, string> = {};
+    for (const [path, content] of Object.entries(this.vfs.files)) files[path] = String(content);
+    for (const file of this.api.getFiles()) {
+      const textLike = typeof file.content === 'string' || /^text\//i.test(file.mime || '') || /\.(txt|md|json|html?|css|js|mjs|ts|csv|xml|svg|log|yaml|yml|toml|ini|conf|sh|py|c|h|cpp|rs|go|nanorc)$/i.test(file.name || '');
+      if (!textLike) continue;
+      const path = CONSOLE_WORKSPACE + '/' + file.name;
+      if (Object.prototype.hasOwnProperty.call(files, path)) continue;
+      try {
+        files[path] = typeof file.content === 'string' ? file.content : await this.readVirtualFile(path);
+      } catch {}
+    }
+    return { directories, files };
+  }
+
+  nanoSyncRoots(): string[] {
+    const roots = new Set<string>([CONSOLE_HOME, '/tmp']);
+    for (const path of Object.keys(this.vfs.files)) {
+      const parent = this.parentPath(path);
+      if (parent && parent.startsWith('/') && !['/etc', '/usr', '/usr/bin'].includes(parent)) roots.add(parent);
+    }
+    return [...roots];
+  }
+
+  async nanoWrite(path: string, content: string): Promise<void> {
+    await this.writeVirtualFile(path, content, false);
+  }
+
+  async nanoDelete(path: string): Promise<void> {
+    await this.removeVirtualFile(path);
+  }
+
+  nanoMakeDir(path: string): void {
+    if (!this.isDirectory(path)) this.makeDirectory(path, true);
+  }
+
   async submit(sourceText: string): Promise<ConsoleSubmitResult> {
     const source = String(sourceText ?? '').trim();
     if (!source) return { entries: [], clear: false, empty: true };
@@ -517,6 +572,9 @@ export class ConsoleShell {
       tokens.splice(redirectAt);
     }
     const commandName = tokens[0];
+    if (commandName === 'nano') {
+      return { entries: [], clear: false, run: { kind: 'nano', args: tokens.slice(1), cwd: this.cwdPath } };
+    }
     const clears = commandName === 'clear' || commandName === 'reset';
     const entries: ConsoleEntry[] = [];
     try {

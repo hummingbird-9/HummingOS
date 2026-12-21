@@ -43,6 +43,12 @@ export interface ConsoleApi {
   download(name: string, content: unknown): void;
 }
 
+export interface ConsoleRunRequest {
+  kind: 'nano';
+  args: string[];
+  cwd: string;
+}
+
 export type ConsoleEntryKind = 'command' | 'result' | 'error' | 'muted' | 'hummingfetch';
 
 export interface ConsoleEntry {

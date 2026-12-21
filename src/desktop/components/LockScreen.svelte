@@ -19,10 +19,11 @@
     return 'Sign in to HummingOS';
   });
   const subtitle = $derived.by(() => {
-    if (reason === 'startup') return 'Sign in to open the desktop.';
+    if (reason === 'startup') return 'Sign in, or continue without an account.';
     if (reason === 'lock') return 'The desktop is locked. Sign in to continue.';
     return 'Sign in with your local profile.';
   });
+  const canSkip = $derived(reason === 'startup' || !controller.activeAccount);
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
@@ -103,6 +104,9 @@
           <p class="os-lock-error" id="os-lock-error" role="alert">{controller.lock.error}</p>
         {/if}
         <div class="os-lock-actions">
+          {#if canSkip}
+            <button type="button" class="os-lock-skip" onclick={() => controller.continueWithoutSignIn()}>Continue without signing in</button>
+          {/if}
           <button type="submit" class="os-lock-submit" disabled={controller.lock.busy}>{controller.lock.busy ? 'Signing in…' : 'Sign in'}</button>
         </div>
       </form>

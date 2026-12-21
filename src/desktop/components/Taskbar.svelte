@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { DesktopController } from '../controller.svelte';
+  import { THEMES } from '../controller.svelte';
   import AppIcon from './AppIcon.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
+  const themeLabel = $derived(THEMES.find(theme => theme.id === controller.prefs.theme)?.label || controller.prefs.theme);
 </script>
 
 <nav class="os-taskbar" data-mode={controller.prefs.taskbarMode} data-liquid={String(controller.prefs.taskbarLiquidGlass)} aria-label="Home taskbar">
@@ -26,12 +28,9 @@
     {/each}
   </div>
   <div class="os-tray">
-    <button type="button" class="os-tray-quick" title="Quick settings" aria-label="Quick settings" data-quick-toggle onclick={() => controller.toggleQuick()}><span aria-hidden="true">◫</span></button>
-    {#if controller.prefs.taskbarShowClock}
-      <button type="button" class="os-tray-clock" title="Quick settings" aria-label="Quick settings and clock" data-quick-toggle onclick={() => controller.toggleQuick()}>
-        <strong>{controller.clock.time}</strong>
-        <small>{controller.clock.date}</small>
-      </button>
-    {/if}
+    <button type="button" class="os-tray-clock" title="Quick settings and clock" aria-label="Quick settings and clock" data-quick-toggle onclick={() => controller.toggleQuick()}>
+      <strong>{controller.clock.time}</strong>
+      <small><span class="os-tray-theme">{themeLabel}</span> · {controller.clock.date}</small>
+    </button>
   </div>
 </nav>

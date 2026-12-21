@@ -24,6 +24,11 @@
     if (!samePositions(next, localPositions)) localPositions = next;
   });
 
+  $effect(() => {
+    void controller.prefs.zoomLevel;
+    requestAnimationFrame(() => { if (!drag) clampAll(); });
+  });
+
   function commit(next: Record<string, IconPoint>): void {
     localPositions = next;
     controller.saveIconPositions(next);
@@ -40,8 +45,9 @@
 
   function onPointerMove(event: PointerEvent): void {
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
+    const scale = controller.uiScale || 1;
+    const dx = (event.clientX - drag.startX) / scale;
+    const dy = (event.clientY - drag.startY) / scale;
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
     if (!drag.moved) {
       drag = { ...drag, moved: true };

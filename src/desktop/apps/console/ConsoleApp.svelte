@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import { createConsoleShell, formatBootEntry } from './shell';
+  import { launchNano, type NanoExitInfo, type NanoSessionHandle } from './nano';
   import type { ConsoleApi, ConsoleEntry } from './types';
 
   let { api }: { api: ConsoleApi } = $props();
@@ -18,6 +19,11 @@
   let menuX = $state(0);
   let menuY = $state(0);
   let cursorVisible = $state(false);
+  let nanoRun = $state<{ args: string[]; cwd: string } | null>(null);
+  let nanoLoading = $state(false);
+  let nanoError = $state('');
+  let nanoHandle: NanoSessionHandle | null = null;
+  let nanoMount: HTMLDivElement;
 
   let appEl: HTMLDivElement;
   let outputEl: HTMLDivElement;
@@ -89,6 +95,23 @@
     busy = true;
     const result = await shell.submit(source);
     if (destroyed) return;
+    if (result.run?.kind === 'nano') {
+      commandSerial += 1;
+      const commandEntry: ConsoleEntry = { id: -commandSerial, kind: 'command', text: source, promptPath };
+      appendEntries([commandEntry]);
+      cwdLabel = shell.promptPath();
+      inputValue = '';
+      busy = false;
+      cursorVisible = false;
+      closeMenu();
+      nanoRun = { args: result.run.args, cwd: result.run.cwd };
+      nanoLoading = true;
+      nanoError = '';
+      await tick();
+      scrollToBottom();
+      await startNanoSession();
+      return;
+    }
     if (result.clear) {
       entries = [];
       showBanner = Boolean(result.showBanner);
@@ -101,6 +124,43 @@
     cwdLabel = shell.promptPath();
     inputValue = '';
     busy = false;
+    await tick();
+    scrollToBottom();
+    focusPrompt();
+  }
+
+  async function startNanoSession(): Promise<void> {
+    const run = nanoRun;
+    if (!run || !nanoMount) return;
+    try {
+      if (nanoHandle) { nanoHandle.kill(); nanoHandle = null; }
+      const handle = await launchNano({
+        shell,
+        args: run.args,
+        cwd: run.cwd,
+        mount: nanoMount,
+        onExit: info => { void handleNanoExit(info); }
+      });
+      if (destroyed || !nanoRun || run !== nanoRun) { handle.kill(); return; }
+      nanoHandle = handle;
+      nanoLoading = false;
+      handle.focus();
+    } catch (error) {
+      nanoLoading = false;
+      nanoHandle = null;
+      await handleNanoExit({ exitCode: 1, message: error instanceof Error ? error.message : String(error), changed: [] });
+    }
+  }
+
+  async function handleNanoExit(info: NanoExitInfo): Promise<void> {
+    nanoHandle = null;
+    nanoRun = null;
+    nanoLoading = false;
+    if (destroyed) return;
+    const saved = info.changed.length ? ' · ' + info.changed.length + ' file' + (info.changed.length === 1 ? '' : 's') + ' saved' : '';
+    const note = info.message ? info.message : 'GNU nano closed' + saved;
+    appendEntries([{ id: -(++commandSerial), kind: info.exitCode ? 'error' : 'muted', text: note }]);
+    cwdLabel = shell.promptPath();
     await tick();
     scrollToBottom();
     focusPrompt();
@@ -156,6 +216,11 @@
 
   async function handleAppClick(event: MouseEvent): Promise<void> {
     if (menuEl?.contains(event.target as Node)) return;
+    if (nanoRun) {
+      if ((event.target as HTMLElement | null)?.closest('.terminal-context-menu')) return;
+      nanoHandle?.focus();
+      return;
+    }
     const input = inputEl;
     if (!input || input.disabled) return;
     if (event.target === input) {
@@ -192,7 +257,7 @@
   }
 
   async function copySelection(): Promise<void> {
-    let selected = window.getSelection()?.toString() || '';
+    let selected = (nanoRun && nanoHandle ? nanoHandle.getSelection() : '') || window.getSelection()?.toString() || '';
     const input = inputEl;
     if (!selected && input && input.selectionStart !== input.selectionEnd) selected = input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0);
     if (!selected) {
@@ -219,9 +284,15 @@
 
   async function pasteText(): Promise<void> {
     const input = inputEl;
-    if (!input) return;
+    if (!nanoRun && !input) return;
     try {
       const value = await navigator.clipboard.readText();
+      if (nanoRun && nanoHandle) {
+        nanoHandle.focus();
+        nanoHandle.paste(value);
+        return;
+      }
+      if (!input) return;
       input.focus();
       const start = input.selectionStart ?? input.value.length;
       const end = input.selectionEnd ?? input.value.length;
@@ -245,6 +316,7 @@
 
   async function handleContextAction(action: string): Promise<void> {
     closeMenu();
+    if (nanoRun && (action === 'clear' || action === 'reset' || action === 'select-all')) return;
     if (action === 'copy') await copySelection();
     else if (action === 'paste') await pasteText();
     else if (action === 'select-all') selectAllText();
@@ -275,6 +347,7 @@
     focusPrompt();
     return () => {
       destroyed = true;
+      if (nanoHandle) { nanoHandle.kill(); nanoHandle = null; }
       window.removeEventListener('resize', onResize);
     };
   });
@@ -293,6 +366,7 @@
   onkeyup={handleKeyUp}
   onfocusin={handleFocusIn}
 >
+  {#if !nanoRun}
   <div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback" bind:this={outputEl}>
     {#if showBanner}<p class="terminal-banner">HummingOS terminal</p>{/if}
     {#if showBoot}
@@ -331,6 +405,12 @@
       />
     </form>
   </div>
+  {:else}
+    <div class="console-nano-shell" data-console-nano="true">
+      {#if nanoLoading}<div class="console-nano-loading" role="status">Starting GNU nano…</div>{/if}
+      <div class="console-nano-terminal" bind:this={nanoMount}></div>
+    </div>
+  {/if}
   <div
     class="terminal-context-menu"
     id="terminal-context-menu"

@@ -22,10 +22,8 @@ export interface Prefs {
   taskbarTransparency: number;
   taskbarMode: 'docked' | 'floating';
   taskbarLiquidGlass: boolean;
-  taskbarShowClock: boolean;
   taskbarShowSeconds: boolean;
   taskbarIconSize: 'small' | 'normal' | 'large';
-  launcherShape: 'square' | 'rounded';
   accentColor: string;
   fontScale: number;
   zoomLevel: number;
@@ -134,6 +132,7 @@ export const WALLPAPER_ALIASES: Record<string, string> = {
   slate: 'ocean-horizon'
 };
 
+const ZOOM_LEVELS = [75, 80, 90, 100, 110, 125, 150];
 export const THEMES: Array<{ id: ThemeName; label: string }> = [
   { id: 'light', label: 'Light' },
   { id: 'night', label: 'Dark' },
@@ -147,7 +146,7 @@ export const LAUNCHER_CATEGORIES: Array<{ id: string; label: string; icon: strin
   { id: 'Development', label: 'Development', icon: '⚒' },
   { id: 'Graphics', label: 'Graphics', icon: '◉' },
   { id: 'Help', label: 'Help', icon: 'ⓘ' },
-  { id: 'Internet', label: 'Internet', icon: '◎' },
+  { id: 'Internet', label: 'Internet', icon: '▣' },
   { id: 'Multimedia', label: 'Multimedia', icon: '▣' },
   { id: 'Office', label: 'Office', icon: '▤' },
   { id: 'System', label: 'System', icon: '⚙' },
@@ -183,10 +182,8 @@ function defaultPrefs(): Prefs {
     taskbarTransparency: 12,
     taskbarMode: 'docked',
     taskbarLiquidGlass: false,
-    taskbarShowClock: true,
     taskbarShowSeconds: false,
     taskbarIconSize: 'normal',
-    launcherShape: 'square',
     accentColor: '#2f7fb8',
     fontScale: 100,
     zoomLevel: 100,
@@ -195,7 +192,7 @@ function defaultPrefs(): Prefs {
     animations: true,
     virtualDiskGb: 10,
     userName: '',
-    lockOnOpen: true,
+    lockOnOpen: false,
     autoLockMinutes: 0,
     activeAccountId: null,
     desktopIcons: null
@@ -214,22 +211,20 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     browserOpenMode: ['normal', 'about:blank', 'blob'].includes(raw.browserOpenMode) ? raw.browserOpenMode : 'normal',
     browserAutoOpenMode: raw.browserAutoOpenMode === true,
     taskbarAutoHide: raw.taskbarAutoHide === true,
-    taskbarTransparency: Number.isFinite(transparency) ? Math.max(0, Math.min(80, transparency)) : base.taskbarTransparency,
+    taskbarTransparency: Number.isFinite(transparency) ? Math.max(0, Math.min(90, transparency)) : base.taskbarTransparency,
     taskbarMode: raw.taskbarMode === 'floating' ? 'floating' : 'docked',
     taskbarLiquidGlass: raw.taskbarLiquidGlass === true,
-    taskbarShowClock: raw.taskbarShowClock !== false,
     taskbarShowSeconds: raw.taskbarShowSeconds === true,
     taskbarIconSize: ['small', 'normal', 'large'].includes(raw.taskbarIconSize) ? raw.taskbarIconSize : 'normal',
-    launcherShape: raw.launcherShape === 'rounded' ? 'rounded' : 'square',
     accentColor: typeof raw.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.accentColor) ? raw.accentColor : base.accentColor,
     fontScale: [90, 100, 110, 120].includes(Number(raw.fontScale)) ? Number(raw.fontScale) : 100,
-    zoomLevel: [80, 90, 100, 110, 125].includes(Number(raw.zoomLevel)) ? Number(raw.zoomLevel) : 100,
+    zoomLevel: ZOOM_LEVELS.includes(Number(raw.zoomLevel)) ? Number(raw.zoomLevel) : 100,
     clock24Hour: raw.clock24Hour === true,
     showDesktopIcons: raw.showDesktopIcons !== false,
     animations: raw.animations !== false,
     virtualDiskGb: Number.isFinite(Number(raw.virtualDiskGb)) && Number(raw.virtualDiskGb) > 0 ? Math.min(1024, Math.round(Number(raw.virtualDiskGb))) : 10,
     userName: typeof raw.userName === 'string' ? raw.userName.trim().slice(0, 40) : '',
-    lockOnOpen: raw.lockOnOpen !== false,
+    lockOnOpen: raw.lockOnOpen === true,
     autoLockMinutes: [0, 1, 5, 15, 30].includes(Number(raw.autoLockMinutes)) ? Number(raw.autoLockMinutes) : 0,
     activeAccountId: typeof raw.activeAccountId === 'string' && raw.activeAccountId ? raw.activeAccountId : null,
     desktopIcons: raw.desktopIcons && typeof raw.desktopIcons === 'object' ? raw.desktopIcons : null
@@ -320,11 +315,9 @@ export class DesktopController {
     this.activeAccountId = initial.activeAccountId;
     this.iconPositions = initial.desktopIcons ? { ...initial.desktopIcons } : {};
     this.files = Array.isArray(options.initialFiles) ? options.initialFiles.map(file => ({ ...file })) : [];
-    const hasAccount = Boolean(initial.activeAccountId && initial.userName);
-    if (!hasAccount || initial.lockOnOpen) {
+    if (initial.lockOnOpen) {
       this.lock = { visible: true, reason: 'startup', ask: false, error: '', busy: false };
       this.startupLock = true;
-      this.signInRequired = !hasAccount;
     }
     this.updateClock();
     this.initPromise = this.load();
@@ -411,7 +404,28 @@ export class DesktopController {
   }
 
   get startupSignInRequired(): boolean {
-    return this.signInRequired && !this.activeAccount;
+    return false;
+  }
+
+  get uiScale(): number {
+    const value = Number(this.prefs.zoomLevel);
+    return value >= 50 && value <= 200 ? value / 100 : 1;
+  }
+
+  get viewportWidth(): number {
+    return Math.max(300, Math.round(window.innerWidth / this.uiScale));
+  }
+
+  get viewportHeight(): number {
+    return Math.max(220, Math.round(window.innerHeight / this.uiScale));
+  }
+
+  continueWithoutSignIn(): void {
+    this.signInPromptOpen = false;
+    this.signInRequired = false;
+    this.startupLock = false;
+    if (this.lock.visible) this.lock = { ...this.lock, visible: false, error: '', busy: false };
+    this.lastActivity = Date.now();
   }
 
   dismissSignIn(): void {
@@ -421,6 +435,7 @@ export class DesktopController {
   }
 
   openSignInPrompt(): void {
+    this.closePanels();
     this.signInPromptOpen = true;
   }
 
@@ -453,10 +468,8 @@ export class DesktopController {
       taskbarTransparency: this.prefs.taskbarTransparency,
       taskbarMode: this.prefs.taskbarMode,
       taskbarLiquidGlass: this.prefs.taskbarLiquidGlass,
-      taskbarShowClock: this.prefs.taskbarShowClock,
       taskbarShowSeconds: this.prefs.taskbarShowSeconds,
       taskbarIconSize: this.prefs.taskbarIconSize,
-      launcherShape: this.prefs.launcherShape,
       accentColor: this.prefs.accentColor,
       fontScale: this.prefs.fontScale,
       zoomLevel: this.prefs.zoomLevel,
@@ -485,14 +498,65 @@ export class DesktopController {
   }
 
   setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): void {
+    if (key === 'zoomLevel') {
+      this.setZoomLevel(Number(value));
+      return;
+    }
     this.prefs[key] = value;
     this.savePrefs();
+  }
+
+  setZoomLevel(value: number): void {
+    const next = ZOOM_LEVELS.includes(Number(value)) ? Number(value) : 100;
+    if (next === this.prefs.zoomLevel) return;
+    const oldWidth = this.viewportWidth;
+    const oldHeight = this.viewportHeight;
+    this.prefs.zoomLevel = next;
+    this.fitWindows({ oldWidth, oldHeight });
+    this.savePrefs();
+  }
+
+  private fitWindows(centerShift?: { oldWidth: number; oldHeight: number }): void {
+    const width = this.viewportWidth;
+    const height = this.viewportHeight;
+    const ratioX = centerShift ? width / centerShift.oldWidth : 1;
+    const ratioY = centerShift ? height / centerShift.oldHeight : 1;
+    const maxWidth = Math.max(260, width - 8);
+    const maxHeight = Math.max(200, height - 50);
+    const clamp = (win: { left: number; top: number; width: number; height: number }) => {
+      win.width = Math.max(260, Math.min(maxWidth, win.width));
+      win.height = Math.max(200, Math.min(maxHeight, win.height));
+      win.left = Math.max(4, Math.min(Math.max(4, width - win.width - 4), win.left));
+      win.top = Math.max(30, Math.min(Math.max(30, height - 48 - win.height), win.top));
+    };
+    for (const win of this.windows) {
+      if (win.maximized) continue;
+      if (centerShift) {
+        win.left *= ratioX;
+        win.top *= ratioY;
+        win.width *= ratioX;
+        win.height *= ratioY;
+      }
+      clamp(win);
+      if (win.restore) {
+        if (centerShift) {
+          win.restore.left *= ratioX;
+          win.restore.top *= ratioY;
+          win.restore.width *= ratioX;
+          win.restore.height *= ratioY;
+        }
+        clamp(win.restore);
+      }
+    }
   }
 
   resetPrefs(): void {
     const user = this.prefs.userName;
     const active = this.activeAccountId;
+    const oldWidth = this.viewportWidth;
+    const oldHeight = this.viewportHeight;
     this.prefs = { ...defaultPrefs(), userName: user, activeAccountId: active };
+    this.fitWindows({ oldWidth, oldHeight });
     this.savePrefs();
     for (const listener of this.themeListeners) {
       try { listener(this.prefs.theme); } catch {}
@@ -630,8 +694,8 @@ export class DesktopController {
       return;
     }
     this.closePanels();
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const viewportWidth = this.viewportWidth;
+    const viewportHeight = this.viewportHeight;
     const maxWidth = Math.max(300, viewportWidth - 28);
     const maxHeight = Math.max(220, viewportHeight - 100);
     const width = Math.min(app.window.width || 760, maxWidth);
@@ -748,15 +812,15 @@ export class DesktopController {
   moveWindow(id: string, left: number, top: number): void {
     const win = this.windows.find(item => item.id === id);
     if (!win || win.maximized) return;
-    win.left = Math.max(0, Math.min(window.innerWidth - 130, left));
-    win.top = Math.max(34, Math.min(window.innerHeight - 100, top));
+    win.left = Math.max(0, Math.min(this.viewportWidth - 130, left));
+    win.top = Math.max(34, Math.min(this.viewportHeight - 100, top));
   }
 
   resizeWindow(id: string, width: number, height: number): void {
     const win = this.windows.find(item => item.id === id);
     if (!win || win.maximized) return;
-    win.width = Math.max(300, Math.min(window.innerWidth - 20, width));
-    win.height = Math.max(220, Math.min(window.innerHeight - 60, height));
+    win.width = Math.max(260, Math.min(Math.max(260, this.viewportWidth - 8), width));
+    win.height = Math.max(200, Math.min(Math.max(200, this.viewportHeight - 48), height));
   }
 
   resizeWindowBy(id: string, width: number, height: number): void {

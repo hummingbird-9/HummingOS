@@ -6,7 +6,7 @@
   let { controller, win }: { controller: DesktopController; win: WindowRecord } = $props();
 
   let frame: HTMLIFrameElement;
-  const HUMINGWEB_VERSION = 'hummingweb-fixes-20261221-39';
+  const HUMINGWEB_VERSION = 'hummingweb-theme-20261221-40';
 
   function call(name: string, ...args: unknown[]): boolean {
     try {
@@ -35,12 +35,25 @@
     cycle: delta => call('HummingWebCycleTab', delta)
   };
 
+  function postTheme(): void {
+    try {
+      const target = frame?.contentWindow as unknown as { postMessage?: (message: unknown, targetOrigin: string) => void } | null;
+      target?.postMessage?.({ type: 'hummingos-theme', theme: controller.prefs.theme }, location.origin);
+    } catch {}
+  }
+
   function onMessage(event: MessageEvent): void {
     if (event.source !== frame?.contentWindow) return;
     const data = event.data as { type?: string } | null;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'humming-extension-log') console.debug('[HummingWeb extension]', data);
+    if (data.type === 'hummingos-theme-request') postTheme();
   }
+
+  $effect(() => {
+    void controller.prefs.theme;
+    postTheme();
+  });
 
   onMount(() => {
     registerBrowser(win.id, commands);
@@ -63,4 +76,5 @@
   src={`./assets/apps/HummingWeb/index.html?v=${HUMINGWEB_VERSION}`}
   loading="eager"
   allow="fullscreen; autoplay; clipboard-read; clipboard-write"
+  onload={postTheme}
 ></iframe>

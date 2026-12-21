@@ -43,11 +43,11 @@
 
 <section class="os-launcher" id="os-launcher" bind:this={launcher} role="dialog" aria-label="Applications">
   <div class="os-menu-header">
-    <button class="os-launch-user" id="os-user-button" type="button" title={controller.activeAccount ? 'Signed in as ' + controller.activeAccount.name : 'Sign in'} onclick={() => controller.switchAccount()}>
+    <button class="os-launch-user" id="os-user-button" type="button" title={controller.activeAccount ? 'Signed in as ' + controller.activeAccount.name : 'Sign in'} onclick={() => controller.openSignInPrompt()}>
       <span class="os-user-avatar" id="os-user-avatar">
-        {#if controller.avatar}<img src={controller.avatar} alt="" />{:else}{(controller.displayName || 'H').charAt(0).toUpperCase()}{/if}
+        {#if controller.avatar}<img src={controller.avatar} alt="" />{:else}{(controller.activeAccount?.name || 'S').charAt(0).toUpperCase()}{/if}
       </span>
-      <span id="os-user-name">{controller.displayName}</span>
+      <span id="os-user-name">{controller.activeAccount?.name || 'Sign in'}</span>
     </button>
     <label class="os-launch-search">
       <span>⌕</span>
@@ -83,7 +83,9 @@
   <div class="os-launch-footer">
     <span>Applications</span>
     <div class="os-launch-footer-actions">
-      <button type="button" data-action="logout" class="os-logout-button" title="Lock the desktop" onclick={() => controller.logout()}>Lock</button>
+      {#if controller.activeAccount}
+        <button type="button" data-action="logout" class="os-logout-button" title="Lock the desktop" onclick={() => controller.logout()}>Lock</button>
+      {/if}
       <button type="button" data-action="startup" onclick={() => controller.returnToStartup()}>Startup</button>
     </div>
   </div>

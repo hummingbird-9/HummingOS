@@ -30,6 +30,29 @@
   let diskBusy = $state(false);
   let diskNote = $state('');
   let customAccent = $state('#2f7fb8');
+  let page: HTMLDivElement;
+  let activeSection = $state('account');
+  const sectionIds = ['account', 'appearance', 'background', 'taskbar', 'desktop', 'browser', 'applications', 'files', 'network', 'about'];
+
+  function jumpTo(id: string): void {
+    activeSection = id;
+    const target = document.getElementById('settings-' + id);
+    if (!target || !page) return;
+    const top = page.scrollTop + target.getBoundingClientRect().top - page.getBoundingClientRect().top - 8;
+    page.scrollTo({ top: Math.max(0, top), behavior: controller.prefs.reduceMotion || !controller.prefs.animations ? 'auto' : 'smooth' });
+  }
+
+  function syncActive(): void {
+    if (!page) return;
+    const pageTop = page.getBoundingClientRect().top;
+    let current = sectionIds[0];
+    for (const id of sectionIds) {
+      const element = document.getElementById('settings-' + id);
+      if (!element) continue;
+      if (element.getBoundingClientRect().top - pageTop <= 30) current = id;
+    }
+    if (current !== activeSection) activeSection = current;
+  }
 
   const account = $derived(controller.activeAccount);
   const installedApps = $derived(controller.apps.filter(app => app.source !== 'builtin'));
@@ -235,14 +258,19 @@
   }
 
   function setTaskbarTransparency(value: number): void {
-    controller.prefs.taskbarTransparency = Math.max(0, Math.min(80, Number(value) || 0));
+    controller.prefs.taskbarTransparency = Math.max(0, Math.min(90, Number(value) || 0));
   }
 </script>
 
 <div class="settings-app">
-  <aside class="settings-sidebar"><b>Settings</b><span class="active">Appearance</span><span>Home taskbar</span><span>Files &amp; disk</span><span>Account</span><span>Applications</span><span>Network</span></aside>
-  <div class="settings-page">
-    <section class="settings-account">
+  <aside class="settings-sidebar">
+    <b>Settings</b>
+    {#each sectionIds as id}
+      <button type="button" class:active={activeSection === id} data-settings-jump={id} onclick={() => jumpTo(id)}>{id === 'account' ? 'Account' : id === 'appearance' ? 'Appearance' : id === 'background' ? 'Desktop background' : id === 'taskbar' ? 'Home taskbar' : id === 'desktop' ? 'Desktop' : id === 'browser' ? 'Browser opening' : id === 'applications' ? 'Applications' : id === 'files' ? 'Files & disk' : id === 'network' ? 'Network' : 'About'}</button>
+    {/each}
+  </aside>
+  <div class="settings-page" bind:this={page} onscroll={syncActive}>
+    <section class="settings-account" id="settings-account">
       <h2>Account</h2>
       <div class="settings-account-row">
         <span class="settings-account-avatar" aria-hidden="true">
@@ -252,7 +280,7 @@
           <b>{controller.displayName}</b>
           <small>{account ? 'Signed in on this browser' : 'Not signed in'}</small>
         </div>
-        <button type="button" class="settings-signin" data-action="signin" onclick={() => controller.switchAccount()}>{account ? 'Switch account' : 'Sign in'}</button>
+        <button type="button" class="settings-signin" data-action="signin" onclick={() => controller.openSignInPrompt()}>{account ? 'Switch account' : 'Sign in'}</button>
       </div>
       <div class="settings-picture-actions">
         <input bind:this={avatarInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden onchange={onAvatarPicked} />
@@ -263,11 +291,11 @@
         {#if !account}<small class="settings-inline-note">Sign in first to save a profile picture.</small>{/if}
       </div>
       {#if avatarError}<p class="settings-avatar-error" role="alert">{avatarError}</p>{/if}
-      <div class="setting-check settings-fixed-row">
-        <span><b>Login screen when HummingOS opens</b><small>Signing in is always required.</small></span>
-        <span class="settings-fixed-badge">Always on</span>
-      </div>
-      <p>Signing in is required. Logging out locks the desktop.</p>
+      <label class="setting-check">
+        <span><b>Login screen when HummingOS opens</b><small>Show the login screen at startup. You can still continue without an account.</small></span>
+        <input id="lock-on-open" type="checkbox" checked={controller.prefs.lockOnOpen} onchange={event => controller.setLockOnOpen((event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      <p>Signing in is optional. Use the sign-in button above, or press the Windows key and choose Sign in. Logging out locks the desktop.</p>
       <label class="setting-check settings-select-row">
         <span><b>Automatic locking</b><small>Lock the desktop to the login screen after this time without activity. Choose Off to disable automatic locking.</small></span>
         <select id="auto-lock-minutes" value={String(controller.prefs.autoLockMinutes)} onchange={event => controller.setAutoLockMinutes(Number((event.currentTarget as HTMLSelectElement).value))}>
@@ -278,7 +306,7 @@
       </label>
     </section>
 
-    <section>
+    <section id="settings-appearance">
       <h2>Appearance</h2>
       <p>Choose a theme.</p>
       <div class="theme-grid">
@@ -301,12 +329,14 @@
       </label>
       <label class="setting-check settings-select-row">
         <span><b>Desktop zoom</b><small>Scale the whole desktop.</small></span>
-        <select id="zoom-level" value={String(controller.prefs.zoomLevel)} onchange={event => controller.setPref('zoomLevel', Number((event.currentTarget as HTMLSelectElement).value))}>
+        <select id="zoom-level" value={String(controller.prefs.zoomLevel)} onchange={event => controller.setZoomLevel(Number((event.currentTarget as HTMLSelectElement).value))}>
+          <option value="75">75%</option>
           <option value="80">80%</option>
           <option value="90">90%</option>
           <option value="100">100%</option>
           <option value="110">110%</option>
           <option value="125">125%</option>
+          <option value="150">150%</option>
         </select>
       </label>
       <label class="setting-check">
@@ -315,7 +345,7 @@
       </label>
     </section>
 
-    <section>
+    <section id="settings-background">
       <h2>Desktop background</h2>
       <p>Choose a desktop background.</p>
       <div class="wall-grid">
@@ -332,7 +362,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="settings-taskbar">
       <h2>Home taskbar</h2>
       <div class="theme-grid taskbar-mode-grid">
         <button type="button" class={controller.prefs.taskbarMode === 'docked' ? 'selected' : ''} data-taskbar-mode="docked" onclick={() => controller.setPref('taskbarMode', 'docked')}><i class="swatch docked"></i>Docked</button>
@@ -347,28 +377,17 @@
         <input id="taskbar-autohide" type="checkbox" checked={controller.prefs.taskbarAutoHide} onchange={event => controller.setPref('taskbarAutoHide', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-range">
-        <span><b>Taskbar transparency</b><small>Increase the percentage to make the panel more transparent.</small></span>
-        <input id="taskbar-transparency" type="range" min="0" max="80" step="1" value={controller.prefs.taskbarTransparency} oninput={event => setTaskbarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <span><b>Taskbar transparency</b><small>Drag right to make the taskbar panel more transparent. It works with docked, floating island and liquid glass modes.</small></span>
+        <input id="taskbar-transparency" type="range" min="0" max="90" step="1" value={controller.prefs.taskbarTransparency} oninput={event => setTaskbarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="taskbar-transparency-value">{controller.prefs.taskbarTransparency}%</output>
       </label>
       <label class="setting-check settings-select-row">
-        <span><b>Icon size</b><small>Change the size of taskbar and launcher icons.</small></span>
+        <span><b>Icon size</b><small>Change the size of taskbar icons.</small></span>
         <select id="taskbar-icon-size" value={controller.prefs.taskbarIconSize} onchange={event => controller.setPref('taskbarIconSize', (event.currentTarget as HTMLSelectElement).value as 'small' | 'normal' | 'large')}>
           <option value="small">Small</option>
           <option value="normal">Normal</option>
           <option value="large">Large</option>
         </select>
-      </label>
-      <label class="setting-check settings-select-row">
-        <span><b>Menu corner style</b><small>Choose corners for the application launcher and panels.</small></span>
-        <select id="launcher-shape" value={controller.prefs.launcherShape} onchange={event => controller.setPref('launcherShape', (event.currentTarget as HTMLSelectElement).value as 'square' | 'rounded')}>
-          <option value="square">Square</option>
-          <option value="rounded">Rounded</option>
-        </select>
-      </label>
-      <label class="setting-check">
-        <span><b>Show clock</b><small>Show the time and date on the taskbar.</small></span>
-        <input id="taskbar-show-clock" type="checkbox" checked={controller.prefs.taskbarShowClock} onchange={event => controller.setPref('taskbarShowClock', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-check">
         <span><b>Show seconds in clock</b><small>Show seconds in the taskbar and lock screen clock.</small></span>
@@ -380,7 +399,7 @@
       </label>
     </section>
 
-    <section>
+    <section id="settings-desktop">
       <h2>Desktop</h2>
       <label class="setting-check">
         <span><b>Show desktop icons</b><small>Show application icons on the desktop.</small></span>
@@ -395,7 +414,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="settings-browser">
       <h2>Browser opening</h2>
       <label class="field">
         <b>Open Browser in</b>
@@ -412,7 +431,7 @@
       <p>Changes apply the next time Browser opens.</p>
     </section>
 
-    <section>
+    <section id="settings-applications">
       <h2>Applications</h2>
       <p>Install <b>.hmng</b> executables or HTML apps. They appear in the launcher.</p>
       <div class="settings-app-actions">
@@ -464,7 +483,7 @@
       {/if}
     </section>
 
-    <section>
+    <section id="settings-files">
       <h2>Files &amp; disk</h2>
       <p>Open <b>Root file system</b> in Files to browse and edit desktop, app and cache files.</p>
       <label class="setting-range">
@@ -486,7 +505,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="settings-network">
       <h2>Network</h2>
       <p>Connection details come from the browser.</p>
       <dl class="settings-network">
@@ -498,7 +517,7 @@
       </dl>
     </section>
 
-    <section>
+    <section id="settings-about">
       <h2>About this desktop</h2>
       <p>HummingOS stores desktop files, apps, accounts, settings and caches in this browser. The browser provides the network connection and the application engine.</p>
       <div class="settings-action-row">

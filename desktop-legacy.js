@@ -6,7 +6,7 @@ const STORE = {
 };
 
 const APPS = [
-  ["browser","◎","Browser","Browse websites","./assets/apps/HummingWeb/img/icon.png","./assets/apps/HummingWeb/img/baked-icon.png"],
+  ["browser","▣","Browser","Browse websites","./assets/apps/HummingWeb/img/icon.png","./assets/apps/HummingWeb/img/baked-icon.png"],
   ["files","▰","Files","Workspace and downloads","./assets/apps/Files/img/icon.png","./assets/apps/Files/img/baked-icon.png"],
   ["calculator","＋","Calculator","Quick calculations","./assets/apps/Calculator/img/icon.png","./assets/apps/Calculator/img/icon.png"],
   ["console",">_","Console","Desktop command panel","./assets/apps/Console/img/icon.png","./assets/apps/Console/img/baked-icon.png"],
@@ -280,7 +280,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
           <button data-launch-category="Development"><span>⚒</span><b>Development</b></button>
           <button data-launch-category="Graphics"><span>◉</span><b>Graphics</b></button>
           <button data-launch-category="Help"><span>ⓘ</span><b>Help</b></button>
-          <button data-launch-category="Internet"><span>◎</span><b>Internet</b></button>
+          <button data-launch-category="Internet"><span>▣</span><b>Internet</b></button>
           <button data-launch-category="Multimedia"><span>▣</span><b>Multimedia</b></button>
           <button data-launch-category="Office"><span>▤</span><b>Office</b></button>
           <button data-launch-category="System"><span>⚙</span><b>System</b></button>
@@ -293,7 +293,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       </div>
       <div class="os-launch-footer"><span>Applications</span><button data-action="startup">Return to startup</button></div>
     </section>
-    <section class="os-quick-panel" id="os-quick" hidden><div class="os-panel-heading"><strong>Quick settings</strong><small data-date>${dateText()}</small></div><div class="os-quick-grid"><button data-action="theme"><span>◐</span><b>Appearance</b><small>Change theme</small></button><button data-action="settings"><span>▧</span><b>Wallpaper</b><small>Desktop background</small></button><button data-action="browser"><span>◎</span><b>Browser</b><small>Open a window</small></button><button data-action="settings"><span>⚙</span><b>Settings</b><small>Desktop settings</small></button></div><div class="os-panel-foot"><span>JavaScript desktop</span><span>Browser environment</span></div></section>
+    <section class="os-quick-panel" id="os-quick" hidden><div class="os-panel-heading"><strong>Quick settings</strong><small data-date>${dateText()}</small></div><div class="os-quick-grid"><button data-action="theme"><span>◐</span><b>Appearance</b><small>Change theme</small></button><button data-action="settings"><span>▧</span><b>Wallpaper</b><small>Desktop background</small></button><button data-action="browser"><span>▣</span><b>Browser</b><small>Open a window</small></button><button data-action="settings"><span>⚙</span><b>Settings</b><small>Desktop settings</small></button></div><div class="os-panel-foot"><span>JavaScript desktop</span><span>Browser environment</span></div></section>
     <section class="os-context-menu" id="os-context" hidden><button data-action="arrange-top">Arrange icons to top</button><button data-action="arrange-left">Arrange icons to left</button><button data-action="arrange-right">Arrange icons to right</button><div class="os-context-divider"></div><button data-action="settings">Change wallpaper</button><button data-action="refresh">Refresh desktop</button></section></div>
     <section class="os-lock" id="os-lock" aria-label="Sign in" hidden>
       <div class="os-lock-brand"><img src="./assets/humminglogo.png" alt=""><span>HummingOS</span></div>

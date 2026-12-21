@@ -24,7 +24,8 @@
     try { bar.setPointerCapture(event.pointerId); } catch {}
     const move = (pointer: PointerEvent) => {
       if (pointer.pointerId !== event.pointerId) return;
-      controller.moveWindow(win.id, origin.left + pointer.clientX - origin.x, origin.top + pointer.clientY - origin.y);
+      const scale = controller.uiScale || 1;
+      controller.moveWindow(win.id, origin.left + (pointer.clientX - origin.x) / scale, origin.top + (pointer.clientY - origin.y) / scale);
     };
     const end = (pointer: PointerEvent) => {
       if (pointer.pointerId !== event.pointerId) return;
@@ -43,8 +44,9 @@
     observer = new ResizeObserver(() => {
       if (!section || win.maximized) return;
       const rect = section.getBoundingClientRect();
-      const width = Math.round(rect.width);
-      const height = Math.round(rect.height);
+      const scale = controller.uiScale || 1;
+      const width = Math.round(rect.width / scale);
+      const height = Math.round(rect.height / scale);
       if (Math.abs(width - win.width) < 2 && Math.abs(height - win.height) < 2) return;
       if (width === lastSynced.width && height === lastSynced.height) return;
       lastSynced = { width, height };
@@ -73,7 +75,7 @@
   data-window={win.id}
   role="dialog"
   aria-label={win.title}
-  style={`left:${win.left}px;top:${win.top}px;width:${win.width}px;height:${win.height}px;z-index:${win.z};min-width:${Math.max(290, app?.window.minWidth || 0)}px;min-height:${Math.max(210, app?.window.minHeight || 0)}px`}
+  style={`left:${win.left}px;top:${win.top}px;width:${win.width}px;height:${win.height}px;z-index:${win.z};min-width:${Math.min(win.width, Math.max(290, app?.window.minWidth || 0))}px;min-height:${Math.min(win.height, Math.max(210, app?.window.minHeight || 0))}px`}
   onpointerdown={() => controller.focusWindow(win.id)}
 >
   <header class="os-window-titlebar" onpointerdown={startDrag} ondblclick={event => { if (!(event.target as HTMLElement).closest('button,.humming-browser-tab,.humming-browser-tabbar')) controller.toggleMaximize(win.id); }}>

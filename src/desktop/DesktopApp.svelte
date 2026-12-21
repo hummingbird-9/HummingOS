@@ -13,6 +13,7 @@
   import Taskbar from './components/Taskbar.svelte';
   import LockScreen from './components/LockScreen.svelte';
   import Overlays from './components/Overlays.svelte';
+  import SignInDialog from './components/SignInDialog.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
   setDesktopContext(controller);
@@ -41,7 +42,8 @@
     event.preventDefault();
     controller.closePanels();
     const area = workspace.getBoundingClientRect();
-    controller.openContextMenu(Math.max(6, event.clientX - area.left), Math.max(6, event.clientY - area.top));
+    const scale = controller.uiScale;
+    controller.openContextMenu(Math.max(6, (event.clientX - area.left) / scale), Math.max(6, (event.clientY - area.top) / scale));
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -125,6 +127,8 @@
       }
       return;
     }
+    const inNano = Boolean((event.target as HTMLElement | null)?.closest?.('.console-nano-shell'));
+    if (inNano && !isHomeKey(event)) return;
     if (isHomeKey(event)) {
       event.preventDefault();
       event.stopPropagation();
@@ -229,9 +233,8 @@
   data-taskbar-mode={controller.prefs.taskbarMode}
   data-taskbar-liquid={String(controller.prefs.taskbarLiquidGlass)}
   data-taskbar-icons={controller.prefs.taskbarIconSize}
-  data-launcher-shape={controller.prefs.launcherShape}
   data-desktop-icons={String(controller.prefs.showDesktopIcons)}
-  style={`--taskbar-alpha:${1 - controller.prefs.taskbarTransparency / 100};--accent:${controller.prefs.accentColor};--ui-scale:${controller.prefs.zoomLevel / 100};--font-scale:${controller.prefs.fontScale / 100};--wallpaper-image:url("${wallpaperUrl(controller.prefs.wallpaper)}")`}
+  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--wallpaper-image:url("${wallpaperUrl(controller.prefs.wallpaper)}")`}
   onpointerdowncapture={closePanelsFromPointer}
   onpointermove={onPointerMove}
   onpointerleave={() => { taskbarRevealed = false; }}
@@ -262,16 +265,7 @@
     <LockScreen {controller} />
   {/if}
   {#if controller.signInPromptOpen}
-    <div class="os-signin-scrim" role="presentation">
-      <section class="os-dialog os-signin-dialog" role="dialog" aria-modal="true" aria-label="Sign in required">
-        <h2>Sign in to continue</h2>
-        <p class="os-dialog-sub">{controller.startupSignInRequired ? 'Sign in to use HummingOS. Create a local account to continue.' : 'Sign in with a local account to open this area.'}</p>
-        <div class="os-dialog-actions">
-          <button type="button" class="os-dialog-cancel" onclick={() => controller.closeSignInPrompt()}>Cancel</button>
-          <button type="button" class="os-dialog-primary" onclick={() => { controller.closeSignInPrompt(); controller.switchAccount(); }}>Sign in</button>
-        </div>
-      </section>
-    </div>
+    <SignInDialog {controller} />
   {/if}
   <Overlays {controller} />
   <div class="os-toast" class:visible={controller.toast.visible} class:os-toast-error={controller.toast.tone === 'error'} id="os-toast" role="status">{controller.toast.message}</div>

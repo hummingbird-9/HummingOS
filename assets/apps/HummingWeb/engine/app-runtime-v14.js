@@ -1259,7 +1259,7 @@ function drawTabs(){
             return;
           }
           image.remove();
-          if(!item._icon.childNodes.length)item._icon.textContent='◎';
+          if(!item._icon.childNodes.length)item._icon.textContent='▣';
         };
         item._icon.replaceChildren(image);
         image.src=source;

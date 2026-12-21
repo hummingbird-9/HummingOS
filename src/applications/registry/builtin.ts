@@ -7,7 +7,7 @@ export const BUILTIN_APPS: AppRecord[] = [
     description: 'Browse websites',
     icon: './assets/apps/HummingWeb/img/icon.png',
     iconFallback: './assets/apps/HummingWeb/img/baked-icon.png',
-    mark: '◎',
+    mark: '▣',
     category: 'Internet',
     runtime: 'builtin',
     component: 'browser',
