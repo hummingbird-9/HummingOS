@@ -78,13 +78,13 @@
 >
   <header class="os-window-titlebar" onpointerdown={startDrag} ondblclick={event => { if (!(event.target as HTMLElement).closest('button,.humming-browser-tab,.humming-browser-tabbar')) controller.toggleMaximize(win.id); }}>
     <div class="os-window-caption">
-      {#if app && appIconSource(app)}<span class="os-window-app-icon" data-app-icon={win.appId}><AppIcon {app} /></span>{/if}
+      {#if app}<span class="os-window-app-icon" data-app-icon={win.appId}><AppIcon {app} /></span>{/if}
       <strong>{win.title}</strong>
     </div>
     <div class="os-window-controls">
-      <button type="button" data-window-action="minimize" title="Minimize" onclick={event => { event.stopPropagation(); controller.minimizeWindow(win.id); }}>−</button>
-      <button type="button" data-window-action="maximize" title={win.maximized ? 'Restore' : 'Maximize'} onclick={event => { event.stopPropagation(); controller.toggleMaximize(win.id); }}>□</button>
-      <button type="button" data-window-action="close" class="close" title="Close" onclick={event => { event.stopPropagation(); controller.closeWindow(win.id); }}>×</button>
+      <button type="button" data-window-action="minimize" title="Minimize" aria-label="Minimize" onclick={event => { event.stopPropagation(); controller.minimizeWindow(win.id); }}><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      <button type="button" data-window-action="maximize" title={win.maximized ? 'Restore' : 'Maximize'} aria-label={win.maximized ? 'Restore' : 'Maximize'} onclick={event => { event.stopPropagation(); controller.toggleMaximize(win.id); }}><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      <button type="button" data-window-action="close" class="close" title="Close" aria-label="Close" onclick={event => { event.stopPropagation(); controller.closeWindow(win.id); }}><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.4"/></svg></button>
     </div>
   </header>
   <div class="os-window-body" id={`body-${win.id}`}>

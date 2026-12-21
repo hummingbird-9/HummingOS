@@ -1431,3 +1431,40 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
   .os-root .os-toast{bottom:68px!important}
   .os-root .os-notifications{right:8px!important;bottom:66px!important;width:calc(100% - 16px)!important}
 }
+
+/* KDE Plasma (Breeze) window style: solid flat windows, thin dark border, compact square titlebar, right-side window buttons. */
+.os-root .os-window{border:1px solid #2d3a45!important;border-radius:3px!important;background:#fff!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#1d2731!important}
+.os-root .os-window .os-window-titlebar{height:30px!important;min-height:30px!important;flex:0 0 30px!important;padding:0 4px 0 8px!important;border-radius:0!important;border:0!important;border-bottom:1px solid #c3ced8!important;background:#dde3e9!important;color:#1b2731!important;box-shadow:none!important}
+.os-root .os-window .os-window-caption{gap:6px!important;min-width:0}
+.os-root .os-window .os-window-caption strong{font-size:11px!important;font-weight:600!important;color:#1b2731!important}
+.os-root .os-window .os-window-app-icon{width:16px;height:16px}
+.os-root .os-window .os-window-app-icon img{width:16px!important;height:16px!important;transform:none!important}
+.os-root .os-window .os-window-controls{gap:2px!important;align-self:stretch;align-items:stretch}
+.os-root .os-window .os-window-controls button{width:24px!important;height:24px!important;align-self:center;display:grid;place-items:center;padding:0!important;border:0!important;border-radius:2px!important;background:transparent!important;color:#2b3a46!important;font-size:12px!important;line-height:1!important}
+.os-root .os-window .os-window-controls button:hover{background:#c3ced8!important;color:#111b22!important}
+.os-root .os-window .os-window-controls button.close:hover{background:#c0392b!important;color:#fff!important}
+.os-root .os-window .os-window-body{background:#fff!important}
+.os-root .os-window.maximized{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0!important;border:0!important}
+.os-root .os-window[data-app="console"]{border:1px solid #2d3a45!important;background:#fff!important}
+.os-root .os-window[data-app="console"] .os-window-titlebar{background:#dde3e9!important;border-bottom:1px solid #c3ced8!important}
+.os-root .os-window[data-app="browser"]{border:1px solid #2d3a45!important;border-radius:3px!important;background:#fff!important}
+.os-root .os-window[data-app="browser"] .os-window-titlebar{background:#dde3e9!important;border-bottom:1px solid #c3ced8!important}
+.os-root .os-window:is([data-app="night"],[data-theme="night"]){background:#fff!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window{border-color:#0f151b!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window .os-window-titlebar{background:#e3e8ed!important;color:#1b2731!important;border-bottom-color:#b8c4ce!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window .os-window-caption strong{color:#1b2731!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window .os-window-controls button{color:#2b3a46!important;background:transparent!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window .os-window-controls button:hover{background:#c3ced8!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window[data-app="console"] .os-window-titlebar{background:#dde3e9!important}
+@media(max-width:760px){
+  .os-root .os-window .os-window-titlebar,.os-root .os-window[data-app="browser"] .os-window-titlebar{height:28px!important;min-height:28px!important;flex-basis:28px!important}
+}
+
+/* KDE Breeze window frames stay square in every app and theme. */
+.os-root .os-window[data-app="console"],.os-root .os-window[data-app="browser"],.os-root .os-window[data-app="appstudio"],.os-root .os-window[data-app="calculator"],.os-root .os-window[data-app="files"],.os-root .os-window[data-app="settings"],.os-root .os-window[data-app="about"]{border-radius:3px!important;background:#fff!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;backdrop-filter:none!important}
+.os-root .os-window[data-app="console"] .os-window-titlebar,.os-root .os-window[data-app="browser"] .os-window-titlebar,.os-root .os-window[data-app="appstudio"] .os-window-titlebar,.os-root .os-window[data-app="calculator"] .os-window-titlebar,.os-root .os-window[data-app="files"] .os-window-titlebar,.os-root .os-window[data-app="settings"] .os-window-titlebar,.os-root .os-window[data-app="about"] .os-window-titlebar{height:30px!important;min-height:30px!important;flex:0 0 30px!important;padding:0 4px 0 8px!important;border:0!important;border-bottom:1px solid #c3ced8!important;border-radius:0!important;background:#dde3e9!important;color:#1b2731!important}
+.os-root .os-window .os-window-controls button{width:24px!important;height:24px!important;min-width:24px!important;flex:0 0 24px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:2px!important;background:transparent!important;color:#2b3a46!important}
+.os-root .os-window .os-window-controls button:hover{background:#c3ced8!important;color:#111b22!important}
+.os-root .os-window .os-window-controls button.close:hover{background:#c0392b!important;color:#fff!important}
+.os-root .os-window.maximized{border-radius:0!important;border:0!important}
+@media(max-width:760px){.os-root .os-window .os-window-titlebar,.os-root .os-window[data-app="browser"] .os-window-titlebar,.os-root .os-window[data-app="console"] .os-window-titlebar{height:30px!important;min-height:30px!important;flex-basis:30px!important}}
