@@ -40,11 +40,11 @@ const core = [
 ];
 for (const [relative, required] of core) add(relative, required);
 
-const appFolders = ['Files', 'Calculator', 'Console', 'Settings', 'About', 'AppWriter', 'x86Terminal'];
+const appFolders = ['Files', 'Editor', 'Calculator', 'Console', 'Settings', 'About', 'Studio', 'AppWriter', 'x86Terminal'];
 for (const folder of appFolders) {
   for (const relative of walk(path.join(root, 'assets/apps', folder))) {
     const name = relative.split('/').pop() || '';
-    const required = /^index\.html$/.test(name) || (/\/img\/icon\.png$/.test(relative));
+    const required = /^index\.html$/.test(name) || (/\/img\/icon\.(png|svg)$/.test(relative));
     add(relative, required);
   }
 }

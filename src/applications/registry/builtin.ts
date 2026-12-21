@@ -28,8 +28,25 @@ export const BUILTIN_APPS: AppRecord[] = [
     category: 'System',
     runtime: 'builtin',
     component: 'files',
-    window: { width: 790, height: 545, minWidth: 360, minHeight: 280 },
-    version: '1.2.0',
+    window: { width: 980, height: 620, minWidth: 360, minHeight: 280 },
+    version: '1.3.0',
+    permissions: [],
+    grantedPermissions: [],
+    source: 'builtin',
+    favorite: true
+  },
+  {
+    id: 'editor',
+    name: 'Text Editor',
+    description: 'Open and edit text and system files',
+    icon: './assets/apps/Editor/img/icon.svg',
+    iconFallback: './assets/apps/Editor/img/icon.svg',
+    mark: '✎',
+    category: 'Utilities',
+    runtime: 'builtin',
+    component: 'editor',
+    window: { width: 900, height: 640, minWidth: 420, minHeight: 300 },
+    version: '1.0.0',
     permissions: [],
     grantedPermissions: [],
     source: 'builtin',
@@ -39,8 +56,8 @@ export const BUILTIN_APPS: AppRecord[] = [
     id: 'calculator',
     name: 'Calculator',
     description: 'Quick calculations',
-    icon: './assets/apps/Calculator/img/icon.png',
-    iconFallback: './assets/apps/Calculator/img/baked-icon.png',
+    icon: './assets/apps/Calculator/img/icon.svg',
+    iconFallback: './assets/apps/Calculator/img/icon.svg',
     mark: '＋',
     category: 'Utilities',
     runtime: 'builtin',
@@ -90,8 +107,8 @@ export const BUILTIN_APPS: AppRecord[] = [
     id: 'about',
     name: 'About HummingOS',
     description: 'Version and credits',
-    icon: './assets/apps/About/img/icon.png',
-    iconFallback: './assets/apps/About/img/baked-icon.png',
+    icon: './assets/apps/About/img/icon.svg',
+    iconFallback: './assets/apps/About/img/icon.svg',
     mark: 'ⓘ',
     category: 'Help',
     runtime: 'builtin',
@@ -107,8 +124,8 @@ export const BUILTIN_APPS: AppRecord[] = [
     id: 'appstudio',
     name: 'App Studio',
     description: 'Create, build and package apps',
-    icon: './assets/apps/Studio/img/icon.png',
-    iconFallback: './assets/apps/Studio/img/baked-icon.png',
+    icon: './assets/apps/Studio/img/icon.svg',
+    iconFallback: './assets/apps/Studio/img/icon.svg',
     mark: '✎',
     category: 'Development',
     runtime: 'builtin',
@@ -123,5 +140,5 @@ export const BUILTIN_APPS: AppRecord[] = [
 ];
 
 export const BUILTIN_IDS = new Set(BUILTIN_APPS.map(app => app.id));
-export const DESKTOP_ICON_APPS = ['browser', 'files', 'console'];
+export const DESKTOP_ICON_APPS = ['browser', 'files', 'editor', 'console'];
 export const PINNED_APPS = ['browser', 'files', 'console', 'settings'];

@@ -3,6 +3,7 @@
   import type { AppRecord } from '../../applications/registry/types';
   import BrowserApp from '../apps/BrowserApp.svelte';
   import FilesApp from '../apps/FilesApp.svelte';
+  import TextEditorApp from '../apps/TextEditorApp.svelte';
   import CalculatorApp from '../apps/CalculatorApp.svelte';
   import ConsoleApp from '../apps/console/ConsoleApp.svelte';
   import SettingsApp from '../apps/SettingsApp.svelte';
@@ -46,6 +47,8 @@
     <BrowserApp {controller} {win} />
   {:else if app.component === 'files'}
     <FilesApp {controller} {win} />
+  {:else if app.component === 'editor'}
+    <TextEditorApp {controller} {win} />
   {:else if app.component === 'calculator'}
     <CalculatorApp />
   {:else if app.component === 'console'}

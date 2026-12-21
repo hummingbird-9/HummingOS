@@ -539,16 +539,20 @@ export class HummingStorage {
         } catch {}
       }
     }
-    // IndexedDB file metadata that is not stored in OPFS (or all files when OPFS is unavailable).
+    // IndexedDB files that have a virtual filesystem path.
     try {
       const metas = await this.getAll("files");
       for (const meta of metas) {
-        const full = base ? base + "/" + meta.name : meta.name;
-        if (seen.has(full)) continue;
-        if (base && !full.startsWith(base + "/")) continue;
-        const rest = base ? full.slice(base.length + 1) : full;
-        if (rest.includes("/")) continue;
-        entries.push({ key: "idb:" + meta.id, name: meta.name, kind: "file", path: full, backend: meta.backend || "indexeddb", size: meta.size || 0, updated: meta.updated || 0, indexedId: meta.id });
+        const rawPath = typeof meta.path === "string" ? meta.path : "";
+        if (!rawPath || rawPath.startsWith("indexeddb:") || /^home\/Workspace\/[^/]+\.dat$/.test(rawPath)) continue;
+        const logical = this.vfsNormalizePath(rawPath);
+        if (!logical) continue;
+        const parent = logical.includes("/") ? logical.slice(0, logical.lastIndexOf("/")) : "";
+        if (parent !== base) continue;
+        const name = logical.slice(logical.lastIndexOf("/") + 1);
+        if (seen.has(logical)) continue;
+        seen.add(logical);
+        entries.push({ key: "idb:" + meta.id, name, kind: "file", path: logical, backend: "indexeddb", size: meta.size || 0, updated: meta.updated || 0, indexedId: meta.id });
       }
     } catch {}
     entries.sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "dir" ? -1 : 1));
@@ -591,45 +595,55 @@ export class HummingStorage {
     return blob.text();
   }
 
-  async vfsWriteText(path, text) {
+  async vfsWriteBlob(path, blob) {
     const clean = this.vfsNormalizePath(path);
     if (!clean) throw new Error("A file path is required.");
-    const blob = new Blob([String(text ?? "")], { type: "text/plain" });
+    const data = blob instanceof Blob ? blob : new Blob([blob]);
     if (this.root) {
       const parts = clean.split("/");
       let dir = this.root;
       for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: true });
       const handle = await dir.getFileHandle(parts[parts.length - 1], { create: true });
       const writable = await handle.createWritable();
-      await writable.write(blob);
+      await writable.write(data);
       await writable.close();
-      // Keep an existing workspace index row in sync when there is one.
       try {
         const metas = await this.getAll("files");
         const meta = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean));
         if (meta) {
           const tx = this.db.transaction(["files", "search"], "readwrite");
           const done = transactionValue(tx);
-          meta.size = blob.size;
+          meta.size = data.size;
           meta.updated = Date.now();
           tx.objectStore("files").put(meta);
-          tx.objectStore("search").put({ id: meta.id, name: meta.name.toLocaleLowerCase(), text: String(text ?? "").toLocaleLowerCase(), updated: meta.updated });
+          tx.objectStore("search").put({ id: meta.id, name: meta.name.toLocaleLowerCase(), text: isTextFile(meta.name, data.type) ? (await data.text()).toLocaleLowerCase() : "", updated: meta.updated });
           await done;
         }
       } catch {}
-      return { backend: "opfs", path: clean, size: blob.size };
+      return { backend: "opfs", path: clean, size: data.size };
     }
-    // IndexedDB fallback: write or update a workspace file row.
     const metas = await this.getAll("files");
     const existing = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean));
     const meta = await this.writeFile({
       id: existing?.id || makeId(),
       name: existing?.name || clean.split("/").pop(),
-      content: blob,
-      mime: "text/plain",
+      content: data,
+      mime: data.type || "application/octet-stream",
       updated: Date.now()
     });
-    return { backend: "indexeddb", path: clean, size: blob.size, meta };
+    try {
+      const stored = await this.get("files", meta.id);
+      if (stored) {
+        stored.path = clean;
+        await this.put("files", stored);
+        meta.path = clean;
+      }
+    } catch {}
+    return { backend: "indexeddb", path: clean, size: data.size, meta };
+  }
+
+  async vfsWriteText(path, text) {
+    return this.vfsWriteBlob(path, new Blob([String(text ?? "")], { type: "text/plain" }));
   }
 
   async vfsMakeDir(path) {

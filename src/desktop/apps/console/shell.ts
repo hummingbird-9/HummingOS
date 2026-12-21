@@ -5,7 +5,7 @@ export const CONSOLE_VFS_KEY = 'hummingos.terminal.fs.v1';
 export const CONSOLE_HOME = '/home/hummingbird';
 export const CONSOLE_WORKSPACE = CONSOLE_HOME + '/Workspace';
 
-const BASE_DIRS = [
+export const CONSOLE_BASE_DIRS = [
   '/', '/home', CONSOLE_HOME, CONSOLE_WORKSPACE,
   CONSOLE_HOME + '/Downloads', CONSOLE_HOME + '/Documents', CONSOLE_HOME + '/Desktop',
   CONSOLE_HOME + '/Pictures', CONSOLE_HOME + '/Music', CONSOLE_HOME + '/Videos',
@@ -69,7 +69,7 @@ export class ConsoleShell {
   readonly api: ConsoleApi;
   readonly home = CONSOLE_HOME;
   readonly workspace = CONSOLE_WORKSPACE;
-  readonly baseDirs = BASE_DIRS;
+  readonly baseDirs = CONSOLE_BASE_DIRS;
   readonly commandNames = COMMAND_NAMES;
   readonly startedAt = Date.now();
   private vfs: SavedVfs;
@@ -114,7 +114,7 @@ export class ConsoleShell {
   }
 
   private isDirectory(path: string): boolean {
-    return BASE_DIRS.includes(path) || this.vfs.directories.includes(path);
+    return CONSOLE_BASE_DIRS.includes(path) || this.vfs.directories.includes(path);
   }
 
   private saveVfs(): void {
@@ -148,7 +148,7 @@ export class ConsoleShell {
   private directoryEntries(path: string): string[] {
     if (!this.isDirectory(path)) throw new Error("ls: cannot access '" + path + "': No such file or directory");
     const entries = new Map<string, string>();
-    for (const directory of [...BASE_DIRS, ...this.vfs.directories]) {
+    for (const directory of [...CONSOLE_BASE_DIRS, ...this.vfs.directories]) {
       if (this.parentPath(directory) === path) entries.set(this.baseName(directory) + '/', 'directory');
     }
     for (const filePath of Object.keys(this.vfs.files)) {
@@ -520,7 +520,7 @@ export class ConsoleShell {
   }
 
   async nanoMirror(): Promise<{ directories: string[]; files: Record<string, string> }> {
-    const directories = Array.from(new Set([...BASE_DIRS, ...this.vfs.directories]));
+    const directories = Array.from(new Set([...CONSOLE_BASE_DIRS, ...this.vfs.directories]));
     const files: Record<string, string> = {};
     for (const [path, content] of Object.entries(this.vfs.files)) files[path] = String(content);
     for (const file of this.api.getFiles()) {

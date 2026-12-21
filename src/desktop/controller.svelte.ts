@@ -78,6 +78,22 @@ export interface DesktopFileView {
   content: string;
 }
 
+export interface EditorFileRequest {
+  id?: number;
+  name: string;
+  path: string;
+  source: 'terminal' | 'vfs' | 'workspace';
+  workspaceId?: string;
+  mime?: string;
+  content?: string;
+}
+
+export interface FilesOpenRequest {
+  id: number;
+  path?: string;
+  selectName?: string;
+}
+
 export interface NotificationItem {
   id: number;
   title: string;
@@ -180,7 +196,6 @@ export const AUTO_LOCK_OPTIONS: Array<{ value: number; label: string }> = [
 
 const BUILTIN_STYLE_FOLDERS: Record<string, string> = {
   settings: 'Settings',
-  files: 'Files',
   calculator: 'Calculator',
   about: 'About',
   console: 'Console'
@@ -298,6 +313,9 @@ export class DesktopController {
   iconPositions = $state<Record<string, { x: number; y: number }>>({});
   desktopVfsItems = $state<DesktopVfsItem[]>([]);
   desktopFileView = $state<DesktopFileView | null>(null);
+  editorRequest = $state<EditorFileRequest | null>(null);
+  filesOpenRequest = $state<FilesOpenRequest | null>(null);
+  systemFilesVersion = $state(0);
   launcherOpen = $state(false);
   launcherCategory = $state('Favorites');
   launcherQuery = $state('');
@@ -325,6 +343,8 @@ export class DesktopController {
   private destroyed = false;
   private virtualApps = new Map<string, AppRecord>();
   private desktopRefreshSerial = 0;
+  private editorRequestSerial = 0;
+  private filesOpenSerial = 0;
 
   constructor(options: StartDesktopOptions = {}) {
     this.storage = options.storage || null;
@@ -577,6 +597,24 @@ export class DesktopController {
     this.desktopFileView = null;
   }
 
+  openTextEditor(request: EditorFileRequest): void {
+    const id = ++this.editorRequestSerial;
+    this.editorRequest = { ...request, id };
+    this.openApp('editor');
+    const win = this.windows.find(item => item.appId === 'editor');
+    if (win) this.setWindowTitle(win.id, request.name + ' — Text Editor');
+  }
+
+  openFilesAt(path = '/home/hummingbird', selectName?: string): void {
+    this.filesOpenRequest = { id: ++this.filesOpenSerial, path, selectName };
+    this.openApp('files');
+  }
+
+  systemFilesChanged(): void {
+    this.systemFilesVersion += 1;
+    void this.refreshDesktopItems();
+  }
+
   private async readDesktopText(item: DesktopVfsItem): Promise<string | null> {
     if (item.source === 'terminal') {
       const stored = this.readLocal(TERMINAL_VFS_KEY, { files: {} }) as { files?: Record<string, unknown> } | null;
@@ -626,7 +664,13 @@ export class DesktopController {
     if (item.source === 'terminal' || DESKTOP_TEXT_FILE.test(lower)) {
       const content = await this.readDesktopText(item);
       if (content === null) { this.showToast('Could not open ' + item.name, 'error'); return; }
-      this.desktopFileView = { name: item.name, path: item.path, source: item.source, content };
+      this.openTextEditor({ name: item.name, path: item.path, source: item.source, mime: 'text/plain', content });
+      return;
+    }
+    const parent = item.path.includes('/') ? (item.path.slice(0, item.path.lastIndexOf('/')) || '/') : '/';
+    if (/\.(png|jpe?g|gif|webp|bmp|avif|ico|svg)$/i.test(lower)) {
+      const cleanParent = parent.startsWith('/') ? parent : '/' + parent;
+      this.openFilesAt(cleanParent, item.name);
       return;
     }
     this.showToast('No application can open ' + item.name, 'error');
