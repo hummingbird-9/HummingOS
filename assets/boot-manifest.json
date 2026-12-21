@@ -1,11 +1,11 @@
 {
-  "version": "hummingos-c5634a029a04",
-  "generatedAt": "2026-12-21T21:50:13.694Z",
+  "version": "hummingos-6b15875c855d",
+  "generatedAt": "2026-12-21T22:38:50.646Z",
   "files": [
     {
       "path": "app.js",
       "bytes": 20392,
-      "sha256": "4a4131d1748e4f727634f32a788de6de8140e3b2aab5f4bf76a2dad6d2aec5ba",
+      "sha256": "4b988a46e326100faf5b0146376a0251ef9c1a05c9b9060f3a116e6b649efcaf",
       "required": true
     },
     {
@@ -111,15 +111,15 @@
       "required": true
     },
     {
-      "path": "assets/apps/HummingWeb/img/loading-bird.png",
+      "path": "assets/apps/HummingWeb/img/loading.png",
       "bytes": 423,
       "sha256": "aaf5a8cf86a157ed527b0e18f77233424be67015c82b8e2cbe2d52974d46f664",
       "required": false
     },
     {
       "path": "assets/apps/HummingWeb/index.html",
-      "bytes": 140691,
-      "sha256": "259a98f33aba67f2c1382d9669b7cc4793552cc8b55669a53a700e7241a5c368",
+      "bytes": 140686,
+      "sha256": "3ff8bf4280ff52f497ca624a8d5f51b7e23c8800e8c65f5e6e486508d221a7bb",
       "required": true
     },
     {
@@ -178,26 +178,26 @@
     },
     {
       "path": "desktop.css",
-      "bytes": 195819,
-      "sha256": "8322ddf2d4b950d2d1d05a49878515241f629c1a4bd39734def917cbb4a199d9",
+      "bytes": 196331,
+      "sha256": "b29b263dbfe36a27233e45ad23cd692c35b4835c356eabf404312bfd7d1c13ca",
       "required": true
     },
     {
       "path": "desktop.js",
-      "bytes": 603641,
-      "sha256": "6324f512b8ee83bec2d163feacfea2b9293a9559bdd8030ccea9ac04cc18830e",
+      "bytes": 616005,
+      "sha256": "c4c1961757f10a644c3de111f2bff93ca0c2dea7a9dec020351b379c00a31162",
       "required": true
     },
     {
       "path": "index.html",
-      "bytes": 691,
-      "sha256": "6dbe538203cffe6f550d71a6acc822375300cb1e1e2a8c3c48a57c1a4fef9652",
+      "bytes": 689,
+      "sha256": "07250a7e0eebf25721a14112e3b5fa301ca5a85443e38726a750e7ec6e7e0324",
       "required": true
     },
     {
       "path": "storage.js",
-      "bytes": 35854,
-      "sha256": "6c2179b7b1c79dd6415502d1d96d09a82c0fe32f4012be9b3334240441e056ba",
+      "bytes": 36824,
+      "sha256": "ea8a0d2c19b310b3a51270721a7a2442049150ed2abc12d2ae8fd06fac4a561b",
       "required": true
     },
     {

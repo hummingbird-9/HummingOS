@@ -20,10 +20,26 @@
     filesVersion += 1;
   });
 
+  const NOTIFY_STORAGE_METHODS = new Set(['writeFile', 'createFile', 'importFile', 'deleteFile', 'vfsWriteBlob', 'vfsWriteText', 'vfsMakeDir', 'vfsDelete']);
+  const wrappedStorage = (raw: NonNullable<ConsoleApi['storage']>): NonNullable<ConsoleApi['storage']> => new Proxy(raw, {
+    get(target, property) {
+      const value = (target as unknown as Record<string | symbol, unknown>)[property];
+      if (typeof value !== 'function') return value;
+      if (NOTIFY_STORAGE_METHODS.has(String(property))) {
+        return async (...args: unknown[]) => {
+          const result = await (value as (...items: unknown[]) => Promise<unknown>).apply(target, args);
+          controller.systemFilesChanged();
+          return result;
+        };
+      }
+      return value.bind(target);
+    }
+  });
+
   const consoleApi: ConsoleApi = {
     storage: null,
     getFiles: () => controller.files.map(file => ({ id: file.id, name: file.name, mime: file.mime, size: file.size, updated: file.updated, content: file.content })),
-    setFiles: files => { controller.files = files.map(file => ({ ...file })); },
+    setFiles: files => { controller.files = files.map(file => ({ ...file })); controller.systemFilesChanged(); },
     get apps() { return controller.apps.map(item => ({ id: item.id, name: item.name })); },
     bootLog: controller.bootLog,
     mode: controller.mode,
@@ -38,7 +54,7 @@
 
   $effect(() => {
     const storage = controller.storage as unknown as ConsoleApi['storage'];
-    if (storage && typeof storage.readFile === 'function') consoleApi.storage = storage;
+    if (storage && typeof storage.readFile === 'function') consoleApi.storage = wrappedStorage(storage);
   });
 </script>
 

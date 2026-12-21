@@ -38,18 +38,34 @@
     id: string;
     label: string;
     icon: string;
+    image?: string;
     path?: string;
     special?: Exclude<SpecialView, ''>;
   }
 
+  const FILES_IMG_BASE = './assets/apps/Files/img/';
+  const FOLDER_IMAGES: Record<string, string> = {
+    [FS_HOME]: 'home.png',
+    [FS_HOME + '/Desktop']: 'desktop.png',
+    [FS_HOME + '/Documents']: 'documents.png',
+    [FS_HOME + '/Downloads']: 'downloads.png',
+    [FS_HOME + '/Music']: 'music.png',
+    [FS_HOME + '/Pictures']: 'pictures.png',
+    [FS_HOME + '/Videos']: 'videos.png'
+  };
+
+  function folderImage(path: string | undefined): string {
+    return FILES_IMG_BASE + (FOLDER_IMAGES[normalizeFsPath(path || FS_HOME)] || 'folder.png');
+  }
+
   const PLACE_ITEMS: SidebarItem[] = [
-    { id: 'home', label: 'Home', icon: 'home', path: FS_HOME },
-    { id: 'desktop', label: 'Desktop', icon: 'desktop', path: FS_HOME + '/Desktop' },
-    { id: 'documents', label: 'Documents', icon: 'documents', path: FS_HOME + '/Documents' },
-    { id: 'downloads', label: 'Downloads', icon: 'downloads', path: FS_HOME + '/Downloads' },
-    { id: 'music', label: 'Music', icon: 'music', path: FS_HOME + '/Music' },
-    { id: 'pictures', label: 'Pictures', icon: 'pictures', path: FS_HOME + '/Pictures' },
-    { id: 'videos', label: 'Videos', icon: 'videos', path: FS_HOME + '/Videos' }
+    { id: 'home', label: 'Home', icon: 'home', image: folderImage(FS_HOME), path: FS_HOME },
+    { id: 'desktop', label: 'Desktop', icon: 'desktop', image: folderImage(FS_HOME + '/Desktop'), path: FS_HOME + '/Desktop' },
+    { id: 'documents', label: 'Documents', icon: 'documents', image: folderImage(FS_HOME + '/Documents'), path: FS_HOME + '/Documents' },
+    { id: 'downloads', label: 'Downloads', icon: 'downloads', image: folderImage(FS_HOME + '/Downloads'), path: FS_HOME + '/Downloads' },
+    { id: 'music', label: 'Music', icon: 'music', image: folderImage(FS_HOME + '/Music'), path: FS_HOME + '/Music' },
+    { id: 'pictures', label: 'Pictures', icon: 'pictures', image: folderImage(FS_HOME + '/Pictures'), path: FS_HOME + '/Pictures' },
+    { id: 'videos', label: 'Videos', icon: 'videos', image: folderImage(FS_HOME + '/Videos'), path: FS_HOME + '/Videos' }
   ];
 
   const REMOTE_ITEMS: SidebarItem[] = [
@@ -98,7 +114,7 @@
   const network = $derived(controller.networkInfo);
   const deviceItems = $derived<SidebarItem[]>([
     { id: 'drive', label: 'Internal Drive (' + (Number(controller.prefs.virtualDiskGb) || 10) + ' GiB)', icon: 'drive', path: '/' },
-    { id: 'workspace', label: 'Workspace', icon: 'workspace', path: FS_WORKSPACE },
+    { id: 'workspace', label: 'Workspace', icon: 'workspace', image: folderImage(FS_WORKSPACE), path: FS_WORKSPACE },
     { id: 'root', label: 'Root file system', icon: 'root', path: '/' }
   ]);
   const breadcrumbs = $derived.by(() => {
@@ -561,7 +577,9 @@
       <b>Places</b>
       {#each PLACE_ITEMS as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><FileIcon icon={item.icon} size={18} /></span><span>{item.label}</span>
+          <span class="files-nav-icon">
+            {#if item.image}<img src={item.image} alt="" draggable="false" />{:else}<FileIcon icon={item.icon} size={18} />{/if}
+          </span><span>{item.label}</span>
         </button>
       {/each}
       <button type="button" class={activeSidebarId === 'trash' ? 'active' : ''} data-files-place="trash" onclick={() => void openSidebar({ id: 'trash', label: 'Wastebin', icon: 'trash', special: 'trash' })}>
@@ -582,7 +600,9 @@
       <b>Devices</b>
       {#each deviceItems as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><FileIcon icon={item.icon} size={18} /></span><span>{item.label}</span>
+          <span class="files-nav-icon">
+            {#if item.image}<img src={item.image} alt="" draggable="false" />{:else}<FileIcon icon={item.icon} size={18} />{/if}
+          </span><span>{item.label}</span>
         </button>
       {/each}
       <div class="files-sidebar-foot">
@@ -658,10 +678,12 @@
                 title={entry.path}
               >
                 <span class="files-tile-icon">
-                  {#if entry.kind === 'file' && entryIsImage(entry) && previewUrls[entry.key] && !imageFailed[entry.key]}
+                  {#if entry.kind === 'dir'}
+                    <img class="files-folder-icon" src={folderImage(entry.path)} alt="" draggable="false" />
+                  {:else if entryIsImage(entry) && previewUrls[entry.key] && !imageFailed[entry.key]}
                     <img class="files-thumb" src={previewUrls[entry.key]} alt="" draggable="false" onerror={() => markImageFailed(entry.key)} />
                   {:else}
-                    <FileIcon icon={entry.kind === 'dir' ? 'folder' : fileVisualKind(entry.name)} size={52} />
+                    <FileIcon icon={fileVisualKind(entry.name)} size={52} />
                   {/if}
                 </span>
                 <span class="files-tile-name">{entry.name}</span>
@@ -670,7 +692,7 @@
           </div>
         {:else}
           <div class="files-empty">
-            <FileIcon icon="folder" size={58} />
+            <img class="files-empty-folder" src={folderImage(path)} alt="" draggable="false" />
             <b>{filter.trim() ? 'No files match this search' : 'This folder is empty'}</b>
             <small>{filter.trim() ? 'Try another name.' : 'Create a file, make a folder, or import files.'}</small>
           </div>
@@ -681,10 +703,12 @@
         <div class="files-details" data-files-details>
           {#if selectedEntry}
             <div class="files-detail-preview">
-              {#if entryIsImage(selectedEntry) && selectedUrl}
+              {#if selectedEntry.kind === 'dir'}
+                <img class="files-detail-folder" src={folderImage(selectedEntry.path)} alt="" draggable="false" />
+              {:else if entryIsImage(selectedEntry) && selectedUrl}
                 <img class="files-detail-image" src={selectedUrl} alt={selectedEntry.name} onerror={() => markImageFailed(selectedEntry.key)} />
               {:else}
-                <FileIcon icon={selectedEntry.kind === 'dir' ? 'folder' : fileVisualKind(selectedEntry.name)} size={76} />
+                <FileIcon icon={fileVisualKind(selectedEntry.name)} size={76} />
                 {#if entryIsImage(selectedEntry) && imageFailed[selectedEntry.key]}
                   <small class="files-detail-note">Image preview is not available.</small>
                 {/if}
@@ -695,7 +719,7 @@
             <dl class="files-detail-meta">
               <div><dt>Type</dt><dd>{selectedEntry.kind === 'dir' ? 'Folder' : fileTypeLabel(selectedEntry.name, selectedEntry.kind)}</dd></div>
               {#if selectedEntry.kind === 'file'}<div><dt>Size</dt><dd>{formatFileSize(selectedEntry.size) || 'Empty'}</dd></div>{/if}
-              <div><dt>Storage</dt><dd>{selectedEntry.source === 'workspace' ? 'Workspace' : selectedEntry.source === 'terminal' ? 'Terminal VFS' : (selectedEntry.backend || 'OPFS').toUpperCase()}</dd></div>
+              <div><dt>Storage</dt><dd>{selectedEntry.source === 'workspace' ? 'Workspace' : selectedEntry.backend === 'opfs' ? 'OPFS' : selectedEntry.backend === 'indexeddb' ? 'IndexedDB' : 'Shared files'}</dd></div>
               {#if selectedEntry.updated}<div><dt>Modified</dt><dd>{new Date(selectedEntry.updated).toLocaleDateString()}</dd></div>{/if}
             </dl>
             <div class="files-detail-actions">

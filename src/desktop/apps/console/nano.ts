@@ -327,7 +327,7 @@ export async function launchNano(options: {
     for (const dir of seenDirs) {
       if (directories.has(dir)) continue;
       if (dir === '/home/hummingbird' || dir === '/home/hummingbird/Workspace' || dir === '/tmp') continue;
-      shell.nanoMakeDir(dir);
+      await shell.nanoMakeDir(dir);
     }
     for (const [path, content] of seenFiles) {
       if (path.endsWith('.swp') || /\/\.[^/]+\.swp$/.test(path)) continue;

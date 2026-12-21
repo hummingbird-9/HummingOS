@@ -526,6 +526,7 @@ export class HummingStorage {
       if (ok) {
         try {
           for await (const [name, handle] of dir.entries()) {
+            if (name === ".keep") continue;
             const full = base ? base + "/" + name : name;
             const key = "opfs:" + full;
             seen.add(full);
@@ -547,12 +548,26 @@ export class HummingStorage {
         if (!rawPath || rawPath.startsWith("indexeddb:") || /^home\/Workspace\/[^/]+\.dat$/.test(rawPath)) continue;
         const logical = this.vfsNormalizePath(rawPath);
         if (!logical) continue;
-        const parent = logical.includes("/") ? logical.slice(0, logical.lastIndexOf("/")) : "";
-        if (parent !== base) continue;
-        const name = logical.slice(logical.lastIndexOf("/") + 1);
+        let rel = logical;
+        if (base) {
+          if (!logical.startsWith(base + "/")) continue;
+          rel = logical.slice(base.length + 1);
+        }
+        if (!rel) continue;
+        const slash = rel.indexOf("/");
+        if (slash >= 0) {
+          const dirName = rel.slice(0, slash);
+          const dirPath = base ? base + "/" + dirName : dirName;
+          if (!seen.has(dirPath)) {
+            seen.add(dirPath);
+            entries.push({ key: "idb:dir:" + dirPath, name: dirName, kind: "dir", path: dirPath, backend: "indexeddb", size: 0, updated: 0 });
+          }
+          continue;
+        }
+        if (rel === ".keep") continue;
         if (seen.has(logical)) continue;
         seen.add(logical);
-        entries.push({ key: "idb:" + meta.id, name, kind: "file", path: logical, backend: "indexeddb", size: meta.size || 0, updated: meta.updated || 0, indexedId: meta.id });
+        entries.push({ key: "idb:" + meta.id, name: rel, kind: "file", path: logical, backend: "indexeddb", size: meta.size || 0, updated: meta.updated || 0, indexedId: meta.id });
       }
     } catch {}
     entries.sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "dir" ? -1 : 1));
@@ -574,7 +589,11 @@ export class HummingStorage {
     }
     try {
       const metas = await this.getAll("files");
-      const meta = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean) || m.name === clean.split("/").pop());
+      const meta = metas.find(m => {
+        const rawPath = typeof m.path === "string" ? m.path : "";
+        if (!rawPath || rawPath.startsWith("indexeddb:") || /^home\/Workspace\/[^/]+\.dat$/.test(rawPath)) return false;
+        return this.vfsNormalizePath(rawPath) === clean;
+      });
       if (meta) {
         const blob = await this.readFile(meta.id);
         return { kind: "indexed", meta, blob: blob instanceof Blob ? blob : new Blob([blob]), size: meta.size || 0, updated: meta.updated || 0 };
@@ -599,6 +618,10 @@ export class HummingStorage {
     const clean = this.vfsNormalizePath(path);
     if (!clean) throw new Error("A file path is required.");
     const data = blob instanceof Blob ? blob : new Blob([blob]);
+    const isVirtualMeta = (m) => {
+      const rawPath = typeof m.path === "string" ? m.path : "";
+      return Boolean(rawPath) && !rawPath.startsWith("indexeddb:") && !/^home\/Workspace\/[^/]+\.dat$/.test(rawPath) && this.vfsNormalizePath(rawPath) === clean;
+    };
     if (this.root) {
       const parts = clean.split("/");
       let dir = this.root;
@@ -609,21 +632,20 @@ export class HummingStorage {
       await writable.close();
       try {
         const metas = await this.getAll("files");
-        const meta = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean));
-        if (meta) {
-          const tx = this.db.transaction(["files", "search"], "readwrite");
+        for (const meta of metas) {
+          if (!isVirtualMeta(meta)) continue;
+          const tx = this.db.transaction(["files", "search", "fileData"], "readwrite");
           const done = transactionValue(tx);
-          meta.size = data.size;
-          meta.updated = Date.now();
-          tx.objectStore("files").put(meta);
-          tx.objectStore("search").put({ id: meta.id, name: meta.name.toLocaleLowerCase(), text: isTextFile(meta.name, data.type) ? (await data.text()).toLocaleLowerCase() : "", updated: meta.updated });
+          tx.objectStore("files").delete(meta.id);
+          tx.objectStore("search").delete(meta.id);
+          tx.objectStore("fileData").delete(meta.id);
           await done;
         }
       } catch {}
       return { backend: "opfs", path: clean, size: data.size };
     }
     const metas = await this.getAll("files");
-    const existing = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean));
+    const existing = metas.find(isVirtualMeta);
     const meta = await this.writeFile({
       id: existing?.id || makeId(),
       name: existing?.name || clean.split("/").pop(),
@@ -661,22 +683,27 @@ export class HummingStorage {
   async vfsDelete(path) {
     const clean = this.vfsNormalizePath(path);
     if (!clean) throw new Error("A file path is required.");
+    let removed = false;
     if (this.root) {
       try {
         const parts = clean.split("/");
         let dir = this.root;
         for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: false });
         await dir.removeEntry(parts[parts.length - 1], { recursive: true });
-        return true;
+        removed = true;
       } catch {}
     }
     const metas = await this.getAll("files");
     for (const m of metas) {
-      if ((m.path && this.vfsNormalizePath(m.path) === clean) || m.name === clean.split("/").pop()) {
+      const rawPath = typeof m.path === "string" ? m.path : "";
+      if (!rawPath || rawPath.startsWith("indexeddb:") || /^home\/Workspace\/[^/]+\.dat$/.test(rawPath)) continue;
+      const logical = this.vfsNormalizePath(rawPath);
+      if (logical === clean || logical.startsWith(clean + "/")) {
         await this.deleteFile(m.id);
+        removed = true;
       }
     }
-    return true;
+    return removed;
   }
 
   async storageEstimate() {

@@ -53,12 +53,12 @@ for (const relative of [
   'assets/apps/HummingWeb/index.html',
   'assets/apps/HummingWeb/img/icon.png',
   'assets/apps/HummingWeb/img/baked-icon.png',
-  'assets/apps/HummingWeb/img/loading-bird.png',
+  'assets/apps/HummingWeb/img/loading.png',
   'assets/apps/HummingWeb/engine/hummingos.html',
   'assets/apps/HummingWeb/engine/style.css',
   'assets/apps/HummingWeb/engine/app-runtime-v14.js'
 ]) {
-  add(relative, !/baked-icon|loading-bird/.test(relative));
+  add(relative, !/baked-icon|loading\.png/.test(relative));
 }
 
 add('assets/platform/react.js', false);

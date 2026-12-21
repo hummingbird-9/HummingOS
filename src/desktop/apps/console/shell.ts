@@ -77,6 +77,10 @@ export class ConsoleShell {
   private cwdPath = CONSOLE_HOME;
   private previousCwd = CONSOLE_HOME;
   private historyIndex = 0;
+  private storageIndex = new Map<string, 'file' | 'dir'>();
+  private storageSizes = new Map<string, number>();
+  private storageSynced = false;
+  private storageReady: Promise<void> | null = null;
 
   constructor(api: ConsoleApi) {
     this.api = api;
@@ -113,12 +117,84 @@ export class ConsoleShell {
     return path === '/' ? '/' : path.slice(path.lastIndexOf('/') + 1);
   }
 
+  private useSharedStorage(): boolean {
+    const storage = this.api.storage;
+    if (!storage) return false;
+    return typeof storage.vfsList === 'function'
+      && typeof storage.vfsReadText === 'function'
+      && (typeof storage.vfsWriteText === 'function' || typeof storage.vfsWriteBlob === 'function')
+      && typeof storage.vfsDelete === 'function'
+      && typeof storage.vfsMakeDir === 'function';
+  }
+
+  private normalizePath(raw: string): string {
+    const parts: string[] = [];
+    for (const part of String(raw || '').replace(/\\/g, '/').split('/')) {
+      if (!part || part === '.') continue;
+      if (part === '..') parts.pop();
+      else parts.push(part);
+    }
+    return '/' + parts.join('/');
+  }
+
+  private async refreshSharedIndex(): Promise<void> {
+    const storage = this.api.storage;
+    if (!storage || !this.useSharedStorage() || !storage.vfsList) {
+      this.storageIndex = new Map();
+      this.storageSizes = new Map();
+      this.storageSynced = true;
+      return;
+    }
+    const index = new Map<string, 'file' | 'dir'>();
+    const sizes = new Map<string, number>();
+    const walk = async (dir: string, depth: number): Promise<void> => {
+      if (depth > 8) return;
+      let rows: Awaited<ReturnType<NonNullable<typeof storage.vfsList>>> = [];
+      try { rows = await storage.vfsList!(dir === '/' ? '' : dir.slice(1)); } catch { return; }
+      for (const row of rows || []) {
+        if (!row || !row.name) continue;
+        const name = String(row.name);
+        if (name === '.keep' || name === '.DS_Store' || name === 'Thumbs.db') continue;
+        const path = this.normalizePath(row.path || (dir === '/' ? name : dir + '/' + name));
+        if (!path || path === '/system' || path.startsWith('/system/')) continue;
+        const kind = row.kind === 'dir' ? 'dir' : 'file';
+        index.set(path, kind);
+        if (kind === 'file') sizes.set(path, Number(row.size) || 0);
+        if (kind === 'dir') await walk(path, depth + 1);
+      }
+    };
+    await walk('/', 0);
+    this.storageIndex = index;
+    this.storageSizes = sizes;
+    this.storageSynced = true;
+  }
+
+  private async syncShared(force = false): Promise<void> {
+    if (!this.useSharedStorage()) return;
+    if (!this.storageReady || force) {
+      this.storageReady = this.refreshSharedIndex().catch(error => {
+        this.storageReady = null;
+        throw error;
+      });
+    }
+    await this.storageReady;
+  }
+
   private isDirectory(path: string): boolean {
-    return CONSOLE_BASE_DIRS.includes(path) || this.vfs.directories.includes(path);
+    if (CONSOLE_BASE_DIRS.includes(path)) return true;
+    if (this.useSharedStorage()) return this.storageIndex.get(path) === 'dir' || this.storageSynced === false && this.vfs.directories.includes(path);
+    return this.vfs.directories.includes(path);
   }
 
   private saveVfs(): void {
     this.vfs.history = this.vfs.history.slice(-300);
+    if (this.useSharedStorage()) {
+      const saved = (this.api.read(CONSOLE_VFS_KEY, { directories: [], files: {} }) || {}) as Partial<SavedVfs>;
+      const legacyDirectories = Array.isArray(saved.directories) ? saved.directories : [];
+      const legacyFiles = saved.files && typeof saved.files === 'object' ? saved.files : {};
+      this.api.write(CONSOLE_VFS_KEY, { directories: legacyDirectories, files: legacyFiles, history: this.vfs.history });
+      return;
+    }
     this.api.write(CONSOLE_VFS_KEY, { directories: this.vfs.directories, files: this.vfs.files, history: this.vfs.history });
   }
 
@@ -142,17 +218,35 @@ export class ConsoleShell {
   }
 
   private exists(path: string): boolean {
-    return this.isDirectory(path) || Object.prototype.hasOwnProperty.call(this.vfs.files, path) || Boolean(this.workspaceMetadata(path));
+    if (this.isDirectory(path)) return true;
+    if (this.useSharedStorage()) {
+      if (this.storageIndex.get(path) === 'file') return true;
+      if (!this.storageSynced && Object.prototype.hasOwnProperty.call(this.vfs.files, path)) return true;
+    } else if (Object.prototype.hasOwnProperty.call(this.vfs.files, path)) return true;
+    return Boolean(this.workspaceMetadata(path));
   }
 
   private directoryEntries(path: string): string[] {
     if (!this.isDirectory(path)) throw new Error("ls: cannot access '" + path + "': No such file or directory");
     const entries = new Map<string, string>();
-    for (const directory of [...CONSOLE_BASE_DIRS, ...this.vfs.directories]) {
-      if (this.parentPath(directory) === path) entries.set(this.baseName(directory) + '/', 'directory');
+    const shared = this.useSharedStorage();
+    if (!shared) {
+      for (const directory of [...CONSOLE_BASE_DIRS, ...this.vfs.directories]) {
+        if (this.parentPath(directory) === path) entries.set(this.baseName(directory) + '/', 'directory');
+      }
+    } else {
+      for (const directory of CONSOLE_BASE_DIRS) {
+        if (this.parentPath(directory) === path) entries.set(this.baseName(directory) + '/', 'directory');
+      }
+      for (const [entryPath, kind] of this.storageIndex) {
+        if (this.parentPath(entryPath) !== path) continue;
+        entries.set(this.baseName(entryPath) + (kind === 'dir' ? '/' : ''), kind === 'dir' ? 'directory' : 'file');
+      }
     }
-    for (const filePath of Object.keys(this.vfs.files)) {
-      if (this.parentPath(filePath) === path) entries.set(this.baseName(filePath), 'file');
+    if (!shared) {
+      for (const filePath of Object.keys(this.vfs.files)) {
+        if (this.parentPath(filePath) === path) entries.set(this.baseName(filePath), 'file');
+      }
     }
     if (path === CONSOLE_WORKSPACE) {
       for (const file of this.api.getFiles()) entries.set(file.name, 'file');
@@ -182,6 +276,7 @@ export class ConsoleShell {
   }
 
   complete(value: string, cursor: number): ConsoleCompletion {
+    if (this.useSharedStorage() && !this.storageSynced) void this.syncShared(true).catch(() => {});
     const before = value.slice(0, cursor);
     const word = before.split(/\s+/).pop() || '';
     let matches: string[] = [];
@@ -195,16 +290,30 @@ export class ConsoleShell {
   }
 
   private async readVirtualFile(path: string): Promise<string> {
-    if (Object.prototype.hasOwnProperty.call(this.vfs.files, path)) return String(this.vfs.files[path]);
     const file = this.workspaceMetadata(path);
-    if (!file) throw new Error('cat: ' + path + ': No such file or directory');
-    if (typeof file.content === 'string') return file.content;
-    const storage = this.api.storage;
-    if (storage) {
-      const value = await storage.readFile(file.id);
-      return typeof value === 'string' ? value : await value.text();
+    if (file) {
+      if (typeof file.content === 'string') return file.content;
+      const storage = this.api.storage;
+      if (storage) {
+        const value = await storage.readFile(file.id);
+        return typeof value === 'string' ? value : await value.text();
+      }
+      return '';
     }
-    return '';
+    if (this.useSharedStorage()) {
+      const storage = this.api.storage!;
+      try {
+        const value = await storage.vfsReadText!(path);
+        this.storageIndex.set(path, 'file');
+        return value;
+      } catch {
+        const saved = (this.api.read(CONSOLE_VFS_KEY, { files: {} }) || {}) as Partial<SavedVfs>;
+        if (saved.files && typeof saved.files[path] === 'string') return saved.files[path];
+        throw new Error('cat: ' + path + ': No such file or directory');
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(this.vfs.files, path)) return String(this.vfs.files[path]);
+    throw new Error('cat: ' + path + ': No such file or directory');
   }
 
   private async writeVirtualFile(path: string, content: unknown, append = false): Promise<void> {
@@ -212,7 +321,7 @@ export class ConsoleShell {
     const value = (append && this.exists(path) ? await this.readVirtualFile(path) : '') + String(content);
     if (this.parentPath(path) === CONSOLE_WORKSPACE) {
       const files = this.api.getFiles();
-      const oldFile = this.workspaceMetadata(path);
+      const oldFile = files.find(file => file.name === this.baseName(path)) || null;
       const storage = this.api.storage;
       if (oldFile && storage) {
         const metadata = await storage.writeFile({ id: oldFile.id, name: oldFile.name, content: value, mime: oldFile.mime || 'text/plain', updated: Date.now() });
@@ -229,6 +338,17 @@ export class ConsoleShell {
         files.unshift(file);
       }
       this.api.setFiles(files);
+    } else if (this.useSharedStorage()) {
+      const storage = this.api.storage!;
+      if (typeof storage.vfsWriteText === 'function') await storage.vfsWriteText(path, value);
+      else if (typeof storage.vfsWriteBlob === 'function') await storage.vfsWriteBlob(path, new Blob([value], { type: 'text/plain' }));
+      this.storageIndex.set(path, 'file');
+      this.storageSizes.set(path, new Blob([value]).size);
+      let parent = this.parentPath(path);
+      while (parent && parent !== '/' && !this.isDirectory(parent)) {
+        this.storageIndex.set(parent, 'dir');
+        parent = this.parentPath(parent);
+      }
     } else {
       this.vfs.files[path] = value;
       this.saveVfs();
@@ -244,13 +364,36 @@ export class ConsoleShell {
       this.api.setFiles(files);
       if (this.api.storage) await this.api.storage.deleteFile(file.id);
       else this.api.write('hummingos.desktop.files.v1', files);
+    } else if (this.useSharedStorage()) {
+      if (typeof this.api.storage!.vfsDelete === 'function') await this.api.storage!.vfsDelete(path);
+      this.storageIndex.delete(path);
+      this.storageSizes.delete(path);
     } else {
       delete this.vfs.files[path];
     }
     this.saveVfs();
   }
 
-  private makeDirectory(path: string, recursive: boolean): void {
+  private async removeDirectoryTree(path: string): Promise<void> {
+    let children: string[] = [];
+    try { children = this.directoryEntries(path); } catch { children = []; }
+    for (const child of children) {
+      const name = child.replace(/\/$/, '');
+      const full = path === '/' ? '/' + name : path + '/' + name;
+      if (this.isDirectory(full)) await this.removeDirectoryTree(full);
+      else await this.removeVirtualFile(full);
+    }
+    if (!CONSOLE_BASE_DIRS.includes(path) && path !== '/') {
+      if (this.useSharedStorage() && typeof this.api.storage!.vfsDelete === 'function') {
+        try { await this.api.storage!.vfsDelete(path); } catch {}
+      }
+      this.storageIndex.delete(path);
+      this.storageSizes.delete(path);
+      this.vfs.directories = this.vfs.directories.filter(dir => dir !== path && !dir.startsWith(path + '/'));
+    }
+  }
+
+  private async makeDirectory(path: string, recursive: boolean): Promise<void> {
     let current = '';
     const parts = path.split('/').filter(Boolean);
     for (let index = 0; index < parts.length; index++) {
@@ -260,7 +403,12 @@ export class ConsoleShell {
       if (!recursive && index !== parts.length - 1) throw new Error("mkdir: cannot create directory '" + path + "': No such file or directory");
       const parent = this.parentPath(current);
       if (!parent || !this.isDirectory(parent)) throw new Error("mkdir: cannot create directory '" + path + "': No such file or directory");
-      this.vfs.directories.push(current);
+      if (this.useSharedStorage()) {
+        if (typeof this.api.storage!.vfsMakeDir === 'function') await this.api.storage!.vfsMakeDir(current);
+        this.storageIndex.set(current, 'dir');
+      } else {
+        this.vfs.directories.push(current);
+      }
     }
     this.saveVfs();
   }
@@ -346,7 +494,7 @@ export class ConsoleShell {
     }
     if (command === 'mkdir') {
       if (!operands.length) return 'mkdir: missing operand';
-      for (const value of operands) this.makeDirectory(this.resolvePath(value), options.includes('p'));
+      for (const value of operands) await this.makeDirectory(this.resolvePath(value), options.includes('p'));
       return '';
     }
     if (command === 'touch') {
@@ -366,14 +514,18 @@ export class ConsoleShell {
           const children = this.directoryEntries(target);
           if (children.length && !options.includes('r')) throw new Error("rm: cannot remove '" + raw + "': Is a directory (use -r)");
           if (command === 'rmdir' && children.length) throw new Error("rmdir: failed to remove '" + raw + "': Directory not empty");
-          for (const child of children) {
-            const full = this.resolvePath(target === '/' ? '/' + child.replace(/\/$/, '') : target + '/' + child.replace(/\/$/, ''));
-            if (this.isDirectory(full)) {
-              if (this.directoryEntries(full).length) throw new Error('rm: nested directory removal is not supported by this virtual shell');
-              this.vfs.directories = this.vfs.directories.filter(path => path !== full);
-            } else await this.removeVirtualFile(full);
+          if (this.useSharedStorage()) {
+            await this.removeDirectoryTree(target);
+          } else {
+            for (const child of children) {
+              const full = this.resolvePath(target === '/' ? '/' + child.replace(/\/$/, '') : target + '/' + child.replace(/\/$/, ''));
+              if (this.isDirectory(full)) {
+                if (this.directoryEntries(full).length) throw new Error('rm: nested directory removal is not supported by this virtual shell');
+                this.vfs.directories = this.vfs.directories.filter(path => path !== full);
+              } else await this.removeVirtualFile(full);
+            }
+            this.vfs.directories = this.vfs.directories.filter(path => path !== target);
           }
-          this.vfs.directories = this.vfs.directories.filter(path => path !== target);
         } else if (this.exists(target)) {
           await this.removeVirtualFile(target);
         } else if (!options.includes('f')) {
@@ -490,13 +642,27 @@ export class ConsoleShell {
       const path = this.resolvePath(raw);
       return this.exists(path) ? (this.isDirectory(path) ? 'directory: ' : 'regular file: ') + path : "cannot open '" + raw + "': No such file";
     }).join('\n');
-    if (command === 'stat') return operands.map(raw => {
-      const path = this.resolvePath(raw);
-      const file = this.workspaceMetadata(path);
-      return this.exists(path)
-        ? '  File: ' + path + '\n  Type: ' + (this.isDirectory(path) ? 'directory' : 'regular file') + '\n  Size: ' + (file?.size ?? (this.vfs.files[path] || '').length) + ' bytes'
-        : "stat: cannot stat '" + raw + "': No such file or directory";
-    }).join('\n\n');
+    if (command === 'stat') {
+      const stats: string[] = [];
+      for (const raw of operands) {
+        const path = this.resolvePath(raw);
+        const file = this.workspaceMetadata(path);
+        if (!this.exists(path)) {
+          stats.push("stat: cannot stat '" + raw + "': No such file or directory");
+          continue;
+        }
+        let size = file?.size ?? (this.vfs.files[path] || '').length;
+        if (!this.isDirectory(path) && this.useSharedStorage()) {
+          const known = this.storageSizes.get(path);
+          if (known != null) size = known;
+          else {
+            try { size = new Blob([await this.readVirtualFile(path)]).size; } catch {}
+          }
+        }
+        stats.push('  File: ' + path + '\n  Type: ' + (this.isDirectory(path) ? 'directory' : 'regular file') + '\n  Size: ' + size + ' bytes');
+      }
+      return stats.join('\n\n');
+    }
     if (command === 'ping') return 'ping: raw ICMP sockets are unavailable in browser JavaScript mode';
     if (command === 'sudo') return 'sudo: elevated host access is not available in the HummingOS JavaScript runtime';
     if (command === 'pacman') return 'pacman: package management is not connected in the JavaScript desktop';
@@ -520,9 +686,28 @@ export class ConsoleShell {
   }
 
   async nanoMirror(): Promise<{ directories: string[]; files: Record<string, string> }> {
-    const directories = Array.from(new Set([...CONSOLE_BASE_DIRS, ...this.vfs.directories]));
+    const shared = this.useSharedStorage();
+    const directoryList = new Set<string>(CONSOLE_BASE_DIRS);
+    if (shared) {
+      try { await this.syncShared(true); } catch {}
+      for (const [path, kind] of this.storageIndex) if (kind === 'dir') directoryList.add(path);
+    } else {
+      for (const dir of this.vfs.directories) directoryList.add(dir);
+    }
     const files: Record<string, string> = {};
-    for (const [path, content] of Object.entries(this.vfs.files)) files[path] = String(content);
+    if (shared) {
+      const textPath = /\.(txt|md|json|html?|css|js|mjs|cjs|ts|tsx|jsx|csv|tsv|xml|svg|log|ya?ml|toml|ini|conf|cfg|env|sh|bash|zsh|py|c|h|cc|cpp|hpp|rs|go|java|sql|desktop|service|rules|nanorc)$|\/(\.env|\.bashrc|\.zshrc|\.profile|hosts|fstab|passwd|profile|readme|license)$/i;
+      for (const [path, kind] of this.storageIndex) {
+        if (kind !== 'file') continue;
+        if (path === '/etc' || path.startsWith('/etc/')) continue;
+        if (!textPath.test(path)) continue;
+        const size = this.storageSizes.get(path);
+        if (size != null && size > 2 * 1024 * 1024) continue;
+        try { files[path] = await this.api.storage!.vfsReadText!(path); } catch {}
+      }
+    } else {
+      for (const [path, content] of Object.entries(this.vfs.files)) files[path] = String(content);
+    }
     for (const file of this.api.getFiles()) {
       const textLike = typeof file.content === 'string' || /^text\//i.test(file.mime || '') || /\.(txt|md|json|html?|css|js|mjs|ts|csv|xml|svg|log|yaml|yml|toml|ini|conf|sh|py|c|h|cpp|rs|go|nanorc)$/i.test(file.name || '');
       if (!textLike) continue;
@@ -532,11 +717,19 @@ export class ConsoleShell {
         files[path] = typeof file.content === 'string' ? file.content : await this.readVirtualFile(path);
       } catch {}
     }
-    return { directories, files };
+    return { directories: [...directoryList], files };
   }
 
   nanoSyncRoots(): string[] {
     const roots = new Set<string>([CONSOLE_HOME, '/tmp']);
+    if (this.useSharedStorage()) {
+      for (const [path, kind] of this.storageIndex) {
+        if (kind !== 'file') continue;
+        const parent = this.parentPath(path);
+        if (parent && parent.startsWith('/') && !['/apps', '/system', '/etc', '/usr', '/usr/bin'].some(root => parent === root || parent.startsWith(root + '/'))) roots.add(parent);
+      }
+      return [...roots];
+    }
     for (const path of Object.keys(this.vfs.files)) {
       const parent = this.parentPath(path);
       if (parent && parent.startsWith('/') && !['/etc', '/usr', '/usr/bin'].includes(parent)) roots.add(parent);
@@ -552,8 +745,8 @@ export class ConsoleShell {
     await this.removeVirtualFile(path);
   }
 
-  nanoMakeDir(path: string): void {
-    if (!this.isDirectory(path)) this.makeDirectory(path, true);
+  async nanoMakeDir(path: string): Promise<void> {
+    if (!this.isDirectory(path)) await this.makeDirectory(path, true);
   }
 
   async submit(sourceText: string): Promise<ConsoleSubmitResult> {
@@ -562,6 +755,7 @@ export class ConsoleShell {
     this.vfs.history.push(source);
     this.historyIndex = this.vfs.history.length;
     this.saveVfs();
+    try { await this.syncShared(true); } catch {}
     const tokens = this.tokenize(source);
     const redirectAt = tokens.findIndex(item => item === '>' || item === '>>');
     let redirectPath = '';

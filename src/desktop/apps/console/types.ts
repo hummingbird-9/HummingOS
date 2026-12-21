@@ -7,11 +7,27 @@ export interface ConsoleFile {
   content?: string;
 }
 
+export interface ConsoleVfsEntry {
+  name: string;
+  kind: 'file' | 'dir';
+  path: string;
+  backend?: string;
+  size?: number;
+  updated?: number;
+}
+
 export interface ConsoleStorage {
   readFile(id: string): Promise<string | Blob>;
   writeFile(entry: { id?: string; name: string; content: unknown; mime?: string; updated?: number }): Promise<Partial<ConsoleFile> & Record<string, unknown>>;
   createFile(name: string, content: string): Promise<ConsoleFile>;
   deleteFile(id: string): Promise<void>;
+  vfsList?(path?: string): Promise<ConsoleVfsEntry[]>;
+  vfsReadText?(path: string): Promise<string>;
+  vfsReadBlob?(path: string): Promise<Blob>;
+  vfsWriteText?(path: string, text: string): Promise<unknown>;
+  vfsWriteBlob?(path: string, blob: Blob): Promise<unknown>;
+  vfsMakeDir?(path: string): Promise<unknown>;
+  vfsDelete?(path: string): Promise<unknown>;
   opfsAvailable?: boolean;
 }
 

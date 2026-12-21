@@ -8,6 +8,8 @@ import { AppRegistry } from '../applications/registry/registry';
 import type { AppCategory, AppRecord, StorageLike } from '../applications/registry/types';
 import type { HostBridge, HostBridgeMessages } from '../sdk/host';
 import { createAppHostBridge } from './host-bridge';
+import { ensureUnifiedFiles, listSystemDir, readSystemBlob, readSystemText } from './system-files';
+import { isTextFileName } from './file-types';
 
 export type ThemeName = 'light' | 'night' | 'graphite' | 'forest';
 export type LockReason = 'startup' | 'signin' | 'lock';
@@ -204,8 +206,6 @@ const BUILTIN_STYLE_FOLDERS: Record<string, string> = {
 const APP_AUTHOR_STORE = 'apps';
 const TERMINAL_VFS_KEY = 'hummingos.terminal.fs.v1';
 const DESKTOP_DIR = '/home/hummingbird/Desktop';
-const ROOT_DESKTOP_DIR = 'home/hummingbird/Desktop';
-const DESKTOP_TEXT_FILE = /\.(txt|md|json|css|js|mjs|csv|xml|svg|log|ya?ml|toml|ini|conf|sh|desktop)$/i;
 
 function defaultPrefs(): Prefs {
   return {
@@ -399,6 +399,7 @@ export class DesktopController {
       }
       if (this.storage?.opfsAvailable === false) console.info('[HummingOS] OPFS is not available. Application packages use IndexedDB storage.');
       this.startAutoLock();
+      await ensureUnifiedFiles(this);
       await this.refreshDesktopItems();
       this.ready = true;
     } catch (error) {
@@ -538,57 +539,30 @@ export class DesktopController {
 
   async refreshDesktopItems(): Promise<void> {
     const serial = ++this.desktopRefreshSerial;
-    const raw: Array<{ source: 'terminal' | 'vfs'; path: string; name: string; content?: string; size?: number }> = [];
-    const stored = this.readLocal(TERMINAL_VFS_KEY, { files: {} }) as { files?: Record<string, unknown> } | null;
-    const terminalFiles = stored && typeof stored === 'object' && stored.files && typeof stored.files === 'object' ? stored.files : {};
-    for (const [path, value] of Object.entries(terminalFiles)) {
-      if (typeof value !== 'string' || !path.startsWith(DESKTOP_DIR + '/')) continue;
-      const name = path.slice(DESKTOP_DIR.length + 1);
-      if (!name || name.includes('/')) continue;
-      raw.push({ source: 'terminal', path, name, content: value });
-    }
-    const storage = this.storage as unknown as {
-      directory?: (parts: string[], create?: boolean) => Promise<any>;
-      vfsReadText?: (path: string) => Promise<string>;
-    } | null;
-    if (storage?.directory) {
-      try {
-        const dir = await storage.directory(['home', 'hummingbird', 'Desktop'], false);
-        if (dir && typeof dir.entries === 'function') {
-          for await (const entry of dir.entries() as AsyncIterable<[string, any]>) {
-            const name = String(entry?.[0] || '');
-            const handle = entry?.[1];
-            if (!name || handle?.kind === 'directory') continue;
-            const path = '/' + ROOT_DESKTOP_DIR + '/' + name;
-            let size: number | undefined;
-            try { size = Number((await handle?.getFile?.())?.size) || undefined; } catch {}
-            let content: string | undefined;
-            if (/\.(desktop|html?)$/i.test(name) || DESKTOP_TEXT_FILE.test(name)) {
-              if (storage.vfsReadText) {
-                try { content = await storage.vfsReadText(path); } catch {}
-              }
-            }
-            raw.push({ source: 'vfs', path, name, content, size });
-          }
-        }
-      } catch {}
-    }
+    const rows = await listSystemDir(this, DESKTOP_DIR);
     if (serial !== this.desktopRefreshSerial) return;
     const items: DesktopVfsItem[] = [];
     const shortcuts = new Set<string>();
-    for (const entry of raw) {
-      if (!entry.name || entry.name.startsWith('.')) continue;
+    const seenPaths = new Set<string>();
+    for (const entry of rows) {
+      if (entry.kind !== 'file' || !entry.name || entry.name.startsWith('.')) continue;
+      if (seenPaths.has(entry.path)) continue;
+      seenPaths.add(entry.path);
+      const source = entry.source === 'terminal' ? 'terminal' : 'vfs';
       if (/\.desktop$/i.test(entry.name)) {
-        const shortcut = this.resolveDesktopShortcut(entry.name, entry.content);
+        let content: string | undefined;
+        try { content = await readSystemText(this, entry); } catch {}
+        const shortcut = this.resolveDesktopShortcut(entry.name, content);
         if (shortcut) {
           if (DESKTOP_ICON_APPS.includes(shortcut.app.id) || shortcuts.has(shortcut.app.id)) continue;
           shortcuts.add(shortcut.app.id);
-          items.push({ id: 'desk:app:' + entry.source + ':' + entry.path, kind: 'app', name: shortcut.label, path: entry.path, source: entry.source, appId: shortcut.app.id });
+          items.push({ id: 'desk:app:' + entry.path, kind: 'app', name: shortcut.label, path: entry.path, source, appId: shortcut.app.id });
           continue;
         }
       }
-      items.push({ id: 'desk:file:' + entry.source + ':' + entry.path, kind: 'file', name: entry.name, path: entry.path, source: entry.source, ...(entry.size ? { size: entry.size } : {}) });
+      items.push({ id: 'desk:file:' + entry.path, kind: 'file', name: entry.name, path: entry.path, source, ...(entry.size ? { size: entry.size } : {}) });
     }
+    if (serial !== this.desktopRefreshSerial) return;
     items.sort((a, b) => a.name.localeCompare(b.name));
     this.desktopVfsItems = items;
   }
@@ -616,14 +590,11 @@ export class DesktopController {
   }
 
   private async readDesktopText(item: DesktopVfsItem): Promise<string | null> {
-    if (item.source === 'terminal') {
-      const stored = this.readLocal(TERMINAL_VFS_KEY, { files: {} }) as { files?: Record<string, unknown> } | null;
-      const files = stored && typeof stored === 'object' && stored.files && typeof stored.files === 'object' ? stored.files : {};
-      return typeof files[item.path] === 'string' ? files[item.path] as string : null;
+    try {
+      return await readSystemText(this, { key: '', name: item.name, kind: 'file', path: item.path, source: item.source, backend: item.source });
+    } catch {
+      return null;
     }
-    const storage = this.storage as unknown as { vfsReadText?: (path: string) => Promise<string> } | null;
-    if (!storage?.vfsReadText) return null;
-    try { return await storage.vfsReadText(item.path); } catch { return null; }
   }
 
   async openDesktopItem(item: DesktopVfsItem): Promise<void> {
@@ -633,17 +604,13 @@ export class DesktopController {
       return;
     }
     const lower = item.name.toLowerCase();
+    const entry = { key: '', name: item.name, kind: 'file' as const, path: item.path, source: item.source, backend: item.source };
     if (lower.endsWith('.hmng')) {
-      const storage = this.storage as unknown as { vfsReadBlob?: (path: string) => Promise<Blob> } | null;
-      if (item.source === 'vfs' && storage?.vfsReadBlob) {
-        try {
-          const blob = await storage.vfsReadBlob(item.path);
-          await this.promptInstallHmng(new Uint8Array(await blob.arrayBuffer()), item.name);
-        } catch (error) {
-          this.showToast('Could not install ' + item.name + ': ' + formatError(error), 'error');
-        }
-      } else {
-        this.showToast('Could not install ' + item.name + ' from this folder.', 'error');
+      try {
+        const blob = await readSystemBlob(this, entry);
+        await this.promptInstallHmng(new Uint8Array(await blob.arrayBuffer()), item.name);
+      } catch (error) {
+        this.showToast('Could not install ' + item.name + ': ' + formatError(error), 'error');
       }
       return;
     }
@@ -661,16 +628,16 @@ export class DesktopController {
       this.openApp(record.id);
       return;
     }
-    if (item.source === 'terminal' || DESKTOP_TEXT_FILE.test(lower)) {
+    if (/\.(png|jpe?g|gif|webp|bmp|avif|ico|svg)$/i.test(lower)) {
+      const parent = item.path.includes('/') ? (item.path.slice(0, item.path.lastIndexOf('/')) || '/') : '/';
+      const cleanParent = parent.startsWith('/') ? parent : '/' + parent;
+      this.openFilesAt(cleanParent, item.name);
+      return;
+    }
+    if (item.source === 'terminal' || isTextFileName(item.name)) {
       const content = await this.readDesktopText(item);
       if (content === null) { this.showToast('Could not open ' + item.name, 'error'); return; }
       this.openTextEditor({ name: item.name, path: item.path, source: item.source, mime: 'text/plain', content });
-      return;
-    }
-    const parent = item.path.includes('/') ? (item.path.slice(0, item.path.lastIndexOf('/')) || '/') : '/';
-    if (/\.(png|jpe?g|gif|webp|bmp|avif|ico|svg)$/i.test(lower)) {
-      const cleanParent = parent.startsWith('/') ? parent : '/' + parent;
-      this.openFilesAt(cleanParent, item.name);
       return;
     }
     this.showToast('No application can open ' + item.name, 'error');
