@@ -20,6 +20,19 @@ export interface Prefs {
   browserAutoOpenMode: boolean;
   taskbarAutoHide: boolean;
   taskbarTransparency: number;
+  taskbarMode: 'docked' | 'floating';
+  taskbarLiquidGlass: boolean;
+  taskbarShowClock: boolean;
+  taskbarShowSeconds: boolean;
+  taskbarIconSize: 'small' | 'normal' | 'large';
+  launcherShape: 'square' | 'rounded';
+  accentColor: string;
+  fontScale: number;
+  zoomLevel: number;
+  clock24Hour: boolean;
+  showDesktopIcons: boolean;
+  animations: boolean;
+  virtualDiskGb: number;
   userName: string;
   lockOnOpen: boolean;
   autoLockMinutes: number;
@@ -168,8 +181,21 @@ function defaultPrefs(): Prefs {
     browserAutoOpenMode: false,
     taskbarAutoHide: false,
     taskbarTransparency: 12,
+    taskbarMode: 'docked',
+    taskbarLiquidGlass: false,
+    taskbarShowClock: true,
+    taskbarShowSeconds: false,
+    taskbarIconSize: 'normal',
+    launcherShape: 'square',
+    accentColor: '#2f7fb8',
+    fontScale: 100,
+    zoomLevel: 100,
+    clock24Hour: false,
+    showDesktopIcons: true,
+    animations: true,
+    virtualDiskGb: 10,
     userName: '',
-    lockOnOpen: false,
+    lockOnOpen: true,
     autoLockMinutes: 0,
     activeAccountId: null,
     desktopIcons: null
@@ -189,8 +215,21 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     browserAutoOpenMode: raw.browserAutoOpenMode === true,
     taskbarAutoHide: raw.taskbarAutoHide === true,
     taskbarTransparency: Number.isFinite(transparency) ? Math.max(0, Math.min(80, transparency)) : base.taskbarTransparency,
+    taskbarMode: raw.taskbarMode === 'floating' ? 'floating' : 'docked',
+    taskbarLiquidGlass: raw.taskbarLiquidGlass === true,
+    taskbarShowClock: raw.taskbarShowClock !== false,
+    taskbarShowSeconds: raw.taskbarShowSeconds === true,
+    taskbarIconSize: ['small', 'normal', 'large'].includes(raw.taskbarIconSize) ? raw.taskbarIconSize : 'normal',
+    launcherShape: raw.launcherShape === 'rounded' ? 'rounded' : 'square',
+    accentColor: typeof raw.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.accentColor) ? raw.accentColor : base.accentColor,
+    fontScale: [90, 100, 110, 120].includes(Number(raw.fontScale)) ? Number(raw.fontScale) : 100,
+    zoomLevel: [80, 90, 100, 110, 125].includes(Number(raw.zoomLevel)) ? Number(raw.zoomLevel) : 100,
+    clock24Hour: raw.clock24Hour === true,
+    showDesktopIcons: raw.showDesktopIcons !== false,
+    animations: raw.animations !== false,
+    virtualDiskGb: Number.isFinite(Number(raw.virtualDiskGb)) && Number(raw.virtualDiskGb) > 0 ? Math.min(1024, Math.round(Number(raw.virtualDiskGb))) : 10,
     userName: typeof raw.userName === 'string' ? raw.userName.trim().slice(0, 40) : '',
-    lockOnOpen: raw.lockOnOpen === true,
+    lockOnOpen: raw.lockOnOpen !== false,
     autoLockMinutes: [0, 1, 5, 15, 30].includes(Number(raw.autoLockMinutes)) ? Number(raw.autoLockMinutes) : 0,
     activeAccountId: typeof raw.activeAccountId === 'string' && raw.activeAccountId ? raw.activeAccountId : null,
     desktopIcons: raw.desktopIcons && typeof raw.desktopIcons === 'object' ? raw.desktopIcons : null
@@ -233,6 +272,10 @@ export class DesktopController {
   apps = $state<AppRecord[]>(BUILTIN_APPS.slice());
   accounts = $state<AccountRecord[]>([]);
   activeAccountId = $state<string | null>(null);
+  signedIn = $state(false);
+  startupLock = $state(false);
+  signInRequired = $state(false);
+  signInPromptOpen = $state(false);
   windows = $state<WindowRecord[]>([]);
   focusedId = $state<string | null>(null);
   files = $state<WorkspaceFile[]>([]);
@@ -277,7 +320,12 @@ export class DesktopController {
     this.activeAccountId = initial.activeAccountId;
     this.iconPositions = initial.desktopIcons ? { ...initial.desktopIcons } : {};
     this.files = Array.isArray(options.initialFiles) ? options.initialFiles.map(file => ({ ...file })) : [];
-    if (initial.lockOnOpen) this.lock = { visible: true, reason: 'startup', ask: false, error: '', busy: false };
+    const hasAccount = Boolean(initial.activeAccountId && initial.userName);
+    if (!hasAccount || initial.lockOnOpen) {
+      this.lock = { visible: true, reason: 'startup', ask: false, error: '', busy: false };
+      this.startupLock = true;
+      this.signInRequired = !hasAccount;
+    }
     this.updateClock();
     this.initPromise = this.load();
   }
@@ -302,6 +350,14 @@ export class DesktopController {
         const byName = legacyName ? this.accountService.findByName(legacyName) : null;
         this.activeAccountId = byName ? byName.id : null;
         if (!byName && this.prefs.userName) this.savePrefs();
+      }
+      if (this.activeAccount) {
+        this.signedIn = true;
+        this.signInRequired = false;
+        if (this.lock.visible && this.lock.reason === 'startup' && !this.prefs.lockOnOpen) {
+          this.lock = { ...this.lock, visible: false };
+          this.startupLock = false;
+        }
       }
       if (this.storage?.opfsAvailable === false) console.info('[HummingOS] OPFS is not available. Application packages use IndexedDB storage.');
       this.startAutoLock();
@@ -332,6 +388,46 @@ export class DesktopController {
     return DESKTOP_ICON_APPS.map(id => this.apps.find(app => app.id === id)).filter((app): app is AppRecord => Boolean(app));
   }
 
+  get networkInfo(): { protocol: string; origin: string; host: string; proxy: string; secure: boolean; online: boolean; webSocket: string } {
+    let origin = '';
+    let protocol = 'http:';
+    let host = '';
+    let secure = false;
+    try {
+      origin = location.origin;
+      protocol = location.protocol;
+      host = location.host;
+      secure = location.protocol === 'https:' || Boolean((navigator as any).connection?.secure);
+    } catch {}
+    return {
+      protocol: protocol === 'https:' ? 'HTTPS' : 'HTTP',
+      origin,
+      host,
+      proxy: 'Direct connection (no proxy)',
+      secure,
+      online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
+      webSocket: secure ? 'wss: (available)' : 'ws: (available)'
+    };
+  }
+
+  get startupSignInRequired(): boolean {
+    return this.signInRequired && !this.activeAccount;
+  }
+
+  dismissSignIn(): void {
+    this.signInRequired = false;
+    this.signInPromptOpen = false;
+    this.startupLock = false;
+  }
+
+  openSignInPrompt(): void {
+    this.signInPromptOpen = true;
+  }
+
+  closeSignInPrompt(): void {
+    this.signInPromptOpen = false;
+  }
+
   get focusedWindow(): WindowRecord | null {
     return this.windows.find(win => win.id === this.focusedId) || null;
   }
@@ -355,6 +451,19 @@ export class DesktopController {
       browserAutoOpenMode: this.prefs.browserAutoOpenMode,
       taskbarAutoHide: this.prefs.taskbarAutoHide,
       taskbarTransparency: this.prefs.taskbarTransparency,
+      taskbarMode: this.prefs.taskbarMode,
+      taskbarLiquidGlass: this.prefs.taskbarLiquidGlass,
+      taskbarShowClock: this.prefs.taskbarShowClock,
+      taskbarShowSeconds: this.prefs.taskbarShowSeconds,
+      taskbarIconSize: this.prefs.taskbarIconSize,
+      launcherShape: this.prefs.launcherShape,
+      accentColor: this.prefs.accentColor,
+      fontScale: this.prefs.fontScale,
+      zoomLevel: this.prefs.zoomLevel,
+      clock24Hour: this.prefs.clock24Hour,
+      showDesktopIcons: this.prefs.showDesktopIcons,
+      animations: this.prefs.animations,
+      virtualDiskGb: this.prefs.virtualDiskGb,
       userName: account?.name || this.prefs.userName || '',
       lockOnOpen: this.prefs.lockOnOpen,
       autoLockMinutes: this.prefs.autoLockMinutes,
@@ -370,6 +479,24 @@ export class DesktopController {
 
   savePrefs(): void {
     this.persistPrefs();
+    if (this.clock?.time !== undefined) {
+      try { this.updateClock(); } catch {}
+    }
+  }
+
+  setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): void {
+    this.prefs[key] = value;
+    this.savePrefs();
+  }
+
+  resetPrefs(): void {
+    const user = this.prefs.userName;
+    const active = this.activeAccountId;
+    this.prefs = { ...defaultPrefs(), userName: user, activeAccountId: active };
+    this.savePrefs();
+    for (const listener of this.themeListeners) {
+      try { listener(this.prefs.theme); } catch {}
+    }
   }
 
   setTheme(theme: ThemeName): void {
@@ -424,6 +551,19 @@ export class DesktopController {
     setTimeout(() => this.dismissNotification(id), 6000);
   }
 
+  unlockDesktop(): void {
+    this.lock = { visible: false, reason: this.lock.reason, ask: false, error: '', busy: false };
+    this.signedIn = Boolean(this.activeAccount);
+    this.startupLock = false;
+    this.lastActivity = Date.now();
+    setTimeout(() => this.pushAppEvent('unlock', {}), 0);
+  }
+
+  requestSignIn(): void {
+    this.closePanels();
+    this.signInPromptOpen = true;
+  }
+
   dismissNotification(id: number): void {
     this.notifications = this.notifications.filter(item => item.id !== id);
   }
@@ -436,6 +576,10 @@ export class DesktopController {
 
   toggleLauncher(force?: boolean): void {
     if (this.lock.visible) return;
+    if (this.startupSignInRequired) {
+      this.showToast('Sign in to use HummingOS');
+      return;
+    }
     const next = typeof force === 'boolean' ? force : !this.launcherOpen;
     if (next && !this.launcherOpen) {
       this.launcherCategory = 'Favorites';
@@ -448,17 +592,31 @@ export class DesktopController {
 
   toggleQuick(force?: boolean): void {
     if (this.lock.visible) return;
+    if (this.startupSignInRequired) {
+      this.showToast('Sign in to use HummingOS');
+      return;
+    }
     this.quickOpen = typeof force === 'boolean' ? force : !this.quickOpen;
     this.launcherOpen = false;
     this.contextMenu.open = false;
   }
 
   openContextMenu(x: number, y: number): void {
+    if (this.lock.visible) return;
+    if (this.startupSignInRequired) {
+      this.showToast('Sign in to use HummingOS');
+      return;
+    }
     this.closePanels();
     this.contextMenu = { open: true, x, y };
   }
 
   openApp(appId: string): void {
+    if (this.lock.visible) return;
+    if (this.startupSignInRequired) {
+      this.showToast('Sign in to use HummingOS');
+      return;
+    }
     const wanted = appId === 'computer' ? 'files' : appId === 'appwriter' ? 'appstudio' : appId;
     const existing = this.windows.find(win => win.appId === wanted);
     if (existing) {
@@ -623,14 +781,9 @@ export class DesktopController {
     if (this.lock.visible) return;
     this.closePanels();
     this.lock = { visible: true, reason, ask: false, error: '', busy: false };
+    this.startupLock = reason === 'startup';
     this.prefs.activeAccountId = this.activeAccountId;
     setTimeout(() => this.pushAppEvent('lock', { reason }), 0);
-  }
-
-  unlockDesktop(): void {
-    this.lock = { visible: false, reason: this.lock.reason, ask: false, error: '', busy: false };
-    this.lastActivity = Date.now();
-    setTimeout(() => this.pushAppEvent('unlock', {}), 0);
   }
 
   logout(): void {
@@ -646,7 +799,7 @@ export class DesktopController {
   async signIn(name: string): Promise<void> {
     const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!clean) {
-      this.lock.error = 'Enter a user name, or choose Skip.';
+      this.lock.error = 'Enter a user name to sign in.';
       return;
     }
     this.lock.busy = true;
@@ -681,23 +834,18 @@ export class DesktopController {
   private finishSignIn(account: AccountRecord): void {
     const reason = this.lock.reason;
     this.lock.error = '';
-    if (reason === 'startup' || reason === 'lock') {
-      this.unlockDesktop();
-      this.showToast(reason === 'lock' ? 'Welcome back, ' + account.name : 'Signed in as ' + account.name);
-      return;
-    }
-    this.lock.ask = true;
-  }
-
-  skipLock(): void {
+    this.signedIn = true;
+    this.signInRequired = false;
+    this.startupLock = false;
+    this.signInPromptOpen = false;
     this.unlockDesktop();
+    this.showToast(reason === 'lock' ? 'Welcome back, ' + account.name : 'Signed in as ' + account.name);
   }
 
   finishSignInAsk(useLogin: boolean): void {
     this.prefs.lockOnOpen = Boolean(useLogin);
     this.savePrefs();
     this.unlockDesktop();
-    this.showToast(this.prefs.lockOnOpen ? 'Login screen will show when HummingOS opens' : 'Login screen off when HummingOS opens');
   }
 
   async updateAvatar(accountId: string, file: File): Promise<void> {
@@ -724,7 +872,6 @@ export class DesktopController {
   setLockOnOpen(value: boolean): void {
     this.prefs.lockOnOpen = Boolean(value);
     this.savePrefs();
-    this.showToast(this.prefs.lockOnOpen ? 'Login screen will show when HummingOS opens' : 'Login screen off when HummingOS opens');
   }
 
   noteActivity(): void {
@@ -745,8 +892,11 @@ export class DesktopController {
 
   private updateClock(): void {
     const now = new Date();
+    const hour12 = !this.prefs.clock24Hour;
+    const timeOptions: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12 };
+    if (this.prefs.taskbarShowSeconds) timeOptions.second = '2-digit';
     this.clock = {
-      time: new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(now),
+      time: new Intl.DateTimeFormat(undefined, timeOptions).format(now),
       date: new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now)
     };
   }
@@ -754,7 +904,7 @@ export class DesktopController {
   startClock(): void {
     this.updateClock();
     if (this.clockTimer) return;
-    this.clockTimer = setInterval(() => this.updateClock(), 15000);
+    this.clockTimer = setInterval(() => this.updateClock(), 1000);
   }
 
   returnToStartup(): void {

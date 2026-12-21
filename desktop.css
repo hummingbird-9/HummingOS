@@ -1483,3 +1483,113 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 @media(max-width:620px){
   .os-root .os-taskbar{width:100%!important;left:0!important;right:0!important;bottom:0!important;height:46px!important;min-height:46px!important;padding:3px 5px!important;gap:3px!important;border-radius:0!important}
 }
+
+/* ===== Multi-option desktop: taskbar modes, liquid glass, calendar, panels, settings ===== */
+.os-root{--accent:#2f7fb8}
+.os-root{font-size:calc(1em * var(--font-scale,1))}
+.os-root .os-window-layer,.os-root .os-desktop-icons,.os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu,.os-root .os-taskbar{zoom:var(--ui-scale,1)}
+.os-root .os-taskbar{transition:width .18s ease,left .18s ease,bottom .18s ease,border-radius .18s ease,box-shadow .18s ease,background .18s ease}
+/* Floating island mode. */
+.os-root[data-taskbar-mode="floating"] .os-taskbar{left:50%!important;right:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:min(760px,calc(100% - 24px))!important;height:50px!important;min-height:50px!important;padding:7px 9px!important;border:1px solid rgba(65,83,96,.28)!important;border-radius:12px!important;background:rgba(240,244,247,.94)!important;box-shadow:0 10px 34px rgba(16,30,42,.28)!important;backdrop-filter:blur(22px) saturate(1.15)!important}
+.os-root[data-taskbar-mode="floating"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar{background:rgba(26,31,38,.94)!important;border-color:rgba(220,232,245,.2)!important}
+.os-root[data-taskbar-mode="floating"] .os-taskbar button{height:36px!important;border-radius:8px!important}
+.os-root[data-taskbar-mode="floating"] .os-start-button,.os-root[data-taskbar-mode="floating"] .os-pinned-apps button{width:36px!important}
+.os-root[data-taskbar-mode="floating"] .os-workspace{inset:0 0 56px 0!important}
+@media(max-width:620px){.os-root[data-taskbar-mode="floating"] .os-taskbar{width:calc(100% - 16px)!important;bottom:8px!important;height:46px!important;min-height:46px!important;padding:4px 7px!important;gap:3px!important;border-radius:12px!important}}
+/* Liquid glass mode: clear blurred panel with a bright top edge. Works in both docked and floating modes. */
+.os-root[data-taskbar-liquid="true"] .os-taskbar{background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.16) 45%,rgba(255,255,255,.3))!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 34px rgba(15,30,45,.28)!important;backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important;color:#14212b!important}
+.os-root[data-taskbar-liquid="true"] .os-taskbar button{color:#14212b!important;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.os-root[data-taskbar-liquid="true"] .os-taskbar button:hover{background:rgba(255,255,255,.42)!important}
+.os-root[data-taskbar-liquid="true"][data-taskbar-mode="docked"] .os-taskbar{border-left:0!important;border-right:0!important;border-bottom:0!important;border-radius:0!important}
+.os-root[data-taskbar-liquid="true"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12))!important;border-color:rgba(255,255,255,.28)!important;color:#f2f7fb!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.12),0 10px 34px rgba(0,0,0,.42)!important}
+.os-root[data-taskbar-liquid="true"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar button{color:#f2f7fb!important;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.os-root[data-taskbar-liquid="true"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar button:hover{background:rgba(255,255,255,.16)!important}
+.os-root[data-taskbar-liquid="true"] .os-running-item.active{background:rgba(255,255,255,.38)!important;border-bottom-color:#1c6fa8!important}
+.os-root[data-taskbar-liquid="true"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-running-item.active{background:rgba(255,255,255,.18)!important;border-bottom-color:#9fc8ff!important}
+/* Taskbar transparency (works with docked / floating). */
+.os-root .os-taskbar{opacity:calc(1 - var(--taskbar-alpha,0.88) * 0.001)}
+.os-root[data-taskbar-liquid="true"] .os-taskbar{opacity:1!important}
+/* Taskbar icon sizes. */
+.os-root[data-taskbar-icons="small"] .os-taskbar button{height:32px!important;min-width:30px!important}
+.os-root[data-taskbar-icons="small"] .os-pinned-apps button,.os-root[data-taskbar-icons="small"] .os-start-button{width:32px!important}
+.os-root[data-taskbar-icons="small"] .os-pinned-apps button img,.os-root[data-taskbar-icons="small"] .os-task-icon img,.os-root[data-taskbar-icons="small"] .os-start-button img{width:20px!important;height:20px!important}
+.os-root[data-taskbar-icons="large"] .os-taskbar button{height:42px!important}
+.os-root[data-taskbar-icons="large"] .os-pinned-apps button,.os-root[data-taskbar-icons="large"] .os-start-button{width:42px!important}
+.os-root[data-taskbar-icons="large"] .os-pinned-apps button img,.os-root[data-taskbar-icons="large"] .os-task-icon img,.os-root[data-taskbar-icons="large"] .os-start-button img{width:30px!important;height:30px!important}
+/* Taskbar autohide. */
+.os-root[data-taskbar-autohide="true"] .os-taskbar{transform:translateY(calc(100% + 6px))!important;transition:transform .18s ease}
+.os-root[data-taskbar-autohide="true"].os-taskbar-revealed .os-taskbar{transform:none!important}
+.os-root[data-taskbar-autohide="true"][data-taskbar-mode="floating"] .os-taskbar{transform:translate(-50%,calc(100% + 18px))!important}
+.os-root[data-taskbar-autohide="true"][data-taskbar-mode="floating"].os-taskbar-revealed .os-taskbar{transform:translateX(-50%)!important}
+/* Compact square menus: launcher, quick panel, context menu. */
+.os-root[data-launcher-shape="square"] .os-launcher,.os-root[data-launcher-shape="square"] .os-quick-panel,.os-root[data-launcher-shape="square"] .os-context-menu{border-radius:3px!important}
+.os-root[data-launcher-shape="rounded"] .os-launcher,.os-root[data-launcher-shape="rounded"] .os-quick-panel,.os-root[data-launcher-shape="rounded"] .os-context-menu{border-radius:14px!important}
+.os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu{border-radius:3px!important}
+.os-root[data-launcher-shape="rounded"] .os-launcher,.os-root[data-launcher-shape="rounded"] .os-quick-panel,.os-root[data-launcher-shape="rounded"] .os-context-menu{border-radius:14px!important}
+.os-root .os-launch-grid{gap:3px!important}
+.os-root .os-launch-item,.os-root .os-launch-categories button,.os-root .os-quick-grid button,.os-root .os-context-menu button,.os-root .os-quick-panel button{border-radius:3px!important}
+.os-root[data-launcher-shape="rounded"] .os-launch-item,.os-root[data-launcher-shape="rounded"] .os-launch-categories button,.os-root[data-launcher-shape="rounded"] .os-quick-grid button,.os-root[data-launcher-shape="rounded"] .os-context-menu button{border-radius:8px!important}
+.os-root .os-launcher{left:8px!important;bottom:54px!important}
+/* Quick settings panel: opens from the taskbar at the bottom right, above the bar. */
+.os-root .os-quick-panel{left:auto!important;right:8px!important;top:auto!important;bottom:56px!important;width:min(360px,calc(100% - 16px))!important;max-height:calc(100% - 76px)!important;overflow:auto!important;padding:12px!important;border-radius:3px!important}
+.os-root[data-taskbar-mode="floating"] .os-quick-panel{bottom:74px!important}
+.os-root .os-quick-clock{display:flex;flex-direction:column;gap:1px;margin:0 0 10px}
+.os-root .os-quick-time{font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.02em;color:var(--desk-text)}
+.os-root .os-quick-date{font-size:10px;color:var(--desk-muted)}
+.os-root .os-quick-section{margin-top:11px;padding-top:9px;border-top:1px solid var(--desk-line)}
+.os-root .os-quick-section>b{display:block;margin-bottom:6px;font-size:9px;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:var(--desk-muted)}
+.os-root .os-quick-calendar{border:1px solid var(--desk-line);border-radius:3px;padding:7px 8px;background:rgba(255,255,255,.35)}
+.os-root .os-quick-calendar-head{display:flex;justify-content:center;margin-bottom:4px;font-size:10px;font-weight:600;color:var(--desk-text)}
+.os-root .os-quick-calendar-week,.os-root .os-quick-calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+.os-root .os-quick-calendar-week span{padding:2px 0;font-size:8px;font-weight:600;color:var(--desk-muted)}
+.os-root .os-quick-calendar-days span{padding:3px 0;border-radius:2px;font-size:9px;color:var(--desk-text)}
+.os-root .os-quick-calendar-days span.today{background:#2f7fb8;color:#fff;font-weight:650}
+.os-root .os-quick-calendar-days span.blank{visibility:hidden}
+.os-root .os-quick-network{display:grid;gap:4px;margin:0;font-size:9px}
+.os-root .os-quick-network>div{display:flex;justify-content:space-between;gap:8px}
+.os-root .os-quick-network dt{color:var(--desk-muted)}
+.os-root .os-quick-network dd{margin:0;text-align:right;color:var(--desk-text);overflow-wrap:anywhere}
+.os-root[data-theme="light"] .os-quick-calendar{background:rgba(255,255,255,.72)!important;border-color:rgba(48,70,88,.2)!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-quick-calendar{background:rgba(255,255,255,.06)!important;border-color:rgba(220,232,245,.16)!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-quick-calendar-head,.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-quick-calendar-days span,.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-quick-network dd,.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-quick-time{color:#e7edf3!important}
+.os-root .os-tray-quick{display:grid;place-items:center;padding:0 8px!important;font-size:15px}
+/* Settings additions. */
+.settings-page .setting-range{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;align-items:center;gap:8px 10px;margin:0 0 12px}
+.settings-page .setting-range:has(input[type="color"]){grid-template-columns:minmax(0,1fr) auto auto}
+.settings-page .setting-range input[type="color"]{width:46px;height:26px;padding:0;border:1px solid var(--desk-line);border-radius:2px;background:transparent;cursor:pointer}
+.settings-page .setting-range input[type="number"]{width:90px;height:28px;padding:0 7px;border:1px solid var(--desk-line);border-radius:2px;background:rgba(255,255,255,.65);color:var(--desk-text);font:inherit;font-size:9px}
+.settings-page .setting-range output{font-size:9px;color:var(--desk-muted)}
+.settings-page .settings-inline-note{padding:6px 8px;margin:6px 0 10px;border:1px solid var(--desk-line);border-radius:2px;background:rgba(47,127,184,.08);color:var(--desk-text);font-size:9px;line-height:1.45}
+.settings-page .swatch.docked{background:linear-gradient(180deg,transparent 55%,#9aa8b4 55%)!important;border-radius:2px!important}
+.settings-page .swatch.floating{background:radial-gradient(ellipse at center,#9aa8b4 0 42%,transparent 44%)!important;border-radius:12px!important}
+.settings-network{display:grid;gap:5px;margin:0 0 12px;font-size:9px}
+.settings-network>div{display:flex;justify-content:space-between;gap:10px;padding:5px 7px;border:1px solid var(--desk-line);border-radius:2px}
+.settings-network dt{color:var(--desk-muted)}
+.settings-network dd{margin:0;color:var(--desk-text);overflow-wrap:anywhere}
+.files-toolbar-actions{gap:5px}
+.files-new-name{width:86px;height:26px;padding:0 6px;border:1px solid var(--desk-line);border-radius:2px;background:rgba(255,255,255,.6);color:var(--desk-text);font:inherit;font-size:9px}
+.files-breadcrumb{display:flex;align-items:center;gap:5px;min-width:0}
+.files-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:9px}
+.files-up,.files-refresh{width:26px;height:26px;padding:0;border:1px solid var(--desk-line);border-radius:2px;background:rgba(255,255,255,.55);color:var(--desk-text);cursor:pointer}
+.files-up:disabled{opacity:.4;cursor:default}
+.files-content aside button{display:block;width:100%;padding:5px 6px;border:0;border-radius:2px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:9px;cursor:pointer}
+.files-content aside button:hover{background:rgba(47,127,184,.1)}
+.files-content aside button.active{background:rgba(47,127,184,.18);color:var(--desk-text);font-weight:600}
+.files-root-error{margin:0 0 6px;padding:6px 8px;border:1px solid #b85a5a66;border-radius:2px;background:#b85a5a1f;color:#8e2f2f;font-size:9px}
+.files-binary-note{margin:10px 0;color:var(--desk-muted);font-size:9px;line-height:1.5}
+.os-root[data-theme="light"] .files-root-error{background:#fbe9e7!important;border-color:#d99a95!important;color:#8e2f2f!important}
+/* Sign-in dialog and desktop icon visibility. */
+.os-root[data-desktop-icons="false"] .os-desktop-icons{display:none!important}
+.os-signin-scrim{position:absolute;inset:0;z-index:2147483150;display:grid;place-items:center;padding:16px;background:rgba(4,10,15,.5);backdrop-filter:blur(2px)}
+.os-signin-dialog{width:min(340px,100%)!important;border-radius:3px!important;background:#fff!important;color:#1d2731!important;border:1px solid #2d3a45!important;box-shadow:0 16px 42px rgba(0,0,0,.35)!important}
+.os-signin-dialog h2{color:#1d2731!important;font-size:13px!important}
+.os-signin-dialog .os-dialog-sub{color:#51606c!important;font-size:10px!important;line-height:1.5}
+.os-signin-dialog .os-dialog-actions button{border-radius:2px!important;font-size:10px!important}
+/* KDE-style square corners for the remaining dialogs and notifications. */
+.os-dialog,.os-notification,.os-toast{border-radius:3px!important}
+.settings-fixed-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.settings-fixed-row b,.settings-fixed-row small{display:block}
+.settings-fixed-row b{font-size:9px}
+.settings-fixed-row small{margin-top:4px;color:var(--desk-muted);font-size:8px}
+.settings-fixed-badge{padding:3px 7px;border:1px solid var(--desk-line);border-radius:2px;font-size:8px;color:var(--desk-muted);white-space:nowrap}
+

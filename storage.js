@@ -494,6 +494,176 @@ export class HummingStorage {
     return this.delete(storeName, key);
   }
 
+  /* ---- Virtual file system access for the Files app ---- */
+  async vfsBackendInfo() {
+    const stores = Array.from(this.db.objectStoreNames);
+    return { opfs: Boolean(this.root), stores, dbName: DB_NAME };
+  }
+
+  vfsNormalizePath(path) {
+    const raw = String(path || "").replace(/\\/g, "/").split("/").filter(part => part && part !== ".");
+    const parts = [];
+    for (const part of raw) {
+      if (part === "..") parts.pop();
+      else parts.push(part);
+    }
+    return parts.join("/");
+  }
+
+  async vfsList(path = "") {
+    const base = this.vfsNormalizePath(path);
+    const entries = [];
+    const seen = new Set();
+    if (this.root) {
+      let dir = this.root;
+      let ok = true;
+      if (base) {
+        try {
+          for (const part of base.split("/")) dir = await dir.getDirectoryHandle(part, { create: false });
+        } catch { ok = false; }
+      }
+      if (ok) {
+        try {
+          for await (const [name, handle] of dir.entries()) {
+            const full = base ? base + "/" + name : name;
+            const key = "opfs:" + full;
+            seen.add(full);
+            let size = 0;
+            let updated = 0;
+            if (handle.kind === "file") {
+              try { const file = await handle.getFile(); size = file.size; updated = file.lastModified || 0; } catch {}
+            }
+            entries.push({ key, name, kind: handle.kind === "directory" ? "dir" : "file", path: full, backend: "opfs", size, updated });
+          }
+        } catch {}
+      }
+    }
+    // IndexedDB file metadata that is not stored in OPFS (or all files when OPFS is unavailable).
+    try {
+      const metas = await this.getAll("files");
+      for (const meta of metas) {
+        const full = base ? base + "/" + meta.name : meta.name;
+        if (seen.has(full)) continue;
+        if (base && !full.startsWith(base + "/")) continue;
+        const rest = base ? full.slice(base.length + 1) : full;
+        if (rest.includes("/")) continue;
+        entries.push({ key: "idb:" + meta.id, name: meta.name, kind: "file", path: full, backend: meta.backend || "indexeddb", size: meta.size || 0, updated: meta.updated || 0, indexedId: meta.id });
+      }
+    } catch {}
+    entries.sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "dir" ? -1 : 1));
+    return entries;
+  }
+
+  async vfsResolve(path) {
+    const clean = this.vfsNormalizePath(path);
+    if (!clean) return null;
+    if (this.root) {
+      try {
+        const parts = clean.split("/");
+        let dir = this.root;
+        for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: false });
+        const handle = await dir.getFileHandle(parts[parts.length - 1], { create: false });
+        const file = await handle.getFile();
+        return { kind: "opfs", file, size: file.size, updated: file.lastModified || 0 };
+      } catch {}
+    }
+    try {
+      const metas = await this.getAll("files");
+      const meta = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean) || m.name === clean.split("/").pop());
+      if (meta) {
+        const blob = await this.readFile(meta.id);
+        return { kind: "indexed", meta, blob: blob instanceof Blob ? blob : new Blob([blob]), size: meta.size || 0, updated: meta.updated || 0 };
+      }
+    } catch {}
+    return null;
+  }
+
+  async vfsReadBlob(path) {
+    const resolved = await this.vfsResolve(path);
+    if (!resolved) throw new Error("File not found: /" + this.vfsNormalizePath(path));
+    if (resolved.kind === "opfs") return resolved.file;
+    return resolved.blob;
+  }
+
+  async vfsReadText(path) {
+    const blob = await this.vfsReadBlob(path);
+    return blob.text();
+  }
+
+  async vfsWriteText(path, text) {
+    const clean = this.vfsNormalizePath(path);
+    if (!clean) throw new Error("A file path is required.");
+    const blob = new Blob([String(text ?? "")], { type: "text/plain" });
+    if (this.root) {
+      const parts = clean.split("/");
+      let dir = this.root;
+      for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: true });
+      const handle = await dir.getFileHandle(parts[parts.length - 1], { create: true });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      // Keep an existing workspace index row in sync when there is one.
+      try {
+        const metas = await this.getAll("files");
+        const meta = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean));
+        if (meta) {
+          const tx = this.db.transaction(["files", "search"], "readwrite");
+          const done = transactionValue(tx);
+          meta.size = blob.size;
+          meta.updated = Date.now();
+          tx.objectStore("files").put(meta);
+          tx.objectStore("search").put({ id: meta.id, name: meta.name.toLocaleLowerCase(), text: String(text ?? "").toLocaleLowerCase(), updated: meta.updated });
+          await done;
+        }
+      } catch {}
+      return { backend: "opfs", path: clean, size: blob.size };
+    }
+    // IndexedDB fallback: write or update a workspace file row.
+    const metas = await this.getAll("files");
+    const existing = metas.find(m => (m.path && this.vfsNormalizePath(m.path) === clean));
+    const meta = await this.writeFile({
+      id: existing?.id || makeId(),
+      name: existing?.name || clean.split("/").pop(),
+      content: blob,
+      mime: "text/plain",
+      updated: Date.now()
+    });
+    return { backend: "indexeddb", path: clean, size: blob.size, meta };
+  }
+
+  async vfsMakeDir(path) {
+    const clean = this.vfsNormalizePath(path);
+    if (!clean) throw new Error("A folder path is required.");
+    if (this.root) {
+      let dir = this.root;
+      for (const part of clean.split("/")) dir = await dir.getDirectoryHandle(part, { create: true });
+      return { backend: "opfs", path: clean };
+    }
+    const blob = new Blob([""], { type: "text/plain" });
+    return this.vfsWriteText(clean + "/.keep", "");
+  }
+
+  async vfsDelete(path) {
+    const clean = this.vfsNormalizePath(path);
+    if (!clean) throw new Error("A file path is required.");
+    if (this.root) {
+      try {
+        const parts = clean.split("/");
+        let dir = this.root;
+        for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: false });
+        await dir.removeEntry(parts[parts.length - 1], { recursive: true });
+        return true;
+      } catch {}
+    }
+    const metas = await this.getAll("files");
+    for (const m of metas) {
+      if ((m.path && this.vfsNormalizePath(m.path) === clean) || m.name === clean.split("/").pop()) {
+        await this.deleteFile(m.id);
+      }
+    }
+    return true;
+  }
+
   async storageEstimate() {
     try { return (await navigator.storage?.estimate?.()) || null; } catch { return null; }
   }

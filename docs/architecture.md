@@ -17,7 +17,7 @@ HummingOS is a browser desktop. The root folder is a static website (GitHub Page
 - `src/applications/hmng/`: HMNG manifest schema, archive reader, package creator, capability detection, iframe runtime (`runtime.ts`) and standalone launcher (`standalone.ts`).
 - `src/applications/runtimes/`: runtime adapters for HTML, HMNG, React, Svelte, Web Components and WebAssembly.
 - `src/applications/installer/`: install, update, permission and uninstall logic with staging and recovery.
-- `src/accounts/`: optional local accounts and profile picture processing.
+- `src/accounts/`: local accounts and profile picture processing.
 - `src/sdk/`: host bridge contract, browser client SDK source and bridge host.
 - `src/app-studio/`: App Studio UI, CodeMirror editor, templates, in-browser bundler and builder.
 - `hmng/packager/`: `@hummingos/hmng-packager` (create, read, validate, inspect, sign).
@@ -27,7 +27,7 @@ HummingOS is a browser desktop. The root folder is a static website (GitHub Page
 
 ## Accounts and lock screen
 
-Accounts are optional and local to the browser. Guest use and "Skip" on the lock screen always work. The lock screen shows saved account tiles with profile pictures, an avatar preview, a user name and optional password form, and a Skip button. The password is never checked or stored.
+Accounts are local to the browser. Signing in is required. The lock screen shows saved account tiles with profile pictures, an avatar preview, a user name and optional password form, and a Skip button. The password is never checked or stored.
 
 - `lockOnOpen` shows the sign-in screen when JavaScript mode starts.
 - `autoLockMinutes` locks the desktop after inactivity (off by default).

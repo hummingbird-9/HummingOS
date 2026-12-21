@@ -1,12 +1,11 @@
 <script lang="ts">
   import type { DesktopController } from '../controller.svelte';
   import AppIcon from './AppIcon.svelte';
-  import { appIconSource } from '../../applications/registry/types';
 
   let { controller }: { controller: DesktopController } = $props();
 </script>
 
-<nav class="os-taskbar" aria-label="Home taskbar">
+<nav class="os-taskbar" data-mode={controller.prefs.taskbarMode} data-liquid={String(controller.prefs.taskbarLiquidGlass)} aria-label="Home taskbar">
   <button class="os-start-button" type="button" aria-label="Applications" onclick={() => controller.toggleLauncher()}><img src="./assets/humming.png" alt="" /></button>
   <span class="os-task-separator"></span>
   <div class="os-pinned-apps">
@@ -27,10 +26,12 @@
     {/each}
   </div>
   <div class="os-tray">
-    <button type="button" title="Quick settings" onclick={() => controller.toggleQuick()}>⌃</button>
-    <button type="button" class="os-tray-clock" onclick={() => controller.toggleQuick()}>
-      <strong>{controller.clock.time}</strong>
-      <small>{controller.clock.date}</small>
-    </button>
+    <button type="button" class="os-tray-quick" title="Quick settings" aria-label="Quick settings" data-quick-toggle onclick={() => controller.toggleQuick()}><span aria-hidden="true">◫</span></button>
+    {#if controller.prefs.taskbarShowClock}
+      <button type="button" class="os-tray-clock" title="Quick settings" aria-label="Quick settings and clock" data-quick-toggle onclick={() => controller.toggleQuick()}>
+        <strong>{controller.clock.time}</strong>
+        <small>{controller.clock.date}</small>
+      </button>
+    {/if}
   </div>
 </nav>

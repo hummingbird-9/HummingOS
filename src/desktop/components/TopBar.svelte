@@ -2,11 +2,6 @@
   import type { DesktopController } from '../controller.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
-
-  function toggleMaxLike(): void {
-    controller.closePanels();
-    controller.openContextMenu(12, 44);
-  }
 </script>
 
 <header class="os-topbar">
@@ -17,7 +12,7 @@
     <span class="os-workspace-label">Desktop</span>
   </div>
   <div class="os-top-right">
-    <button class="os-top-button os-status" onclick={() => controller.toggleQuick()}><span>◖◗</span> <span>Browser mode</span></button>
+    <button class="os-top-button os-status" onclick={() => controller.requestSignIn()}><span>◖◗</span> <span>{controller.networkInfo.protocol}</span></button>
     <button class="os-clock" onclick={() => controller.toggleQuick()} aria-label="Quick settings and clock">
       <strong>{controller.clock.time}</strong>
       <small>{controller.clock.date}</small>

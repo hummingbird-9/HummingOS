@@ -25,6 +25,11 @@
   let avatarBusy = $state(false);
   let estimate = $state<{ usage?: number; quota?: number } | null>(null);
   let installBusy = $state(false);
+  let persisted = $state<boolean | null>(null);
+  let diskSizeGb = $state(10);
+  let diskBusy = $state(false);
+  let diskNote = $state('');
+  let customAccent = $state('#2f7fb8');
 
   const account = $derived(controller.activeAccount);
   const installedApps = $derived(controller.apps.filter(app => app.source !== 'builtin'));
@@ -86,6 +91,55 @@
     } catch {
       estimate = null;
     }
+    try {
+      persisted = (await navigator.storage?.persisted?.()) ?? null;
+    } catch {}
+    if (!diskNote) {
+      const quotaGb = Math.max(10, Math.round(((estimate?.quota || 0) / 1073741824) * 10) / 10);
+      diskSizeGb = controller.prefs.virtualDiskGb || quotaGb;
+    }
+  }
+
+  async function applyDiskSize(): Promise<void> {
+    // Browsers decide the real storage quota. We can only request persistent storage
+    // and reserve a virtual disk size for the file system layer.
+    diskBusy = true;
+    diskNote = '';
+    const wanted = Math.max(1, Math.min(1024, Number(diskSizeGb) || 10));
+    diskSizeGb = wanted;
+    try {
+      if (navigator.storage?.persist) {
+        await navigator.storage.persist();
+      }
+      persisted = (await navigator.storage?.persisted?.()) ?? persisted;
+      const storage = controller.storage as unknown as { setSystemMetadata?: (key: string, value: unknown) => Promise<unknown> } | null;
+      if (storage?.setSystemMetadata) await storage.setSystemMetadata('virtualDiskGb', wanted);
+      controller.prefs.virtualDiskGb = wanted;
+      controller.savePrefs();
+      estimate = (await controller.storage?.storageEstimate?.()) || estimate;
+      const browserQuotaGb = (estimate?.quota || 0) / 1073741824;
+      diskNote = `Disk size set to ${wanted} GB in HummingOS. This browser allows about ${browserQuotaGb.toFixed(1)} GB of storage for this site, so the real limit is ${Math.min(wanted, browserQuotaGb).toFixed(1)} GB.`;
+    } catch (error) {
+      diskNote = error instanceof Error ? error.message : String(error);
+    } finally {
+      diskBusy = false;
+    }
+  }
+
+  async function clearSiteStorage(): Promise<void> {
+    const ok = await controller.confirm({ title: 'Clear all HummingOS data?', message: 'This removes files, apps, accounts and settings stored in this browser.', confirmLabel: 'Clear data', danger: true });
+    if (!ok) return;
+    try {
+      if (navigator.storage?.getDirectory) {
+        const root = await navigator.storage.getDirectory();
+        for await (const [name] of (root as any).entries()) {
+          try { await root.removeEntry(name, { recursive: true }); } catch {}
+        }
+      }
+      controller.showToast('Browser data cleared. Reload to start fresh.');
+    } catch (error) {
+      controller.showToast(error instanceof Error ? error.message : String(error), 'error');
+    }
   }
 
   onMount(() => {
@@ -97,6 +151,15 @@
       }
     })();
     void refreshEstimate();
+    (async () => {
+      try {
+        const storage = controller.storage as unknown as { getSystemMetadata?: (key: string, fallback?: unknown) => Promise<unknown> } | null;
+        const saved = Number(await storage?.getSystemMetadata?.('virtualDiskGb', 0));
+        if (saved > 0) diskSizeGb = saved;
+        else diskSizeGb = controller.prefs.virtualDiskGb || diskSizeGb;
+        customAccent = controller.prefs.accentColor || '#2f7fb8';
+      } catch {}
+    })();
     return () => { cancelled = true; };
   });
 
@@ -177,7 +240,7 @@
 </script>
 
 <div class="settings-app">
-  <aside class="settings-sidebar"><b>Settings</b><span class="active">▧　Appearance</span><span>▦　Desktop</span><span>ⓘ　About</span></aside>
+  <aside class="settings-sidebar"><b>Settings</b><span class="active">Appearance</span><span>Home taskbar</span><span>Files &amp; disk</span><span>Account</span><span>Applications</span><span>Network</span></aside>
   <div class="settings-page">
     <section class="settings-account">
       <h2>Account</h2>
@@ -187,7 +250,7 @@
         </span>
         <div class="settings-account-info">
           <b>{controller.displayName}</b>
-          <small>{account ? 'Signed in on this browser' : 'Not signed in — using HummingOS as a guest'}</small>
+          <small>{account ? 'Signed in on this browser' : 'Not signed in'}</small>
         </div>
         <button type="button" class="settings-signin" data-action="signin" onclick={() => controller.switchAccount()}>{account ? 'Switch account' : 'Sign in'}</button>
       </div>
@@ -197,13 +260,14 @@
         {#if account?.avatar}
           <button type="button" class="settings-picture-button" disabled={avatarBusy} onclick={removePicture}>Remove picture</button>
         {/if}
-        {#if !account}<small class="settings-inline-note">Sign in first to save a profile picture for this account.</small>{/if}
+        {#if !account}<small class="settings-inline-note">Sign in first to save a profile picture.</small>{/if}
       </div>
       {#if avatarError}<p class="settings-avatar-error" role="alert">{avatarError}</p>{/if}
-      <label class="setting-check">
-        <span><b>Login screen when HummingOS opens</b><small>Show the sign-in screen each time you open the HummingOS website.</small></span>
-        <input id="lock-on-open" type="checkbox" checked={controller.prefs.lockOnOpen} onchange={event => controller.setLockOnOpen((event.currentTarget as HTMLInputElement).checked)} />
-      </label>
+      <div class="setting-check settings-fixed-row">
+        <span><b>Login screen when HummingOS opens</b><small>Signing in is always required.</small></span>
+        <span class="settings-fixed-badge">Always on</span>
+      </div>
+      <p>Signing in is required. Logging out locks the desktop.</p>
       <label class="setting-check settings-select-row">
         <span><b>Automatic locking</b><small>Lock the desktop to the login screen after this time without activity. Choose Off to disable automatic locking.</small></span>
         <select id="auto-lock-minutes" value={String(controller.prefs.autoLockMinutes)} onchange={event => controller.setAutoLockMinutes(Number((event.currentTarget as HTMLSelectElement).value))}>
@@ -212,22 +276,48 @@
           {/each}
         </select>
       </label>
-      <p>Signing in is optional. This account stays in this browser. HummingOS does not check the password. Logging out locks the desktop to the login screen and keeps your account, settings and files.</p>
     </section>
 
     <section>
       <h2>Appearance</h2>
-      <p>Choose the interface palette.</p>
+      <p>Choose a theme.</p>
       <div class="theme-grid">
         {#each THEMES as theme (theme.id)}
           <button type="button" class={controller.prefs.theme === theme.id ? 'selected' : ''} data-theme-choice={theme.id} onclick={() => controller.setTheme(theme.id as ThemeName)}><i class="swatch {theme.id}"></i>{theme.label}</button>
         {/each}
       </div>
+      <label class="setting-range">
+        <span><b>Accent color</b><small>Highlight color for buttons, links and selected items.</small></span>
+        <input type="color" id="accent-color" value={customAccent} oninput={event => { customAccent = (event.currentTarget as HTMLInputElement).value; controller.setPref('accentColor', customAccent); }} />
+      </label>
+      <label class="setting-check settings-select-row">
+        <span><b>Text size</b><small>Scale text in the desktop and apps.</small></span>
+        <select id="font-scale" value={String(controller.prefs.fontScale)} onchange={event => controller.setPref('fontScale', Number((event.currentTarget as HTMLSelectElement).value))}>
+          <option value="90">Small (90%)</option>
+          <option value="100">Normal (100%)</option>
+          <option value="110">Large (110%)</option>
+          <option value="120">Extra large (120%)</option>
+        </select>
+      </label>
+      <label class="setting-check settings-select-row">
+        <span><b>Desktop zoom</b><small>Scale the whole desktop.</small></span>
+        <select id="zoom-level" value={String(controller.prefs.zoomLevel)} onchange={event => controller.setPref('zoomLevel', Number((event.currentTarget as HTMLSelectElement).value))}>
+          <option value="80">80%</option>
+          <option value="90">90%</option>
+          <option value="100">100%</option>
+          <option value="110">110%</option>
+          <option value="125">125%</option>
+        </select>
+      </label>
+      <label class="setting-check">
+        <span><b>Animations</b><small>Animate windows, menus and panels.</small></span>
+        <input id="animations" type="checkbox" checked={controller.prefs.animations} onchange={event => controller.setPref('animations', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
     </section>
 
     <section>
       <h2>Desktop background</h2>
-      <p>Choose a wallpaper, then apply it to the desktop.</p>
+      <p>Choose a desktop background.</p>
       <div class="wall-grid">
         {#each WALLPAPERS as item (item.id)}
           <button type="button" class={selectedWallpaper === item.id ? 'selected' : ''} data-wall-choice={item.id} onclick={() => { chosenWallpaper = item.id; }}>
@@ -244,15 +334,65 @@
 
     <section>
       <h2>Home taskbar</h2>
+      <div class="theme-grid taskbar-mode-grid">
+        <button type="button" class={controller.prefs.taskbarMode === 'docked' ? 'selected' : ''} data-taskbar-mode="docked" onclick={() => controller.setPref('taskbarMode', 'docked')}><i class="swatch docked"></i>Docked</button>
+        <button type="button" class={controller.prefs.taskbarMode === 'floating' ? 'selected' : ''} data-taskbar-mode="floating" onclick={() => controller.setPref('taskbarMode', 'floating')}><i class="swatch floating"></i>Floating island</button>
+      </div>
+      <label class="setting-check">
+        <span><b>Liquid glass</b><small>Use a clear, blurred glass panel with a bright top edge.</small></span>
+        <input id="taskbar-liquid-glass" type="checkbox" checked={controller.prefs.taskbarLiquidGlass} onchange={event => controller.setPref('taskbarLiquidGlass', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
       <label class="setting-check">
         <span><b>Automatically hide Home taskbar</b><small>Move the pointer to the bottom edge to reveal it.</small></span>
-        <input id="taskbar-autohide" type="checkbox" checked={controller.prefs.taskbarAutoHide} onchange={event => { controller.prefs.taskbarAutoHide = (event.currentTarget as HTMLInputElement).checked; controller.savePrefs(); }} />
+        <input id="taskbar-autohide" type="checkbox" checked={controller.prefs.taskbarAutoHide} onchange={event => controller.setPref('taskbarAutoHide', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-range">
         <span><b>Taskbar transparency</b><small>Increase the percentage to make the panel more transparent.</small></span>
         <input id="taskbar-transparency" type="range" min="0" max="80" step="1" value={controller.prefs.taskbarTransparency} oninput={event => setTaskbarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="taskbar-transparency-value">{controller.prefs.taskbarTransparency}%</output>
       </label>
+      <label class="setting-check settings-select-row">
+        <span><b>Icon size</b><small>Change the size of taskbar and launcher icons.</small></span>
+        <select id="taskbar-icon-size" value={controller.prefs.taskbarIconSize} onchange={event => controller.setPref('taskbarIconSize', (event.currentTarget as HTMLSelectElement).value as 'small' | 'normal' | 'large')}>
+          <option value="small">Small</option>
+          <option value="normal">Normal</option>
+          <option value="large">Large</option>
+        </select>
+      </label>
+      <label class="setting-check settings-select-row">
+        <span><b>Menu corner style</b><small>Choose corners for the application launcher and panels.</small></span>
+        <select id="launcher-shape" value={controller.prefs.launcherShape} onchange={event => controller.setPref('launcherShape', (event.currentTarget as HTMLSelectElement).value as 'square' | 'rounded')}>
+          <option value="square">Square</option>
+          <option value="rounded">Rounded</option>
+        </select>
+      </label>
+      <label class="setting-check">
+        <span><b>Show clock</b><small>Show the time and date on the taskbar.</small></span>
+        <input id="taskbar-show-clock" type="checkbox" checked={controller.prefs.taskbarShowClock} onchange={event => controller.setPref('taskbarShowClock', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      <label class="setting-check">
+        <span><b>Show seconds in clock</b><small>Show seconds in the taskbar and lock screen clock.</small></span>
+        <input id="taskbar-show-seconds" type="checkbox" checked={controller.prefs.taskbarShowSeconds} onchange={event => controller.setPref('taskbarShowSeconds', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      <label class="setting-check">
+        <span><b>24-hour clock</b><small>Use a 24-hour time format.</small></span>
+        <input id="clock-24h" type="checkbox" checked={controller.prefs.clock24Hour} onchange={event => controller.setPref('clock24Hour', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+    </section>
+
+    <section>
+      <h2>Desktop</h2>
+      <label class="setting-check">
+        <span><b>Show desktop icons</b><small>Show application icons on the desktop.</small></span>
+        <input id="show-desktop-icons" type="checkbox" checked={controller.prefs.showDesktopIcons} onchange={event => controller.setPref('showDesktopIcons', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      <label class="setting-check">
+        <span><b>Reduce motion</b><small>Shorten transitions and animations.</small></span>
+        <input id="reduce-motion" type="checkbox" checked={controller.prefs.reduceMotion} onchange={event => controller.setReduceMotion((event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      <div class="settings-action-row">
+        <button type="button" class="settings-startup" onclick={() => { controller.resetPrefs(); customAccent = controller.prefs.accentColor; controller.showToast('Desktop settings reset'); }}>Reset desktop settings</button>
+      </div>
     </section>
 
     <section>
@@ -269,12 +409,12 @@
         <span><b>Automatically use this opening mode</b><small>Apply the selected wrapper every time Browser opens.</small></span>
         <input id="browser-auto-open" type="checkbox" checked={controller.prefs.browserAutoOpenMode} onchange={event => { controller.prefs.browserAutoOpenMode = (event.currentTarget as HTMLInputElement).checked; controller.savePrefs(); }} />
       </label>
-      <p>about:blank and blob: use a wrapper page for the browser engine. This may keep the wrapper URL out of a normal address-bar history entry, but it does not hide network requests or records kept by websites or network services. Changes apply the next time Browser opens.</p>
+      <p>Changes apply the next time Browser opens.</p>
     </section>
 
     <section>
       <h2>Applications</h2>
-      <p>Install self-contained <b>.hmng</b> executables or standalone HTML apps. Installed apps appear in the launcher and keep their own storage and permissions.</p>
+      <p>Install <b>.hmng</b> executables or HTML apps. They appear in the launcher.</p>
       <div class="settings-app-actions">
         <input bind:this={hmngInput} type="file" accept=".hmng,application/x-hummingos-package" hidden onchange={onHmngPicked} />
         <input bind:this={htmlInput} type="file" accept=".html,.htm,text/html" hidden onchange={onHtmlPicked} />
@@ -284,7 +424,7 @@
       {#if controller.storage?.storageEstimate}
         <div class="settings-storage">
           <div class="settings-storage-bar"><i style={`width:${storagePercent}%`}></i></div>
-          <small>{estimate?.quota ? `${formatBytes(estimate.usage)} used of ${formatBytes(estimate.quota)} available (${storagePercent}%)` : 'Storage usage is not available in this browser.'} · {controller.storage?.opfsAvailable ? 'OPFS + IndexedDB' : 'IndexedDB'}</small>
+          <small>{estimate?.quota ? `${formatBytes(estimate.usage)} used of ${formatBytes(estimate.quota)}` : 'Storage usage is not available.'}</small>
           <button type="button" class="settings-link" onclick={() => void refreshEstimate()}>Refresh</button>
         </div>
       {/if}
@@ -310,7 +450,7 @@
                   {/each}
                 </div>
               {:else}
-                <p class="settings-app-noperms">No special permissions requested.</p>
+                <p class="settings-app-noperms">No permissions requested.</p>
               {/if}
               <div class="settings-app-actions">
                 <button type="button" onclick={() => controller.openApp(app.id)}>Open</button>
@@ -320,21 +460,47 @@
           {/each}
         </div>
       {:else}
-        <p class="settings-apps-empty">No user-installed applications yet. Install a .hmng file or build one in App Studio.</p>
+        <p class="settings-apps-empty">No installed applications yet.</p>
       {/if}
     </section>
 
     <section>
-      <h2>Accessibility</h2>
-      <label class="setting-check">
-        <span><b>Reduce motion</b><small>Shorten transitions and animations.</small></span>
-        <input id="reduce-motion" type="checkbox" checked={controller.prefs.reduceMotion} onchange={event => controller.setReduceMotion((event.currentTarget as HTMLInputElement).checked)} />
+      <h2>Files &amp; disk</h2>
+      <p>Open <b>Root file system</b> in Files to browse and edit desktop, app and cache files.</p>
+      <label class="setting-range">
+        <span><b>Disk size</b><small>Set the virtual disk size. The browser sets the real storage limit for this site.</small></span>
+        <input id="disk-size" type="number" min="1" max="1024" step="1" value={diskSizeGb} oninput={event => { diskSizeGb = Number((event.currentTarget as HTMLInputElement).value) || 10; }} />
+        <output>GB</output>
       </label>
+      <div class="settings-action-row">
+        <button type="button" class="settings-startup" id="disk-apply" disabled={diskBusy} onclick={applyDiskSize}>{diskBusy ? 'Applying…' : 'Set disk size'}</button>
+        <button type="button" class="settings-startup" onclick={() => void refreshEstimate()}>Refresh storage</button>
+      </div>
+      {#if diskNote}<p class="settings-inline-note" id="disk-note">{diskNote}</p>{/if}
+      <div class="settings-storage">
+        <div class="settings-storage-bar"><i style={`width:${storagePercent}%`}></i></div>
+        <small>{estimate?.quota ? `${formatBytes(estimate.usage)} used of ${formatBytes(estimate.quota)} available (${storagePercent}%)` : 'Storage usage is not available in this browser.'} · {controller.storage?.opfsAvailable ? 'OPFS + IndexedDB' : 'IndexedDB'}{persisted === null ? '' : persisted ? ' · persistent' : ' · best effort'}</small>
+      </div>
+      <div class="settings-action-row">
+        <button type="button" class="settings-startup settings-logout" onclick={() => void clearSiteStorage()}>Clear browser data</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Network</h2>
+      <p>Connection details come from the browser.</p>
+      <dl class="settings-network">
+        <div><dt>Protocol</dt><dd>{controller.networkInfo.protocol}</dd></div>
+        <div><dt>Host</dt><dd>{controller.networkInfo.host || 'Local file'}</dd></div>
+        <div><dt>Origin</dt><dd>{controller.networkInfo.origin}</dd></div>
+        <div><dt>Proxy</dt><dd>{controller.networkInfo.proxy}</dd></div>
+        <div><dt>WebSocket</dt><dd>{controller.networkInfo.webSocket}</dd></div>
+      </dl>
     </section>
 
     <section>
       <h2>About this desktop</h2>
-      <p>JavaScript mode uses OPFS for workspace files and downloaded HummingOS assets. IndexedDB stores system metadata, search indexes, app state, installed applications, accounts and cache entries. The configured website proxy provides the browser engine.</p>
+      <p>HummingOS stores desktop files, apps, accounts, settings and caches in this browser. The browser provides the network connection and the application engine.</p>
       <div class="settings-action-row">
         <button type="button" data-action="logout" class="settings-startup settings-logout" title="Lock HummingOS and return to the login screen" onclick={() => controller.logout()}>Log out / Lock screen</button>
         <button type="button" data-action="startup" class="settings-startup" onclick={() => controller.returnToStartup()}>Return to startup</button>

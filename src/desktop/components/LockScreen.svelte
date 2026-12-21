@@ -19,9 +19,9 @@
     return 'Sign in to HummingOS';
   });
   const subtitle = $derived.by(() => {
-    if (reason === 'startup') return 'Sign in to open the desktop. You can also choose Skip.';
-    if (reason === 'lock') return 'The desktop is locked. Sign in, or choose Skip to continue.';
-    return 'Sign in with a local profile. Signing in is optional.';
+    if (reason === 'startup') return 'Sign in to open the desktop.';
+    if (reason === 'lock') return 'The desktop is locked. Sign in to continue.';
+    return 'Sign in with your local profile.';
   });
 
   async function submit(event: SubmitEvent): Promise<void> {
@@ -29,7 +29,7 @@
     if (controller.lock.busy) return;
     const clean = name.replace(/\s+/g, ' ').trim();
     if (!clean) {
-      controller.lock.error = 'Enter a user name, or choose Skip.';
+      controller.lock.error = 'Enter a user name to sign in.';
       nameInput?.focus({ preventScroll: true });
       return;
     }
@@ -63,7 +63,6 @@
   <div class="os-lock-brand"><img src="./assets/humminglogo.png" alt="" /><span>HummingOS</span></div>
   <div class="os-lock-clock"><strong>{controller.clock.time}</strong><span>{controller.clock.date}</span></div>
   <div class="os-lock-panel">
-    {#if !controller.lock.ask}
       {#if controller.accounts.length}
         <div class="os-lock-accounts" aria-label="Saved accounts">
           {#each controller.accounts as account (account.id)}
@@ -97,30 +96,15 @@
           <input bind:this={nameInput} bind:value={name} id="os-lock-name" type="text" maxlength="40" placeholder="HummingOS user" autocomplete="off" spellcheck="false" disabled={controller.lock.busy} />
         </label>
         <label class="os-lock-field">
-          <span>Password <small>optional</small></span>
+          <span>Password</span>
           <input bind:value={password} id="os-lock-password" type="password" maxlength="80" autocomplete="off" disabled={controller.lock.busy} />
         </label>
         {#if controller.lock.error}
           <p class="os-lock-error" id="os-lock-error" role="alert">{controller.lock.error}</p>
         {/if}
-        <p class="os-lock-note">This profile stays in this browser. HummingOS does not check the password.</p>
         <div class="os-lock-actions">
-          <button type="button" class="os-lock-skip" data-lock-action="skip" onclick={() => controller.skipLock()}>Skip</button>
           <button type="submit" class="os-lock-submit" disabled={controller.lock.busy}>{controller.lock.busy ? 'Signing in…' : 'Sign in'}</button>
         </div>
       </form>
-    {:else}
-      <div class="os-lock-ask" id="os-lock-ask">
-        <div class="os-lock-avatar" id="os-lock-ask-avatar" aria-hidden="true">
-          {#if greetingAccount?.avatar}<img src={greetingAccount.avatar} alt="" />{:else}{initialsFor(greetingAccount?.name || name)} {/if}
-        </div>
-        <h2>Add a login screen when HummingOS opens?</h2>
-        <p>Show this sign-in screen each time you open the HummingOS website. You can change this later in Settings.</p>
-        <div class="os-lock-actions">
-          <button type="button" class="os-lock-skip" data-lock-action="no-login" onclick={() => controller.finishSignInAsk(false)}>Not now</button>
-          <button type="button" class="os-lock-submit" data-lock-action="use-login" onclick={() => controller.finishSignInAsk(true)}>Use login screen</button>
-        </div>
-      </div>
-    {/if}
   </div>
 </section>
