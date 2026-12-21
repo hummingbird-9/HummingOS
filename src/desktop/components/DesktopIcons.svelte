@@ -3,6 +3,7 @@
   import type { DesktopController } from '../controller.svelte';
   import AppIcon from './AppIcon.svelte';
   import { appIconSource } from '../../applications/registry/types';
+  import { fileTypeImage } from '../file-types';
   import { ICON_HEIGHT, ICON_WIDTH, clampIconPosition, resolveIconPositions, type IconPoint } from '../icon-layout';
 
   let { controller }: { controller: DesktopController } = $props();
@@ -138,7 +139,7 @@
         {#if shortcutApp}
           <AppIcon app={shortcutApp} />
         {:else}
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3h10l6 6v19a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M18 3v6h6" /></svg>
+          <img class="os-desktop-file-image" src={fileTypeImage(item.name)} alt="" draggable="false" />
         {/if}
       </span>
       <small>{item.name}</small>

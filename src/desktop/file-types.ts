@@ -54,6 +54,23 @@ const SPECIAL_TEXT_NAMES = new Set([
   '.gitattributes', '.dockerignore', '.editorconfig'
 ]);
 
+const FILE_VISUAL_IMAGES: Record<FileVisualKind, string> = {
+  folder: 'folder.png',
+  text: 'text.png',
+  code: 'code.png',
+  image: 'image.png',
+  audio: 'audio.png',
+  video: 'video.png',
+  pdf: 'pdf.png',
+  archive: 'archive.png',
+  sheet: 'sheet.png',
+  presentation: 'presentation.png',
+  config: 'config.png',
+  app: 'app.png',
+  font: 'font.png',
+  file: 'unknown.png'
+};
+
 function baseName(name: string): string {
   const clean = String(name || '').replace(/\\/g, '/').split('/').filter(Boolean).pop() || '';
   return clean;
@@ -97,6 +114,11 @@ export function fileVisualKind(name: string, kind: 'file' | 'dir' = 'file'): Fil
   const base = baseName(name).toLowerCase();
   if (base === 'makefile' || base === 'dockerfile' || base.endsWith('.txt')) return 'text';
   return 'file';
+}
+
+export function fileTypeImage(name: string, kind: 'file' | 'dir' = 'file'): string {
+  const visual = fileVisualKind(name, kind);
+  return './assets/apps/Files/img/' + (FILE_VISUAL_IMAGES[visual] || 'unknown.png');
 }
 
 export function fileTypeLabel(name: string, kind: 'file' | 'dir' = 'file'): string {

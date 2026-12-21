@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { DesktopController, EditorFileRequest, WindowRecord } from '../controller.svelte';
-  import FileIcon from '../components/FileIcon.svelte';
-  import { fileVisualKind, formatFileSize, guessFileMime } from '../file-types';
+  import { fileTypeImage, formatFileSize, guessFileMime } from '../file-types';
   import { createSystemTextFile, FS_HOME, FS_WORKSPACE, fsParent, normalizeFsPath, readSystemText, writeSystemText } from '../system-files';
 
   let { controller, win }: { controller: DesktopController; win: WindowRecord } = $props();
@@ -28,7 +27,6 @@
   const dirty = $derived(content !== savedContent);
   const lineCount = $derived(content ? content.split('\n').length : 1);
   const byteCount = $derived(new TextEncoder().encode(content).length);
-  const visualKind = $derived(fileVisualKind(fileName || 'Untitled.txt'));
 
   function focusEditor(): void {
     requestAnimationFrame(() => {
@@ -250,7 +248,7 @@
 <div class="editor-app">
   <div class="editor-toolbar">
     <div class="editor-file">
-      <span class="editor-file-icon"><FileIcon icon={visualKind} size={30} /></span>
+      <span class="editor-file-icon"><img src={fileTypeImage(fileName || 'Untitled.txt')} alt="" draggable="false" /></span>
       <span class="editor-file-copy">
         <b>{fileName}{#if dirty}<em>•</em>{/if}</b>
         <small>{filePath || 'Not saved yet'}</small>

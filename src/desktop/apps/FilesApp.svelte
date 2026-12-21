@@ -2,7 +2,7 @@
   import { onDestroy, onMount } from 'svelte';
   import type { DesktopController, FilesOpenRequest, WindowRecord } from '../controller.svelte';
   import FileIcon from '../components/FileIcon.svelte';
-  import { fileTypeLabel, fileVisualKind, formatFileSize, guessFileMime, isTextFileName } from '../file-types';
+  import { fileTypeImage, fileTypeLabel, fileVisualKind, formatFileSize, guessFileMime, isTextFileName } from '../file-types';
   import {
     createSystemFolder,
     createSystemTextFile,
@@ -641,7 +641,7 @@
         {:else if loading}
           <div class="files-empty"><span class="files-spinner"></span><b>Loading folders and files…</b></div>
         {:else if error}
-          <div class="files-empty"><FileIcon icon="file" size={54} /><b>Could not list this folder.</b><small>{error}</small></div>
+          <div class="files-empty"><img class="files-empty-folder" src={fileTypeImage('unknown.bin')} alt="" draggable="false" /><b>Could not list this folder.</b><small>{error}</small></div>
         {:else if specialView === 'trash'}
           {#if trashItems.length}
             <div class="files-grid">
@@ -655,7 +655,7 @@
                   ondblclick={() => void restoreTrash(item)}
                   title={item.originalPath}
                 >
-                  <span class="files-tile-icon"><FileIcon icon={fileVisualKind(item.name)} size={52} /></span>
+                  <span class="files-tile-icon"><img class="files-file-icon" src={fileTypeImage(item.name)} alt="" draggable="false" /></span>
                   <span class="files-tile-name">{item.name}</span>
                 </button>
               {/each}
@@ -683,7 +683,7 @@
                   {:else if entryIsImage(entry) && previewUrls[entry.key] && !imageFailed[entry.key]}
                     <img class="files-thumb" src={previewUrls[entry.key]} alt="" draggable="false" onerror={() => markImageFailed(entry.key)} />
                   {:else}
-                    <FileIcon icon={fileVisualKind(entry.name)} size={52} />
+                    <img class="files-file-icon" src={fileTypeImage(entry.name)} alt="" draggable="false" />
                   {/if}
                 </span>
                 <span class="files-tile-name">{entry.name}</span>
@@ -708,7 +708,7 @@
               {:else if entryIsImage(selectedEntry) && selectedUrl}
                 <img class="files-detail-image" src={selectedUrl} alt={selectedEntry.name} onerror={() => markImageFailed(selectedEntry.key)} />
               {:else}
-                <FileIcon icon={fileVisualKind(selectedEntry.name)} size={76} />
+                <img class="files-detail-file" src={fileTypeImage(selectedEntry.name)} alt="" draggable="false" />
                 {#if entryIsImage(selectedEntry) && imageFailed[selectedEntry.key]}
                   <small class="files-detail-note">Image preview is not available.</small>
                 {/if}
@@ -733,7 +733,7 @@
             </div>
           {:else if selectedTrash}
             <div class="files-detail-preview">
-              <FileIcon icon={fileVisualKind(selectedTrash.name)} size={76} />
+              <img class="files-detail-file" src={fileTypeImage(selectedTrash.name)} alt="" draggable="false" />
             </div>
             <b class="files-detail-name">{selectedTrash.name}</b>
             <small class="files-detail-path">{selectedTrash.originalPath}</small>

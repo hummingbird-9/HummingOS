@@ -1714,7 +1714,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-signin-dialog .os-lock-error{color:#ffaaa3!important}
 
 /* Theme support for installed apps, desktop files from ~/Desktop and file previews. */
-.os-desktop-vfs-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.os-desktop-icon .os-desktop-vfs-icon img{display:block;width:44px!important;height:44px!important;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .os-desktop-file-dialog{width:min(620px,100%)!important}
 .os-desktop-file-dialog .os-dialog-sub{overflow-wrap:anywhere}
 .os-desktop-file-content{margin:0 0 12px;padding:10px 12px;max-height:min(52vh,360px);overflow:auto;border:1px solid #ffffff1f;border-radius:4px;background:#141a20;color:#dbe5ee;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1766,7 +1766,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .files-tile.selected{border-color:rgba(138,180,248,.55)}
 .files-tile-icon{width:66px;height:58px;display:flex;align-items:center;justify-content:center;flex:0 0 58px}
 .files-tile-icon .file-icon{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
-.files-tile-icon img.files-folder-icon{display:block;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
+.files-tile-icon img.files-folder-icon,.files-tile-icon img.files-file-icon{display:block;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
 .files-thumb{display:block;max-width:62px;max-height:54px;object-fit:contain;border:1px solid var(--fb-line);border-radius:2px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18)}
 .files-tile-name{width:100%;overflow:hidden;font-size:9.5px;line-height:1.25;text-align:center;text-overflow:ellipsis;white-space:nowrap}
 .files-empty{flex:1;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:30px 18px;color:var(--fb-muted)!important;text-align:center;font-size:10px}
@@ -1779,7 +1779,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .files-detail-preview{min-height:86px;max-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-bottom:2px;border:1px solid var(--fb-line);border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .files-detail-preview{background:rgba(0,0,0,.16)}
 .files-detail-image{display:block;max-width:100%;max-height:148px;object-fit:contain;background:#fff}
-.files-detail-folder{display:block;width:76px;height:76px;max-width:100%;max-height:148px;object-fit:contain}
+.files-detail-folder,.files-detail-file{display:block;width:76px;height:76px;max-width:100%;max-height:148px;object-fit:contain}
 .files-detail-note{font-size:8px;color:var(--fb-muted);text-align:center;padding:0 6px}
 .files-detail-name{font-size:10.5px;line-height:1.3;word-break:break-word}
 .files-detail-path{font-size:8px;line-height:1.35;color:var(--fb-muted);word-break:break-all}
@@ -1819,6 +1819,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .editor-toolbar{background:rgba(0,0,0,.16)}
 .editor-file{display:flex;align-items:center;gap:8px;min-width:0}
 .editor-file-icon{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center}
+.editor-file-icon img{display:block;width:28px;height:28px;object-fit:contain}
 .editor-file-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
 .editor-file-copy b{display:flex;align-items:center;gap:4px;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .editor-file-copy b em{color:#d97706;font-style:normal}
@@ -1847,5 +1848,5 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .editor-status{background:rgba(0,0,0,.18)}
 .editor-status span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .editor-status span:last-child{white-space:nowrap}
-@media(max-width:760px){.files-content.files-dolphin{grid-template-columns:156px minmax(0,1fr)}.files-main{flex-direction:column}.files-details{display:flex;width:100%;flex:0 0 auto;max-height:176px;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 9px;gap:8px;border-left:0!important;border-top:1px solid var(--fb-line)!important}.files-detail-preview{width:62px;height:62px;min-height:62px;max-height:62px;flex:0 0 62px;margin:0}.files-detail-image{max-width:60px;max-height:60px}.files-detail-preview .file-icon{width:44px;height:44px}.files-detail-folder{width:44px;height:44px}.files-detail-name{flex:1 1 90px;font-size:10px}.files-detail-path{flex:1 1 100%;order:5;font-size:8px}.files-detail-meta{display:none}.files-detail-actions{flex-direction:row;flex-wrap:wrap;width:100%;margin:0;gap:4px}.files-detail-actions button{flex:1;min-width:74px;height:26px!important}.files-sidebar{font-size:9px}.files-toolbar-actions .files-filter{display:none}.files-browser .files-toolbar{flex-wrap:wrap;height:auto;padding:5px 8px;gap:4px}.files-browser .files-breadcrumb{flex:1 1 190px}}
-@media(max-width:520px){.files-content.files-dolphin{grid-template-columns:140px minmax(0,1fr)}.files-content.files-dolphin .files-sidebar{display:flex;padding:8px 5px}.files-tile{width:88px;min-height:92px}.files-tile-icon{height:50px;flex-basis:50px}.files-tile-icon .file-icon{width:44px;height:44px}.files-tile-icon img.files-folder-icon{width:44px;height:44px}.files-browser .files-toolbar button{padding:0 5px;font-size:8px}.files-browser .files-toolbar-actions{gap:1px}.editor-status span:last-child{display:none}}
+@media(max-width:760px){.files-content.files-dolphin{grid-template-columns:156px minmax(0,1fr)}.files-main{flex-direction:column}.files-details{display:flex;width:100%;flex:0 0 auto;max-height:176px;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 9px;gap:8px;border-left:0!important;border-top:1px solid var(--fb-line)!important}.files-detail-preview{width:62px;height:62px;min-height:62px;max-height:62px;flex:0 0 62px;margin:0}.files-detail-image{max-width:60px;max-height:60px}.files-detail-preview .file-icon{width:44px;height:44px}.files-detail-folder,.files-detail-file{width:44px;height:44px}.files-detail-name{flex:1 1 90px;font-size:10px}.files-detail-path{flex:1 1 100%;order:5;font-size:8px}.files-detail-meta{display:none}.files-detail-actions{flex-direction:row;flex-wrap:wrap;width:100%;margin:0;gap:4px}.files-detail-actions button{flex:1;min-width:74px;height:26px!important}.files-sidebar{font-size:9px}.files-toolbar-actions .files-filter{display:none}.files-browser .files-toolbar{flex-wrap:wrap;height:auto;padding:5px 8px;gap:4px}.files-browser .files-breadcrumb{flex:1 1 190px}}
+@media(max-width:520px){.files-content.files-dolphin{grid-template-columns:140px minmax(0,1fr)}.files-content.files-dolphin .files-sidebar{display:flex;padding:8px 5px}.files-tile{width:88px;min-height:92px}.files-tile-icon{height:50px;flex-basis:50px}.files-tile-icon .file-icon{width:44px;height:44px}.files-tile-icon img.files-folder-icon,.files-tile-icon img.files-file-icon{width:44px;height:44px}.files-browser .files-toolbar button{padding:0 5px;font-size:8px}.files-browser .files-toolbar-actions{gap:1px}.editor-status span:last-child{display:none}}
