@@ -10750,7 +10750,7 @@ var hk = /* @__PURE__ */ W('<iframe class="hummingweb-app-frame" title="HummingW
 function pk(e, t) {
   tt(t, !0);
   let r;
-  const n = "hummingweb-theme-20261221-40";
+  const n = "hummingweb-theme-20261221-41";
   function i(c, ...u) {
     try {
       const d = r?.contentWindow;

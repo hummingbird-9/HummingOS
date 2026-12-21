@@ -542,31 +542,6 @@
     overflow: auto;
   }
 
-  /* HummingOS theme bridge and clean flat tab chrome. */
-  :root { --surface: #fff; --field: #f1f3f4; --control: #45484b; --control-hover: #d2d2d2; --sep: #b8b8b8; --tab-close-hover: #e5e5e5; --chrome-text: #202124; }
-  body { background: var(--surface); color: var(--chrome-text); }
-  body[data-theme="dark"] { --strip: #2b2f33; --tab-hover: #3a3f44; --surface: #202124; --field: #35383b; --text: #e8eaed; --muted: #bdc1c6; --line: #50555a; --control: #c7ccd1; --control-hover: #3a3f44; --sep: #50555a; --tab-close-hover: #3a3f44; --chrome-text: #e8eaed; }
-  body[data-theme="blue"] { --strip: #d7e5f5; --tab-hover: #c4d8ec; --surface: #f7fbff; --field: #e8f1fb; --control: #26384a; --control-hover: #c4d8ec; --sep: #a9bfd6; --tab-close-hover: #c4d8ec; --chrome-text: #1e2d3c; }
-  body[data-theme="rose"] { --strip: #f2dfe5; --tab-hover: #e7cbd4; --surface: #fff8fa; --field: #fbeaf0; --control: #4a2c36; --control-hover: #e7cbd4; --sep: #d8b7c2; --tab-close-hover: #e7cbd4; --chrome-text: #3d222b; }
-  .tab-strip { background: var(--strip) !important; padding: 0 6px !important; gap: 2px !important; align-items: center !important; }
-  .tabs-container { align-items: center !important; height: 40px !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; padding-right: 8px !important; }
-  .tabs-container::-webkit-scrollbar { display: none; }
-  .tab { flex: 0 1 200px !important; min-width: 44px !important; max-width: 220px !important; height: 30px !important; border-radius: 4px !important; color: var(--chrome-text) !important; font-size: 12px !important; overflow: hidden; }
-  .tab.active { background: var(--surface) !important; color: var(--chrome-text) !important; height: 30px !important; box-shadow: 0 1px 2px #0002; }
-  .tab.active::before, .tab.active::after { display: none !important; }
-  .tab:not(.active)::before { inset: 0 !important; border-radius: 4px !important; background: var(--tab-hover) !important; }
-  .tab:not(.active)::after { display: none !important; }
-  .tab .favicon, .tab .tab-title, .tab .tab-close { transform: none !important; }
-  .tab-close { width: 20px !important; height: 20px !important; flex: 0 0 20px !important; margin: 0 6px 0 2px !important; border-radius: 3px !important; font-size: 15px !important; color: var(--control) !important; }
-  .tab-close:hover { background: var(--tab-hover) !important; }
-  .tab-menu, .new-tab, .window-button, .icon-button { color: var(--control) !important; }
-  .tab-menu:hover, .window-button:hover { background: var(--control-hover) !important; }
-  .new-tab:hover::before { background: var(--control-hover) !important; }
-  .toolbar, .bookmarks-bar, .viewport { background: var(--surface) !important; color: var(--chrome-text) !important; border-color: var(--line) !important; }
-  .omnibox, .ntp-search-box, .dialog input, .dialog select { background: var(--field) !important; color: var(--chrome-text) !important; border-color: var(--line) !important; }
-  .tab-preview { background: var(--surface) !important; color: var(--chrome-text) !important; }
-  .tab-preview-frame, .tab-preview-view { background: var(--field) !important; border-color: var(--line) !important; }
-
 </style>
 </head>
 <body>
