@@ -60,6 +60,89 @@
     return ['meta', 'os', 'super', 'hyper'].includes(key) || ['MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'Super_L', 'Super_R', 'Hyper_L', 'Hyper_R'].includes(event.code);
   }
 
+  const boundFrameDocs = new WeakMap<Window, Document>();
+  let frameScanTimer: ReturnType<typeof setInterval> | null = null;
+
+  function homeKeyDown(repeat: boolean): void {
+    if (controller.lock.visible) {
+      if (!repeat) superKeyHandled = true;
+      return;
+    }
+    if (!repeat) {
+      superKeyHandled = true;
+      controller.toggleLauncher();
+    }
+  }
+
+  function homeKeyUp(): void {
+    if (controller.lock.visible) {
+      superKeyHandled = false;
+      return;
+    }
+    if (!superKeyHandled) controller.toggleLauncher();
+    superKeyHandled = false;
+  }
+
+  function frameKeyDown(event: KeyboardEvent): void {
+    if (!isHomeKey(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    homeKeyDown(event.repeat);
+  }
+
+  function frameKeyUp(event: KeyboardEvent): void {
+    if (!isHomeKey(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    homeKeyUp();
+  }
+
+  function bindFrameKeys(win: Window): void {
+    let doc: Document;
+    try {
+      doc = win.document;
+    } catch {
+      return;
+    }
+    if (!doc || boundFrameDocs.get(win) === doc) return;
+    boundFrameDocs.set(win, doc);
+    try {
+      win.addEventListener('keydown', frameKeyDown, true);
+      win.addEventListener('keyup', frameKeyUp, true);
+    } catch {}
+  }
+
+  function scanFrames(doc: Document, depth = 0): void {
+    if (depth > 6) return;
+    let frames: HTMLIFrameElement[];
+    try {
+      frames = Array.from(doc.querySelectorAll('iframe'));
+    } catch {
+      return;
+    }
+    for (const iframe of frames) {
+      let win: Window | null = null;
+      try {
+        win = iframe.contentWindow;
+      } catch {}
+      if (!win) continue;
+      bindFrameKeys(win);
+      try {
+        const inner = win.document;
+        if (inner) scanFrames(inner, depth + 1);
+      } catch {}
+    }
+  }
+
+  function onForeignHomeKey(event: Event): void {
+    const detail = (event as CustomEvent<{ phase?: string; repeat?: boolean } | null>).detail;
+    if (!detail) return;
+    if (detail.phase === 'down') homeKeyDown(Boolean(detail.repeat));
+    else if (detail.phase === 'up') homeKeyUp();
+  }
+
   function sendBrowserShortcut(win: WindowRecord, event: KeyboardEvent): void {
     const commands = browserCommandsFor(win.id);
     if (!commands) return;
@@ -118,27 +201,16 @@
   }
 
   function shortcuts(event: KeyboardEvent): void {
-    if (controller.lock.visible) {
-      if (isHomeKey(event)) {
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation();
-        if (!event.repeat) superKeyHandled = true;
-      }
-      return;
-    }
-    const inNano = Boolean((event.target as HTMLElement | null)?.closest?.('.console-nano-shell'));
-    if (inNano && !isHomeKey(event)) return;
     if (isHomeKey(event)) {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      if (!event.repeat) {
-        superKeyHandled = true;
-        controller.toggleLauncher();
-      }
+      homeKeyDown(event.repeat);
       return;
     }
+    if (controller.lock.visible) return;
+    const inNano = Boolean((event.target as HTMLElement | null)?.closest?.('.console-nano-shell'));
+    if (inNano) return;
     if (event.key === 'Escape') {
       controller.closePanels();
       return;
@@ -197,12 +269,7 @@
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    if (controller.lock.visible) {
-      superKeyHandled = false;
-      return;
-    }
-    if (!superKeyHandled) controller.toggleLauncher();
-    superKeyHandled = false;
+    homeKeyUp();
   }
 
   function activity(): void {
@@ -213,10 +280,19 @@
     document.addEventListener('keydown', shortcuts, true);
     document.addEventListener('keyup', homeKeyRelease, true);
     window.addEventListener('pointerdown', activity, true);
+    window.addEventListener('hummingos-home-key', onForeignHomeKey);
+    const onFrameLoad = () => scanFrames(document);
+    document.addEventListener('load', onFrameLoad, true);
+    frameScanTimer = setInterval(() => scanFrames(document), 400);
+    scanFrames(document);
     return () => {
       document.removeEventListener('keydown', shortcuts, true);
       document.removeEventListener('keyup', homeKeyRelease, true);
       window.removeEventListener('pointerdown', activity, true);
+      window.removeEventListener('hummingos-home-key', onForeignHomeKey);
+      document.removeEventListener('load', onFrameLoad, true);
+      if (frameScanTimer) clearInterval(frameScanTimer);
+      frameScanTimer = null;
       if (browserWaitTimer) clearInterval(browserWaitTimer);
     };
   });

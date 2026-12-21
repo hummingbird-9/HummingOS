@@ -243,6 +243,23 @@ const BOOTSTRAP_SOURCE = `(function () {
       parent.postMessage({ __hummingosRuntime: true, token: payload.token, type: 'error', message: String((reason && (reason.message || reason)) || 'Unhandled rejection') }, '*');
     } catch (error) {}
   });
+  function isHomeKey(event) {
+    var key = String((event && event.key) || '').toLowerCase();
+    if (['meta', 'os', 'super', 'hyper'].indexOf(key) >= 0) return true;
+    var code = String((event && event.code) || '');
+    return ['MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'Super_L', 'Super_R', 'Hyper_L', 'Hyper_R'].indexOf(code) >= 0;
+  }
+  function forwardHomeKey(event, phase) {
+    if (!isHomeKey(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    try {
+      parent.postMessage({ __hummingosRuntime: true, token: payload.token, type: 'homekey', phase: phase, repeat: Boolean(event.repeat) }, '*');
+    } catch (error) {}
+  }
+  window.addEventListener('keydown', function (event) { forwardHomeKey(event, 'down'); }, true);
+  window.addEventListener('keyup', function (event) { forwardHomeKey(event, 'up'); }, true);
 })();`;
 
 function randomToken(): string {
@@ -556,6 +573,11 @@ function launchWithImports(
       const message = String(data.message || 'Application error');
       console.error(`[HMNG] ${manifest.name}: ${message}`);
       options.onError?.(message);
+    }
+    if (data.type === 'homekey') {
+      try {
+        window.dispatchEvent(new CustomEvent('hummingos-home-key', { detail: { phase: String(data.phase || ''), repeat: data.repeat === true } }));
+      } catch {}
     }
   };
   window.addEventListener('message', onWindowMessage);

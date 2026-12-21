@@ -1,6 +1,6 @@
 {
-  "version": "hummingos-7be486afcd0e",
-  "generatedAt": "2026-12-21T20:17:17.131Z",
+  "version": "hummingos-90ac0333c7fb",
+  "generatedAt": "2026-12-21T20:50:14.233Z",
   "files": [
     {
       "path": "app.js",
@@ -100,8 +100,8 @@
     },
     {
       "path": "assets/apps/HummingWeb/index.html",
-      "bytes": 140692,
-      "sha256": "9b587abd4fce1168a38212323e7d7e1c0e015ea7853f018be88d09af454e06ec",
+      "bytes": 140691,
+      "sha256": "259a98f33aba67f2c1382d9669b7cc4793552cc8b55669a53a700e7241a5c368",
       "required": true
     },
     {
@@ -154,20 +154,20 @@
     },
     {
       "path": "desktop.css",
-      "bytes": 162637,
-      "sha256": "4c3b727224009dddc050ad4208c16f5d9911b5ab2696eee19dec0b3d560c2c2e",
+      "bytes": 177145,
+      "sha256": "20cc9f6c020a9e1485c0906fc4d89998f87cf6aae38f4f99f893c7e58d73b3d0",
       "required": true
     },
     {
       "path": "desktop.js",
-      "bytes": 527188,
-      "sha256": "60e16243fdf6da81bde5d69edc2401827cc65867129562b63f57c26b1d487e1d",
+      "bytes": 529872,
+      "sha256": "96d829b2ed75219fa2edb9f656735a58995fa42534a2786055f6230c71b35737",
       "required": true
     },
     {
       "path": "index.html",
-      "bytes": 675,
-      "sha256": "b09006c5fe00282f95a6d726b0627cfccdf62f16fca8c093d9f401d4c0204f74",
+      "bytes": 677,
+      "sha256": "205237721b0b0cb0a56c5d24c4564f9065329e6ba40a205b90282447d8b63ee5",
       "required": true
     },
     {
