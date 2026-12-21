@@ -250,6 +250,9 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   const prefs=initialState.prefs??read(STORE.prefs,{}), savedFiles=Array.isArray(initialFiles)?initialFiles:read(STORE.files,[]), bookmarks=initialState.bookmarks??read(STORE.bookmarks,[{title:"Google",url:"https://www.google.com/"},{title:"Wikipedia",url:"https://www.wikipedia.org/"},{title:"YouTube",url:"https://www.youtube.com/"},{title:"GitHub",url:"https://github.com/"}]), visitHistory=initialState.history??read(STORE.history,[]);
   let files=Array.isArray(savedFiles)?savedFiles:[], fileResults=files, savedBookmarks=Array.isArray(bookmarks)?bookmarks:[], history=Array.isArray(visitHistory)?visitHistory:[];
   let theme=prefs.theme||"light", wallpaper=prefs.wallpaper||"hummingbird", selectedWallpaper=wallpaper, reduceMotion=Boolean(prefs.reduceMotion);
+  let userName=typeof prefs.userName==="string"?prefs.userName.trim().slice(0,40):"";
+  let loginVisible=false, loginSkipped=false;
+  let iconPositions=prefs.desktopIcons&&typeof prefs.desktopIcons==="object"?prefs.desktopIcons:null;
   let storedTransparency=Number(prefs.taskbarTransparency),taskbarTransparency=Number.isFinite(storedTransparency)?Math.max(0,Math.min(80,storedTransparency)):12;
   let taskbarAutoHide=prefs.taskbarAutoHide===true;
   let browserOpenMode=["normal","about:blank","blob"].includes(prefs.browserOpenMode)?prefs.browserOpenMode:"normal", browserAutoOpenMode=prefs.browserAutoOpenMode===true;
@@ -265,7 +268,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     <div class="os-window-layer" id="os-window-layer"></div>
     <section class="os-launcher" id="os-launcher" hidden>
       <div class="os-menu-header">
-        <div class="os-launch-user"><span class="os-user-avatar">H</span><span>HummingOS user</span></div>
+        <button class="os-launch-user" id="os-user-button" type="button" title="Sign in"><span class="os-user-avatar" id="os-user-avatar">H</span><span id="os-user-name">HummingOS user</span><small class="os-user-action" id="os-user-action">Sign in</small></button>
         <label class="os-launch-search"><span>⌕</span><input type="search" id="os-launch-search" placeholder="Search..." autocomplete="off" spellcheck="false"></label>
         <button class="os-menu-close" data-action="close-panels" aria-label="Close">×</button>
       </div>
@@ -290,10 +293,23 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       <div class="os-launch-footer"><span>Applications</span><button data-action="startup">Return to startup</button></div>
     </section>
     <section class="os-quick-panel" id="os-quick" hidden><div class="os-panel-heading"><strong>Quick settings</strong><small data-date>${dateText()}</small></div><div class="os-quick-grid"><button data-action="theme"><span>◐</span><b>Appearance</b><small>Change theme</small></button><button data-action="settings"><span>▧</span><b>Wallpaper</b><small>Desktop background</small></button><button data-action="browser"><span>◎</span><b>Browser</b><small>Open a window</small></button><button data-action="settings"><span>⚙</span><b>Settings</b><small>Desktop settings</small></button></div><div class="os-panel-foot"><span>JavaScript desktop</span><span>Browser environment</span></div></section>
-    <section class="os-context-menu" id="os-context" hidden><button data-action="settings">Change wallpaper</button><button data-action="refresh">Refresh desktop</button></section></div>
+    <section class="os-context-menu" id="os-context" hidden><button data-action="arrange-top">Arrange icons to top</button><button data-action="arrange-left">Arrange icons to left</button><button data-action="arrange-right">Arrange icons to right</button><div class="os-context-divider"></div><button data-action="settings">Change wallpaper</button><button data-action="refresh">Refresh desktop</button></section></div>
+    <section class="os-login-scrim" id="os-login" hidden>
+      <section class="os-login-window" role="dialog" aria-modal="true" aria-labelledby="os-login-title">
+        <header class="os-login-titlebar"><strong id="os-login-title">Sign in to HummingOS</strong><button type="button" class="os-login-close" data-login-action="close" aria-label="Close">×</button></header>
+        <form class="os-login-form" id="os-login-form" autocomplete="off">
+          <p>Use a local profile, or skip for now. Signing in is optional.</p>
+          <label class="os-login-field"><span>User name</span><input id="os-login-name" type="text" maxlength="40" placeholder="HummingOS user" autocomplete="off" spellcheck="false"></label>
+          <label class="os-login-field"><span>Password <small>optional</small></span><input id="os-login-password" type="password" maxlength="80" autocomplete="off"></label>
+          <p class="os-login-note">This profile stays on this device. HummingOS does not check the password.</p>
+          <div class="os-login-actions"><button type="button" class="os-login-skip" data-login-action="skip">Skip</button><button type="submit" class="os-login-submit">Sign in</button></div>
+        </form>
+      </section>
+    </section>
     <nav class="os-taskbar" aria-label="Home taskbar"><button class="os-start-button" data-action="launcher" aria-label="Applications"><img src="./assets/humming.png" alt=""></button><span class="os-task-separator"></span><div class="os-pinned-apps">${["browser","files","console","settings"].map(id=>{const item=appFor(id);return `<button data-open-app="${id}" title="${item[2]}" aria-label="${item[2]}"><span class="os-pinned-icon" data-app-icon="${id}">${appIconMarkup(item)}</span></button>`;}).join("")}</div><span class="os-task-separator"></span><div class="os-running-apps" id="os-running-apps"></div><div class="os-tray"><button data-action="quick" title="Quick settings">⌃</button><button class="os-tray-clock" data-action="quick"><strong data-clock>${timeText()}</strong><small data-date>${dateText()}</small></button></div></nav>
     <div class="os-toast" id="os-toast" role="status"></div>`;
   document.querySelector("#app").replaceChildren(root);
+  document.documentElement.classList.add("os-desktop-active");
   const $=(selector,scope=root)=>scope.querySelector(selector), $$=(selector,scope=root)=>[...scope.querySelectorAll(selector)], layer=$("#os-window-layer");
   function appIconMarkup(item){
     if(!item)return "";
@@ -310,7 +326,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function applyWallpaper(){const item=wallpaperInfo(wallpaper);root.dataset.wallpaper=item[0];root.style.setProperty("--wallpaper-image",`url("./assets/wallpapers/${item[2]}")`);}
   applyWallpaper();
   function persistState(key,value){if(storage?.setAppState){storage.setAppState(key,value).catch(error=>console.error("[HummingOS] IndexedDB write failed",key,error));}else{const legacy=STORE[key];if(legacy)write(legacy,value);}}
-  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserOpenMode,browserAutoOpenMode,taskbarAutoHide,taskbarTransparency});}
+  function savePrefs(){persistState("prefs",{theme,wallpaper,reduceMotion,browserOpenMode,browserAutoOpenMode,taskbarAutoHide,taskbarTransparency,userName,...(iconPositions?{desktopIcons:iconPositions}:{})});}
   function showToast(message){const element=$("#os-toast");element.textContent=message;element.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>element.classList.remove("visible"),2300);}
   function setTheme(value){theme=value;root.dataset.theme=theme;savePrefs();refreshSettings();}
   function setWallpaper(value){wallpaper=value;applyWallpaper();savePrefs();refreshSettings();closePanels();}
@@ -335,8 +351,35 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
       if(launcher&&!launcher.hidden)renderLauncher($("#os-launch-search").value);
     }catch(error){console.warn("[HummingOS] App discovery failed",error);}
   }
+  function updateUserUi(){
+    const label=userName||"HummingOS user";
+    const nameEl=$("#os-user-name"),avatarEl=$("#os-user-avatar"),actionEl=$("#os-user-action"),button=$("#os-user-button");
+    if(nameEl)nameEl.textContent=label;
+    if(avatarEl)avatarEl.textContent=(userName||"H").charAt(0).toUpperCase()||"H";
+    if(actionEl)actionEl.textContent=userName?"Switch":"Sign in";
+    if(button)button.title=userName?"Signed in as "+userName+". Click to switch user.":"Sign in";
+  }
+  function openLogin(){
+    closePanels();
+    loginVisible=true;
+    const scrim=$("#os-login");scrim.hidden=false;
+    const nameInput=$("#os-login-name");nameInput.value=userName||"";$("#os-login-password").value="";
+    requestAnimationFrame(()=>{if(loginVisible)nameInput.focus({preventScroll:true});});
+  }
+  function closeLogin(){loginVisible=false;const scrim=$("#os-login");if(scrim)scrim.hidden=true;}
+  function submitLogin(){
+    const nameInput=$("#os-login-name");
+    const name=nameInput.value.replace(/\s+/g," ").trim().slice(0,40);
+    if(!name){showToast("Enter a user name, or choose Skip.");nameInput.focus({preventScroll:true});return;}
+    userName=name;loginSkipped=false;savePrefs();updateUserUi();closeLogin();
+    showToast("Signed in as "+userName);
+    toggleLauncher(true);
+  }
+  function skipLogin(){loginSkipped=true;closeLogin();toggleLauncher(true);}
   function toggleLauncher(force){
     const next=typeof force==="boolean"?force:!launcherVisible;
+    if(next&&loginVisible){closeLogin();return;}
+    if(next&&!launcherVisible&&!userName&&!loginSkipped){openLogin();return;}
     if(next&&!launcherVisible){launcherCategory="Favorites";$("#os-launch-search").value="";}
     launcherVisible=next;quickVisible=contextVisible=false;
     $("#os-launcher").hidden=!launcherVisible;$("#os-quick").hidden=$("#os-context").hidden=true;
@@ -494,7 +537,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     return aboutMarkup();
   }
   function browserMarkup(win){
-    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-34" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
+    return '<iframe class="hummingweb-app-frame" title="HummingWeb Browser" src="./assets/apps/HummingWeb/index.html?v=hummingweb-fixes-20261220-36" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>';
   }
   function sendProxyShortcut(win,event){
     const commands=win?.browserCommands;
@@ -752,7 +795,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     transparency.onchange=guardAppHandler(win,()=>savePrefs());
     prepareWallpaperPreviews(win);
   }
-  function refreshSettings(){const win=windows.get("settings");if(!win)return;const body=$(".os-window-body",win.element);body.innerHTML=settingsMarkup();wireSettings(win);}
+  function refreshSettings(){const win=windows.get("settings");if(!win)return;const body=$(".os-window-body",win.element);const previous=$(".settings-page",body);const scrollTop=previous?previous.scrollTop:0,scrollLeft=previous?previous.scrollLeft:0;body.innerHTML=settingsMarkup();wireSettings(win);const page=$(".settings-page",body);if(page){page.scrollTop=scrollTop;page.scrollLeft=scrollLeft;}}
   function wireConsole(win) {
     const app = $(".console-app", win.element);
     const output = $("#console-output", win.element);
@@ -1370,13 +1413,86 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     function evaluateMath(source){if(!/^[\d\s()+\-*/%.]+$/.test(source))throw new Error("Invalid input");const tokens=source.match(/(?:\d+\.?\d*|\.\d+)|[()+\-*/%]/g);if(!tokens||tokens.join("")!==source.replace(/\s+/g,""))throw new Error("Invalid input");const values=[],ops=[],priority={"+":1,"-":1,"*":2,"/":2,"%":2,"neg":3};let prev="start";const apply=()=>{const op=ops.pop();if(op==="neg"){values.push(-values.pop());return;}const b=values.pop(),a=values.pop();if(a===undefined||b===undefined)throw new Error("Incomplete expression");values.push(op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:op==="/"?a/b:a%b);};for(const token of tokens){if(/^\d/.test(token)||/^\.\d/.test(token)){values.push(Number(token));prev="value";}else if(token==="("){ops.push(token);prev="open";}else if(token===")"){while(ops.length&&ops.at(-1)!=="(")apply();if(ops.pop()!=="(")throw new Error("Mismatched parentheses");prev="value";}else{let op=token;if(op==="-"&&["start","operator","open"].includes(prev))op="neg";if(op!=="neg")while(ops.length&&ops.at(-1)!=="("&&priority[ops.at(-1)]>=priority[op])apply();ops.push(op);prev="operator";}}while(ops.length){if(ops.at(-1)==="(")throw new Error("Mismatched parentheses");apply();}if(values.length!==1||!Number.isFinite(values[0]))throw new Error("Cannot calculate");return Number(values[0].toPrecision(11)).toString();}
   function wireCalculator(win){let expression="";const display=$("#calc-display",win.element);win.element.addEventListener("click",guardAppHandler(win,event=>{const button=event.target.closest("[data-calc]");if(!button)return;const key=button.dataset.calc;if(key==="C")expression="";else if(key==="⌫")expression=expression.slice(0,-1);else if(key==="="){try{expression=evaluateMath(expression);}catch{display.value="Error";expression="";return;}}else if(key==="±")expression=expression.startsWith("-")?expression.slice(1):`-${expression}`;else expression+=({"÷":"/","×":"*","−":"-"})[key]||key;display.value=expression||"0";}));}
   function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup")onExit();else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");void refreshDiscoveredApps();}}
+  function action(name){if(name==="launcher")toggleLauncher();else if(name==="close-panels")closePanels();else if(name==="quick")toggleQuick();else if(name==="startup"){closeLogin();document.documentElement.classList.remove("os-desktop-active");onExit();}else if(name.startsWith("arrange-"))arrangeIcons(name.slice(8));else if(["browser","files","settings"].includes(name))openApp(name);else if(name==="theme")setTheme(theme==="light"?"night":"light");else if(name==="refresh"){closePanels();showToast("Desktop refreshed");void refreshDiscoveredApps();}}
+  function iconElements(){return $$(".os-desktop-icon");}
+  function workspaceArea(){const el=$("#os-workspace");return {width:el.clientWidth,height:el.clientHeight};}
+  function clampIconPosition(x,y,w,h){const {width:W,height:H}=workspaceArea(),margin=4;return {x:Math.round(Math.max(margin,Math.min(Math.max(margin,W-w-margin),x))),y:Math.round(Math.max(margin,Math.min(Math.max(margin,H-h-margin),y)))};}
+  function placeIcon(el,x,y){el.style.left=x+"px";el.style.top=y+"px";}
+  function readIconPositions(){const positions={};iconElements().forEach(el=>{positions[el.dataset.desktopApp]={x:Math.round(parseFloat(el.style.left)||0),y:Math.round(parseFloat(el.style.top)||0)};});return positions;}
+  function arrangeIcons(mode="left"){
+    const els=iconElements();if(!els.length)return;
+    const {width:W,height:H}=workspaceArea();
+    const w=els[0].offsetWidth||82,h=els[0].offsetHeight||88,margin=18,gap=12;
+    const columns=Math.max(1,Math.floor((W-margin*2+gap)/(w+gap)));
+    const rows=Math.max(1,Math.floor((H-margin*2+gap)/(h+gap)));
+    els.forEach((el,index)=>{
+      let x=margin,y=margin;
+      if(mode==="right"){x=W-margin-w-Math.floor(index/rows)*(w+gap);y=margin+(index%rows)*(h+gap);}
+      else if(mode==="left"){x=margin+Math.floor(index/rows)*(w+gap);y=margin+(index%rows)*(h+gap);}
+      else {x=margin+(index%columns)*(w+gap);y=margin+Math.floor(index/columns)*(h+gap);}
+      const p=clampIconPosition(x,y,w,h);placeIcon(el,p.x,p.y);
+    });
+    iconPositions=readIconPositions();savePrefs();
+  }
+  function restoreIcons(){
+    const els=iconElements();if(!els.length)return;
+    const w=els[0].offsetWidth||82,h=els[0].offsetHeight||88;
+    const saved=iconPositions;
+    const valid=saved&&els.every(el=>saved[el.dataset.desktopApp]&&Number.isFinite(Number(saved[el.dataset.desktopApp].x))&&Number.isFinite(Number(saved[el.dataset.desktopApp].y)));
+    if(!valid){arrangeIcons("left");return;}
+    els.forEach(el=>{const item=saved[el.dataset.desktopApp];const p=clampIconPosition(Number(item.x),Number(item.y),w,h);placeIcon(el,p.x,p.y);});
+    iconPositions=readIconPositions();
+  }
+  function clampAllIcons(){
+    const els=iconElements();if(!els.length)return;
+    const w=els[0].offsetWidth||82,h=els[0].offsetHeight||88;let changed=false;
+    els.forEach(el=>{const x=parseFloat(el.style.left),y=parseFloat(el.style.top);const p=clampIconPosition(Number.isFinite(x)?x:18,Number.isFinite(y)?y:18,w,h);if(p.x!==x||p.y!==y)changed=true;placeIcon(el,p.x,p.y);});
+    if(changed){iconPositions=readIconPositions();savePrefs();}
+  }
+  function setupDesktopIcons(){
+    iconElements().forEach(el=>{
+      let dragged=false,suppressDblclick=false,start=null;
+      el.draggable=false;
+      el.querySelectorAll("img").forEach(image=>{image.draggable=false;});
+      el.addEventListener("dragstart",event=>event.preventDefault());
+      el.addEventListener("pointerdown",event=>{
+        if(event.button!==0)return;
+        dragged=false;
+        start={pointerX:event.clientX,pointerY:event.clientY,left:parseFloat(el.style.left)||0,top:parseFloat(el.style.top)||0,w:el.offsetWidth||82,h:el.offsetHeight||88,pointerId:event.pointerId};
+        try{el.setPointerCapture(event.pointerId);}catch{}
+      });
+      el.addEventListener("pointermove",event=>{
+        if(!start||event.pointerId!==start.pointerId)return;
+        const dx=event.clientX-start.pointerX,dy=event.clientY-start.pointerY;
+        if(!dragged&&Math.hypot(dx,dy)<5)return;
+        if(!dragged){dragged=true;suppressDblclick=true;el.classList.add("dragging");}
+        event.preventDefault();
+        const p=clampIconPosition(start.left+dx,start.top+dy,start.w,start.h);
+        placeIcon(el,p.x,p.y);
+      });
+      const finish=event=>{
+        if(!start||event.pointerId!==start.pointerId)return;
+        start=null;
+        try{el.releasePointerCapture(event.pointerId);}catch{}
+        if(dragged){el.classList.remove("dragging");iconPositions=readIconPositions();savePrefs();setTimeout(()=>{suppressDblclick=false;},500);}
+      };
+      el.addEventListener("pointerup",finish);
+      el.addEventListener("pointercancel",finish);
+      el.addEventListener("dblclick",()=>{if(dragged||suppressDblclick){suppressDblclick=false;return;}openApp(el.dataset.desktopApp);});
+    });
+    restoreIcons();
+    window.addEventListener("resize",()=>{if(root.isConnected)clampAllIcons();});
+  }
   root.addEventListener("pointerdown",event=>{
+    if(loginVisible&&event.target===$("#os-login")){closeLogin();return;}
     if(launcherVisible&&!event.target.closest("#os-launcher")&&!event.target.closest('[data-action="launcher"]')){launcherVisible=false;$("#os-launcher").hidden=true;}
     if(quickVisible&&!event.target.closest("#os-quick")&&!event.target.closest('[data-action="quick"]')){quickVisible=false;$("#os-quick").hidden=true;}
     if(contextVisible&&!event.target.closest("#os-context")){contextVisible=false;$("#os-context").hidden=true;}
   },true);
   root.addEventListener("click",event=>{
+    const loginButton=event.target.closest("[data-login-action]");
+    if(loginButton){event.preventDefault();const loginAction=loginButton.dataset.loginAction;if(loginAction==="skip")skipLogin();else if(loginAction==="close")closeLogin();else if(loginAction==="open")openLogin();return;}
+    if(event.target.closest("#os-user-button")){openLogin();return;}
     if(contextVisible&&!event.target.closest(".os-context-menu"))closePanels();
     else if(quickVisible&&!event.target.closest(".os-quick-panel")&&!event.target.closest("[data-action=\"quick\"]"))closePanels();
     const actionButton=event.target.closest("[data-action]");
@@ -1393,6 +1509,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   },{passive:true});
   root.addEventListener("pointerleave",()=>root.classList.remove("os-taskbar-revealed"));
   $("#os-launch-search").oninput=event=>renderLauncher(event.target.value);
+  $("#os-login-form").addEventListener("submit",event=>{event.preventDefault();submitLogin();});
   $$("#os-launch-categories [data-launch-category]").forEach(button=>button.addEventListener("click",event=>{
     event.preventDefault();event.stopPropagation();launcherCategory=button.dataset.launchCategory;
     $("#os-launch-search").value="";renderLauncher("");
@@ -1403,11 +1520,13 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
     closePanels();
     if(event.target.closest(".os-window")||event.target.closest(".os-desktop-icon"))return;
     event.preventDefault();contextVisible=true;const menu=$("#os-context");menu.hidden=false;
-    menu.style.left=`${Math.max(6,Math.min(event.clientX,innerWidth-204))}px`;
-    menu.style.top=`${Math.max(6,Math.min(event.clientY,innerHeight-96))}px`;
+    const area=$("#os-workspace").getBoundingClientRect(),menuWidth=menu.offsetWidth||200,menuHeight=menu.offsetHeight||190;
+    menu.style.left=`${Math.round(Math.max(6,Math.min(event.clientX-area.left,area.width-menuWidth-6)))}px`;
+    menu.style.top=`${Math.round(Math.max(6,Math.min(event.clientY-area.top,area.height-menuHeight-6)))}px`;
   });
-  root.addEventListener("contextmenu",event=>{if(!event.target.closest(".os-workspace")&&!event.target.closest(".os-context-menu"))closePanels();});
-  $$(".os-desktop-icon").forEach(button=>button.ondblclick=()=>openApp(button.dataset.desktopApp));
+  root.addEventListener("contextmenu",event=>{if(event.target.closest("#os-login")){event.preventDefault();return;}if(!event.target.closest(".os-workspace")&&!event.target.closest(".os-context-menu"))closePanels();});
+  setupDesktopIcons();
+  updateUserUi();
   setTimeout(()=>{void refreshDiscoveredApps();},0);
   function updateClock(){const time=timeText(),date=dateText();$$("[data-clock]").forEach(element=>element.textContent=time);$$("[data-date]").forEach(element=>element.textContent=date);}
   const clock=setInterval(()=>{if(!root.isConnected){clearInterval(clock);return;}updateClock();},15000);
@@ -1455,7 +1574,7 @@ export function startDesktop({ onExit = () => {}, storage = null, initialState =
   function shortcuts(event){
     if(!root.isConnected){document.removeEventListener("keydown",shortcuts,true);document.removeEventListener("keyup",homeKeyRelease,true);return;}
     if(isHomeKey(event)){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();if(!event.repeat){superKeyHandled=true;toggleLauncher();}return;}
-    if(event.key==="Escape"){closePanels();return;}
+    if(event.key==="Escape"){if(loginVisible){closeLogin();return;}closePanels();return;}
     const win=[...windows.values()].find(item=>item.id===focusedId&&!item.minimized);
     const modified=event.ctrlKey||event.metaKey,key=String(event.key||"").toLowerCase();
     const letterT=key==="t"||event.code==="KeyT";

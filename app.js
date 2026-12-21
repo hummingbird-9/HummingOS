@@ -35,7 +35,7 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261220-fixes-34";
+const BOOT_CACHE_VERSION = "hummingos-20261220-fixes-36";
 const BOOT_FILES = [
   {
     "path": "index.html",
@@ -54,12 +54,12 @@ const BOOT_FILES = [
   },
   {
     "path": "desktop.js",
-    "bytes": 103481,
+    "bytes": 112493,
     "required": true
   },
   {
     "path": "desktop.css",
-    "bytes": 116162,
+    "bytes": 119774,
     "required": true
   },
   {

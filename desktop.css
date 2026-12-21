@@ -325,10 +325,9 @@
 .os-launch-categories button.active{border-color:rgba(72,135,174,.38)!important;background:rgba(94,157,194,.24)!important}
 
 /* Match the apparent size of the browser and Files artwork. */
-.os-desktop-icon[data-desktop-app="browser"] .os-app-icon img{transform:scale(1.22)}
-.os-desktop-icon[data-desktop-app="files"] .os-app-icon img{transform:scale(1.72)}
-.os-pinned-icon[data-app-icon="browser"] img,.os-task-icon[data-app-icon="browser"] img,.os-launch-item [data-app-icon="browser"] img{transform:scale(1.22)}
-.os-pinned-icon[data-app-icon="files"] img,.os-task-icon[data-app-icon="files"] img,.os-launch-item [data-app-icon="files"] img{transform:scale(1.72)}
+/* Scale every app icon so its visible artwork fills the same icon box. */
+[data-app-icon="browser"] img{transform:scale(1.524)}
+[data-app-icon="files"] img{transform:scale(2.207)}
 
 
 /* HummingOS Browser: Chrome-style tab row, separate address row and tab hover previews. */
@@ -1229,3 +1228,45 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-quick-grid small,.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-panel-heading small,.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-panel-foot{color:#a9b5c0!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-context-menu button{color:#e7edf3!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-context-menu button:hover{background:rgba(255,255,255,.1)!important}
+
+
+/* Keep host browser scrollbars hidden while the HummingOS desktop is open. */
+html.os-desktop-active,html.os-desktop-active body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important;overscroll-behavior:none!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+html.os-desktop-active::-webkit-scrollbar,html.os-desktop-active body::-webkit-scrollbar,html.os-desktop-active #app::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html.os-desktop-active #app{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+html:has(.os-root),html:has(.os-root) body{overflow:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* Desktop icons share one size and can be dragged or arranged. */
+.os-desktop-icons{inset:0!important;display:block!important}
+.os-desktop-icon{position:absolute!important;width:82px!important;height:88px!important;min-height:0!important;margin:0!important;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.os-desktop-icon.dragging{cursor:grabbing;z-index:30;border-color:#ffffff45;background:#ffffff19}
+.os-desktop-icon small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.os-context-divider{height:1px;margin:4px 2px;background:var(--desk-line)}
+
+/* Optional local sign-in window. */
+.os-launch-user{border:0!important;background:transparent!important;padding:0!important;cursor:pointer;font-family:inherit;text-align:left}
+.os-user-action{margin-left:2px;color:#4e7d9b;font-size:9px;font-weight:600}
+.os-launch-user:hover .os-user-action{text-decoration:underline}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-user-action{color:#9dc4df!important}
+.os-login-scrim{position:absolute;inset:0;z-index:2147483200;display:grid;place-items:center;padding:18px;background:rgba(4,8,12,.55);backdrop-filter:blur(5px)}
+.os-login-scrim[hidden]{display:none!important}
+.os-login-window{width:min(360px,100%);overflow:hidden;border:1px solid #383838;border-radius:3px;background:#090909;color:#ededed;box-shadow:0 18px 56px rgba(0,0,0,.55);font-family:Inter,ui-sans-serif,system-ui,sans-serif;animation:os-in .17s ease both}
+.os-login-titlebar{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 13px;background:#121212;border-bottom:1px solid #333}
+.os-login-titlebar strong{font-size:11px;font-weight:600}
+.os-login-close{width:27px;height:25px;border:0;border-radius:2px;background:transparent;color:#ddd;font-size:16px;line-height:1;cursor:pointer}
+.os-login-close:hover{background:#292929;color:#fff}
+.os-login-form{display:grid;gap:12px;padding:16px 15px 15px}
+.os-login-form p{margin:0;color:#aaa;font-size:10px;line-height:1.5}
+.os-login-field{display:grid;gap:5px;color:#ddd;font-size:10px}
+.os-login-field small{color:#8a8a8a;font-size:9px}
+.os-login-field input{height:34px;padding:0 10px;border:1px solid #3a3a3a;border-radius:3px;background:#141414;color:#f3f3f3;font:inherit;outline:0}
+.os-login-field input:focus{border-color:#8ab4f8;box-shadow:0 0 0 2px rgba(138,180,248,.2)}
+.os-login-form .os-login-note{color:#8d8d8d;font-size:9px}
+.os-login-actions{display:flex;justify-content:flex-end;gap:8px}
+.os-login-actions button{height:33px;padding:0 16px;border-radius:3px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}
+.os-login-skip{border:1px solid #444;background:#141414;color:#ddd}
+.os-login-skip:hover{background:#222}
+.os-login-submit{border:1px solid #477fa2;background:#4f96c1;color:#fff}
+.os-login-submit:hover{background:#3d83ad}
+.os-desktop-icon img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
