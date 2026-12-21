@@ -8,7 +8,7 @@
   <meta name="app-host" content="github-pages">
   <title>HummingProxy · HummingOS</title>
   <link rel="stylesheet" href="style.css?v=hummingweb-fixes-20261220-25">
-  <script src="./app-runtime-v14.js?v=hummingweb-fixes-20261220-33" defer></script>
+  <script src="./app-runtime-v14.js?v=hummingweb-fixes-20261220-34" defer></script>
 <style>.hummingproxy-shell-root{position:relative;min-height:100vh;width:100%;background:#000}html,body{min-height:100%;}body{margin:0}
 :root,:root[data-theme]{
   --color-bg:#000;--color-surface:#0c0c0c;--color-surface-2:#151515;--color-surface-3:#1e1e1e;
@@ -204,7 +204,7 @@ footer{display:none!important}
       <label class="toggle"><span>Save in-app browsing history<small>Off by default. Enabling asks for confirmation. This only controls history stored by HummingProxy; it cannot control network or server logs.</small></span><input id="historyEnabled" type="checkbox"></label>
       <label class="field">Browser tab title<input id="customTabTitle" type="text" maxlength="80" placeholder="HummingProxy"></label>
       <label class="field">Browser tab favicon URL<input id="customFavicon" type="url" placeholder="https://example.com/favicon.ico"></label>
-      <label class="field">Search engine<select id="engine"><option value="google" selected>Google</option><option value="duckduckgo">DuckDuckGo</option><option value="firefox">Firefox (Google results)</option></select><small>Google is the default search provider. You can choose another provider here.</small></label>
+      <label class="field">Search engine<select id="engine"><option value="google" selected>Google</option><option value="duckduckgo">DuckDuckGo</option><option value="brave">Brave</option><option value="yandex">Yandex</option></select><small>Google is the default search provider. You can choose another provider here.</small></label>
       <label class="field">Scramjet version<select id="scramjetVersion"><option value="2">Scramjet 2.0.67-alpha.2 (default)</option><option value="2-stable">Scramjet 2.1.0 (stable fallback)</option><option value="1">Scramjet 1.1.0 (stable fallback)</option><option value="static">Static Scramjet 1.10 (legacy)</option></select></label>
       <label class="toggle"><span>Automatically try the next Scramjet fallback if the selected engine fails<small>The default alpha tries Scramjet 2.1.0, then Scramjet 1.1.0</small></span><input id="autoFallback" type="checkbox" checked></label>
       <label class="field">Tab position<select id="tabLayout"><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option><option value="bottom">Bottom</option></select></label>

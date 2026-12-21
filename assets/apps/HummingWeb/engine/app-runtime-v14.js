@@ -9,7 +9,7 @@ const settings = {...defaults,...read('hummingproxy-settings',{})};
 // Remove legacy appearance overrides: the parent website now owns the shared theme.
 for(const key of ['chromeMode','theme','colorA','colorB','accent','pageBackground','wallpaperDim','rounding','font','buttonColor','buttonTextColor','buttonSize','buttonStyle','buttonHover','customTabTitle','customFavicon','motion'])delete settings[key];
 if(!['top','left','right','bottom'].includes(settings.tabLayout))settings.tabLayout='top';
-if (!['google','duckduckgo','firefox'].includes(settings.engine)) settings.engine='google';
+if (!['google','duckduckgo','brave','yandex'].includes(settings.engine)) settings.engine='google';
 if (!['1','2','2-stable','static'].includes(settings.scramjetVersion)) settings.scramjetVersion='2';
 if (settings.scramjetVersion==='static') settings.scramjetVersion='2-stable';
 if (!['libcurl','epoxy'].includes(settings.transport)) settings.transport='libcurl';
@@ -75,7 +75,7 @@ const runtimeAsset = path => {
   // Keep service worker registration URLs stable across releases so a deploy
   // does not replace the active worker and drop the proxy connection.
   const swScript = /(?:^|\/)(?:sw-v1-runtime|sw-v2-runtime|sw-v2-stable-runtime|sw)\.js$/.test(assetPath);
-  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v30');
+  if (!swScript) url.searchParams.set('humming-runtime', '20261220-browser-upgrade-v31');
   return url.href;
 };
 const launchParams = new URLSearchParams(location.search);
@@ -935,7 +935,7 @@ function setLoadPhase(percent,detail=''){
   $('loadProgress').value=Math.max(0,Math.min(100,Number(percent)||0));
   if(detail)setLoadDetail(detail);
 }
-const searchUrls = {google:q=>`https://www.google.com/search?igu=1&q=${encodeURIComponent(q)}`,duckduckgo:q=>`https://duckduckgo.com/?q=${encodeURIComponent(q)}`,firefox:q=>`https://www.google.com/search?igu=1&q=${encodeURIComponent(q)}`};
+const searchUrls = {google:q=>`https://www.google.com/search?igu=1&q=${encodeURIComponent(q)}`,duckduckgo:q=>`https://duckduckgo.com/?q=${encodeURIComponent(q)}`,brave:q=>`https://search.brave.com/search?q=${encodeURIComponent(q)}`,yandex:q=>`https://yandex.com/search/?text=${encodeURIComponent(q)}`};
 function iframeEntryBase(pathname=location.pathname){
   // The integrated page is its own search entry point.
   if(directIntegrated)return pathname;
@@ -2350,7 +2350,7 @@ async function getOrCreateProxiedAutocompleteWindow(){
 }
 window.HummingProxySuggest = async value => {
   const query=String(value||'').trim();
-  if(query.length<2||!['google','firefox'].includes(settings.engine))return [];
+  if(query.length<2||settings.engine!=='google')return [];
   const page=await getOrCreateProxiedAutocompleteWindow();
   if(!page){
     logDiagnostic('proxied autocomplete unavailable','No loaded Scramjet page context; no direct network request was made.');
@@ -3497,7 +3497,7 @@ function installGoogleSearchSuggestions(){
       clearTimeout(debounceTimer);
       latestQuery=value;
       cancelRequest();
-      if(!['google','firefox'].includes(settings.engine)||value.length<2||looksLikeAddress(value)){
+      if(settings.engine!=='google'||value.length<2||looksLikeAddress(value)){
         suggestions=[];close();panel.replaceChildren();return;
       }
       debounceTimer=setTimeout(()=>fetchSuggestions(value),220);

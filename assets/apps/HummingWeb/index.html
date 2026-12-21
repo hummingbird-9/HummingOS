@@ -661,7 +661,8 @@
           <select id="proxyEngine">
             <option value="google">Google</option>
             <option value="duckduckgo">DuckDuckGo</option>
-            <option value="firefox">Firefox (Google results)</option>
+            <option value="brave">Brave</option>
+            <option value="yandex">Yandex</option>
           </select>
         </label>
         <label class="proxy-toggle"><span>Block ads and trackers<small>This is the built-in AdBlock extension. It is on by default and can also be switched in HummingExtensions.</small></span><input id="proxyAdblock" type="checkbox"></label>
@@ -702,7 +703,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-33', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-fixes-20261220-34', location.href).href;
   const localBirdUrl = new URL('./img/loading-bird.png', location.href).href;
   const PROXY_THEME_COLORS = {
     light: { bg: '#ffffff', text: '#202124', muted: '#5f6368', track: '#0000001f', accent: '#397a45', glow: '#397a4544', buttonBg: '#397a45', buttonText: '#ffffff', buttonBorder: '#397a45' },
@@ -713,6 +714,12 @@
   let pendingProxyNavigation = null;
   let proxyReadyPromise = null;
   let engineReconnectUrl = '';
+  const SEARCH_ENGINES = {
+    google: { label: 'Google Search', url: text => `https://www.google.com/search?q=${encodeURIComponent(text)}` },
+    duckduckgo: { label: 'DuckDuckGo', url: text => `https://duckduckgo.com/?q=${encodeURIComponent(text)}` },
+    brave: { label: 'Brave Search', url: text => `https://search.brave.com/search?q=${encodeURIComponent(text)}` },
+    yandex: { label: 'Yandex', url: text => `https://yandex.com/search/?text=${encodeURIComponent(text)}` }
+  };
   const engineTabKey = tab => 'hw-' + tab.id;
   const proxyEngineStyle = `
     html,body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
@@ -1023,7 +1030,7 @@
         <div class="google-logo hummingweb-logo" aria-label="HummingWeb"><span>Humming</span><span>Web</span></div>
         <form class="ntp-search-box" id="searchForm">
           <button type="button" class="search-plus" id="ntpAttachBtn" aria-label="Add images or files" title="Add images or files">+</button>
-          <input id="ntpSearchInput" type="text" placeholder="Search the web or ask Google AI" aria-label="Search the web or ask Google AI" autocomplete="off">
+          <input id="ntpSearchInput" type="text" placeholder="Search the web" aria-label="Search the web" autocomplete="off">
           <button type="submit" class="search-arrow" id="ntpSearchBtn" aria-label="Search" title="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
         </form>
         <input type="file" id="ntpFileInput" multiple hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.json,.md">
@@ -1457,8 +1464,9 @@
       try { title = preferredTitle || new URL(url).hostname.replace(/^www\./, ''); }
       catch { title = preferredTitle || text; }
     } else {
-      url = `https://www.google.com/search?q=${encodeURIComponent(text)}`;
-      title = `${text} - Google Search`;
+      const search = SEARCH_ENGINES[readProxySettings().engine] || SEARCH_ENGINES.google;
+      url = search.url(text);
+      title = `${text} - ${search.label}`;
     }
     const blocker = findHummingBlocker(url);
     if (blocker) {
@@ -2396,7 +2404,8 @@
   function readProxySettings() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem('hummingproxy-settings') || '{}') || {}; } catch { /* Storage may be unavailable. */ }
-    return { ...PROXY_SETTINGS_DEFAULTS, ...saved };
+    const engine = Object.prototype.hasOwnProperty.call(SEARCH_ENGINES, saved.engine) ? saved.engine : 'google';
+    return { ...PROXY_SETTINGS_DEFAULTS, ...saved, engine };
   }
   function updateStoredProxySettings(patch) {
     const next = { ...readProxySettings(), ...patch };
@@ -2413,7 +2422,7 @@
     proxyTransport.value = saved.transport === 'epoxy' ? 'epoxy' : 'libcurl';
     proxyRelay.value = ['auto', 'workers', 'anura', 'mercury'].includes(saved.relayMode) ? saved.relayMode : 'workers';
     proxyRelayFallback.value = saved.relayFallback === false ? 'off' : 'on';
-    proxyEngineSelect.value = ['google', 'duckduckgo', 'firefox'].includes(saved.engine) ? saved.engine : 'google';
+    proxyEngineSelect.value = saved.engine;
     proxyAdblock.checked = saved.adblock !== false;
   }
   function applyProxySetting(id, value) {
