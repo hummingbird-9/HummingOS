@@ -1,0 +1,14 @@
+{
+  "id": "com.hummingos.svelte-starter",
+  "name": "Svelte Starter",
+  "version": "1.0.0",
+  "description": "A Svelte 5 application with runes and TypeScript.",
+  "category": "Utilities",
+  "icon": "assets/icon.svg",
+  "entry": { "html": "index.html" },
+  "window": { "width": 760, "height": 540 },
+  "permissions": [],
+  "adapters": {
+    "svelte": {}
+  }
+}

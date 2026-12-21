@@ -35,192 +35,32 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-20261221-fixes-38";
-const BOOT_FILES = [
-  {
-    "path": "index.html",
-    "bytes": 699,
-    "required": true
-  },
-  {
-    "path": "app.js",
-    "bytes": 21350,
-    "required": true
-  },
-  {
-    "path": "storage.js",
-    "bytes": 23021,
-    "required": true
-  },
-  {
-    "path": "desktop.js",
-    "bytes": 117303,
-    "required": true
-  },
-  {
-    "path": "desktop.css",
-    "bytes": 121986,
-    "required": true
-  },
-  {
-    "path": "styles.css",
-    "bytes": 19497,
-    "required": true
-  },
-  {
-    "path": "assets/humminglogo.png",
-    "bytes": 11218,
-    "required": true
-  },
-  {
-    "path": "assets/humming.png",
-    "bytes": 423,
-    "required": true
-  },
-  {
-    "path": "assets/wallpapers/blue-abstract.png",
-    "bytes": 2666616
-  },
-  {
-    "path": "assets/wallpapers/cloudy-lake-mountains.png",
-    "bytes": 1763780
-  },
-  {
-    "path": "assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png",
-    "bytes": 6657988,
-    "required": true
-  },
-  {
-    "path": "assets/wallpapers/droplet-on-feather.png",
-    "bytes": 3027765
-  },
-  {
-    "path": "assets/wallpapers/flower.png",
-    "bytes": 6045567
-  },
-  {
-    "path": "assets/wallpapers/foggy-forest.png",
-    "bytes": 3751873
-  },
-  {
-    "path": "assets/wallpapers/forest-waterfall.png",
-    "bytes": 4805650
-  },
-  {
-    "path": "assets/wallpapers/ocean-horizon.png",
-    "bytes": 5709279
-  },
-  {
-    "path": "assets/wallpapers/ocean-top.png",
-    "bytes": 5678678
-  },
-  {
-    "path": "assets/wallpapers/sunset.png",
-    "bytes": 885691
-  },
-  {
-    "path": "assets/apps/HummingWeb/engine/hummingos.html",
-    "bytes": 33007,
-    "required": true
-  },
-  {
-    "path": "assets/apps/HummingWeb/engine/style.css",
-    "bytes": 20777,
-    "required": true
-  },
-  {
-    "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
-    "bytes": 193513,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Files/img/icon.png",
-    "bytes": 4531,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Files/img/baked-icon.png",
-    "bytes": 3160,
-    "required": false
-  },
-  {
-    "path": "assets/apps/HummingWeb/img/icon.png",
-    "bytes": 12291,
-    "required": true
-  },
-  {
-    "path": "assets/apps/HummingWeb/img/baked-icon.png",
-    "bytes": 8123,
-    "required": false
-  },
-  {
-    "path": "assets/apps/Settings/img/icon.png",
-    "bytes": 5093,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Settings/img/baked-icon.png",
-    "bytes": 5112,
-    "required": false
-  },
-  {
-    "path": "assets/apps/Console/img/icon.png",
-    "bytes": 7850,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Console/img/baked-icon.png",
-    "bytes": 2195,
-    "required": false
-  },
-  {
-    "path": "assets/apps/x86Terminal/img/icon.png",
-    "bytes": 8224,
-    "required": false
-  },
-  {
-    "path": "assets/apps/x86Terminal/img/baked-icon.png",
-    "bytes": 2944,
-    "required": false
-  },
-  {
-    "path": "assets/apps/Files/index.html",
-    "bytes": 3916,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Calculator/index.html",
-    "bytes": 1940,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Console/index.html",
-    "bytes": 6587,
-    "required": true
-  },
-  {
-    "path": "assets/apps/Settings/index.html",
-    "bytes": 6428,
-    "required": true
-  },
-  {
-    "path": "assets/apps/About/index.html",
-    "bytes": 1575,
-    "required": true
-  },
-  {
-    "path": "assets/apps/HummingWeb/index.html",
-    "bytes": 139687,
-    "required": true
-  },
-  {
-    "path": "assets/apps/AppWriter/index.html",
-    "bytes": 39241,
-    "required": true
+const BOOT_CACHE_VERSION = "hummingos-fallback-1";
+const FALLBACK_BOOT_FILES = [
+  ["index.html", true], ["app.js", true], ["storage.js", true], ["desktop.js", true], ["desktop.css", true], ["styles.css", true],
+  ["assets/humminglogo.png", true], ["assets/humming.png", true],
+  ["assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png", true],
+  ["assets/apps/Files/index.html", true], ["assets/apps/Calculator/index.html", true], ["assets/apps/Console/index.html", true],
+  ["assets/apps/Settings/index.html", true], ["assets/apps/About/index.html", true],
+  ["assets/apps/HummingWeb/index.html", true], ["assets/apps/HummingWeb/engine/hummingos.html", true],
+  ["assets/apps/HummingWeb/engine/style.css", true], ["assets/apps/HummingWeb/engine/app-runtime-v14.js", true]
+].map(([path, required]) => ({ path, bytes: 0, required: Boolean(required) }));
+async function loadBootManifest() {
+  try {
+    const response = await fetch('./assets/boot-manifest.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const manifest = await response.json();
+    if (!manifest || typeof manifest.version !== 'string' || !Array.isArray(manifest.files) || !manifest.files.length) throw new Error('Invalid boot manifest');
+    const files = manifest.files
+      .filter(file => file && typeof file.path === 'string' && typeof file.bytes === 'number' && !file.path.startsWith('assets/wallpapers/') && !file.path.startsWith('../'))
+      .map(file => ({ path: file.path, bytes: file.bytes, required: file.required !== false }));
+    if (!files.length) throw new Error('Boot manifest lists no files');
+    return { version: manifest.version, files };
+  } catch (error) {
+    console.warn('[HummingOS boot] Boot manifest unavailable; using the built-in fallback file list.', error);
+    return { version: BOOT_CACHE_VERSION, files: FALLBACK_BOOT_FILES };
   }
-]
-
-.filter(file => !file.path.startsWith("assets/wallpapers/") && !file.path.startsWith("../proxy/"));
+}
 function showModes() {
   document.body.classList.remove("hummingos-booting");
   layout(`<p class="setup-kicker">Welcome</p><h1>Choose how to start HummingOS</h1><p class="setup-lede">Choose an environment. The HummingOS desktop remains consistent across modes.</p><div class="mode-grid">${[
@@ -271,7 +111,7 @@ async function startJavaScriptDesktop() {
     console[method]('[HummingOS boot] '+entry.message,entry.detail||'');
   };
   const lastProgress = new Map();
-  const setStageProgress = (stage, percent, phase, index = 0, total = BOOT_FILES.length, bytes = 0) => {
+  const setStageProgress = (stage, percent, phase, index = 0, total = 0, bytes = 0) => {
     if(stopped)return;
     const value=Math.max(0,Math.min(100,Math.round(percent)));
     const bucket=Math.floor(value/5);
@@ -282,16 +122,20 @@ async function startJavaScriptDesktop() {
     }
   };
   try {
-    writeLog('info','Boot sequence entered','mode=javascript-only · build='+BOOT_CACHE_VERSION);
+    writeLog('info','Boot sequence entered','mode=javascript-only');
+    writeLog('code','fetch("./assets/boot-manifest.json", { cache: "no-cache" })');
+    const bootManifest = await loadBootManifest(); if(stopped)return;
+    const bootVersion = bootManifest.version;
+    const bootFiles = bootManifest.files;
+    writeLog('info','Boot manifest loaded',bootVersion+' · '+bootFiles.length+' files · '+(bootFiles.reduce((sum,item)=>sum+item.bytes,0)/1048576).toFixed(1)+' MB');
     writeLog('code','import("./storage.js")');
     const storageModule=await import('./storage.js');if(stopped)return;
     writeLog('code','openHummingStorage({ database: "hummingos-runtime", backend: "OPFS" })');
     const storage=await storageModule.openHummingStorage({onLog:writeLog});if(stopped)return;
-    writeLog('info','Asset manifest loaded',BOOT_FILES.length+' files · '+(BOOT_FILES.reduce((sum,item)=>sum+item.bytes,0)/1048576).toFixed(1)+' MB');
-    writeLog('code','downloadResources(BOOT_FILES, { version: "'+BOOT_CACHE_VERSION+'" })');
-    setStageProgress('download',0,'Starting file downloads…',0,BOOT_FILES.length,0);
-    const downloaded=await storage.downloadResources(BOOT_FILES,{
-      version:BOOT_CACHE_VERSION,
+    writeLog('code','downloadResources(bootFiles, { version: "'+bootVersion+'" })');
+    setStageProgress('download',0,'Starting file downloads…',0,bootFiles.length,0);
+    const downloaded=await storage.downloadResources(bootFiles,{
+      version:bootVersion,
       baseURL:new URL('./',location.href).href,
       onProgress:(percent,phase,index,total,bytes)=>setStageProgress('download',percent,phase,index,total,bytes)
     });
@@ -310,8 +154,8 @@ async function startJavaScriptDesktop() {
     writeLog('info','Desktop preferences loaded',Object.keys(initialState).join(', ')||'first run');
     writeLog('info','Workspace metadata loaded',initialFiles.length+' files');
     writeLog('info','OPFS INSTALL COMPLETE',installed.installed+' files installed · '+installed.reused+' existing cache entries reused');
-    writeLog('code','storage.getCachedAsset("desktop.js", BOOT_CACHE_VERSION)');
-    const cachedDesktop=await storage.getCachedAsset("desktop.js",BOOT_CACHE_VERSION);
+    writeLog('code','storage.getCachedAsset("desktop.js", "'+bootVersion+'")');
+    const cachedDesktop=await storage.getCachedAsset("desktop.js",bootVersion);
     const desktopSource=await cachedDesktop.text();
     writeLog('info','Loading desktop module from installed cache',cachedDesktop.size+' bytes');
     const desktopModuleUrl=URL.createObjectURL(new Blob([desktopSource],{type:"text/javascript"}));
@@ -321,7 +165,15 @@ async function startJavaScriptDesktop() {
     if(stopped)return;
     writeLog('info','Startup complete','Mounting the HummingOS desktop window manager.');
     document.body.classList.remove("hummingos-booting");
-    desktop.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog,mode:state.mode||'javascript'});
+    const launchOptions={onExit:showModes,storage,initialState,initialFiles,bootLog,mode:state.mode||'javascript',version:bootVersion};
+    try {
+      desktop.startDesktop(launchOptions);
+    } catch (desktopError) {
+      writeLog('warn','Svelte desktop failed to start',desktopError?.message||String(desktopError));
+      writeLog('code','import("./desktop-legacy.js")');
+      const legacy=await import(new URL('./desktop-legacy.js',location.href).href);
+      legacy.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog,mode:state.mode||'javascript'});
+    }
   } catch(error) {
     writeLog('error','HummingOS boot failed',error?.stack||error?.message||String(error));
     const actions=document.querySelector('#boot-actions');

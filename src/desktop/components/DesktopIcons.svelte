@@ -1,0 +1,113 @@
+<script lang="ts">
+  import { onDestroy, onMount } from 'svelte';
+  import type { DesktopController } from '../controller.svelte';
+  import AppIcon from './AppIcon.svelte';
+  import { ICON_HEIGHT, ICON_WIDTH, clampIconPosition, resolveIconPositions, type IconPoint } from '../icon-layout';
+
+  let { controller }: { controller: DesktopController } = $props();
+
+  const ids = $derived(controller.desktopApps.map(app => app.id));
+  let dragId = $state<string | null>(null);
+  let localPositions = $state<Record<string, IconPoint>>({});
+  let drag = $state<{ id: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
+  let suppressDblclick: string | null = null;
+  let suppressTimer: ReturnType<typeof setTimeout> | null = null;
+  let root: HTMLDivElement;
+
+  function samePositions(a: Record<string, IconPoint>, b: Record<string, IconPoint>): boolean {
+    return ids.every(id => a[id] && b[id] && a[id].x === b[id].x && a[id].y === b[id].y);
+  }
+
+  $effect(() => {
+    const next = resolveIconPositions(ids, controller.iconPositions);
+    if (!samePositions(next, localPositions)) localPositions = next;
+  });
+
+  function commit(next: Record<string, IconPoint>): void {
+    localPositions = next;
+    controller.saveIconPositions(next);
+  }
+
+  function onPointerDown(event: PointerEvent, id: string): void {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    const origin = localPositions[id] || { x: 18, y: 18 };
+    drag = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, originX: origin.x, originY: origin.y, moved: false };
+    dragId = id;
+    try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); } catch {}
+  }
+
+  function onPointerMove(event: PointerEvent): void {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    if (!drag.moved) {
+      drag = { ...drag, moved: true };
+      suppressDblclick = drag.id;
+    }
+    event.preventDefault();
+    const point = clampIconPosition(drag.originX + dx, drag.originY + dy, ICON_WIDTH, ICON_HEIGHT);
+    localPositions = { ...localPositions, [drag.id]: point };
+  }
+
+  function onPointerUp(event: PointerEvent): void {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const finished = drag;
+    drag = null;
+    dragId = null;
+    try { (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId); } catch {}
+    if (finished.moved) {
+      commit({ ...localPositions });
+      suppressTimer = setTimeout(() => { suppressDblclick = null; }, 500);
+    }
+  }
+
+  function onDoubleClick(id: string): void {
+    if (suppressDblclick === id) {
+      suppressDblclick = null;
+      return;
+    }
+    controller.openApp(id);
+  }
+
+  function clampAll(): void {
+    const next: Record<string, IconPoint> = {};
+    for (const id of ids) {
+      const current = localPositions[id] || { x: 18, y: 18 };
+      next[id] = clampIconPosition(current.x, current.y, ICON_WIDTH, ICON_HEIGHT);
+    }
+    if (!samePositions(next, localPositions)) commit(next);
+  }
+
+  onMount(() => {
+    window.addEventListener('resize', clampAll);
+  });
+
+  onDestroy(() => {
+    window.removeEventListener('resize', clampAll);
+    if (suppressTimer) clearTimeout(suppressTimer);
+  });
+</script>
+
+<div class="os-desktop-icons" bind:this={root}>
+  {#each controller.desktopApps as app (app.id)}
+    {@const point = localPositions[app.id] || { x: 18, y: 18 }}
+    <button
+      class="os-desktop-icon"
+      class:dragging={dragId === app.id}
+      data-desktop-app={app.id}
+      style={`left:${point.x}px;top:${point.y}px`}
+      onpointerdown={event => onPointerDown(event, app.id)}
+      onpointermove={onPointerMove}
+      onpointerup={onPointerUp}
+      onpointercancel={onPointerUp}
+      ondragstart={event => event.preventDefault()}
+      ondblclick={() => onDoubleClick(app.id)}
+      aria-label={app.name}
+    >
+      <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
+      <small>{app.name}</small>
+    </button>
+  {/each}
+</div>

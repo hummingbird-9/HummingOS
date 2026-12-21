@@ -1,0 +1,50 @@
+{
+  "name": "hummingos",
+  "version": "2.0.0",
+  "private": true,
+  "description": "HummingOS — browser operating system with the HMNG application platform",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "packageManager": "pnpm@10.26.0",
+  "scripts": {
+    "dev": "vite --config vite.dev.config.ts",
+    "build": "node scripts/build-platform.mjs",
+    "build:desktop": "node scripts/build-platform.mjs desktop",
+    "build:studio": "node scripts/build-platform.mjs studio",
+    "build:react": "node scripts/build-platform.mjs react",
+    "build:hmngc": "node hmng/compiler/scripts/build.mjs",
+    "build:manifest": "node scripts/build-manifest.mjs",
+    "preview": "vite preview --config vite.dev.config.ts",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --threshold error",
+    "test": "vitest run",
+    "test:core": "vitest run tests/hmng-core tests/runtime tests/studio",
+    "test:ui": "vitest run tests/console",
+    "hmngc": "node hmng/compiler/bin/hmngc.mjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.11",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/state": "^6.5.3",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.39.1",
+    "codemirror": "^6.0.2",
+    "fflate": "^0.8.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^24.10.1",
+    "esbuild": "^0.28.2",
+    "esbuild-wasm": "^0.28.2",
+    "happy-dom": "^20.0.10",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.4.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

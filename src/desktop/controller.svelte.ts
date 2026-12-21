@@ -1,0 +1,1090 @@
+import { AccountService, type AccountRecord } from '../accounts/accounts';
+import { processAvatarFile } from '../accounts/avatars';
+import { parseHmng } from '../applications/hmng/archive';
+import type { HmngManifest, Permission } from '../applications/hmng/manifest';
+import { AppInstaller, type HmngInspection } from '../applications/installer/installer';
+import { BUILTIN_APPS, DESKTOP_ICON_APPS, PINNED_APPS } from '../applications/registry/builtin';
+import { AppRegistry } from '../applications/registry/registry';
+import type { AppCategory, AppRecord, StorageLike } from '../applications/registry/types';
+import type { HostBridge, HostBridgeMessages } from '../sdk/host';
+import { createAppHostBridge } from './host-bridge';
+
+export type ThemeName = 'light' | 'night' | 'graphite' | 'forest';
+export type LockReason = 'startup' | 'signin' | 'lock';
+
+export interface Prefs {
+  theme: ThemeName;
+  wallpaper: string;
+  reduceMotion: boolean;
+  browserOpenMode: 'normal' | 'about:blank' | 'blob';
+  browserAutoOpenMode: boolean;
+  taskbarAutoHide: boolean;
+  taskbarTransparency: number;
+  userName: string;
+  lockOnOpen: boolean;
+  autoLockMinutes: number;
+  activeAccountId: string | null;
+  desktopIcons: Record<string, { x: number; y: number }> | null;
+}
+
+export interface WindowRecord {
+  id: string;
+  appId: string;
+  title: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  minimized: boolean;
+  maximized: boolean;
+  z: number;
+  restore?: { left: number; top: number; width: number; height: number };
+}
+
+export interface WorkspaceFile {
+  id: string;
+  name: string;
+  mime?: string;
+  size?: number;
+  updated?: number;
+  content?: string;
+}
+
+export interface NotificationItem {
+  id: number;
+  title: string;
+  body: string;
+  tone: 'info' | 'success' | 'error';
+}
+
+export interface InstallPromptState {
+  manifest: HmngManifest;
+  inspection: HmngInspection;
+  bytes: Uint8Array;
+  fileName: string;
+  requested: Permission[];
+  selected: Permission[];
+  updating: boolean;
+  resolve: (result: { installed: boolean; id?: string; name?: string; error?: string }) => void;
+}
+
+export interface ConfirmPromptState {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  danger: boolean;
+  resolve: (value: boolean) => void;
+}
+
+export interface LockState {
+  visible: boolean;
+  reason: LockReason;
+  ask: boolean;
+  error: string;
+  busy: boolean;
+}
+
+export interface StartDesktopOptions {
+  onExit?: () => void;
+  storage?: StorageLike | null;
+  initialState?: Record<string, any>;
+  initialFiles?: WorkspaceFile[];
+  bootLog?: Array<{ time?: string; level?: string; message?: string; detail?: string }>;
+  mode?: string;
+  version?: string;
+}
+
+export interface WallpaperInfo {
+  id: string;
+  label: string;
+  file: string;
+}
+
+export const WALLPAPERS: WallpaperInfo[] = [
+  { id: 'hummingbird', label: 'Hummingbird', file: 'defaulthummingbirdwallpaperwowthisnameislong.png' },
+  { id: 'blue-abstract', label: 'Blue abstract', file: 'blue-abstract.png' },
+  { id: 'cloudy-lake-mountains', label: 'Cloudy lake', file: 'cloudy-lake-mountains.png' },
+  { id: 'droplet-on-feather', label: 'Droplet on feather', file: 'droplet-on-feather.png' },
+  { id: 'flower', label: 'Flower', file: 'flower.png' },
+  { id: 'foggy-forest', label: 'Foggy forest', file: 'foggy-forest.png' },
+  { id: 'forest-waterfall', label: 'Forest waterfall', file: 'forest-waterfall.png' },
+  { id: 'ocean-horizon', label: 'Ocean horizon', file: 'ocean-horizon.png' },
+  { id: 'ocean-top', label: 'Ocean surface', file: 'ocean-top.png' },
+  { id: 'sunset', label: 'Sunset', file: 'sunset.png' }
+];
+
+export const WALLPAPER_ALIASES: Record<string, string> = {
+  'blue-hour': 'blue-abstract',
+  'mountain-dusk': 'cloudy-lake-mountains',
+  pine: 'foggy-forest',
+  plum: 'sunset',
+  slate: 'ocean-horizon'
+};
+
+export const THEMES: Array<{ id: ThemeName; label: string }> = [
+  { id: 'light', label: 'Light' },
+  { id: 'night', label: 'Dark' },
+  { id: 'graphite', label: 'Graphite' },
+  { id: 'forest', label: 'Forest' }
+];
+
+export const LAUNCHER_CATEGORIES: Array<{ id: string; label: string; icon: string }> = [
+  { id: 'Favorites', label: 'Favorites', icon: '☆' },
+  { id: 'All Applications', label: 'All Applications', icon: '▦' },
+  { id: 'Development', label: 'Development', icon: '⚒' },
+  { id: 'Graphics', label: 'Graphics', icon: '◉' },
+  { id: 'Help', label: 'Help', icon: 'ⓘ' },
+  { id: 'Internet', label: 'Internet', icon: '◎' },
+  { id: 'Multimedia', label: 'Multimedia', icon: '▣' },
+  { id: 'Office', label: 'Office', icon: '▤' },
+  { id: 'System', label: 'System', icon: '⚙' },
+  { id: 'Utilities', label: 'Utilities', icon: '▱' }
+];
+
+export const AUTO_LOCK_OPTIONS: Array<{ value: number; label: string }> = [
+  { value: 0, label: 'Off — never lock automatically' },
+  { value: 1, label: 'After 1 minute without activity' },
+  { value: 5, label: 'After 5 minutes without activity' },
+  { value: 15, label: 'After 15 minutes without activity' },
+  { value: 30, label: 'After 30 minutes without activity' }
+];
+
+const BUILTIN_STYLE_FOLDERS: Record<string, string> = {
+  settings: 'Settings',
+  files: 'Files',
+  calculator: 'Calculator',
+  about: 'About',
+  console: 'Console'
+};
+
+const APP_AUTHOR_STORE = 'apps';
+
+function defaultPrefs(): Prefs {
+  return {
+    theme: 'light',
+    wallpaper: 'hummingbird',
+    reduceMotion: false,
+    browserOpenMode: 'normal',
+    browserAutoOpenMode: false,
+    taskbarAutoHide: false,
+    taskbarTransparency: 12,
+    userName: '',
+    lockOnOpen: false,
+    autoLockMinutes: 0,
+    activeAccountId: null,
+    desktopIcons: null
+  };
+}
+
+function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
+  const base = defaultPrefs();
+  if (!raw || typeof raw !== 'object') return base;
+  const themes: ThemeName[] = ['light', 'night', 'graphite', 'forest'];
+  const transparency = Number(raw.taskbarTransparency);
+  return {
+    theme: themes.includes(raw.theme) ? raw.theme : base.theme,
+    wallpaper: typeof raw.wallpaper === 'string' && raw.wallpaper ? raw.wallpaper : base.wallpaper,
+    reduceMotion: raw.reduceMotion === true,
+    browserOpenMode: ['normal', 'about:blank', 'blob'].includes(raw.browserOpenMode) ? raw.browserOpenMode : 'normal',
+    browserAutoOpenMode: raw.browserAutoOpenMode === true,
+    taskbarAutoHide: raw.taskbarAutoHide === true,
+    taskbarTransparency: Number.isFinite(transparency) ? Math.max(0, Math.min(80, transparency)) : base.taskbarTransparency,
+    userName: typeof raw.userName === 'string' ? raw.userName.trim().slice(0, 40) : '',
+    lockOnOpen: raw.lockOnOpen === true,
+    autoLockMinutes: [0, 1, 5, 15, 30].includes(Number(raw.autoLockMinutes)) ? Number(raw.autoLockMinutes) : 0,
+    activeAccountId: typeof raw.activeAccountId === 'string' && raw.activeAccountId ? raw.activeAccountId : null,
+    desktopIcons: raw.desktopIcons && typeof raw.desktopIcons === 'object' ? raw.desktopIcons : null
+  };
+}
+
+export function wallpaperInfo(id: string): WallpaperInfo {
+  return WALLPAPERS.find(item => item.id === id) || WALLPAPERS.find(item => item.id === WALLPAPER_ALIASES[id]) || WALLPAPERS[0];
+}
+
+export function wallpaperUrl(id: string): string {
+  return `./assets/wallpapers/${wallpaperInfo(id).file}`;
+}
+
+function formatError(error: unknown): string {
+  if (error && typeof error === 'object' && 'message' in error) return String((error as { message?: unknown }).message || 'Unknown error');
+  return String(error);
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
+  }
+  return btoa(binary);
+}
+
+export class DesktopController {
+  storage: StorageLike | null;
+  onExit: () => void;
+  bootLog: Array<{ time?: string; level?: string; message?: string; detail?: string }>;
+  mode: string;
+  version: string;
+  registry: AppRegistry;
+  installer: AppInstaller;
+  accountService: AccountService;
+  ready = $state(false);
+  prefs = $state<Prefs>(defaultPrefs());
+  apps = $state<AppRecord[]>(BUILTIN_APPS.slice());
+  accounts = $state<AccountRecord[]>([]);
+  activeAccountId = $state<string | null>(null);
+  windows = $state<WindowRecord[]>([]);
+  focusedId = $state<string | null>(null);
+  files = $state<WorkspaceFile[]>([]);
+  iconPositions = $state<Record<string, { x: number; y: number }>>({});
+  launcherOpen = $state(false);
+  launcherCategory = $state('Favorites');
+  launcherQuery = $state('');
+  quickOpen = $state(false);
+  contextMenu = $state<{ open: boolean; x: number; y: number }>({ open: false, x: 0, y: 0 });
+  lock = $state<LockState>({ visible: false, reason: 'signin', ask: false, error: '', busy: false });
+  installPrompt = $state<InstallPromptState | null>(null);
+  confirmPrompt = $state<ConfirmPromptState | null>(null);
+  notifications = $state<NotificationItem[]>([]);
+  toast = $state<{ message: string; visible: boolean; tone: 'info' | 'error' }>({ message: '', visible: false, tone: 'info' });
+  clock = $state({ time: '', date: '' });
+
+  private serial = 0;
+  private topZ = 20;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private notificationSerial = 0;
+  private initPromise: Promise<void>;
+  private stylePromises = new Map<string, Promise<void>>();
+  private sharedModules = new Map<string, Promise<string | null>>();
+  private themeListeners = new Set<(theme: string) => void>();
+  private messageSubscribers = new Map<string, Set<(from: string, payload: unknown) => void>>();
+  private lastActivity = Date.now();
+  private autoLockTimer: ReturnType<typeof setInterval> | null = null;
+  private clockTimer: ReturnType<typeof setInterval> | null = null;
+  private destroyed = false;
+
+  constructor(options: StartDesktopOptions = {}) {
+    this.storage = options.storage || null;
+    this.onExit = options.onExit || (() => {});
+    this.bootLog = Array.isArray(options.bootLog) ? options.bootLog : [];
+    this.mode = String(options.mode || 'javascript');
+    this.version = String(options.version || '2.0.0');
+    this.registry = new AppRegistry(this.storage);
+    this.installer = new AppInstaller(this.registry, this.storage);
+    this.accountService = new AccountService(this.storage);
+    const initial = normalizePrefs(options.initialState?.prefs);
+    this.prefs = initial;
+    this.activeAccountId = initial.activeAccountId;
+    this.iconPositions = initial.desktopIcons ? { ...initial.desktopIcons } : {};
+    this.files = Array.isArray(options.initialFiles) ? options.initialFiles.map(file => ({ ...file })) : [];
+    if (initial.lockOnOpen) this.lock = { visible: true, reason: 'startup', ask: false, error: '', busy: false };
+    this.updateClock();
+    this.initPromise = this.load();
+  }
+
+  private async load(): Promise<void> {
+    try {
+      this.accounts = await this.accountService.load();
+      await this.registry.load();
+      const recovered = await this.installer.recoverIncomplete();
+      if (recovered > 0) console.info('[HummingOS] Recovered ' + recovered + ' interrupted application install(s).');
+      await this.registry.load();
+      const migrated = await this.installer.migrateLegacyCustomApps();
+      if (migrated > 0) await this.registry.load();
+      this.apps = this.registry.getAll();
+      const legacyName = this.prefs.userName.trim();
+      if (!this.activeAccountId && legacyName) {
+        const account = await this.accountService.ensure(legacyName);
+        this.accounts = this.accountService.list();
+        this.activeAccountId = account.id;
+        this.savePrefs();
+      } else if (this.activeAccountId && !this.accountService.get(this.activeAccountId)) {
+        const byName = legacyName ? this.accountService.findByName(legacyName) : null;
+        this.activeAccountId = byName ? byName.id : null;
+        if (!byName && this.prefs.userName) this.savePrefs();
+      }
+      if (this.storage?.opfsAvailable === false) console.info('[HummingOS] OPFS is not available. Application packages use IndexedDB storage.');
+      this.startAutoLock();
+      this.ready = true;
+    } catch (error) {
+      console.error('[HummingOS] Desktop initialization failed', error);
+      this.ready = true;
+    }
+  }
+
+  get activeAccount(): AccountRecord | null {
+    return this.accounts.find(account => account.id === this.activeAccountId) || null;
+  }
+
+  get displayName(): string {
+    return this.activeAccount?.name || this.prefs.userName || 'HummingOS user';
+  }
+
+  get avatar(): string {
+    return this.activeAccount?.avatar || '';
+  }
+
+  get pinnedApps(): AppRecord[] {
+    return PINNED_APPS.map(id => this.apps.find(app => app.id === id)).filter((app): app is AppRecord => Boolean(app));
+  }
+
+  get desktopApps(): AppRecord[] {
+    return DESKTOP_ICON_APPS.map(id => this.apps.find(app => app.id === id)).filter((app): app is AppRecord => Boolean(app));
+  }
+
+  get focusedWindow(): WindowRecord | null {
+    return this.windows.find(win => win.id === this.focusedId) || null;
+  }
+
+  appFor(id: string): AppRecord | undefined {
+    return this.apps.find(app => app.id === id);
+  }
+
+  async refreshApps(): Promise<void> {
+    await this.registry.load();
+    this.apps = this.registry.getAll();
+  }
+
+  private persistPrefs(): void {
+    const account = this.activeAccount;
+    const snapshot = {
+      theme: this.prefs.theme,
+      wallpaper: this.prefs.wallpaper,
+      reduceMotion: this.prefs.reduceMotion,
+      browserOpenMode: this.prefs.browserOpenMode,
+      browserAutoOpenMode: this.prefs.browserAutoOpenMode,
+      taskbarAutoHide: this.prefs.taskbarAutoHide,
+      taskbarTransparency: this.prefs.taskbarTransparency,
+      userName: account?.name || this.prefs.userName || '',
+      lockOnOpen: this.prefs.lockOnOpen,
+      autoLockMinutes: this.prefs.autoLockMinutes,
+      activeAccountId: this.activeAccountId,
+      ...(Object.keys(this.iconPositions).length ? { desktopIcons: this.iconPositions } : {})
+    };
+    if (this.storage?.setAppState) {
+      this.storage.setAppState('prefs', snapshot).catch(error => console.error('[HummingOS] Preferences could not be saved', error));
+    } else {
+      try { localStorage.setItem('hummingos.desktop.prefs.v1', JSON.stringify(snapshot)); } catch {}
+    }
+  }
+
+  savePrefs(): void {
+    this.persistPrefs();
+  }
+
+  setTheme(theme: ThemeName): void {
+    this.prefs.theme = theme;
+    this.savePrefs();
+    for (const listener of this.themeListeners) {
+      try { listener(theme); } catch {}
+    }
+    this.pushAppEvent('theme', { theme });
+  }
+
+  toggleTheme(): void {
+    this.setTheme(this.prefs.theme === 'light' ? 'night' : 'light');
+  }
+
+  setWallpaper(id: string): void {
+    this.prefs.wallpaper = wallpaperInfo(id).id;
+    this.savePrefs();
+  }
+
+  setReduceMotion(value: boolean): void {
+    this.prefs.reduceMotion = Boolean(value);
+    this.savePrefs();
+  }
+
+  onThemeChange(callback: (theme: string) => void): () => void {
+    this.themeListeners.add(callback);
+    return () => this.themeListeners.delete(callback);
+  }
+
+  private pushAppEvent(name: string, detail: unknown): void {
+    window.dispatchEvent(new CustomEvent('hummingos-system-event', { detail: { name, detail } }));
+  }
+
+  showToast(message: string, tone: 'info' | 'error' = 'info'): void {
+    this.toast = { message: String(message || ''), visible: true, tone };
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { this.toast = { ...this.toast, visible: false }; }, 2400);
+  }
+
+  notify(title: string, body = ''): void {
+    const id = ++this.notificationSerial;
+    this.notifications.push({ id, title: String(title || 'Notification'), body: String(body || ''), tone: 'info' });
+    if (this.notifications.length > 4) this.notifications = this.notifications.slice(-4);
+    setTimeout(() => this.dismissNotification(id), 5200);
+  }
+
+  notifyResult(title: string, body: string, tone: 'success' | 'error'): void {
+    const id = ++this.notificationSerial;
+    this.notifications.push({ id, title, body, tone });
+    if (this.notifications.length > 4) this.notifications = this.notifications.slice(-4);
+    setTimeout(() => this.dismissNotification(id), 6000);
+  }
+
+  dismissNotification(id: number): void {
+    this.notifications = this.notifications.filter(item => item.id !== id);
+  }
+
+  closePanels(): void {
+    this.launcherOpen = false;
+    this.quickOpen = false;
+    this.contextMenu.open = false;
+  }
+
+  toggleLauncher(force?: boolean): void {
+    if (this.lock.visible) return;
+    const next = typeof force === 'boolean' ? force : !this.launcherOpen;
+    if (next && !this.launcherOpen) {
+      this.launcherCategory = 'Favorites';
+      this.launcherQuery = '';
+    }
+    this.launcherOpen = next;
+    this.quickOpen = false;
+    this.contextMenu.open = false;
+  }
+
+  toggleQuick(force?: boolean): void {
+    if (this.lock.visible) return;
+    this.quickOpen = typeof force === 'boolean' ? force : !this.quickOpen;
+    this.launcherOpen = false;
+    this.contextMenu.open = false;
+  }
+
+  openContextMenu(x: number, y: number): void {
+    this.closePanels();
+    this.contextMenu = { open: true, x, y };
+  }
+
+  openApp(appId: string): void {
+    const wanted = appId === 'computer' ? 'files' : appId === 'appwriter' ? 'appstudio' : appId;
+    const existing = this.windows.find(win => win.appId === wanted);
+    if (existing) {
+      this.focusWindow(existing.id);
+      this.closePanels();
+      return;
+    }
+    const app = this.appFor(wanted);
+    if (!app) {
+      this.showToast('Application not found: ' + appId, 'error');
+      return;
+    }
+    this.closePanels();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const maxWidth = Math.max(300, viewportWidth - 28);
+    const maxHeight = Math.max(220, viewportHeight - 100);
+    const width = Math.min(app.window.width || 760, maxWidth);
+    const height = Math.min(app.window.height || 540, maxHeight);
+    const stagger = (this.windows.length % 5) * 14;
+    const top = Math.max(44, Math.min(viewportHeight - height - 65, (viewportHeight - height - 44) / 2 + 34 + stagger));
+    const win: WindowRecord = {
+      id: 'w' + (++this.serial),
+      appId: app.id,
+      title: app.name,
+      left: Math.max(10, (viewportWidth - width) / 2 + stagger),
+      top,
+      width,
+      height,
+      minimized: false,
+      maximized: false,
+      z: ++this.topZ
+    };
+    this.windows = [...this.windows, win];
+    this.focusedId = win.id;
+    void this.ensureBuiltinStyles(app);
+  }
+
+  private ensureBuiltinStyles(app: AppRecord): Promise<void> {
+    if (app.runtime !== 'builtin' || !app.component) return Promise.resolve();
+    const folder = BUILTIN_STYLE_FOLDERS[app.component];
+    if (!folder) return Promise.resolve();
+    const styleId = 'hummingos-app-style-' + app.component;
+    if (document.getElementById(styleId)) return Promise.resolve();
+    const cached = this.stylePromises.get(styleId);
+    if (cached) return cached;
+    const promise = (async () => {
+      try {
+        const response = await fetch(`./assets/apps/${folder}/index.html?v=${encodeURIComponent(this.version)}`, { cache: 'no-cache' });
+        if (!response.ok) return;
+        const html = await response.text();
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+        const css = Array.from(parsed.querySelectorAll('style')).map(node => node.textContent || '').join('\n');
+        if (!css.trim()) return;
+        const style = document.createElement('style');
+        style.id = styleId;
+        style.textContent = css;
+        document.head.append(style);
+      } catch {}
+    })();
+    this.stylePromises.set(styleId, promise);
+    return promise;
+  }
+
+  focusWindow(id: string | null): void {
+    if (!id) return;
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    this.focusedId = win.id;
+    if (win.minimized) win.minimized = false;
+    win.z = ++this.topZ;
+  }
+
+  minimizeWindow(id: string): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    win.minimized = true;
+    if (this.focusedId === id) this.focusedId = null;
+    const next = this.windows.filter(item => !item.minimized).sort((a, b) => b.z - a.z)[0];
+    if (next) this.focusWindow(next.id);
+  }
+
+  maximizeWindow(id: string): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    if (!win.maximized) {
+      win.restore = { left: win.left, top: win.top, width: win.width, height: win.height };
+      win.maximized = true;
+    }
+    this.focusWindow(id);
+  }
+
+  restoreWindow(id: string): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    if (win.maximized) {
+      win.maximized = false;
+      if (win.restore) {
+        win.left = win.restore.left;
+        win.top = win.restore.top;
+        win.width = win.restore.width;
+        win.height = win.restore.height;
+      }
+    }
+    this.focusWindow(id);
+  }
+
+  toggleMaximize(id: string): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    if (win.maximized) this.restoreWindow(id);
+    else this.maximizeWindow(id);
+  }
+
+  closeWindow(id: string): void {
+    this.windows = this.windows.filter(item => item.id !== id);
+    if (this.focusedId === id) this.focusedId = null;
+    const next = this.windows.filter(item => !item.minimized).sort((a, b) => b.z - a.z)[0];
+    if (next) this.focusWindow(next.id);
+  }
+
+  toggleTaskbarWindow(id: string): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    if (win.id === this.focusedId && !win.minimized) this.minimizeWindow(id);
+    else this.focusWindow(id);
+  }
+
+  moveWindow(id: string, left: number, top: number): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win || win.maximized) return;
+    win.left = Math.max(0, Math.min(window.innerWidth - 130, left));
+    win.top = Math.max(34, Math.min(window.innerHeight - 100, top));
+  }
+
+  resizeWindow(id: string, width: number, height: number): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win || win.maximized) return;
+    win.width = Math.max(300, Math.min(window.innerWidth - 20, width));
+    win.height = Math.max(220, Math.min(window.innerHeight - 60, height));
+  }
+
+  resizeWindowBy(id: string, width: number, height: number): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    this.resizeWindow(id, win.width + (Number(width) || 0), win.height + (Number(height) || 0));
+  }
+
+  setWindowTitle(id: string, title: string): void {
+    const win = this.windows.find(item => item.id === id);
+    if (!win) return;
+    const clean = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (clean) win.title = clean;
+  }
+
+  saveIconPositions(positions: Record<string, { x: number; y: number }>): void {
+    this.iconPositions = { ...positions };
+    this.savePrefs();
+  }
+
+  async lockDesktop(reason: LockReason = 'signin'): Promise<void> {
+    if (this.lock.visible) return;
+    this.closePanels();
+    this.lock = { visible: true, reason, ask: false, error: '', busy: false };
+    this.prefs.activeAccountId = this.activeAccountId;
+    setTimeout(() => this.pushAppEvent('lock', { reason }), 0);
+  }
+
+  unlockDesktop(): void {
+    this.lock = { visible: false, reason: this.lock.reason, ask: false, error: '', busy: false };
+    this.lastActivity = Date.now();
+    setTimeout(() => this.pushAppEvent('unlock', {}), 0);
+  }
+
+  logout(): void {
+    this.closePanels();
+    void this.lockDesktop('lock');
+  }
+
+  switchAccount(): void {
+    this.closePanels();
+    void this.lockDesktop('signin');
+  }
+
+  async signIn(name: string): Promise<void> {
+    const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!clean) {
+      this.lock.error = 'Enter a user name, or choose Skip.';
+      return;
+    }
+    this.lock.busy = true;
+    try {
+      const account = await this.accountService.ensure(clean);
+      this.accounts = this.accountService.list();
+      this.activeAccountId = account.id;
+      this.prefs.userName = account.name;
+      this.prefs.activeAccountId = account.id;
+      this.savePrefs();
+      this.finishSignIn(account);
+    } catch (error) {
+      this.lock.error = formatError(error);
+    } finally {
+      this.lock.busy = false;
+    }
+  }
+
+  async signInAccount(id: string): Promise<void> {
+    const account = this.accountService.get(id);
+    if (!account) {
+      this.lock.error = 'That account is no longer available.';
+      return;
+    }
+    this.activeAccountId = account.id;
+    this.prefs.userName = account.name;
+    this.prefs.activeAccountId = account.id;
+    this.savePrefs();
+    this.finishSignIn(account);
+  }
+
+  private finishSignIn(account: AccountRecord): void {
+    const reason = this.lock.reason;
+    this.lock.error = '';
+    if (reason === 'startup' || reason === 'lock') {
+      this.unlockDesktop();
+      this.showToast(reason === 'lock' ? 'Welcome back, ' + account.name : 'Signed in as ' + account.name);
+      return;
+    }
+    this.lock.ask = true;
+  }
+
+  skipLock(): void {
+    this.unlockDesktop();
+  }
+
+  finishSignInAsk(useLogin: boolean): void {
+    this.prefs.lockOnOpen = Boolean(useLogin);
+    this.savePrefs();
+    this.unlockDesktop();
+    this.showToast(this.prefs.lockOnOpen ? 'Login screen will show when HummingOS opens' : 'Login screen off when HummingOS opens');
+  }
+
+  async updateAvatar(accountId: string, file: File): Promise<void> {
+    const account = this.accountService.get(accountId);
+    if (!account) throw new Error('Sign in or create the account first.');
+    const processed = await processAvatarFile(file);
+    await this.accountService.setAvatar(accountId, processed.dataUrl);
+    this.accounts = this.accountService.list();
+    this.showToast('Profile picture saved');
+  }
+
+  async removeAvatar(accountId: string): Promise<void> {
+    await this.accountService.clearAvatar(accountId);
+    this.accounts = this.accountService.list();
+    this.showToast('Profile picture removed');
+  }
+
+  setAutoLockMinutes(minutes: number): void {
+    this.prefs.autoLockMinutes = [0, 1, 5, 15, 30].includes(Number(minutes)) ? Number(minutes) : 0;
+    this.savePrefs();
+    this.lastActivity = Date.now();
+  }
+
+  setLockOnOpen(value: boolean): void {
+    this.prefs.lockOnOpen = Boolean(value);
+    this.savePrefs();
+    this.showToast(this.prefs.lockOnOpen ? 'Login screen will show when HummingOS opens' : 'Login screen off when HummingOS opens');
+  }
+
+  noteActivity(): void {
+    this.lastActivity = Date.now();
+  }
+
+  private startAutoLock(): void {
+    if (this.autoLockTimer) return;
+    this.autoLockTimer = setInterval(() => {
+      const minutes = Number(this.prefs.autoLockMinutes) || 0;
+      if (minutes <= 0 || this.lock.visible || this.destroyed) return;
+      if (Date.now() - this.lastActivity >= minutes * 60000) {
+        this.lastActivity = Date.now();
+        void this.lockDesktop('lock');
+      }
+    }, 15000);
+  }
+
+  private updateClock(): void {
+    const now = new Date();
+    this.clock = {
+      time: new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(now),
+      date: new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now)
+    };
+  }
+
+  startClock(): void {
+    this.updateClock();
+    if (this.clockTimer) return;
+    this.clockTimer = setInterval(() => this.updateClock(), 15000);
+  }
+
+  returnToStartup(): void {
+    this.closePanels();
+    this.onExit();
+  }
+
+  async installHtmlText(html: string, fileName = 'index.html'): Promise<AppRecord | null> {
+    try {
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      const title = (parsed.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim();
+      const name = (title || fileName.replace(/\.html?$/i, '') || 'HTML app').slice(0, 50);
+      const record = await this.installer.installHtml({ name, description: 'Imported HTML application', html, category: 'Utilities', files: { 'index.html': html } }, { source: 'custom' });
+      await this.refreshApps();
+      this.showToast('Installed ' + record.name);
+      return record;
+    } catch (error) {
+      this.showToast('Could not import HTML app: ' + formatError(error), 'error');
+      return null;
+    }
+  }
+
+  async promptInstallHmng(bytes: Uint8Array, fileName = 'application.hmng'): Promise<{ installed: boolean; id?: string; name?: string; error?: string }> {
+    try {
+      const inspection = await this.installer.inspectHmng(bytes);
+      const manifest = inspection.manifest;
+      const updating = Boolean(inspection.existing);
+      const needed = updating ? inspection.updateAddsPermissions : manifest.permissions;
+      if (!needed.length) {
+        const granted = updating ? inspection.existing?.grantedPermissions || [] : manifest.permissions;
+        const record = await this.installer.installHmng(bytes, { permissions: granted, fileName });
+        await this.refreshApps();
+        this.showToast((updating ? 'Updated ' : 'Installed ') + record.name);
+        return { installed: true, id: record.id, name: record.name };
+      }
+      return await new Promise(resolve => {
+        this.installPrompt = {
+          manifest,
+          inspection,
+          bytes,
+          fileName,
+          requested: manifest.permissions,
+          selected: needed.slice(),
+          updating,
+          resolve
+        };
+      });
+    } catch (error) {
+      const message = formatError(error);
+      this.showToast('Install failed: ' + message, 'error');
+      return { installed: false, error: message };
+    }
+  }
+
+  toggleInstallPermission(permission: Permission): void {
+    const prompt = this.installPrompt;
+    if (!prompt) return;
+    if (prompt.selected.includes(permission)) prompt.selected = prompt.selected.filter(item => item !== permission);
+    else prompt.selected = [...prompt.selected, permission];
+  }
+
+  async confirmInstallPrompt(): Promise<void> {
+    const prompt = this.installPrompt;
+    if (!prompt) return;
+    this.installPrompt = null;
+    try {
+      const existingGranted = prompt.updating ? prompt.inspection.existing?.grantedPermissions || [] : [];
+      const granted = prompt.manifest.permissions.filter(permission => existingGranted.includes(permission) || prompt.selected.includes(permission));
+      const record = await this.installer.installHmng(prompt.bytes, { permissions: granted, fileName: prompt.fileName });
+      await this.refreshApps();
+      this.showToast((prompt.updating ? 'Updated ' : 'Installed ') + record.name);
+      prompt.resolve({ installed: true, id: record.id, name: record.name });
+    } catch (error) {
+      const message = formatError(error);
+      this.showToast('Install failed: ' + message, 'error');
+      prompt.resolve({ installed: false, error: message });
+    }
+  }
+
+  cancelInstallPrompt(): void {
+    const prompt = this.installPrompt;
+    if (!prompt) return;
+    this.installPrompt = null;
+    prompt.resolve({ installed: false, error: 'Installation cancelled.' });
+  }
+
+  confirm(options: { title: string; message: string; confirmLabel?: string; danger?: boolean }): Promise<boolean> {
+    return new Promise(resolve => {
+      this.confirmPrompt = {
+        title: options.title,
+        message: options.message,
+        confirmLabel: options.confirmLabel || 'OK',
+        danger: Boolean(options.danger),
+        resolve
+      };
+    });
+  }
+
+  resolveConfirm(value: boolean): void {
+    const prompt = this.confirmPrompt;
+    this.confirmPrompt = null;
+    prompt?.resolve(value);
+  }
+
+  async setAppPermissions(id: string, permissions: Permission[]): Promise<void> {
+    try {
+      await this.installer.updatePermissions(id, permissions);
+      await this.refreshApps();
+      this.showToast('Permissions updated');
+    } catch (error) {
+      this.showToast(formatError(error), 'error');
+    }
+  }
+
+  async uninstallApp(id: string): Promise<void> {
+    const app = this.appFor(id);
+    if (!app || app.source === 'builtin') return;
+    const confirmed = await this.confirm({
+      title: 'Uninstall ' + app.name + '?',
+      message: 'This removes the application package and its private storage. Workspace files stay in Files.',
+      confirmLabel: 'Uninstall',
+      danger: true
+    });
+    if (!confirmed) return;
+    try {
+      const open = this.windows.find(win => win.appId === id);
+      if (open) this.closeWindow(open.id);
+      await this.installer.uninstall(id);
+      await this.refreshApps();
+      this.showToast('Uninstalled ' + app.name);
+    } catch (error) {
+      this.showToast(formatError(error), 'error');
+    }
+  }
+
+  async verifyPackage(bytes: Uint8Array): Promise<{ ok: boolean; message: string }> {
+    try {
+      const pkg = await parseHmng(bytes);
+      return { ok: true, message: pkg.manifest.name + ' ' + pkg.manifest.version + ' is a valid HMNG package.' };
+    } catch (error) {
+      return { ok: false, message: formatError(error) };
+    }
+  }
+
+  createHostBridge(app: AppRecord, permissions: Permission[], winId: string): HostBridge {
+    const messages: HostBridgeMessages = {
+      send: (targetAppId, payload) => this.sendAppMessage(app.id, targetAppId, payload),
+      subscribe: callback => this.subscribeMessages(app.id, callback)
+    };
+    return createAppHostBridge({
+      app: { id: app.id, name: app.name, version: app.version },
+      permissions,
+      storage: this.storage,
+      theme: () => this.prefs.theme,
+      onThemeChange: callback => this.onThemeChange(callback),
+      notify: (title, body) => this.notify(title, body),
+      download: (name, blob) => this.downloadBlob(name, blob),
+      openApp: id => this.openApp(id),
+      account: async () => {
+        const account = this.activeAccount;
+        if (!account) return null;
+        return { displayName: account.name, ...(account.avatar ? { avatarDataUrl: account.avatar } : {}) };
+      },
+      messages,
+      window: {
+        setTitle: title => this.setWindowTitle(winId, title),
+        minimize: () => this.minimizeWindow(winId),
+        maximize: () => this.maximizeWindow(winId),
+        restore: () => this.restoreWindow(winId),
+        close: () => this.closeWindow(winId),
+        resize: (width, height) => this.resizeWindow(winId, width || 0, height || 0)
+      }
+    });
+  }
+
+  resolveSharedModule = async (name: string): Promise<string | null> => {
+    if (name !== '@hummingos/react') return null;
+    const cached = this.sharedModules.get(name);
+    if (cached) return cached;
+    const promise = (async () => {
+      try {
+        const cache = this.storage as unknown as { getCachedAsset?: (path: string, version: string) => Promise<Blob> } | null;
+        if (cache?.getCachedAsset) {
+          try {
+            const cached = await cache.getCachedAsset('assets/platform/react.js', this.version);
+            const cachedText = await cached.text();
+            if (cachedText) return 'data:text/javascript;charset=utf-8;base64,' + bytesToBase64(new TextEncoder().encode(cachedText));
+          } catch {}
+        }
+        const response = await fetch(`./assets/platform/react.js?v=${encodeURIComponent(this.version)}`, { cache: 'force-cache' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const text = await response.text();
+        return 'data:text/javascript;charset=utf-8;base64,' + bytesToBase64(new TextEncoder().encode(text));
+      } catch (error) {
+        console.error('[HummingOS] Shared module could not be loaded: ' + name, error);
+        this.sharedModules.delete(name);
+        return null;
+      }
+    })();
+    this.sharedModules.set(name, promise);
+    return promise;
+  };
+
+  sendAppMessage(fromAppId: string, targetAppId: string, payload: unknown): void {
+    const listeners = this.messageSubscribers.get(targetAppId);
+    if (!listeners) return;
+    for (const callback of listeners) {
+      try { callback(fromAppId, payload); } catch {}
+    }
+  }
+
+  subscribeMessages(appId: string, callback: (from: string, payload: unknown) => void): () => void {
+    if (!this.messageSubscribers.has(appId)) this.messageSubscribers.set(appId, new Set());
+    this.messageSubscribers.get(appId)!.add(callback);
+    return () => {
+      const set = this.messageSubscribers.get(appId);
+      if (!set) return;
+      set.delete(callback);
+      if (!set.size) this.messageSubscribers.delete(appId);
+    };
+  }
+
+  downloadBlob(name: string, blob: Blob): void {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = String(name || 'download');
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  downloadBytes(name: string, bytes: Uint8Array, mime = 'application/octet-stream'): void {
+    this.downloadBlob(name, new Blob([bytes as BlobPart], { type: mime }));
+  }
+
+  readLocal(key: string, fallback: unknown): unknown {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  writeLocal(key: string, value: unknown): boolean {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async createWorkspaceFile(name: string, content = ''): Promise<WorkspaceFile> {
+    let item: WorkspaceFile;
+    if (this.storage && 'createFile' in this.storage) {
+      item = (await (this.storage as unknown as { createFile(name: string, content: string): Promise<WorkspaceFile> }).createFile(name, content)) as WorkspaceFile;
+    } else {
+      item = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name, mime: 'text/plain', size: content.length, updated: Date.now() };
+    }
+    item.content = content;
+    this.files = [item, ...this.files];
+    return item;
+  }
+
+  async saveWorkspaceFile(entry: { id: string; name: string; content: string; mime?: string }): Promise<WorkspaceFile> {
+    const updated = { ...entry, updated: Date.now() };
+    let meta: Partial<WorkspaceFile> = {};
+    if (this.storage && 'writeFile' in this.storage) {
+      meta = (await (this.storage as unknown as { writeFile(input: typeof updated): Promise<Partial<WorkspaceFile>> }).writeFile(updated)) as Partial<WorkspaceFile>;
+    }
+    const next = { ...updated, ...meta, content: entry.content } as WorkspaceFile;
+    this.files = this.files.map(file => file.id === entry.id ? { ...file, ...next } : file);
+    return next;
+  }
+
+  async deleteWorkspaceFile(id: string): Promise<void> {
+    this.files = this.files.filter(file => file.id !== id);
+    if (this.storage && 'deleteFile' in this.storage) {
+      await (this.storage as unknown as { deleteFile(id: string): Promise<void> }).deleteFile(id);
+    }
+  }
+
+  async importWorkspaceFile(file: File): Promise<WorkspaceFile> {
+    if (file.size > 25 * 1024 * 1024) throw new Error(file.name + ' is larger than the 25 MB import limit.');
+    let item: WorkspaceFile;
+    if (this.storage && 'importFile' in this.storage) {
+      item = (await (this.storage as unknown as { importFile(file: File): Promise<WorkspaceFile> }).importFile(file)) as WorkspaceFile;
+    } else {
+      item = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: file.name, mime: file.type || 'text/plain', size: file.size, updated: Date.now() };
+    }
+    if (file.type.startsWith('text/') || /\.(txt|md|json|html?|css|js|csv|xml)$/i.test(file.name)) {
+      item.content = await file.text();
+    }
+    this.files = [item, ...this.files];
+    return item;
+  }
+
+  async searchWorkspace(query: string): Promise<WorkspaceFile[]> {
+    if (!query.trim()) return this.files;
+    if (this.storage && 'searchFiles' in this.storage) {
+      try {
+        return (await (this.storage as unknown as { searchFiles(query: string): Promise<WorkspaceFile[]> }).searchFiles(query)) as WorkspaceFile[];
+      } catch {}
+    }
+    const term = query.trim().toLowerCase();
+    return this.files.filter(file => file.name.toLowerCase().includes(term));
+  }
+
+  async readWorkspaceContent(id: string): Promise<string> {
+    const file = this.files.find(item => item.id === id);
+    if (file && typeof file.content === 'string') return file.content;
+    if (this.storage && 'readFile' in this.storage) {
+      const value = await (this.storage as unknown as { readFile(id: string): Promise<string | Blob> }).readFile(id);
+      return typeof value === 'string' ? value : await value.text();
+    }
+    return '';
+  }
+
+  destroy(): void {
+    this.destroyed = true;
+    if (this.autoLockTimer) clearInterval(this.autoLockTimer);
+    if (this.clockTimer) clearInterval(this.clockTimer);
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.themeListeners.clear();
+    this.messageSubscribers.clear();
+  }
+}
+
+export { APP_AUTHOR_STORE };
+export type { AppCategory, AccountRecord };

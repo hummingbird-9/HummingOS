@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dee1e6">
+  <title>HummingOS — development desktop</title>
+  <link rel="icon" href="./assets/humming.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./desktop.css">
+</head>
+<body>
+  <main id="app" aria-live="polite"><div class="initial-loading" role="status">Loading HummingOS…</div></main>
+  <script type="module">
+    import { openHummingStorage } from './storage.js';
+    import { startDesktop } from './src/desktop/main.ts';
+    const bootLog = [{ time: new Date().toLocaleTimeString(), level: 'info', message: 'Vite development desktop', detail: 'Svelte 5 desktop source with live reload' }];
+    try {
+      const storage = await openHummingStorage({});
+      const initialState = (await storage.loadAppState()) || {};
+      const initialFiles = await storage.listFiles();
+      startDesktop({
+        storage,
+        initialState,
+        initialFiles,
+        bootLog,
+        mode: 'javascript',
+        version: 'dev',
+        onExit: () => { location.href = './dev.html'; }
+      });
+    } catch (error) {
+      console.error('[HummingOS] Development desktop failed to start', error);
+      const app = document.querySelector('#app');
+      if (app) app.innerHTML = '<pre style="padding:24px;color:#f2c3bd;white-space:pre-wrap">' + String(error && error.stack || error) + '</pre>';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "id": "com.hummingos.html-starter",
+  "name": "HTML Starter",
+  "version": "1.0.0",
+  "description": "A small HTML, CSS and JavaScript application.",
+  "category": "Utilities",
+  "icon": "assets/icon.svg",
+  "entry": { "html": "index.html" },
+  "window": { "width": 720, "height": 520 },
+  "permissions": []
+}

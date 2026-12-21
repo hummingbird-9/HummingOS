@@ -1,0 +1,186 @@
+{
+  "version": "hummingos-290643668f21",
+  "generatedAt": "2026-12-21T02:50:10.041Z",
+  "files": [
+    {
+      "path": "app.js",
+      "bytes": 20223,
+      "sha256": "8ba297f61d00f88bbea5ed82640162530ea926498e4996da02681d449574724e",
+      "required": true
+    },
+    {
+      "path": "assets/apps/About/index.html",
+      "bytes": 1575,
+      "sha256": "7d1e0c00a9bd33c46820582d3dd09bbb00b2628c820bb71cdc5dc797742ffbd7",
+      "required": true
+    },
+    {
+      "path": "assets/apps/AppWriter/index.html",
+      "bytes": 39241,
+      "sha256": "65f084d46699e647e2636414a8d19a927d246846ca65cf190e03a3af06649d8a",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Calculator/index.html",
+      "bytes": 1940,
+      "sha256": "585a4c0835adb89f1e400b2cfb1f95f2cb2af3fc715269675e9bb67447a236f1",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Console/img/baked-icon.png",
+      "bytes": 2195,
+      "sha256": "bce7f89ef72f15da5b3f76ae842518f1e8833244a0efe78229f704cdeceaa396",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Console/img/icon.png",
+      "bytes": 7850,
+      "sha256": "ae625c9db3114a8e6984c132a8685891b9a3eca095f255c4da2620f9189bfa35",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Console/index.html",
+      "bytes": 6587,
+      "sha256": "88c2ca99ae78dd1d9bd6098a46c92964d3c1023d4ea7fe098cebffbe75ae822a",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Files/img/baked-icon.png",
+      "bytes": 3160,
+      "sha256": "415f9ca252a4ba67c970fffdd1e60958a00ef9eab49a14259b66ff8f184f1aef",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Files/img/icon.png",
+      "bytes": 4531,
+      "sha256": "fa1e39f5b1f4f93dcf3c8849b45cc064461cad94244a9d51683359eb472def1a",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Files/index.html",
+      "bytes": 3916,
+      "sha256": "e56fb69e36b91cdc54eef95130441c75e7164ff30b1dc3c72181fb6adb9fd3c0",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
+      "bytes": 193513,
+      "sha256": "d2143cc092ab5f5e1ebcddb2af0cb1adc7680eec9383a831bff4a4f3c6512396",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/engine/hummingos.html",
+      "bytes": 33007,
+      "sha256": "320c19cd26881e392ad8daac02b853101f2b8018d6df27a747461a957860ef0a",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/engine/style.css",
+      "bytes": 20777,
+      "sha256": "19dcf12bdffd579a1d1b9ccb8b621d13996ef10fca38b5fa3656465e38cf2aed",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/baked-icon.png",
+      "bytes": 8123,
+      "sha256": "ea87c34f30e3a3c72b953442028198cad1a675c4d17b961c9454d03285759926",
+      "required": false
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/icon.png",
+      "bytes": 12291,
+      "sha256": "4a07f7e5b4999d0105865b9d4e2ed38396aa991a97868f525d56142032d6b453",
+      "required": true
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/loading-bird.png",
+      "bytes": 423,
+      "sha256": "aaf5a8cf86a157ed527b0e18f77233424be67015c82b8e2cbe2d52974d46f664",
+      "required": false
+    },
+    {
+      "path": "assets/apps/HummingWeb/index.html",
+      "bytes": 139687,
+      "sha256": "d9d0980473787688259d09cf227afe6e9a1bfa10fafbd2984ce009588ea9447a",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Settings/img/baked-icon.png",
+      "bytes": 5112,
+      "sha256": "6a02da8492f622e48d527ff551bb047d7cc7bf4aef3f76d8529488412ccc920e",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Settings/img/icon.png",
+      "bytes": 5093,
+      "sha256": "a7df79b534692650a33bd60ce282ccbf68c767e2fc340b61088bdc786e643dcd",
+      "required": true
+    },
+    {
+      "path": "assets/apps/Settings/index.html",
+      "bytes": 6428,
+      "sha256": "2eb7f2afe7f8db986463c0247c6f20420b6c52748edbb596492f3edbd317a49b",
+      "required": true
+    },
+    {
+      "path": "assets/apps/x86Terminal/img/baked-icon.png",
+      "bytes": 2944,
+      "sha256": "dc317de2f4243e886788326bd74e8558dc70a5a6cd050e9914a4425611c8b51d",
+      "required": false
+    },
+    {
+      "path": "assets/apps/x86Terminal/img/icon.png",
+      "bytes": 8224,
+      "sha256": "df39051ada3e4238e6f8e125e9ae30d173bfa4ce9f3166cc0bf875cca1d6a0ab",
+      "required": true
+    },
+    {
+      "path": "assets/humming.png",
+      "bytes": 423,
+      "sha256": "aaf5a8cf86a157ed527b0e18f77233424be67015c82b8e2cbe2d52974d46f664",
+      "required": true
+    },
+    {
+      "path": "assets/humminglogo.png",
+      "bytes": 11218,
+      "sha256": "9aa20266af61a4d1564ddce4ceb7f2b6ddb461694899d3d642dd3222c94f55b0",
+      "required": true
+    },
+    {
+      "path": "assets/platform/react.js",
+      "bytes": 222881,
+      "sha256": "05b31d074b5910da519da4a429d6ff9b93e9668ccca77c90eb9eea5ab58da565",
+      "required": false
+    },
+    {
+      "path": "desktop.css",
+      "bytes": 130349,
+      "sha256": "6075267b469b64c2e55b979f154e5cce6e3421d823635e186c2aa486b753ba98",
+      "required": true
+    },
+    {
+      "path": "desktop.js",
+      "bytes": 477228,
+      "sha256": "3a257c26ef81bb413341bc403bb7089da43c5c7bc22f96f0e846ada239955120",
+      "required": true
+    },
+    {
+      "path": "index.html",
+      "bytes": 699,
+      "sha256": "9a96821d4417e13ec535f9c2c72af8cf2d4fb97ffdc7b3e8e569beec197b0d19",
+      "required": true
+    },
+    {
+      "path": "storage.js",
+      "bytes": 28560,
+      "sha256": "79dc457cf6de0009b9ba2b6f4b98093ba74881cb98e5eebe01986c66b62a21a0",
+      "required": true
+    },
+    {
+      "path": "styles.css",
+      "bytes": 19497,
+      "sha256": "f299d49d5d470a49333aba8d87d13906383f8a368e75adaccad9ae50a4bec33b",
+      "required": true
+    }
+  ]
+}

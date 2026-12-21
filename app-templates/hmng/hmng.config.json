@@ -1,0 +1,11 @@
+{
+  "id": "com.hummingos.hmng-starter",
+  "name": "HMNG Starter",
+  "version": "1.0.0",
+  "description": "An HMNG application that uses the HummingOS SDK when it runs inside HummingOS.",
+  "category": "Utilities",
+  "icon": "assets/icon.svg",
+  "entry": { "html": "index.html" },
+  "window": { "width": 720, "height": 520 },
+  "permissions": ["notifications", "storage"]
+}

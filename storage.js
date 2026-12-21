@@ -1,5 +1,6 @@
 const DB_NAME = "hummingos-runtime";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+const APP_STORE_NAMES = ["apps", "accounts", "appData", "appFileData"];
 const LEGACY = {
   prefs: "hummingos.desktop.prefs.v1",
   files: "hummingos.desktop.files.v1",
@@ -477,6 +478,142 @@ export class HummingStorage {
     this.log("info", "VFS delete", metadata?.name || id);
   }
 
+  async storeGet(storeName, key) {
+    return this.get(storeName, key);
+  }
+
+  async storeGetAll(storeName) {
+    return this.getAll(storeName);
+  }
+
+  async storePut(storeName, value) {
+    return this.put(storeName, value);
+  }
+
+  async storeDelete(storeName, key) {
+    return this.delete(storeName, key);
+  }
+
+  async storageEstimate() {
+    try { return (await navigator.storage?.estimate?.()) || null; } catch { return null; }
+  }
+
+  cleanAppPath(path) {
+    const parts = String(path || "").replace(/\\/g, "/").split("/").filter(part => part && part !== "." && part !== ".." && !part.includes("\0"));
+    if (!parts.length) throw new Error("A file path is required.");
+    return parts.map(part => part.replace(/[^A-Za-z0-9._-]/g, "_")).join("/");
+  }
+
+  cleanAppId(appId) {
+    return String(appId || "").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80) || "app";
+  }
+
+  async appWriteFile(appId, path, content) {
+    const id = this.cleanAppId(appId), clean = this.cleanAppPath(path);
+    const blob = content instanceof Blob ? content : new Blob([content]);
+    if (this.root) {
+      const dir = await this.directory(["apps", id, "data", ...clean.split("/").slice(0, -1)]);
+      const name = clean.split("/").pop();
+      const handle = await dir.getFileHandle(name, { create: true });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return { backend: "opfs", path: "/apps/" + id + "/data/" + clean, size: blob.size };
+    }
+    await this.put("appFileData", { key: id + ":data/" + clean, blob, updated: Date.now() });
+    return { backend: "indexeddb", path: "/apps/" + id + "/data/" + clean, size: blob.size };
+  }
+
+  async appReadFile(appId, path) {
+    const id = this.cleanAppId(appId), clean = this.cleanAppPath(path);
+    try {
+      if (this.root) {
+        const dir = await this.directory(["apps", id, "data", ...clean.split("/").slice(0, -1)], false);
+        const handle = await dir.getFileHandle(clean.split("/").pop(), { create: false });
+        return await handle.getFile();
+      }
+      const row = await this.get("appFileData", id + ":data/" + clean);
+      return row?.blob || null;
+    } catch { return null; }
+  }
+
+  async appListFiles(appId) {
+    const id = this.cleanAppId(appId), names = [];
+    if (this.root) {
+      try {
+        const dir = await this.directory(["apps", id, "data"], false);
+        const walk = async (handle, prefix) => {
+          for await (const [name, entry] of handle.entries()) {
+            if (entry.kind === "file") names.push(prefix + name);
+            else if (entry.kind === "directory") await walk(entry, prefix + name + "/");
+          }
+        };
+        await walk(dir, "");
+        return names.sort();
+      } catch { return []; }
+    }
+    const rows = await this.getAll("appFileData");
+    const prefix = id + ":data/";
+    return rows.filter(row => typeof row.key === "string" && row.key.startsWith(prefix)).map(row => row.key.slice(prefix.length)).sort();
+  }
+
+  async appRemoveFile(appId, path) {
+    const id = this.cleanAppId(appId), clean = this.cleanAppPath(path);
+    if (this.root) {
+      try {
+        const dir = await this.directory(["apps", id, "data", ...clean.split("/").slice(0, -1)], false);
+        await dir.removeEntry(clean.split("/").pop());
+      } catch {}
+    }
+    await this.delete("appFileData", id + ":data/" + clean);
+  }
+
+  async appWritePackage(appId, content) {
+    const id = this.cleanAppId(appId);
+    const blob = content instanceof Blob ? content : new Blob([content], { type: "application/x-hummingos-package" });
+    if (this.root) {
+      const dir = await this.directory(["apps", id]);
+      const handle = await dir.getFileHandle("package.hmng", { create: true });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return { backend: "opfs", path: "/apps/" + id + "/package.hmng", size: blob.size };
+    }
+    await this.put("appFileData", { key: id + ":package.hmng", blob, updated: Date.now() });
+    return { backend: "indexeddb", path: "/apps/" + id + "/package.hmng", size: blob.size };
+  }
+
+  async appReadPackage(appId) {
+    const id = this.cleanAppId(appId);
+    try {
+      if (this.root) {
+        const dir = await this.directory(["apps", id], false);
+        const handle = await dir.getFileHandle("package.hmng", { create: false });
+        return await handle.getFile();
+      }
+      const row = await this.get("appFileData", id + ":package.hmng");
+      return row?.blob || null;
+    } catch { return null; }
+  }
+
+  async appRemoveAll(appId) {
+    const id = this.cleanAppId(appId);
+    if (this.root) {
+      try {
+        const appsDir = await this.directory(["apps"], false);
+        await appsDir.removeEntry(id, { recursive: true });
+      } catch {}
+    }
+    const rows = await this.getAll("appFileData");
+    for (const row of rows) {
+      if (typeof row.key === "string" && row.key.startsWith(id + ":")) await this.delete("appFileData", row.key);
+    }
+    const dataRows = await this.getAll("appData");
+    for (const row of dataRows) {
+      if (typeof row.key === "string" && row.key.startsWith(id + ":")) await this.delete("appData", row.key);
+    }
+  }
+
   async searchFiles(query = "") {
     const term = String(query).trim().toLocaleLowerCase();
     if (!term) return this.listFiles();
@@ -507,6 +644,10 @@ export async function openHummingStorage({ onLog = () => {} } = {}) {
     if (!db.objectStoreNames.contains("fileData")) db.createObjectStore("fileData", { keyPath: "id" });
     if (!db.objectStoreNames.contains("cacheIndex")) db.createObjectStore("cacheIndex", { keyPath: "path" });
     if (!db.objectStoreNames.contains("cacheData")) db.createObjectStore("cacheData", { keyPath: "path" });
+    for (const name of APP_STORE_NAMES) {
+      if (db.objectStoreNames.contains(name)) continue;
+      db.createObjectStore(name, { keyPath: name === "apps" || name === "accounts" ? "id" : "key" });
+    }
   };
   const db = await requestValue(request);
   log("info", "IndexedDB opened", Array.from(db.objectStoreNames).join(", "));

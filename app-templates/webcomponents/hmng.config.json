@@ -1,0 +1,14 @@
+{
+  "id": "com.hummingos.webcomponents-starter",
+  "name": "Web Components Starter",
+  "version": "1.0.0",
+  "description": "A reusable custom element built with TypeScript.",
+  "category": "Utilities",
+  "icon": "assets/icon.svg",
+  "entry": { "html": "index.html" },
+  "window": { "width": 720, "height": 520 },
+  "permissions": [],
+  "adapters": {
+    "webcomponents": {}
+  }
+}
