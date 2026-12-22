@@ -1,0 +1,21 @@
+KNOWN ISSUES
+
+sometimes when you hover over a tab then move off the tab preview doesnt close
+
+flurry should also bg option, wasm creation in website repo future me get files from there
+
+for bottom right bar have it hsow them all seperaete clickabe clicking the time still shows the same tiing but clicking the date which is next instead of undrer the time shows the date in a little window like the other window that shows whe you clikc the time and same wht the theme clicking that changes the theme
+
+make tab preview corners a little more rounded
+
+make search bar thing in the middle for new tab more animated-ey and less tall and non slim and ugly
+
+clicking the window or tabs in hummingweb dont arrangeit in front of another app if u were on it so u have to clikc the top bar which puts it in fornt finally
+
+remove the annoying top thing at settings that covers half the page just to show what section of the page ur on
+
+outline of the tab preview especially in dark mode is too visible needs to be more blendy in with the other colors
+
+remove unnecessary descriptions like the descriptions for apps and stuff in quick laucnh and many more
+
+desktop icons like terminal and settings are hard to see and hummingweb doenst have a clear bg i have an iq too high

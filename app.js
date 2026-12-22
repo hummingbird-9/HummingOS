@@ -35,16 +35,16 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-10";
+const BOOT_CACHE_VERSION = "hummingos-fallback-11";
 const FALLBACK_BOOT_FILES = [
-  ["index.html", true, 715],
-  ["app.js", true, 20395],
+  ["index.html", true, 745],
+  ["app.js", true, 20394],
   ["storage.js", true, 36824],
   ["desktop.js", true, 612880],
   ["desktop.css", true, 197151],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
-  ["assets/humming.png", true, 30283],
+  ["assets/humming.png", true, 9269],
   ["assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png", true, 6657988],
   ["assets/apps/Files/index.html", true, 3916],
   ["assets/apps/Calculator/index.html", true, 1940],
