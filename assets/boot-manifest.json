@@ -1,6 +1,6 @@
 {
-  "version": "hummingos-89234e8bf425",
-  "generatedAt": "2026-12-22T04:30:09.054Z",
+  "version": "hummingos-20261222-pixel-bird",
+  "generatedAt": "2026-12-22T10:22:15.922Z",
   "files": [
     {
       "path": "app.js",
@@ -136,8 +136,8 @@
     },
     {
       "path": "assets/humming.png",
-      "bytes": 30283,
-      "sha256": "ecd7cd21d4fc29d3c907bab1d63a82b52c289792f0e0d4961e448ea1c356610e",
+      "bytes": 9269,
+      "sha256": "619bc0bead8b65c54f83e4118ac9e519caefe40fe8e1f2cf48829a96eec88482",
       "required": true
     },
     {
