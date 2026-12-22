@@ -49,17 +49,16 @@ for (const folder of appFolders) {
   }
 }
 
-for (const relative of [
-  'assets/apps/HummingWeb/index.html',
-  'assets/apps/HummingWeb/img/icon.png',
-  'assets/apps/HummingWeb/img/baked-icon.png',
-  'assets/apps/HummingWeb/img/loading.png',
-  'assets/apps/HummingWeb/engine/hummingos.html',
-  'assets/apps/HummingWeb/engine/style.css',
-  'assets/apps/HummingWeb/engine/app-runtime-v14.js'
-]) {
-  add(relative, !/baked-icon|loading\.png/.test(relative));
-}
+add('assets/apps/HummingWeb/index.html', true);
+add('assets/apps/HummingWeb/img/icon.png', true);
+add('assets/apps/HummingWeb/img/icon-humming.png', false);
+add('assets/apps/HummingWeb/img/crash-icon.png', false);
+add('assets/apps/HummingWeb/img/crash-icon-humming.png', false);
+add('assets/apps/HummingWeb/img/nofavicon.png', false);
+add('assets/apps/HummingWeb/img/loading.png', false);
+add('assets/apps/HummingWeb/engine/hummingos.html', true);
+add('assets/apps/HummingWeb/engine/style.css', true);
+add('assets/apps/HummingWeb/engine/app-runtime-v14.js', true);
 
 add('assets/platform/react.js', false);
 

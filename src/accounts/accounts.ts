@@ -6,6 +6,9 @@ export interface AccountRecord {
   createdAt: number;
   updatedAt: number;
   avatar?: string;
+  passwordHash?: string;
+  passwordSalt?: string;
+  passwordHint?: string;
 }
 
 const ACCOUNT_STORE = 'accounts';
@@ -20,17 +23,52 @@ function cleanName(name: string): string {
   return String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 }
 
+function cleanHint(hint: unknown): string | undefined {
+  const value = String(hint || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  return value || undefined;
+}
+
+function makeSalt(): string {
+  const bytes = new Uint8Array(16);
+  try {
+    globalThis.crypto?.getRandomValues?.(bytes);
+  } catch {}
+  for (let index = 0; index < bytes.length; index += 1) {
+    if (!bytes[index]) bytes[index] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(bytes).map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function hashPassword(password: string, salt: string): string {
+  const input = salt + ':' + password;
+  let first = 0xdeadbeef ^ input.length;
+  let second = 0x41c6ce57 ^ input.length;
+  for (let index = 0; index < input.length; index += 1) {
+    const code = input.charCodeAt(index);
+    first = Math.imul(first ^ code, 2654435761);
+    second = Math.imul(second ^ code, 1597334677);
+  }
+  first = Math.imul(first ^ (first >>> 16), 2246822507) ^ Math.imul(second ^ (second >>> 13), 3266489909);
+  second = Math.imul(second ^ (second >>> 16), 2246822507) ^ Math.imul(first ^ (first >>> 13), 3266489909);
+  return (second >>> 0).toString(16).padStart(8, '0') + (first >>> 0).toString(16).padStart(8, '0');
+}
+
 function normalizeAccount(row: unknown): AccountRecord | null {
   if (!row || typeof row !== 'object') return null;
   const value = row as Partial<AccountRecord>;
   const name = cleanName(String(value.name || ''));
   if (!name || typeof value.id !== 'string' || !value.id) return null;
+  const passwordHash = typeof value.passwordHash === 'string' && value.passwordHash ? value.passwordHash : undefined;
+  const passwordSalt = typeof value.passwordSalt === 'string' && value.passwordSalt ? value.passwordSalt : undefined;
   return {
     id: value.id,
     name,
     createdAt: Number(value.createdAt) || Date.now(),
     updatedAt: Number(value.updatedAt) || Number(value.createdAt) || Date.now(),
-    avatar: typeof value.avatar === 'string' && /^data:image\//i.test(value.avatar) ? value.avatar : undefined
+    avatar: typeof value.avatar === 'string' && /^data:image\//i.test(value.avatar) ? value.avatar : undefined,
+    passwordHash: passwordHash && passwordSalt ? passwordHash : undefined,
+    passwordSalt: passwordHash && passwordSalt ? passwordSalt : undefined,
+    passwordHint: cleanHint(value.passwordHint)
   };
 }
 
@@ -70,6 +108,15 @@ export class AccountService {
     return this.accounts.find(account => account.name.toLowerCase() === term) || null;
   }
 
+  hasPassword(account: AccountRecord | null | undefined): boolean {
+    return Boolean(account?.passwordHash && account?.passwordSalt);
+  }
+
+  verifyPassword(account: AccountRecord | null | undefined, password: string): boolean {
+    if (!account?.passwordHash || !account.passwordSalt) return false;
+    return hashPassword(String(password || ''), account.passwordSalt) === account.passwordHash;
+  }
+
   private async persist(record: AccountRecord): Promise<AccountRecord> {
     if (!this.storage?.storePut) throw new Error('Account storage is not available.');
     await this.storage.storePut(ACCOUNT_STORE, record);
@@ -100,6 +147,19 @@ export class AccountService {
     if (!record) throw new Error('Account was not found.');
     if (!clean) throw new Error('Enter a user name first.');
     return this.persist({ ...record, name: clean, updatedAt: Date.now() });
+  }
+
+  async setPassword(id: string, password: string, hint = ''): Promise<AccountRecord> {
+    const record = this.get(id);
+    if (!record) throw new Error('Account was not found.');
+    const salt = makeSalt();
+    return this.persist({
+      ...record,
+      passwordSalt: salt,
+      passwordHash: hashPassword(String(password || ''), salt),
+      passwordHint: cleanHint(hint),
+      updatedAt: Date.now()
+    });
   }
 
   async setAvatar(id: string, avatarDataUrl: string): Promise<AccountRecord> {

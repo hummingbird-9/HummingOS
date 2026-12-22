@@ -260,6 +260,10 @@
   function setTaskbarTransparency(value: number): void {
     controller.prefs.taskbarTransparency = Math.max(0, Math.min(90, Number(value) || 0));
   }
+
+  function setAppCornerRadius(value: number): void {
+    controller.prefs.appCornerRadius = Math.max(0, Math.min(32, Math.round(Number(value) || 0)));
+  }
 </script>
 
 <div class="settings-app">
@@ -338,6 +342,15 @@
           <option value="125">125%</option>
           <option value="150">150%</option>
         </select>
+      </label>
+      <label class="setting-check">
+        <span><b>Hummingbird app icons</b><small>Show the hummingbird version of app icons. Turn off to use the plain icons.</small></span>
+        <input id="hummingbird-icons" type="checkbox" checked={controller.prefs.hummingbirdIcons} onchange={event => controller.setPref('hummingbirdIcons', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      <label class="setting-range">
+        <span><b>App corner roundness</b><small>Round the corners of app windows. 0 gives sharp corners.</small></span>
+        <input id="app-corner-radius" type="range" min="0" max="32" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <output id="app-corner-radius-value">{controller.prefs.appCornerRadius}px</output>
       </label>
       <label class="setting-check">
         <span><b>Animations</b><small>Animate windows, menus and panels.</small></span>
@@ -452,7 +465,7 @@
           {#each installedApps as app (app.id)}
             <div class="settings-app-card">
               <div class="settings-app-head">
-                {#if appIconSource(app)}<span class="settings-app-icon"><AppIcon {app} /></span>{/if}
+                {#if appIconSource(app)}<span class="settings-app-icon"><AppIcon {app} hummingbird={controller.prefs.hummingbirdIcons} /></span>{/if}
                 <div class="settings-app-title">
                   <b>{app.name}</b>
                   <small>v{app.version} · {runtimeLabel(app)} · {app.source === 'custom' ? 'HTML/custom app' : app.packageSize ? formatBytes(app.packageSize) : 'installed'}{app.signed ? ' · signed' : ''}</small>

@@ -69,7 +69,20 @@ export function appIconFolder(app: AppRecord): string {
   return app.id.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app';
 }
 
-export function appIconSource(app: AppRecord | null | undefined): string {
+export function appIconSource(app: AppRecord | null | undefined, hummingbird = false): string {
   if (!app) return '';
-  return app.icon || app.iconFallback || `./assets/apps/${appIconFolder(app)}/img/icon.png`;
+  const base = app.icon || app.iconFallback || `./assets/apps/${appIconFolder(app)}/img/icon.png`;
+  if (hummingbird && app.runtime === 'builtin' && /\/icon\.png$/i.test(base)) {
+    return base.replace(/\/icon\.png$/i, '/icon-humming.png');
+  }
+  return base;
+}
+
+export function appIconFallbackSource(app: AppRecord | null | undefined): string {
+  if (!app) return '';
+  const base = app.icon || app.iconFallback || `./assets/apps/${appIconFolder(app)}/img/icon.png`;
+  if (app.runtime === 'builtin' && /\/icon-humming\.png$/i.test(base)) {
+    return base.replace(/\/icon-humming\.png$/i, '/icon.png');
+  }
+  return base;
 }

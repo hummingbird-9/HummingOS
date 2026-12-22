@@ -68,7 +68,7 @@
         {#if matches.length}
           {#each matches as item (item.id)}
             <button class="os-launch-item" type="button" data-launch-app={item.id} onclick={() => controller.openApp(item.id)}>
-              <span class="os-app-icon" data-app-icon={item.id}><AppIcon app={item} /></span>
+              <span class="os-app-icon" data-app-icon={item.id}><AppIcon app={item} hummingbird={controller.prefs.hummingbirdIcons} /></span>
               <b>{item.name}</b>
               <small>{item.description}</small>
             </button>

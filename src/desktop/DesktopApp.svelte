@@ -329,7 +329,7 @@
   data-taskbar-liquid={String(controller.prefs.taskbarLiquidGlass)}
   data-taskbar-icons={controller.prefs.taskbarIconSize}
   data-desktop-icons={String(controller.prefs.showDesktopIcons)}
-  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--wallpaper-image:url("${wallpaperUrl(controller.prefs.wallpaper)}")`}
+  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(32, Number(controller.prefs.appCornerRadius) || 0))}px;--wallpaper-image:url("${wallpaperUrl(controller.prefs.wallpaper)}")`}
   onpointerdowncapture={closePanelsFromPointer}
   onpointermove={onPointerMove}
   onpointerleave={() => { taskbarRevealed = false; }}

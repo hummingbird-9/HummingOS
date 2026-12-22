@@ -1426,6 +1426,14 @@
     if (previewTabId === id) hideTabPreview();
     try { proxyEngineFrame.contentWindow?.HummingProxyCloseTab?.(engineTabKey({ id })); } catch {}
     if (!tabs.length) {
+      let host = null;
+      try {
+        if (window.parent && window.parent !== window) host = window.parent;
+      } catch {}
+      if (host) {
+        host.postMessage({ type: 'hummingos-browser-close-window' }, location.origin);
+        return;
+      }
       openNewTab();
       return;
     }

@@ -80,7 +80,7 @@
 >
   <header class="os-window-titlebar" onpointerdown={startDrag} ondblclick={event => { if (!(event.target as HTMLElement).closest('button,.humming-browser-tab,.humming-browser-tabbar')) controller.toggleMaximize(win.id); }}>
     <div class="os-window-caption">
-      {#if app}<span class="os-window-app-icon" data-app-icon={win.appId}><AppIcon {app} /></span>{/if}
+      {#if app}<span class="os-window-app-icon" data-app-icon={win.appId}><AppIcon {app} hummingbird={controller.prefs.hummingbirdIcons} /></span>{/if}
       <strong>{win.title}</strong>
     </div>
     <div class="os-window-controls">

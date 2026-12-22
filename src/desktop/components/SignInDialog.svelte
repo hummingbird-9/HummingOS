@@ -6,8 +6,14 @@
 
   let name = $state(controller.activeAccount?.name || controller.prefs.userName || '');
   let password = $state('');
+  let confirmPassword = $state('');
+  let hint = $state('');
   let busy = $state(false);
   let nameInput: HTMLInputElement;
+  let passwordInput: HTMLInputElement;
+
+  const typedAccount = $derived(controller.accounts.find(account => account.name.toLowerCase() === name.trim().toLowerCase()) || null);
+  const needsPasswordSetup = $derived(!typedAccount || !typedAccount.passwordHash);
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
@@ -20,28 +26,38 @@
     }
     busy = true;
     try {
-      const existing = controller.accounts.find(account => account.name.toLowerCase() === clean.toLowerCase());
-      if (existing) await controller.signInAccount(existing.id);
-      else await controller.signIn(clean);
-      password = '';
+      await controller.signIn(clean, password, confirmPassword, hint);
+      if (controller.lock.error) {
+        passwordInput?.focus({ preventScroll: true });
+      } else {
+        password = '';
+        confirmPassword = '';
+      }
     } finally {
       busy = false;
     }
   }
 
-  async function pick(id: string): Promise<void> {
+  function pick(account: { name: string }): void {
     if (busy) return;
-    busy = true;
-    try {
-      await controller.signInAccount(id);
-    } finally {
-      busy = false;
-    }
+    name = account.name;
+    password = '';
+    confirmPassword = '';
+    hint = '';
+    controller.lock.error = '';
+    controller.lock.hint = '';
+    controller.lock.attempts = 0;
+    requestAnimationFrame(() => passwordInput?.focus({ preventScroll: true }));
   }
 
   $effect(() => {
     if (!controller.signInPromptOpen) return;
     requestAnimationFrame(() => {
+      if (!controller.signInPromptOpen) return;
+      if (typedAccount && !needsPasswordSetup) {
+        passwordInput?.focus({ preventScroll: true });
+        return;
+      }
       if (!nameInput) return;
       nameInput.focus({ preventScroll: true });
       if (nameInput.value) nameInput.select();
@@ -56,7 +72,7 @@
     {#if controller.accounts.length}
       <div class="os-signin-accounts">
         {#each controller.accounts as account (account.id)}
-          <button type="button" class:selected={account.id === controller.activeAccountId} title={'Sign in as ' + account.name} onclick={() => pick(account.id)}>
+          <button type="button" class:selected={typedAccount?.id === account.id} title={'Sign in as ' + account.name} onclick={() => pick(account)}>
             <span>{#if account.avatar}<img src={account.avatar} alt="" />{:else}{initialsFor(account.name)}{/if}</span>
             <b>{account.name}</b>
           </button>
@@ -70,9 +86,20 @@
       </label>
       <label>
         <span>Password</span>
-        <input bind:value={password} type="password" maxlength="80" autocomplete="off" disabled={busy} />
+        <input bind:this={passwordInput} bind:value={password} type="password" maxlength="80" autocomplete={needsPasswordSetup ? 'new-password' : 'off'} disabled={busy} />
       </label>
+      {#if needsPasswordSetup}
+        <label>
+          <span>Confirm password</span>
+          <input bind:value={confirmPassword} type="password" maxlength="80" autocomplete="new-password" disabled={busy} />
+        </label>
+        <label>
+          <span>Password hint (optional)</span>
+          <input bind:value={hint} type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Shown after 3 wrong passwords" disabled={busy} />
+        </label>
+      {/if}
       {#if controller.lock.error}<p class="os-lock-error" role="alert">{controller.lock.error}</p>{/if}
+      {#if controller.lock.hint}<p class="os-lock-hint">Hint: {controller.lock.hint}</p>{/if}
       <div class="os-dialog-actions">
         <button type="button" class="os-dialog-cancel" onclick={() => controller.continueWithoutSignIn()}>{controller.activeAccount ? 'Close' : 'Continue without signing in'}</button>
         <button type="submit" class="os-dialog-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>

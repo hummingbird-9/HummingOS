@@ -1,11 +1,11 @@
 {
-  "version": "hummingos-89234e8bf425",
-  "generatedAt": "2026-12-22T04:30:09.054Z",
+  "version": "hummingos-435d9d5bab81",
+  "generatedAt": "2026-12-22T10:40:31.475Z",
   "files": [
     {
       "path": "app.js",
-      "bytes": 20394,
-      "sha256": "4a1088b3591623175b1f4e081c648a12b3388bb034e7f5f23578c4a121cfd8e4",
+      "bytes": 20395,
+      "sha256": "dddd20693794cf6d511b7b87814922958aed2546c7aba5bb3637ae561e7f1b28",
       "required": true
     },
     {
@@ -27,15 +27,27 @@
       "required": true
     },
     {
-      "path": "assets/apps/Console/img/baked-icon.png",
-      "bytes": 2195,
-      "sha256": "bce7f89ef72f15da5b3f76ae842518f1e8833244a0efe78229f704cdeceaa396",
+      "path": "assets/apps/Console/img/crash-icon-humming.png",
+      "bytes": 17183,
+      "sha256": "161e4e60f4ddbfe2186041d9ec9e3813d769dd1a9f077c6affbfc4d654072358",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Console/img/crash-icon.png",
+      "bytes": 34358,
+      "sha256": "09ae3bdde1685085610ac1de19a21f5d00dc511037181fc59579f1fb15133908",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Console/img/icon-humming.png",
+      "bytes": 26070,
+      "sha256": "bada9666b0e67aeffdbaa349c99f09da36665398123ee6a87bb46071e27960cd",
       "required": false
     },
     {
       "path": "assets/apps/Console/img/icon.png",
-      "bytes": 7850,
-      "sha256": "ae625c9db3114a8e6984c132a8685891b9a3eca095f255c4da2620f9189bfa35",
+      "bytes": 4402,
+      "sha256": "139eab6ed10021765cabd5cd94b6810e2d91feb7873c547c7fa8614469f9362b",
       "required": true
     },
     {
@@ -45,15 +57,27 @@
       "required": true
     },
     {
-      "path": "assets/apps/Files/img/baked-icon.png",
-      "bytes": 55172,
-      "sha256": "bdf23a75ddd8de46d545c25aa0f782b5d5d05d6aef4d0f65ea33ee5d6e894ca1",
+      "path": "assets/apps/Files/img/crash-icon-humming.png",
+      "bytes": 136838,
+      "sha256": "35a0be649416ac6d020c7639a231a075d6a8c0f98de78dde711bc6e19295902f",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Files/img/crash-icon.png",
+      "bytes": 23513,
+      "sha256": "46789759ffb925897d0489e37826d69cac2b4e7a4ab40eda6729a75f6ea0fbbe",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Files/img/icon-humming.png",
+      "bytes": 30262,
+      "sha256": "45d3fe4362e4caa3d3f3a7c4524560bb80b5252213abe952fcfe6f3f84a30c1e",
       "required": false
     },
     {
       "path": "assets/apps/Files/img/icon.png",
-      "bytes": 81031,
-      "sha256": "0efeb860cead44382b2334f0a226fe29bec90d30ddae3d708b7a8234c31cd038",
+      "bytes": 21955,
+      "sha256": "95e71c95a4deeb013b8c5b1364e0b2432a7e19533520b056b5ec7b0ce5e2d6c4",
       "required": true
     },
     {
@@ -81,15 +105,27 @@
       "required": true
     },
     {
-      "path": "assets/apps/HummingWeb/img/baked-icon.png",
-      "bytes": 72159,
-      "sha256": "18f360ec4437ce2f21aee69ba0f676739d2a9ab6339f5e9c27a21a718e20b396",
+      "path": "assets/apps/HummingWeb/img/crash-icon-humming.png",
+      "bytes": 102434,
+      "sha256": "59e8255697531b7a61f786ac38ad6c7c7acc9d1030ae6fdf6eb3e9917f7b4155",
+      "required": false
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/crash-icon.png",
+      "bytes": 102434,
+      "sha256": "59e8255697531b7a61f786ac38ad6c7c7acc9d1030ae6fdf6eb3e9917f7b4155",
+      "required": false
+    },
+    {
+      "path": "assets/apps/HummingWeb/img/icon-humming.png",
+      "bytes": 114493,
+      "sha256": "dfe994cde6dc0d1fd60993e93e5994950765bfffced60dccbae13bbd45ba9829",
       "required": false
     },
     {
       "path": "assets/apps/HummingWeb/img/icon.png",
-      "bytes": 114360,
-      "sha256": "5278b0f42009a61a1cc9ea86e67acc4fec09bfc51e2cf7e5e2ea1e5277cbd4d4",
+      "bytes": 24255,
+      "sha256": "f71b90914961e36ee1e93257bbc5a0721367802f4275512ae64fd59659327ce3",
       "required": true
     },
     {
@@ -99,21 +135,39 @@
       "required": false
     },
     {
+      "path": "assets/apps/HummingWeb/img/nofavicon.png",
+      "bytes": 418731,
+      "sha256": "1b87cd7e7635a195e54e1bc2af665a3ee4938a88bca04e7274ef5009f963c3d2",
+      "required": false
+    },
+    {
       "path": "assets/apps/HummingWeb/index.html",
-      "bytes": 140686,
-      "sha256": "3ff8bf4280ff52f497ca624a8d5f51b7e23c8800e8c65f5e6e486508d221a7bb",
+      "bytes": 140944,
+      "sha256": "44f33ef105c025a460b03cbb781b064149b9ed672cdf4d9fba1738511ee32658",
       "required": true
     },
     {
-      "path": "assets/apps/Settings/img/baked-icon.png",
-      "bytes": 5112,
-      "sha256": "6a02da8492f622e48d527ff551bb047d7cc7bf4aef3f76d8529488412ccc920e",
+      "path": "assets/apps/Settings/img/crash-icon-humming.png",
+      "bytes": 18585,
+      "sha256": "b6fc18a568ee5d177a75c3aa8b0c2683c9afdf2d1501bacfa52a57ab4b6ae85b",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Settings/img/crash-icon.png",
+      "bytes": 35941,
+      "sha256": "006c99dd0eb3fb18c24b0ca8860ec73b2e7311d5e94861491f837463827a2f9d",
+      "required": false
+    },
+    {
+      "path": "assets/apps/Settings/img/icon-humming.png",
+      "bytes": 32046,
+      "sha256": "c6a9751af32a4381e17e42d97997da6f36f59f30f1bc999107f8249ea09cfb2a",
       "required": false
     },
     {
       "path": "assets/apps/Settings/img/icon.png",
-      "bytes": 5093,
-      "sha256": "a7df79b534692650a33bd60ce282ccbf68c767e2fc340b61088bdc786e643dcd",
+      "bytes": 19528,
+      "sha256": "61d74712c71902dd94a279d21e7fb574361f68244b2aada5d053fc832e55e1ce",
       "required": true
     },
     {
@@ -123,15 +177,27 @@
       "required": true
     },
     {
-      "path": "assets/apps/x86Terminal/img/baked-icon.png",
-      "bytes": 2944,
-      "sha256": "dc317de2f4243e886788326bd74e8558dc70a5a6cd050e9914a4425611c8b51d",
+      "path": "assets/apps/x86Terminal/img/crash-icon-humming.png",
+      "bytes": 10582,
+      "sha256": "2bc4aa6f0c657c03d07c788f50ffe7b5d3d17a456c1c5391eecabde13c967fe2",
+      "required": false
+    },
+    {
+      "path": "assets/apps/x86Terminal/img/crash-icon.png",
+      "bytes": 6639,
+      "sha256": "042aff2c5e9528a78b5b2626ec43721d78896876276ec4336e0667387385b0bc",
+      "required": false
+    },
+    {
+      "path": "assets/apps/x86Terminal/img/icon-humming.png",
+      "bytes": 21609,
+      "sha256": "e6ddf7b39032ed32f4fbfe009f649a9cc2c4caa504d4e39e76bcc398efadc123",
       "required": false
     },
     {
       "path": "assets/apps/x86Terminal/img/icon.png",
-      "bytes": 8224,
-      "sha256": "df39051ada3e4238e6f8e125e9ae30d173bfa4ce9f3166cc0bf875cca1d6a0ab",
+      "bytes": 12110,
+      "sha256": "de3cfeb85ec9db38373060be69d9b9a90ccee0ff31c955c855517fc0a1a761de",
       "required": true
     },
     {
@@ -154,20 +220,20 @@
     },
     {
       "path": "desktop.css",
-      "bytes": 196186,
-      "sha256": "752ba312e2ecb6bd02f090494465c3c497a8651d1f294bafeab06d52dc5f7f82",
+      "bytes": 197151,
+      "sha256": "c5e1ede9d361e2ffd2704bdf1774b6b5c8078df558d66d5c6dab8f5cf22f9f4d",
       "required": true
     },
     {
       "path": "desktop.js",
-      "bytes": 603782,
-      "sha256": "1e2a4a4f0b3e9ccc7e9393dcd9563b8fdcc4a94311c94d40cb7350dfe15918ff",
+      "bytes": 612880,
+      "sha256": "0feadd306589de90fa7a13ad897c3261e1d4cedf93d4262a73421bf6e9173ed3",
       "required": true
     },
     {
       "path": "index.html",
-      "bytes": 689,
-      "sha256": "dc3fa9e10feb9c29878083b1555f73ab126f25a7668c65a38b77b75d7a3b02c7",
+      "bytes": 715,
+      "sha256": "2d6bf5d94b8c31387cb2f33b81a32502e1e055937868c94a9dbe906de5dcdde5",
       "required": true
     },
     {

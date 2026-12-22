@@ -9,7 +9,7 @@ import type { AppCategory, AppRecord, StorageLike } from '../applications/regist
 import type { HostBridge, HostBridgeMessages } from '../sdk/host';
 import { createAppHostBridge } from './host-bridge';
 import { ensureUnifiedFiles, listSystemDir, readSystemBlob, readSystemText } from './system-files';
-import { isTextFileName } from './file-types';
+import { guessFileMime } from './file-types';
 
 export type ThemeName = 'light' | 'night' | 'graphite' | 'forest';
 export type LockReason = 'startup' | 'signin' | 'lock';
@@ -29,6 +29,8 @@ export interface Prefs {
   accentColor: string;
   fontScale: number;
   zoomLevel: number;
+  hummingbirdIcons: boolean;
+  appCornerRadius: number;
   clock24Hour: boolean;
   showDesktopIcons: boolean;
   animations: boolean;
@@ -127,6 +129,8 @@ export interface LockState {
   reason: LockReason;
   ask: boolean;
   error: string;
+  hint: string;
+  attempts: number;
   busy: boolean;
 }
 
@@ -197,7 +201,6 @@ export const AUTO_LOCK_OPTIONS: Array<{ value: number; label: string }> = [
 ];
 
 const BUILTIN_STYLE_FOLDERS: Record<string, string> = {
-  settings: 'Settings',
   calculator: 'Calculator',
   about: 'About',
   console: 'Console'
@@ -223,6 +226,8 @@ function defaultPrefs(): Prefs {
     accentColor: '#2f7fb8',
     fontScale: 100,
     zoomLevel: 100,
+    hummingbirdIcons: false,
+    appCornerRadius: 6,
     clock24Hour: false,
     showDesktopIcons: true,
     animations: true,
@@ -255,6 +260,8 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     accentColor: typeof raw.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.accentColor) ? raw.accentColor : base.accentColor,
     fontScale: [90, 100, 110, 120].includes(Number(raw.fontScale)) ? Number(raw.fontScale) : 100,
     zoomLevel: ZOOM_LEVELS.includes(Number(raw.zoomLevel)) ? Number(raw.zoomLevel) : 100,
+    hummingbirdIcons: raw.hummingbirdIcons === true,
+    appCornerRadius: Number.isFinite(Number(raw.appCornerRadius)) ? Math.max(0, Math.min(32, Math.round(Number(raw.appCornerRadius)))) : 6,
     clock24Hour: raw.clock24Hour === true,
     showDesktopIcons: raw.showDesktopIcons !== false,
     animations: raw.animations !== false,
@@ -321,7 +328,7 @@ export class DesktopController {
   launcherQuery = $state('');
   quickOpen = $state(false);
   contextMenu = $state<{ open: boolean; x: number; y: number }>({ open: false, x: 0, y: 0 });
-  lock = $state<LockState>({ visible: false, reason: 'signin', ask: false, error: '', busy: false });
+  lock = $state<LockState>({ visible: false, reason: 'signin', ask: false, error: '', hint: '', attempts: 0, busy: false });
   installPrompt = $state<InstallPromptState | null>(null);
   confirmPrompt = $state<ConfirmPromptState | null>(null);
   notifications = $state<NotificationItem[]>([]);
@@ -361,7 +368,7 @@ export class DesktopController {
     this.iconPositions = initial.desktopIcons ? { ...initial.desktopIcons } : {};
     this.files = Array.isArray(options.initialFiles) ? options.initialFiles.map(file => ({ ...file })) : [];
     if (initial.lockOnOpen) {
-      this.lock = { visible: true, reason: 'startup', ask: false, error: '', busy: false };
+      this.lock = { visible: true, reason: 'startup', ask: false, error: '', hint: '', attempts: 0, busy: false };
       this.startupLock = true;
     }
     this.updateClock();
@@ -475,7 +482,7 @@ export class DesktopController {
     this.signInPromptOpen = false;
     this.signInRequired = false;
     this.startupLock = false;
-    if (this.lock.visible) this.lock = { ...this.lock, visible: false, error: '', busy: false };
+    if (this.lock.visible) this.lock = { ...this.lock, visible: false, error: '', hint: '', attempts: 0, busy: false };
     this.lastActivity = Date.now();
   }
 
@@ -487,6 +494,7 @@ export class DesktopController {
 
   openSignInPrompt(): void {
     this.closePanels();
+    this.lock = { ...this.lock, error: '', hint: '', attempts: 0, busy: false };
     this.signInPromptOpen = true;
   }
 
@@ -634,13 +642,9 @@ export class DesktopController {
       this.openFilesAt(cleanParent, item.name);
       return;
     }
-    if (item.source === 'terminal' || isTextFileName(item.name)) {
-      const content = await this.readDesktopText(item);
-      if (content === null) { this.showToast('Could not open ' + item.name, 'error'); return; }
-      this.openTextEditor({ name: item.name, path: item.path, source: item.source, mime: 'text/plain', content });
-      return;
-    }
-    this.showToast('No application can open ' + item.name, 'error');
+    const content = await this.readDesktopText(item);
+    if (content === null) { this.showToast('Could not open ' + item.name, 'error'); return; }
+    this.openTextEditor({ name: item.name, path: item.path, source: item.source, mime: guessFileMime(item.name), content });
   }
 
   private persistPrefs(): void {
@@ -660,6 +664,8 @@ export class DesktopController {
       accentColor: this.prefs.accentColor,
       fontScale: this.prefs.fontScale,
       zoomLevel: this.prefs.zoomLevel,
+      hummingbirdIcons: this.prefs.hummingbirdIcons,
+      appCornerRadius: this.prefs.appCornerRadius,
       clock24Hour: this.prefs.clock24Hour,
       showDesktopIcons: this.prefs.showDesktopIcons,
       animations: this.prefs.animations,
@@ -803,7 +809,7 @@ export class DesktopController {
   }
 
   unlockDesktop(): void {
-    this.lock = { visible: false, reason: this.lock.reason, ask: false, error: '', busy: false };
+    this.lock = { visible: false, reason: this.lock.reason, ask: false, error: '', hint: '', attempts: 0, busy: false };
     this.signedIn = Boolean(this.activeAccount);
     this.startupLock = false;
     this.lastActivity = Date.now();
@@ -812,6 +818,7 @@ export class DesktopController {
 
   requestSignIn(): void {
     this.closePanels();
+    this.lock = { ...this.lock, error: '', hint: '', attempts: 0, busy: false };
     this.signInPromptOpen = true;
   }
 
@@ -1031,7 +1038,7 @@ export class DesktopController {
   async lockDesktop(reason: LockReason = 'signin'): Promise<void> {
     if (this.lock.visible) return;
     this.closePanels();
-    this.lock = { visible: true, reason, ask: false, error: '', busy: false };
+    this.lock = { visible: true, reason, ask: false, error: '', hint: '', attempts: 0, busy: false };
     this.startupLock = reason === 'startup';
     this.prefs.activeAccountId = this.activeAccountId;
     setTimeout(() => this.pushAppEvent('lock', { reason }), 0);
@@ -1047,15 +1054,30 @@ export class DesktopController {
     void this.lockDesktop('signin');
   }
 
-  async signIn(name: string): Promise<void> {
+  async signIn(name: string, password = '', confirmPassword = '', hint = ''): Promise<void> {
+    if (this.lock.busy) return;
     const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!clean) {
       this.lock.error = 'Enter a user name to sign in.';
       return;
     }
+    const existing = this.accountService.findByName(clean);
+    if (existing && this.accountService.hasPassword(existing)) {
+      await this.signInAccount(existing.id, password);
+      return;
+    }
+    if (!password) {
+      this.lock.error = existing ? 'Create a password for this account to sign in.' : 'Enter a password.';
+      return;
+    }
+    if (password !== confirmPassword) {
+      this.lock.error = 'The passwords do not match.';
+      return;
+    }
     this.lock.busy = true;
     try {
-      const account = await this.accountService.ensure(clean);
+      const base = existing || await this.accountService.ensure(clean);
+      const account = await this.accountService.setPassword(base.id, password, hint);
       this.accounts = this.accountService.list();
       this.activeAccountId = account.id;
       this.prefs.userName = account.name;
@@ -1069,10 +1091,25 @@ export class DesktopController {
     }
   }
 
-  async signInAccount(id: string): Promise<void> {
+  async signInAccount(id: string, password = ''): Promise<void> {
     const account = this.accountService.get(id);
     if (!account) {
       this.lock.error = 'That account is no longer available.';
+      return;
+    }
+    if (!this.accountService.hasPassword(account)) {
+      this.lock.error = 'Set a password for this account to sign in.';
+      return;
+    }
+    if (!password) {
+      this.lock.error = 'Enter your password.';
+      return;
+    }
+    if (!this.accountService.verifyPassword(account, password)) {
+      const attempts = (this.lock.attempts || 0) + 1;
+      this.lock.attempts = attempts;
+      this.lock.error = 'Wrong password. Try again.';
+      this.lock.hint = attempts >= 3 && account.passwordHint ? account.passwordHint : '';
       return;
     }
     this.activeAccountId = account.id;
@@ -1084,7 +1121,7 @@ export class DesktopController {
 
   private finishSignIn(account: AccountRecord): void {
     const reason = this.lock.reason;
-    this.lock.error = '';
+    this.lock = { ...this.lock, error: '', hint: '', attempts: 0, busy: false };
     this.signedIn = true;
     this.signInRequired = false;
     this.startupLock = false;

@@ -7,12 +7,16 @@
 
   let name = $state(controller.activeAccount?.name || controller.prefs.userName || '');
   let password = $state('');
+  let confirmPassword = $state('');
+  let hint = $state('');
   let nameInput: HTMLInputElement;
+  let passwordInput: HTMLInputElement;
 
   const reason = $derived(controller.lock.reason);
   const greetingAccount = $derived(controller.activeAccount);
   const typedAccount = $derived(controller.accounts.find(account => account.name.toLowerCase() === name.trim().toLowerCase()) || null);
   const avatarAccount = $derived(typedAccount || (name.trim() ? null : greetingAccount));
+  const needsPasswordSetup = $derived(!typedAccount || !typedAccount.passwordHash);
   const title = $derived.by(() => {
     if (reason === 'startup' && greetingAccount) return 'Welcome back, ' + greetingAccount.name;
     if (reason === 'lock' && greetingAccount) return 'Welcome back, ' + greetingAccount.name;
@@ -23,7 +27,18 @@
     if (reason === 'lock') return 'The desktop is locked. Sign in to continue.';
     return 'Sign in with your local profile.';
   });
-  const canSkip = $derived(reason === 'startup' || !controller.activeAccount);
+  const canSkip = $derived(reason === 'startup' && !controller.activeAccount);
+
+  function selectAccount(account: { name: string }): void {
+    name = account.name;
+    password = '';
+    confirmPassword = '';
+    hint = '';
+    controller.lock.error = '';
+    controller.lock.hint = '';
+    controller.lock.attempts = 0;
+    tick().then(() => passwordInput?.focus({ preventScroll: true }));
+  }
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
@@ -34,22 +49,35 @@
       nameInput?.focus({ preventScroll: true });
       return;
     }
-    const existing = controller.accounts.find(account => account.name.toLowerCase() === clean.toLowerCase());
-    if (existing) await controller.signInAccount(existing.id);
-    else await controller.signIn(clean);
-    password = '';
+    await controller.signIn(clean, password, confirmPassword, hint);
+    if (controller.lock.error) {
+      requestAnimationFrame(() => passwordInput?.focus({ preventScroll: true }));
+    } else {
+      password = '';
+      confirmPassword = '';
+    }
   }
 
   function chooseOther(): void {
     name = '';
+    password = '';
+    confirmPassword = '';
+    hint = '';
     controller.lock.error = '';
+    controller.lock.hint = '';
+    controller.lock.attempts = 0;
     tick().then(() => nameInput?.focus({ preventScroll: true }));
   }
 
   $effect(() => {
     if (!controller.lock.visible || controller.lock.ask) return;
     requestAnimationFrame(() => {
-      if (!controller.lock.visible || !nameInput) return;
+      if (!controller.lock.visible) return;
+      if (typedAccount && !needsPasswordSetup) {
+        passwordInput?.focus({ preventScroll: true });
+        return;
+      }
+      if (!nameInput) return;
       nameInput.focus({ preventScroll: true });
       if (nameInput.value) nameInput.select();
     });
@@ -67,7 +95,7 @@
       {#if controller.accounts.length}
         <div class="os-lock-accounts" aria-label="Saved accounts">
           {#each controller.accounts as account (account.id)}
-            <button type="button" class="os-lock-account" class:selected={account.id === controller.activeAccountId} title={'Sign in as ' + account.name} onclick={() => controller.signInAccount(account.id)}>
+            <button type="button" class="os-lock-account" class:selected={typedAccount?.id === account.id} title={'Sign in as ' + account.name} onclick={() => selectAccount(account)}>
               <span class="os-lock-account-avatar">
                 {#if account.avatar}<img src={account.avatar} alt="" />{:else}{initialsFor(account.name)}{/if}
               </span>
@@ -98,10 +126,24 @@
         </label>
         <label class="os-lock-field">
           <span>Password</span>
-          <input bind:value={password} id="os-lock-password" type="password" maxlength="80" autocomplete="off" disabled={controller.lock.busy} />
+          <input bind:this={passwordInput} bind:value={password} id="os-lock-password" type="password" maxlength="80" autocomplete={needsPasswordSetup ? 'new-password' : 'off'} disabled={controller.lock.busy} />
+          {#if needsPasswordSetup}<small>{typedAccount ? 'Create a password for this account to sign in.' : 'New accounts need a password.'}</small>{/if}
         </label>
+        {#if needsPasswordSetup}
+          <label class="os-lock-field">
+            <span>Confirm password</span>
+            <input bind:value={confirmPassword} id="os-lock-password-confirm" type="password" maxlength="80" autocomplete="new-password" disabled={controller.lock.busy} />
+          </label>
+          <label class="os-lock-field">
+            <span>Password hint <small>optional</small></span>
+            <input bind:value={hint} id="os-lock-password-hint" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Shown after 3 wrong passwords" disabled={controller.lock.busy} />
+          </label>
+        {/if}
         {#if controller.lock.error}
           <p class="os-lock-error" id="os-lock-error" role="alert">{controller.lock.error}</p>
+        {/if}
+        {#if controller.lock.hint}
+          <p class="os-lock-hint" id="os-lock-hint">Hint: {controller.lock.hint}</p>
         {/if}
         <div class="os-lock-actions">
           {#if canSkip}

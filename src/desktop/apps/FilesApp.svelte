@@ -105,6 +105,7 @@
   let objectUrls: string[] = [];
   let lastSystemVersion = 0;
   let lastOpenRequest = 0;
+  let lastTileClick = { key: '', time: 0 };
   let destroyed = false;
 
   const selectedEntry = $derived(entries.find(entry => entry.key === selectedKey) || null);
@@ -337,6 +338,29 @@
     }
   }
 
+  async function handleEntryClick(entry: SystemEntry): Promise<void> {
+    const now = Date.now();
+    const repeated = lastTileClick.key === entry.key && now - lastTileClick.time < 450;
+    lastTileClick = { key: repeated ? '' : entry.key, time: now };
+    if (repeated) {
+      await openEntry(entry);
+      return;
+    }
+    await selectEntry(entry);
+  }
+
+  async function handleTrashClick(item: TrashItem): Promise<void> {
+    const key = 'trash:' + item.id;
+    const now = Date.now();
+    const repeated = lastTileClick.key === key && now - lastTileClick.time < 450;
+    lastTileClick = { key: repeated ? '' : key, time: now };
+    if (repeated) {
+      await restoreTrash(item);
+      return;
+    }
+    selectedKey = key;
+  }
+
   async function openEntry(entry: SystemEntry): Promise<void> {
     if (entry.kind === 'dir') {
       await navigate(entry.path);
@@ -353,7 +377,7 @@
       else controller.showToast('Could not show that image.', 'error');
       return;
     }
-    controller.showToast(fileTypeLabel(entry.name, entry.kind) + ' cannot be opened in the text editor.');
+    controller.openTextEditor({ name: entry.name, path: entry.path, source: entry.source, workspaceId: entry.workspaceId, mime: entry.mime || guessFileMime(entry.name) });
   }
 
   function beginCreate(mode: 'file' | 'folder'): void {
@@ -650,8 +674,7 @@
                   class="files-tile"
                   class:selected={selectedKey === 'trash:' + item.id}
                   data-trash-item={item.id}
-                  onclick={() => { selectedKey = 'trash:' + item.id; }}
-                  ondblclick={() => void restoreTrash(item)}
+                  onclick={() => void handleTrashClick(item)}
                   title={item.originalPath}
                 >
                   <span class="files-tile-icon"><img class="files-file-icon" src={fileTypeImage(item.name)} alt="" draggable="false" /></span>
@@ -672,8 +695,7 @@
                 data-files-entry={entry.path}
                 data-files-kind={entry.kind}
                 data-files-type={entry.kind === 'dir' ? 'folder' : fileVisualKind(entry.name)}
-                onclick={() => void selectEntry(entry)}
-                ondblclick={() => void openEntry(entry)}
+                onclick={() => void handleEntryClick(entry)}
                 title={entry.path}
               >
                 <span class="files-tile-icon">
@@ -698,8 +720,7 @@
         {/if}
       </div>
 
-      {#if selectedEntry || selectedTrash}
-        <div class="files-details" data-files-details>
+      <div class="files-details" class:empty={!selectedEntry && !selectedTrash} data-files-details>
           {#if selectedEntry}
             <div class="files-detail-preview">
               {#if selectedEntry.kind === 'dir'}
@@ -723,7 +744,7 @@
             </dl>
             <div class="files-detail-actions">
               <button type="button" class="editor-save" data-files-open onclick={() => void openSelected()}>
-                {selectedEntry.kind === 'dir' ? 'Open folder' : entryIsText(selectedEntry) ? 'Open in Text Editor' : entryIsImage(selectedEntry) ? 'View image' : 'Open'}
+                {selectedEntry.kind === 'dir' ? 'Open folder' : entryIsImage(selectedEntry) ? 'View image' : 'Open in Text Editor'}
               </button>
               {#if selectedEntry.kind === 'file'}
                 <button type="button" data-files-download onclick={() => void downloadEntry(selectedEntry)}>Download</button>
@@ -744,9 +765,13 @@
               <button type="button" class="editor-save" data-trash-restore onclick={() => void restoreTrash(selectedTrash)}>Restore</button>
               <button type="button" class="danger" data-trash-delete onclick={() => void removeTrashItem(selectedTrash)}>Delete forever</button>
             </div>
+          {:else}
+            <div class="files-details-placeholder">
+              <b>Details</b>
+              <small>Select a file or folder to see its details.</small>
+            </div>
           {/if}
         </div>
-      {/if}
     </section>
   </div>
 

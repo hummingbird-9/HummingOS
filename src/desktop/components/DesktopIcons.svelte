@@ -114,7 +114,7 @@
       ondblclick={() => onDoubleClick(app.id)}
       aria-label={app.name}
     >
-      <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} /></span>
+      <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} hummingbird={controller.prefs.hummingbirdIcons} /></span>
       <small>{app.name}</small>
     </button>
   {/each}
@@ -137,7 +137,7 @@
     >
       <span class="os-app-icon os-desktop-vfs-icon" data-app-icon={item.kind === 'app' ? item.appId : item.id}>
         {#if shortcutApp}
-          <AppIcon app={shortcutApp} />
+          <AppIcon app={shortcutApp} hummingbird={controller.prefs.hummingbirdIcons} />
         {:else}
           <img class="os-desktop-file-image" src={fileTypeImage(item.name)} alt="" draggable="false" />
         {/if}
