@@ -30,7 +30,10 @@ export interface Prefs {
   fontScale: number;
   zoomLevel: number;
   hummingbirdIcons: boolean;
+  monochromeIcons: boolean;
   appCornerRadius: number;
+  desktopAppIds: string[];
+  pinnedAppIds: string[];
   clock24Hour: boolean;
   showDesktopIcons: boolean;
   animations: boolean;
@@ -228,7 +231,10 @@ function defaultPrefs(): Prefs {
     fontScale: 100,
     zoomLevel: 100,
     hummingbirdIcons: false,
-    appCornerRadius: 6,
+    monochromeIcons: false,
+    appCornerRadius: 3,
+    desktopAppIds: DESKTOP_ICON_APPS.slice(),
+    pinnedAppIds: PINNED_APPS.slice(),
     clock24Hour: false,
     showDesktopIcons: true,
     animations: true,
@@ -241,11 +247,24 @@ function defaultPrefs(): Prefs {
   };
 }
 
+function normalizeIdList(raw: unknown, fallback: string[]): string[] {
+  if (!Array.isArray(raw)) return fallback.slice();
+  const out: string[] = [];
+  for (const value of raw) {
+    if (typeof value === 'string' && value && !out.includes(value)) out.push(value);
+  }
+  return out;
+}
+
 function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
   const base = defaultPrefs();
   if (!raw || typeof raw !== 'object') return base;
   const themes: ThemeName[] = ['light', 'night', 'graphite', 'forest'];
   const transparency = Number(raw.taskbarTransparency);
+  const radiusValue = Number(raw.appCornerRadius);
+  const appCornerRadius = Number.isFinite(radiusValue)
+    ? (raw.appCornerRevision !== 2 && Math.round(radiusValue) === 6 ? 3 : Math.max(0, Math.min(16, Math.round(radiusValue))))
+    : 3;
   return {
     theme: themes.includes(raw.theme) ? raw.theme : base.theme,
     wallpaper: typeof raw.wallpaper === 'string' && raw.wallpaper ? raw.wallpaper : base.wallpaper,
@@ -262,7 +281,10 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     fontScale: [90, 100, 110, 120].includes(Number(raw.fontScale)) ? Number(raw.fontScale) : 100,
     zoomLevel: ZOOM_LEVELS.includes(Number(raw.zoomLevel)) ? Number(raw.zoomLevel) : 100,
     hummingbirdIcons: raw.hummingbirdIcons === true,
-    appCornerRadius: Number.isFinite(Number(raw.appCornerRadius)) ? Math.max(0, Math.min(32, Math.round(Number(raw.appCornerRadius)))) : 6,
+    monochromeIcons: raw.monochromeIcons === true,
+    appCornerRadius,
+    desktopAppIds: normalizeIdList(raw.desktopAppIds, DESKTOP_ICON_APPS),
+    pinnedAppIds: normalizeIdList(raw.pinnedAppIds, PINNED_APPS),
     clock24Hour: raw.clock24Hour === true,
     showDesktopIcons: raw.showDesktopIcons !== false,
     animations: raw.animations !== false,
@@ -436,11 +458,11 @@ export class DesktopController {
   }
 
   get pinnedApps(): AppRecord[] {
-    return PINNED_APPS.map(id => this.apps.find(app => app.id === id)).filter((app): app is AppRecord => Boolean(app));
+    return this.prefs.pinnedAppIds.map(id => this.appFor(id)).filter((app): app is AppRecord => Boolean(app));
   }
 
   get desktopApps(): AppRecord[] {
-    return DESKTOP_ICON_APPS.map(id => this.apps.find(app => app.id === id)).filter((app): app is AppRecord => Boolean(app));
+    return this.prefs.desktopAppIds.map(id => this.appFor(id)).filter((app): app is AppRecord => Boolean(app));
   }
 
   get desktopIconIds(): string[] {
@@ -673,7 +695,11 @@ export class DesktopController {
       fontScale: this.prefs.fontScale,
       zoomLevel: this.prefs.zoomLevel,
       hummingbirdIcons: this.prefs.hummingbirdIcons,
+      monochromeIcons: this.prefs.monochromeIcons,
       appCornerRadius: this.prefs.appCornerRadius,
+      appCornerRevision: 2,
+      desktopAppIds: [...this.prefs.desktopAppIds],
+      pinnedAppIds: [...this.prefs.pinnedAppIds],
       clock24Hour: this.prefs.clock24Hour,
       showDesktopIcons: this.prefs.showDesktopIcons,
       animations: this.prefs.animations,
@@ -682,7 +708,7 @@ export class DesktopController {
       lockOnOpen: this.prefs.lockOnOpen,
       autoLockMinutes: this.prefs.autoLockMinutes,
       activeAccountId: this.activeAccountId,
-      ...(Object.keys(this.iconPositions).length ? { desktopIcons: this.iconPositions } : {})
+      ...(Object.keys(this.iconPositions).length ? { desktopIcons: Object.fromEntries(Object.entries(this.iconPositions).map(([id, point]) => [id, { x: point.x, y: point.y }])) } : {})
     };
     if (this.storage?.setAppState) {
       this.storage.setAppState('prefs', snapshot).catch(error => console.error('[HummingOS] Preferences could not be saved', error));
@@ -1056,6 +1082,36 @@ export class DesktopController {
   saveIconPositions(positions: Record<string, { x: number; y: number }>): void {
     this.iconPositions = { ...positions };
     this.savePrefs();
+  }
+
+  addDesktopApp(appId: string, point?: { x: number; y: number }): void {
+    if (!this.appFor(appId)) return;
+    if (!this.prefs.desktopAppIds.includes(appId)) {
+      this.prefs.desktopAppIds = [...this.prefs.desktopAppIds, appId];
+    }
+    if (point) {
+      this.iconPositions = { ...this.iconPositions, [appId]: { x: Math.round(point.x), y: Math.round(point.y) } };
+    }
+    this.savePrefs();
+  }
+
+  pinApp(appId: string): void {
+    if (!this.appFor(appId)) return;
+    if (this.prefs.pinnedAppIds.includes(appId)) return;
+    this.prefs.pinnedAppIds = [...this.prefs.pinnedAppIds, appId];
+    this.savePrefs();
+  }
+
+  reorderPinnedApps(ids: string[], persist = true): void {
+    const clean: string[] = [];
+    for (const id of ids) {
+      if (this.appFor(id) && !clean.includes(id)) clean.push(id);
+    }
+    const current = this.prefs.pinnedAppIds;
+    const same = clean.length === current.length && clean.every((id, index) => current[index] === id);
+    if (same) return;
+    this.prefs.pinnedAppIds = clean;
+    if (persist) this.savePrefs();
   }
 
   async lockDesktop(reason: LockReason = 'signin'): Promise<void> {

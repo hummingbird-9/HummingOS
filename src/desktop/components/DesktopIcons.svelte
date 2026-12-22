@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import type { DesktopController } from '../controller.svelte';
   import AppIcon from './AppIcon.svelte';
   import { appIconSource } from '../../applications/registry/types';
@@ -12,7 +12,7 @@
   let dragId = $state<string | null>(null);
   let localPositions = $state<Record<string, IconPoint>>({});
   let drag = $state<{ id: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
-  let suppressDblclick: string | null = null;
+  let suppressClick: string | null = null;
   let suppressTimer: ReturnType<typeof setTimeout> | null = null;
   let root: HTMLDivElement;
 
@@ -22,7 +22,7 @@
 
   $effect(() => {
     const next = resolveIconPositions(ids, controller.iconPositions);
-    if (!samePositions(next, localPositions)) localPositions = next;
+    if (!samePositions(next, untrack(() => localPositions))) localPositions = next;
   });
 
   $effect(() => {
@@ -38,7 +38,7 @@
   function onPointerDown(event: PointerEvent, id: string): void {
     if (event.button !== 0) return;
     event.stopPropagation();
-    const origin = localPositions[id] || { x: 18, y: 18 };
+    const origin = localPositions[id] || { x: 16, y: 16 };
     drag = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, originX: origin.x, originY: origin.y, moved: false };
     dragId = id;
     try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); } catch {}
@@ -52,7 +52,6 @@
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
     if (!drag.moved) {
       drag = { ...drag, moved: true };
-      suppressDblclick = drag.id;
     }
     event.preventDefault();
     const point = clampIconPosition(drag.originX + dx, drag.originY + dy, ICON_WIDTH, ICON_HEIGHT);
@@ -67,13 +66,23 @@
     try { (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId); } catch {}
     if (finished.moved) {
       commit({ ...localPositions });
-      suppressTimer = setTimeout(() => { suppressDblclick = null; }, 500);
+      suppressClick = finished.id;
+      if (suppressTimer) clearTimeout(suppressTimer);
+      suppressTimer = setTimeout(() => { suppressClick = null; }, 450);
     }
   }
 
-  function onDoubleClick(id: string): void {
-    if (suppressDblclick === id) {
-      suppressDblclick = null;
+  function onClick(event: MouseEvent, id: string, fileItem = false): void {
+    if (suppressClick === id) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick = null;
+      if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
+      return;
+    }
+    if (fileItem) {
+      const item = controller.desktopVfsItems.find(entry => entry.id === id);
+      if (item) void controller.openDesktopItem(item);
       return;
     }
     controller.openApp(id);
@@ -82,7 +91,7 @@
   function clampAll(): void {
     const next: Record<string, IconPoint> = {};
     for (const id of ids) {
-      const current = localPositions[id] || { x: 18, y: 18 };
+      const current = localPositions[id] || { x: 16, y: 16 };
       next[id] = clampIconPosition(current.x, current.y, ICON_WIDTH, ICON_HEIGHT);
     }
     if (!samePositions(next, localPositions)) commit(next);
@@ -100,7 +109,7 @@
 
 <div class="os-desktop-icons" bind:this={root}>
   {#each controller.desktopApps as app (app.id)}
-    {@const point = localPositions[app.id] || { x: 18, y: 18 }}
+    {@const point = localPositions[app.id] || { x: 16, y: 16 }}
     <button
       class="os-desktop-icon"
       class:dragging={dragId === app.id}
@@ -111,7 +120,7 @@
       onpointerup={onPointerUp}
       onpointercancel={onPointerUp}
       ondragstart={event => event.preventDefault()}
-      ondblclick={() => onDoubleClick(app.id)}
+      onclick={event => onClick(event, app.id)}
       aria-label={app.name}
     >
       <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} hummingbird={controller.prefs.hummingbirdIcons} /></span>
@@ -119,7 +128,7 @@
     </button>
   {/each}
   {#each controller.desktopVfsItems as item (item.id)}
-    {@const point = localPositions[item.id] || { x: 18, y: 18 }}
+    {@const point = localPositions[item.id] || { x: 16, y: 16 }}
     {@const shortcutApp = item.kind === 'app' ? controller.appFor(item.appId || '') : undefined}
     <button
       class="os-desktop-icon"
@@ -132,7 +141,7 @@
       onpointerup={onPointerUp}
       onpointercancel={onPointerUp}
       ondragstart={event => event.preventDefault()}
-      ondblclick={() => void controller.openDesktopItem(item)}
+      onclick={event => onClick(event, item.id, true)}
       aria-label={item.name}
     >
       <span class="os-app-icon os-desktop-vfs-icon" data-app-icon={item.kind === 'app' ? item.appId : item.id}>

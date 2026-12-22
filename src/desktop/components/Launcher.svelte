@@ -4,6 +4,7 @@
   import { LAUNCHER_CATEGORIES } from '../controller.svelte';
   import type { AppRecord } from '../../applications/registry/types';
   import { appIconSource } from '../../applications/registry/types';
+  import { beginAppDrag, consumeAppDragClick, desktopDropPoint } from '../app-drag';
   import AppIcon from './AppIcon.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
@@ -34,6 +35,30 @@
     controller.launcherCategory = id;
     controller.launcherQuery = '';
     focusSearch();
+  }
+
+  function startDrag(event: PointerEvent, app: AppRecord): void {
+    if (event.button !== 0) return;
+    try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); } catch {}
+    beginAppDrag(event, app, controller, {
+      source: 'launcher',
+      onDrop: (zone, x, y) => {
+        if (zone === 'taskbar') {
+          controller.pinApp(app.id);
+          controller.toggleLauncher(false);
+          controller.showToast(app.name + ' added to taskbar');
+        } else if (zone === 'desktop') {
+          controller.addDesktopApp(app.id, desktopDropPoint(controller, x, y));
+          controller.toggleLauncher(false);
+          controller.showToast(app.name + ' added to desktop');
+        }
+      }
+    });
+  }
+
+  function launch(app: AppRecord): void {
+    if (consumeAppDragClick()) return;
+    controller.openApp(app.id);
   }
 
   $effect(() => {
@@ -67,7 +92,7 @@
       <div class="os-launch-grid" id="os-launch-grid">
         {#if matches.length}
           {#each matches as item (item.id)}
-            <button class="os-launch-item" type="button" data-launch-app={item.id} onclick={() => controller.openApp(item.id)}>
+            <button class="os-launch-item" type="button" data-launch-app={item.id} onpointerdown={event => startDrag(event, item)} onclick={() => launch(item)}>
               <span class="os-app-icon" data-app-icon={item.id}><AppIcon app={item} hummingbird={controller.prefs.hummingbirdIcons} /></span>
               <b>{item.name}</b>
             </button>

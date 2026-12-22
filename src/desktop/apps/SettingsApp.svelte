@@ -264,7 +264,7 @@
   }
 
   function setAppCornerRadius(value: number): void {
-    controller.prefs.appCornerRadius = Math.max(0, Math.min(32, Math.round(Number(value) || 0)));
+    controller.prefs.appCornerRadius = Math.max(0, Math.min(16, Math.round(Number(value) || 0)));
   }
 </script>
 
@@ -345,9 +345,13 @@
         <span><b>Hummingbird app icons</b></span>
         <input id="hummingbird-icons" type="checkbox" checked={controller.prefs.hummingbirdIcons} onchange={event => controller.setPref('hummingbirdIcons', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
+      <label class="setting-check">
+        <span><b>Monochrome app icons</b></span>
+        <input id="monochrome-icons" type="checkbox" checked={controller.prefs.monochromeIcons} onchange={event => controller.setPref('monochromeIcons', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
       <label class="setting-range">
         <span><b>App corner roundness</b></span>
-        <input id="app-corner-radius" type="range" min="0" max="32" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <input id="app-corner-radius" type="range" min="0" max="16" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="app-corner-radius-value">{controller.prefs.appCornerRadius}px</output>
       </label>
       <label class="setting-check">

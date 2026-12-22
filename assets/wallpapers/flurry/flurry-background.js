@@ -11,7 +11,7 @@ const gl = canvas.getContext('webgl', {
   antialias: !lowPowerDevice,
   powerPreference: 'low-power'
 });
-if (!gl) return () => {};
+if (!gl) throw new Error('WebGL is not available for Flurry');
 const pixelRatio = Math.min(window.devicePixelRatio || 1, lowPowerDevice ? 0.8 : 1.25);
 const frameInterval = lowPowerDevice ? 1000 / 30 : 1000 / 60;
 const flurrySeed = (Math.random() * 4294967296) >>> 0;
@@ -445,13 +445,20 @@ function generateTexture() {
 
 // --- WebGL setup ---
 function resize() {
-  canvas.width = Math.max(1, Math.round(window.innerWidth * pixelRatio));
-  canvas.height = Math.max(1, Math.round(window.innerHeight * pixelRatio));
+  const cssWidth = canvas.clientWidth || canvas.parentElement?.clientWidth || window.innerWidth;
+  const cssHeight = canvas.clientHeight || canvas.parentElement?.clientHeight || window.innerHeight;
+  const nextWidth = Math.max(1, Math.round(cssWidth * pixelRatio));
+  const nextHeight = Math.max(1, Math.round(cssHeight * pixelRatio));
+  if (canvas.width === nextWidth && canvas.height === nextHeight) return;
+  canvas.width = nextWidth;
+  canvas.height = nextHeight;
   gl.viewport(0, 0, canvas.width, canvas.height);
   state.glWidth = canvas.width;
   state.glHeight = canvas.height;
 }
 window.addEventListener('resize', resize);
+const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+try { resizeObserver?.observe(canvas); } catch (_) {}
 resize();
 
 // Shaders
@@ -497,18 +504,29 @@ const dimFragSrc = `
 
 function compileShader(src, type) {
   const s = gl.createShader(type);
+  if (!s) throw new Error('Flurry shader could not be created');
   gl.shaderSource(s, src);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(s);
+    gl.deleteShader(s);
+    throw new Error('Flurry shader failed: ' + log);
+  }
   return s;
 }
 
 function createProgram(vs, fs) {
+  const vertex = compileShader(vs, gl.VERTEX_SHADER);
+  const fragment = compileShader(fs, gl.FRAGMENT_SHADER);
   const p = gl.createProgram();
-  gl.attachShader(p, compileShader(vs, gl.VERTEX_SHADER));
-  gl.attachShader(p, compileShader(fs, gl.FRAGMENT_SHADER));
+  if (!p) throw new Error('Flurry program could not be created');
+  gl.attachShader(p, vertex);
+  gl.attachShader(p, fragment);
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(p);
+    throw new Error('Flurry program failed: ' + log);
+  }
   return p;
 }
 
@@ -750,7 +768,7 @@ return function stopFlurry() {
   stopped = true;
   cancelAnimationFrame(animationFrame);
   window.removeEventListener('resize', resize);
-  try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (_) {}
+  try { resizeObserver?.disconnect(); } catch (_) {}
 };
 };
 

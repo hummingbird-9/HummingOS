@@ -1875,3 +1875,18 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
   .os-root .os-tray button{padding:0 5px!important;font-size:8px!important}
   .os-root .os-tray-clock strong{font-size:10px!important}
 }
+
+/* App customization: monochrome icons, compact desktop icons, slim window corners and app dragging. */
+.os-root[data-monochrome-icons="true"] .os-app-icon-img{filter:grayscale(1) contrast(1.08) brightness(1.06) sepia(.32) hue-rotate(182deg) saturate(.55)!important}
+.os-app-icon-mark{display:grid;place-items:center;width:100%;height:100%;color:inherit;font-size:16px;font-weight:650;line-height:1}
+.os-launch-item .os-app-icon-mark{font-size:22px}
+.os-window-app-icon .os-app-icon-mark{font-size:11px}
+.os-root .os-window,.os-root .os-window[data-app="browser"],.os-root .os-window[data-app="console"],.os-root .os-window.maximized{border-radius:var(--app-corner-radius,3px)!important}
+.os-root .os-window>.os-window-titlebar,.os-root .os-window>.os-window-body{border-radius:0!important}
+.os-desktop-icon{width:72px!important;height:78px!important}
+.os-desktop-icon .os-app-icon{width:42px!important;height:42px!important}
+.os-desktop-icon .os-app-icon img,.os-desktop-icon .os-desktop-vfs-icon img{width:40px!important;height:40px!important}
+.os-flurry.is-static canvas{display:none!important}
+.os-app-drag-ghost{position:fixed;z-index:2147483647;left:-100px;top:-100px;width:46px;height:46px;display:grid;place-items:center;margin:-23px 0 0 -23px;border:1px solid rgba(255,255,255,.45);border-radius:6px;background:rgba(16,25,26,.72);box-shadow:0 10px 26px rgba(0,0,0,.42);pointer-events:none;opacity:.92}
+.os-app-drag-ghost img{display:block;width:36px;height:36px;object-fit:contain;pointer-events:none}
+.os-taskbar.os-app-drop-target{outline:2px solid var(--accent)!important;outline-offset:-2px!important}

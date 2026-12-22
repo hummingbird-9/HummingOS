@@ -1,10 +1,49 @@
 <script lang="ts">
   import type { DesktopController } from '../controller.svelte';
   import { THEMES } from '../controller.svelte';
+  import type { AppRecord } from '../../applications/registry/types';
+  import { beginAppDrag, consumeAppDragClick, desktopDropPoint } from '../app-drag';
   import AppIcon from './AppIcon.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
   const themeLabel = $derived(THEMES.find(theme => theme.id === controller.prefs.theme)?.label || controller.prefs.theme);
+
+  function reorderPinned(id: string, clientX: number): void {
+    const buttons = Array.from(document.querySelectorAll<HTMLElement>('.os-pinned-apps button[data-open-app]'));
+    const others = buttons.filter(button => button.dataset.openApp !== id);
+    let index = others.findIndex(button => {
+      const rect = button.getBoundingClientRect();
+      return clientX < rect.left + rect.width / 2;
+    });
+    if (index < 0) index = others.length;
+    const without = controller.prefs.pinnedAppIds.filter(appId => appId !== id);
+    const next = [...without.slice(0, index), id, ...without.slice(index)];
+    controller.reorderPinnedApps(next, false);
+  }
+
+  function startPinDrag(event: PointerEvent, app: AppRecord): void {
+    if (event.button !== 0) return;
+    try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); } catch {}
+    beginAppDrag(event, app, controller, {
+      source: 'taskbar',
+      onMove: (_zone, clientX, clientY) => {
+        const bar = document.querySelector<HTMLElement>('.os-taskbar')?.getBoundingClientRect();
+        if (bar && clientY >= bar.top - 16 && clientY <= bar.bottom + 10) reorderPinned(app.id, clientX);
+      },
+      onDrop: (zone, clientX, clientY) => {
+        controller.reorderPinnedApps(controller.prefs.pinnedAppIds, true);
+        if (zone === 'desktop') {
+          controller.addDesktopApp(app.id, desktopDropPoint(controller, clientX, clientY));
+          controller.showToast(app.name + ' added to desktop');
+        }
+      }
+    });
+  }
+
+  function openPinned(app: AppRecord): void {
+    if (consumeAppDragClick()) return;
+    controller.openApp(app.id);
+  }
 </script>
 
 <nav class="os-taskbar" data-mode={controller.prefs.taskbarMode} data-liquid={String(controller.prefs.taskbarLiquidGlass)} aria-label="Home taskbar">
@@ -12,7 +51,7 @@
   <span class="os-task-separator"></span>
   <div class="os-pinned-apps">
     {#each controller.pinnedApps as app (app.id)}
-      <button type="button" data-open-app={app.id} title={app.name} aria-label={app.name} onclick={() => controller.openApp(app.id)}>
+      <button type="button" data-open-app={app.id} title={app.name} aria-label={app.name} onpointerdown={event => startPinDrag(event, app)} onclick={() => openPinned(app)}>
         <span class="os-pinned-icon" data-app-icon={app.id}><AppIcon app={app} hummingbird={controller.prefs.hummingbirdIcons} /></span>
       </button>
     {/each}
