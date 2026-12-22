@@ -29,7 +29,6 @@
   const longDate = $derived(now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }));
   const todayDay = $derived(now.getDate());
   const timeText = $derived(controller.clock.time || now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
-  const themeLabel = $derived(controller.prefs.theme === 'light' ? 'Light theme' : controller.prefs.theme === 'night' ? 'Dark theme' : controller.prefs.theme === 'graphite' ? 'Graphite theme' : 'Forest theme');
 </script>
 
 <section class="os-quick-panel" id="os-quick" role="dialog" aria-label="Quick settings">
@@ -44,10 +43,10 @@
   </div>
 
   <div class="os-quick-grid">
-    <button type="button" onclick={() => controller.toggleTheme()}><span>◐</span><b>Appearance</b><small>{themeLabel} · click to switch</small></button>
-    <button type="button" onclick={() => controller.openApp('settings')}><span>▧</span><b>Settings</b><small>Desktop settings</small></button>
-    <button type="button" onclick={() => controller.openApp('browser')}><span>▣</span><b>Browser</b><small>Open a window</small></button>
-    <button type="button" onclick={() => controller.openApp('console')}><span>&gt;_</span><b>Console</b><small>Run nano and commands</small></button>
+    <button type="button" onclick={() => controller.toggleTheme()}><span>◐</span><b>Appearance</b></button>
+    <button type="button" onclick={() => controller.openApp('settings')}><span>▧</span><b>Settings</b></button>
+    <button type="button" onclick={() => controller.openApp('browser')}><span>▣</span><b>Browser</b></button>
+    <button type="button" onclick={() => controller.openApp('console')}><span>&gt;_</span><b>Console</b></button>
   </div>
 
   <div class="os-quick-section">
@@ -74,5 +73,4 @@
     </dl>
   </div>
 
-  <div class="os-panel-foot"><span>JavaScript desktop</span><span>{controller.networkInfo.origin}</span></div>
 </section>

@@ -22,11 +22,6 @@
     if (reason === 'lock' && greetingAccount) return 'Welcome back, ' + greetingAccount.name;
     return 'Sign in to HummingOS';
   });
-  const subtitle = $derived.by(() => {
-    if (reason === 'startup') return 'Sign in, or continue without an account.';
-    if (reason === 'lock') return 'The desktop is locked. Sign in to continue.';
-    return 'Sign in with your local profile.';
-  });
   const canSkip = $derived(reason === 'startup' && !controller.activeAccount);
 
   function selectAccount(account: { name: string }): void {
@@ -118,7 +113,6 @@
         {/if}
       </div>
       <h1 id="os-lock-title">{title}</h1>
-      <p class="os-lock-subtitle" id="os-lock-subtitle">{subtitle}</p>
       <form class="os-lock-form" id="os-lock-form" autocomplete="off" onsubmit={submit}>
         <label class="os-lock-field">
           <span>User name</span>

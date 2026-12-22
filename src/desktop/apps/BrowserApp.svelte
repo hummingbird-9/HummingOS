@@ -6,7 +6,7 @@
   let { controller, win }: { controller: DesktopController; win: WindowRecord } = $props();
 
   let frame: HTMLIFrameElement;
-  const HUMINGWEB_VERSION = 'hummingweb-theme-20261222-43';
+  const HUMINGWEB_VERSION = 'hummingweb-theme-20261222-44';
 
   function call(name: string, ...args: unknown[]): boolean {
     try {
@@ -48,6 +48,7 @@
     if (!data || typeof data !== 'object') return;
     if (data.type === 'humming-extension-log') console.debug('[HummingWeb extension]', data);
     if (data.type === 'hummingos-theme-request') postTheme();
+    if (data.type === 'hummingos-browser-focus') controller.focusWindow(win.id);
     if (data.type === 'hummingos-browser-close-window') controller.closeWindow(win.id);
   }
 

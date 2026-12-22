@@ -658,7 +658,7 @@
                 </button>
               {/each}
             {:else}
-              <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('recent-locations')} alt="" draggable="false" /><b>No recent locations yet</b><small>Folders you open will appear here.</small></div>
+              <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('recent-locations')} alt="" draggable="false" /><b>No recent locations yet</b></div>
             {/if}
           </div>
         {:else if loading}
@@ -683,7 +683,7 @@
               {/each}
             </div>
           {:else}
-            <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('trash')} alt="" draggable="false" /><b>Wastebin is empty</b><small>Deleted files appear here.</small></div>
+            <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('trash')} alt="" draggable="false" /><b>Wastebin is empty</b></div>
           {/if}
         {:else if filteredEntries.length}
           <div class="files-grid">
@@ -715,7 +715,6 @@
           <div class="files-empty">
             <img class="files-empty-folder" src={folderImage(path)} alt="" draggable="false" />
             <b>{filter.trim() ? 'No files match this search' : 'This folder is empty'}</b>
-            <small>{filter.trim() ? 'Try another name.' : 'Create a file, make a folder, or import files.'}</small>
           </div>
         {/if}
       </div>
@@ -768,7 +767,6 @@
           {:else}
             <div class="files-details-placeholder">
               <b>Details</b>
-              <small>Select a file or folder to see its details.</small>
             </div>
           {/if}
         </div>

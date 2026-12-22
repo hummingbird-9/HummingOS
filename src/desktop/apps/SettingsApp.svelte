@@ -77,6 +77,7 @@
       return;
     }
     const original = wallpaperUrl(id);
+    if (!original) return;
     try {
       if (typeof createImageBitmap === 'function') {
         const response = await fetch(`./assets/wallpapers/${file}`, { cache: 'force-cache' });
@@ -170,6 +171,7 @@
     (async () => {
       for (const item of WALLPAPERS) {
         if (cancelled) return;
+        if (!item.file) continue;
         await loadPreview(item.id, item.file);
       }
     })();
@@ -282,7 +284,6 @@
         </span>
         <div class="settings-account-info">
           <b>{controller.displayName}</b>
-          <small>{account ? 'Signed in on this browser' : 'Not signed in'}</small>
         </div>
         <button type="button" class="settings-signin" data-action="signin" onclick={() => controller.openSignInPrompt()}>{account ? 'Switch account' : 'Sign in'}</button>
       </div>
@@ -292,16 +293,14 @@
         {#if account?.avatar}
           <button type="button" class="settings-picture-button" disabled={avatarBusy} onclick={removePicture}>Remove picture</button>
         {/if}
-        {#if !account}<small class="settings-inline-note">Sign in first to save a profile picture.</small>{/if}
       </div>
       {#if avatarError}<p class="settings-avatar-error" role="alert">{avatarError}</p>{/if}
       <label class="setting-check">
-        <span><b>Login screen when HummingOS opens</b><small>Show the login screen at startup. You can still continue without an account.</small></span>
+        <span><b>Login screen when HummingOS opens</b></span>
         <input id="lock-on-open" type="checkbox" checked={controller.prefs.lockOnOpen} onchange={event => controller.setLockOnOpen((event.currentTarget as HTMLInputElement).checked)} />
       </label>
-      <p>Signing in is optional. Use the sign-in button above, or press the Windows key and choose Sign in. Logging out locks the desktop.</p>
       <label class="setting-check settings-select-row">
-        <span><b>Automatic locking</b><small>Lock the desktop to the login screen after this time without activity. Choose Off to disable automatic locking.</small></span>
+        <span><b>Automatic locking</b></span>
         <select id="auto-lock-minutes" value={String(controller.prefs.autoLockMinutes)} onchange={event => controller.setAutoLockMinutes(Number((event.currentTarget as HTMLSelectElement).value))}>
           {#each AUTO_LOCK_OPTIONS as option (option.value)}
             <option value={String(option.value)}>{option.label}</option>
@@ -312,18 +311,17 @@
 
     <section id="settings-appearance">
       <h2>Appearance</h2>
-      <p>Choose a theme.</p>
       <div class="theme-grid">
         {#each THEMES as theme (theme.id)}
           <button type="button" class={controller.prefs.theme === theme.id ? 'selected' : ''} data-theme-choice={theme.id} onclick={() => controller.setTheme(theme.id as ThemeName)}><i class="swatch {theme.id}"></i>{theme.label}</button>
         {/each}
       </div>
       <label class="setting-range">
-        <span><b>Accent color</b><small>Highlight color for buttons, links and selected items.</small></span>
+        <span><b>Accent color</b></span>
         <input type="color" id="accent-color" value={customAccent} oninput={event => { customAccent = (event.currentTarget as HTMLInputElement).value; controller.setPref('accentColor', customAccent); }} />
       </label>
       <label class="setting-check settings-select-row">
-        <span><b>Text size</b><small>Scale text in the desktop and apps.</small></span>
+        <span><b>Text size</b></span>
         <select id="font-scale" value={String(controller.prefs.fontScale)} onchange={event => controller.setPref('fontScale', Number((event.currentTarget as HTMLSelectElement).value))}>
           <option value="90">Small (90%)</option>
           <option value="100">Normal (100%)</option>
@@ -332,7 +330,7 @@
         </select>
       </label>
       <label class="setting-check settings-select-row">
-        <span><b>Desktop zoom</b><small>Scale the whole desktop.</small></span>
+        <span><b>Desktop zoom</b></span>
         <select id="zoom-level" value={String(controller.prefs.zoomLevel)} onchange={event => controller.setZoomLevel(Number((event.currentTarget as HTMLSelectElement).value))}>
           <option value="75">75%</option>
           <option value="80">80%</option>
@@ -344,27 +342,30 @@
         </select>
       </label>
       <label class="setting-check">
-        <span><b>Hummingbird app icons</b><small>Show the hummingbird version of app icons. Turn off to use the plain icons.</small></span>
+        <span><b>Hummingbird app icons</b></span>
         <input id="hummingbird-icons" type="checkbox" checked={controller.prefs.hummingbirdIcons} onchange={event => controller.setPref('hummingbirdIcons', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-range">
-        <span><b>App corner roundness</b><small>Round the corners of app windows. 0 gives sharp corners.</small></span>
+        <span><b>App corner roundness</b></span>
         <input id="app-corner-radius" type="range" min="0" max="32" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="app-corner-radius-value">{controller.prefs.appCornerRadius}px</output>
       </label>
       <label class="setting-check">
-        <span><b>Animations</b><small>Animate windows, menus and panels.</small></span>
+        <span><b>Animations</b></span>
         <input id="animations" type="checkbox" checked={controller.prefs.animations} onchange={event => controller.setPref('animations', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
     </section>
 
     <section id="settings-background">
       <h2>Desktop background</h2>
-      <p>Choose a desktop background.</p>
       <div class="wall-grid">
         {#each WALLPAPERS as item (item.id)}
           <button type="button" class={selectedWallpaper === item.id ? 'selected' : ''} data-wall-choice={item.id} onclick={() => { chosenWallpaper = item.id; }}>
-            <img class="wall-swatch" src={previews[item.id] || 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='} data-wallpaper-preview={item.id} alt="" loading="lazy" decoding="async" />
+            {#if item.file}
+              <img class="wall-swatch" src={previews[item.id] || 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='} data-wallpaper-preview={item.id} alt="" loading="lazy" decoding="async" />
+            {:else}
+              <span class="wall-swatch wall-swatch-flurry" data-wallpaper-preview={item.id} aria-hidden="true"></span>
+            {/if}
             <b>{item.label}</b>
           </button>
         {/each}
@@ -382,20 +383,20 @@
         <button type="button" class={controller.prefs.taskbarMode === 'floating' ? 'selected' : ''} data-taskbar-mode="floating" onclick={() => controller.setPref('taskbarMode', 'floating')}><i class="swatch floating"></i>Floating island</button>
       </div>
       <label class="setting-check">
-        <span><b>Liquid glass</b><small>Use a clear, blurred glass panel with a bright top edge.</small></span>
+        <span><b>Liquid glass</b></span>
         <input id="taskbar-liquid-glass" type="checkbox" checked={controller.prefs.taskbarLiquidGlass} onchange={event => controller.setPref('taskbarLiquidGlass', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-check">
-        <span><b>Automatically hide Home taskbar</b><small>Move the pointer to the bottom edge to reveal it.</small></span>
+        <span><b>Automatically hide Home taskbar</b></span>
         <input id="taskbar-autohide" type="checkbox" checked={controller.prefs.taskbarAutoHide} onchange={event => controller.setPref('taskbarAutoHide', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-range">
-        <span><b>Taskbar transparency</b><small>Drag right to make the taskbar panel more transparent. It works with docked, floating island and liquid glass modes.</small></span>
+        <span><b>Taskbar transparency</b></span>
         <input id="taskbar-transparency" type="range" min="0" max="90" step="1" value={controller.prefs.taskbarTransparency} oninput={event => setTaskbarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="taskbar-transparency-value">{controller.prefs.taskbarTransparency}%</output>
       </label>
       <label class="setting-check settings-select-row">
-        <span><b>Icon size</b><small>Change the size of taskbar icons.</small></span>
+        <span><b>Icon size</b></span>
         <select id="taskbar-icon-size" value={controller.prefs.taskbarIconSize} onchange={event => controller.setPref('taskbarIconSize', (event.currentTarget as HTMLSelectElement).value as 'small' | 'normal' | 'large')}>
           <option value="small">Small</option>
           <option value="normal">Normal</option>
@@ -403,11 +404,11 @@
         </select>
       </label>
       <label class="setting-check">
-        <span><b>Show seconds in clock</b><small>Show seconds in the taskbar and lock screen clock.</small></span>
+        <span><b>Show seconds in clock</b></span>
         <input id="taskbar-show-seconds" type="checkbox" checked={controller.prefs.taskbarShowSeconds} onchange={event => controller.setPref('taskbarShowSeconds', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-check">
-        <span><b>24-hour clock</b><small>Use a 24-hour time format.</small></span>
+        <span><b>24-hour clock</b></span>
         <input id="clock-24h" type="checkbox" checked={controller.prefs.clock24Hour} onchange={event => controller.setPref('clock24Hour', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
     </section>
@@ -415,11 +416,11 @@
     <section id="settings-desktop">
       <h2>Desktop</h2>
       <label class="setting-check">
-        <span><b>Show desktop icons</b><small>Show application icons on the desktop.</small></span>
+        <span><b>Show desktop icons</b></span>
         <input id="show-desktop-icons" type="checkbox" checked={controller.prefs.showDesktopIcons} onchange={event => controller.setPref('showDesktopIcons', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-check">
-        <span><b>Reduce motion</b><small>Shorten transitions and animations.</small></span>
+        <span><b>Reduce motion</b></span>
         <input id="reduce-motion" type="checkbox" checked={controller.prefs.reduceMotion} onchange={event => controller.setReduceMotion((event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <div class="settings-action-row">
@@ -438,15 +439,13 @@
         </select>
       </label>
       <label class="setting-check">
-        <span><b>Automatically use this opening mode</b><small>Apply the selected wrapper every time Browser opens.</small></span>
+        <span><b>Automatically use this opening mode</b></span>
         <input id="browser-auto-open" type="checkbox" checked={controller.prefs.browserAutoOpenMode} onchange={event => { controller.prefs.browserAutoOpenMode = (event.currentTarget as HTMLInputElement).checked; controller.savePrefs(); }} />
       </label>
-      <p>Changes apply the next time Browser opens.</p>
     </section>
 
     <section id="settings-applications">
       <h2>Applications</h2>
-      <p>Install <b>.hmng</b> executables or HTML apps. They appear in the launcher.</p>
       <div class="settings-app-actions">
         <input bind:this={hmngInput} type="file" accept=".hmng,application/x-hummingos-package" hidden onchange={onHmngPicked} />
         <input bind:this={htmlInput} type="file" accept=".html,.htm,text/html" hidden onchange={onHtmlPicked} />
@@ -471,7 +470,6 @@
                   <small>v{app.version} · {runtimeLabel(app)} · {app.source === 'custom' ? 'HTML/custom app' : app.packageSize ? formatBytes(app.packageSize) : 'installed'}{app.signed ? ' · signed' : ''}</small>
                 </div>
               </div>
-              <p>{app.description}</p>
               {#if app.permissions.length}
                 <div class="settings-app-perms">
                   {#each app.permissions as permission (permission)}
@@ -498,9 +496,8 @@
 
     <section id="settings-files">
       <h2>Files &amp; disk</h2>
-      <p>Open <b>Root file system</b> in Files to browse and edit desktop, app and cache files.</p>
       <label class="setting-range">
-        <span><b>Disk size</b><small>Set the virtual disk size. The browser sets the real storage limit for this site.</small></span>
+        <span><b>Disk size</b></span>
         <input id="disk-size" type="number" min="1" max="1024" step="1" value={diskSizeGb} oninput={event => { diskSizeGb = Number((event.currentTarget as HTMLInputElement).value) || 10; }} />
         <output>GB</output>
       </label>
@@ -520,7 +517,6 @@
 
     <section id="settings-network">
       <h2>Network</h2>
-      <p>Connection details come from the browser.</p>
       <dl class="settings-network">
         <div><dt>Protocol</dt><dd>{controller.networkInfo.protocol}</dd></div>
         <div><dt>Host</dt><dd>{controller.networkInfo.host || 'Local file'}</dd></div>
@@ -532,7 +528,6 @@
 
     <section id="settings-about">
       <h2>About this desktop</h2>
-      <p>HummingOS stores desktop files, apps, accounts, settings and caches in this browser. The browser provides the network connection and the application engine.</p>
       <div class="settings-action-row">
         <button type="button" data-action="logout" class="settings-startup settings-logout" title="Lock HummingOS and return to the login screen" onclick={() => controller.logout()}>Log out / Lock screen</button>
         <button type="button" data-action="startup" class="settings-startup" onclick={() => controller.returnToStartup()}>Return to startup</button>

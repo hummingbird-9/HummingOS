@@ -68,7 +68,6 @@
 <div class="os-signin-scrim" role="presentation" onclick={event => { if (event.target === event.currentTarget) controller.continueWithoutSignIn(); }}>
   <section class="os-dialog os-signin-dialog" role="dialog" aria-modal="true" aria-label="Sign in">
     <h2>{controller.activeAccount ? controller.activeAccount.name : 'Sign in to HummingOS'}</h2>
-    <p class="os-dialog-sub">{controller.activeAccount ? 'Choose another profile below or sign in with a new name.' : 'Signing in is optional. A local profile keeps your own name, picture and settings.'}</p>
     {#if controller.accounts.length}
       <div class="os-signin-accounts">
         {#each controller.accounts as account (account.id)}

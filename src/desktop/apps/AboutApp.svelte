@@ -7,7 +7,6 @@
 <div class="about-app">
   <img src="./assets/humminglogo.png" alt="humming[bird]Tech" />
   <h2>HummingOS</h2>
-  <p>Browser desktop · JavaScript mode</p>
   <dl>
     <div><dt>Environment</dt><dd>JavaScript only</dd></div>
     <div><dt>Platform</dt><dd>HummingOS {controller.version}</dd></div>

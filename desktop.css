@@ -359,9 +359,9 @@
 .humming-browser-window-controls button{width:44px;height:100%;padding:0;border:0;border-radius:0;background:transparent;color:#d9dce2;font-size:14px;line-height:1;cursor:pointer}
 .humming-browser-window-controls button:hover{background:#3b3d43;color:#fff}
 .humming-browser-window-controls button.close:hover{background:#c84444;color:#fff}
-.humming-browser-tab-preview{position:absolute;z-index:40;top:49px;left:8px;width:318px;padding:7px;border:1px solid #555b66;border-radius:7px;background:#292d34;color:#eee;box-shadow:0 10px 30px #0009;pointer-events:auto}
+.humming-browser-tab-preview{position:absolute;z-index:40;top:49px;left:8px;width:318px;padding:7px;border:1px solid #ffffff14;border-radius:12px;background:#292d34;color:#eee;box-shadow:0 8px 24px #00000059;pointer-events:auto}
 .humming-browser-tab-preview[hidden]{display:none!important}
-.humming-browser-tab-preview-shot{position:relative;height:178px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #424750;border-radius:4px;background:#121519;color:#aeb5c0}
+.humming-browser-tab-preview-shot{position:relative;height:178px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #ffffff12;border-radius:8px;background:#121519;color:#aeb5c0}
 .humming-browser-tab-preview-shot iframe{display:block;width:100%;height:100%;border:0;background:#fff;pointer-events:none}
 .humming-browser-tab-preview-shot>span{font-size:11px}
 .humming-browser-preview-fallback{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#20242a;color:#c6cbd3}
@@ -484,12 +484,12 @@
 .humming-browser-window-controls button:hover{background:#c8ccd2!important;color:#202124!important}
 .humming-browser-window-controls button.close:hover{background:#d93025!important;color:#fff!important}
 .humming-browser-tab-preview{
-  border:1px solid #dadce0!important;
+  border:1px solid #00000010!important;
   background:#fff!important;
   color:#202124!important;
-  box-shadow:0 8px 24px rgba(60,64,67,.24)!important;
+  box-shadow:0 6px 20px rgba(32,33,36,.12)!important;
 }
-.humming-browser-tab-preview-shot{border-color:#dadce0!important;background:#f8f9fa!important;color:#5f6368!important}
+.humming-browser-tab-preview-shot{border-color:#0000000f!important;background:#f8f9fa!important;color:#5f6368!important}
 .humming-browser-preview-fallback{background:#f8f9fa!important;color:#5f6368!important}
 .humming-browser-preview-fallback small,
 .humming-browser-tab-preview-info small{color:#5f6368!important}
@@ -606,9 +606,9 @@
 .humming-browser-newtab:hover{background:#e1e4e8;color:#202124}
 .humming-browser-newtab:disabled{opacity:.35;cursor:default}
 .humming-browser-tab-preview{
-  top:75px!important;border:1px solid #dadce0!important;
+  top:75px!important;border:1px solid #00000010!important;
   background:#fff!important;color:#202124!important;
-  box-shadow:0 8px 24px rgba(60,64,67,.24)!important
+  box-shadow:0 6px 20px rgba(32,33,36,.12)!important
 }
 .humming-browser-toolbar{background:#fff!important;border-bottom:1px solid #dadce0!important}
 .humming-browser-nav button,.humming-browser-tool{color:#5f6368!important}
@@ -1854,3 +1854,24 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 @media(max-width:520px){.files-content.files-dolphin{grid-template-columns:140px minmax(0,1fr)}.files-content.files-dolphin .files-sidebar{display:flex;padding:8px 5px}.files-tile{width:88px;min-height:92px}.files-tile-icon{height:50px;flex-basis:50px}.files-tile-icon img.files-folder-icon,.files-tile-icon img.files-file-icon{width:44px;height:44px}.files-browser .files-toolbar button{padding:0 5px;font-size:8px}.files-browser .files-toolbar-actions{gap:1px}.editor-status span:last-child{display:none}}
 
 @media(max-width:760px){.files-details.empty{display:none!important}}
+
+/* Flurry live wallpaper, separate tray controls and date panel. */
+.os-flurry{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#020711}
+.os-flurry canvas{display:block;width:100%;height:100%}
+.os-flurry.is-static{background:radial-gradient(circle at 35% 30%,#17415c 0,#07101c 55%,#020711 100%)}
+.wall-swatch-flurry{display:block;background:radial-gradient(circle at 35% 30%,#17415c 0,#07101c 55%,#020711 100%)}
+.os-root .os-tray{align-items:center!important;gap:2px!important}
+.os-root .os-tray button{display:flex!important;align-items:center!important;justify-content:center!important;height:32px!important;min-width:0!important;padding:0 8px!important;color:inherit!important;font-size:9px!important;line-height:1!important;white-space:nowrap}
+.os-root .os-tray .os-tray-theme{font-weight:600!important}
+.os-root .os-tray-clock{flex-direction:row!important;align-items:center!important;gap:0!important;padding:0 8px!important}
+.os-root .os-tray-clock strong{font-size:11px!important;font-weight:600!important;color:inherit!important}
+.os-root .os-date-panel{width:min(240px,calc(100% - 16px))!important;padding:12px!important}
+.os-root[data-taskbar-mode="floating"] .os-date-panel{bottom:74px!important}
+.os-root .os-date-panel .os-panel-heading{margin-bottom:8px}
+.os-root .os-date-full{margin:0 0 4px;color:var(--desk-text);font-size:15px;font-weight:600;line-height:1.35}
+.os-root .os-quick-grid button{grid-template-columns:27px 1fr!important;align-items:center!important;padding:9px 10px!important}
+.os-root .os-quick-grid button>span{grid-row:auto!important}
+@media(max-width:620px){
+  .os-root .os-tray button{padding:0 5px!important;font-size:8px!important}
+  .os-root .os-tray-clock strong{font-size:10px!important}
+}

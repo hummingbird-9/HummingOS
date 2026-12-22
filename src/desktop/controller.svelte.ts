@@ -160,7 +160,8 @@ export const WALLPAPERS: WallpaperInfo[] = [
   { id: 'forest-waterfall', label: 'Forest waterfall', file: 'forest-waterfall.png' },
   { id: 'ocean-horizon', label: 'Ocean horizon', file: 'ocean-horizon.png' },
   { id: 'ocean-top', label: 'Ocean surface', file: 'ocean-top.png' },
-  { id: 'sunset', label: 'Sunset', file: 'sunset.png' }
+  { id: 'sunset', label: 'Sunset', file: 'sunset.png' },
+  { id: 'flurry', label: 'Flurry', file: '' }
 ];
 
 export const WALLPAPER_ALIASES: Record<string, string> = {
@@ -279,7 +280,13 @@ export function wallpaperInfo(id: string): WallpaperInfo {
 }
 
 export function wallpaperUrl(id: string): string {
-  return `./assets/wallpapers/${wallpaperInfo(id).file}`;
+  const info = wallpaperInfo(id);
+  return info.file ? `./assets/wallpapers/${info.file}` : '';
+}
+
+export function wallpaperImageCss(id: string): string {
+  const info = wallpaperInfo(id);
+  return info.file ? `url("${wallpaperUrl(info.id)}")` : 'linear-gradient(160deg,#07101c,#020711 72%)';
 }
 
 function formatError(error: unknown): string {
@@ -327,6 +334,7 @@ export class DesktopController {
   launcherCategory = $state('Favorites');
   launcherQuery = $state('');
   quickOpen = $state(false);
+  dateOpen = $state(false);
   contextMenu = $state<{ open: boolean; x: number; y: number }>({ open: false, x: 0, y: 0 });
   lock = $state<LockState>({ visible: false, reason: 'signin', ask: false, error: '', hint: '', attempts: 0, busy: false });
   installPrompt = $state<InstallPromptState | null>(null);
@@ -829,6 +837,7 @@ export class DesktopController {
   closePanels(): void {
     this.launcherOpen = false;
     this.quickOpen = false;
+    this.dateOpen = false;
     this.contextMenu.open = false;
   }
 
@@ -845,6 +854,7 @@ export class DesktopController {
     }
     this.launcherOpen = next;
     this.quickOpen = false;
+    this.dateOpen = false;
     this.contextMenu.open = false;
   }
 
@@ -855,6 +865,19 @@ export class DesktopController {
       return;
     }
     this.quickOpen = typeof force === 'boolean' ? force : !this.quickOpen;
+    this.dateOpen = false;
+    this.launcherOpen = false;
+    this.contextMenu.open = false;
+  }
+
+  toggleDate(force?: boolean): void {
+    if (this.lock.visible) return;
+    if (this.startupSignInRequired) {
+      this.showToast('Sign in to use HummingOS');
+      return;
+    }
+    this.dateOpen = typeof force === 'boolean' ? force : !this.dateOpen;
+    this.quickOpen = false;
     this.launcherOpen = false;
     this.contextMenu.open = false;
   }

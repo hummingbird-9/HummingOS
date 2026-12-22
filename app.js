@@ -35,13 +35,13 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-11";
+const BOOT_CACHE_VERSION = "hummingos-fallback-12";
 const FALLBACK_BOOT_FILES = [
-  ["index.html", true, 745],
+  ["index.html", true, 727],
   ["app.js", true, 20394],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 612880],
-  ["desktop.css", true, 197151],
+  ["desktop.js", true, 615212],
+  ["desktop.css", true, 198931],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
   ["assets/humming.png", true, 9269],
@@ -51,7 +51,7 @@ const FALLBACK_BOOT_FILES = [
   ["assets/apps/Console/index.html", true, 6587],
   ["assets/apps/Settings/index.html", true, 6428],
   ["assets/apps/About/index.html", true, 1575],
-  ["assets/apps/HummingWeb/index.html", true, 140944],
+  ["assets/apps/HummingWeb/index.html", true, 144018],
   ["assets/apps/HummingWeb/engine/hummingos.html", true, 33007],
   ["assets/apps/HummingWeb/engine/style.css", true, 20777],
   ["assets/apps/HummingWeb/engine/app-runtime-v14.js", true, 193513]

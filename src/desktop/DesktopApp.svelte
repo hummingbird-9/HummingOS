@@ -2,13 +2,15 @@
   import { onMount } from 'svelte';
   import { setDesktopContext } from './context';
   import type { DesktopController, WindowRecord } from './controller.svelte';
-  import { wallpaperInfo, wallpaperUrl } from './controller.svelte';
+  import { wallpaperImageCss, wallpaperInfo } from './controller.svelte';
   import { browserCommandsFor } from './browser-bus';
   import TopBar from './components/TopBar.svelte';
   import DesktopIcons from './components/DesktopIcons.svelte';
   import WindowFrame from './components/WindowFrame.svelte';
   import Launcher from './components/Launcher.svelte';
   import QuickPanel from './components/QuickPanel.svelte';
+  import DatePanel from './components/DatePanel.svelte';
+  import FlurryBackground from './components/FlurryBackground.svelte';
   import ContextMenu from './components/ContextMenu.svelte';
   import Taskbar from './components/Taskbar.svelte';
   import LockScreen from './components/LockScreen.svelte';
@@ -31,6 +33,7 @@
     if (!target) return;
     if (controller.launcherOpen && !target.closest('#os-launcher') && !target.closest('.os-start-button')) controller.launcherOpen = false;
     if (controller.quickOpen && !target.closest('#os-quick') && !target.closest('.os-tray') && !target.closest('.os-top-button')) controller.quickOpen = false;
+    if (controller.dateOpen && !target.closest('#os-date') && !target.closest('.os-tray')) controller.dateOpen = false;
     if (controller.contextMenu.open && !target.closest('#os-context')) controller.contextMenu.open = false;
   }
 
@@ -44,6 +47,16 @@
     const area = workspace.getBoundingClientRect();
     const scale = controller.uiScale;
     controller.openContextMenu(Math.max(6, (event.clientX - area.left) / scale), Math.max(6, (event.clientY - area.top) / scale));
+  }
+
+  function onWindowBlur(): void {
+    if (controller.lock.visible) return;
+    setTimeout(() => {
+      const active = document.activeElement as HTMLElement | null;
+      const winEl = active?.closest?.('.os-window') as HTMLElement | null;
+      const id = winEl?.dataset.window;
+      if (id && controller.focusedId !== id) controller.focusWindow(id);
+    }, 0);
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -299,6 +312,7 @@
     document.addEventListener('keydown', shortcuts, true);
     document.addEventListener('keyup', homeKeyRelease, true);
     window.addEventListener('pointerdown', activity, true);
+    window.addEventListener('blur', onWindowBlur);
     window.addEventListener('hummingos-home-key', onForeignHomeKey);
     const onFrameLoad = () => scanFrames(document);
     document.addEventListener('load', onFrameLoad, true);
@@ -308,6 +322,7 @@
       document.removeEventListener('keydown', shortcuts, true);
       document.removeEventListener('keyup', homeKeyRelease, true);
       window.removeEventListener('pointerdown', activity, true);
+      window.removeEventListener('blur', onWindowBlur);
       window.removeEventListener('hummingos-home-key', onForeignHomeKey);
       document.removeEventListener('load', onFrameLoad, true);
       if (frameScanTimer) clearInterval(frameScanTimer);
@@ -329,7 +344,7 @@
   data-taskbar-liquid={String(controller.prefs.taskbarLiquidGlass)}
   data-taskbar-icons={controller.prefs.taskbarIconSize}
   data-desktop-icons={String(controller.prefs.showDesktopIcons)}
-  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(32, Number(controller.prefs.appCornerRadius) || 0))}px;--wallpaper-image:url("${wallpaperUrl(controller.prefs.wallpaper)}")`}
+  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(32, Number(controller.prefs.appCornerRadius) || 0))}px;--wallpaper-image:${wallpaperImageCss(controller.prefs.wallpaper)}`}
   onpointerdowncapture={closePanelsFromPointer}
   onpointermove={onPointerMove}
   onpointerleave={() => { taskbarRevealed = false; }}
@@ -337,6 +352,9 @@
   oncontextmenu={event => { if (controller.lock.visible) event.preventDefault(); }}
 >
   <div class="os-wallpaper"></div>
+  {#if canonicalWallpaper === 'flurry'}
+    <FlurryBackground active={!controller.prefs.reduceMotion && controller.prefs.animations} />
+  {/if}
   <TopBar {controller} />
   <div class="os-workspace" id="os-workspace" bind:this={workspace} oncontextmenu={onWorkspaceContextMenu}>
     <DesktopIcons {controller} />
@@ -350,6 +368,9 @@
     {/if}
     {#if controller.quickOpen}
       <QuickPanel {controller} />
+    {/if}
+    {#if controller.dateOpen}
+      <DatePanel {controller} />
     {/if}
     {#if controller.contextMenu.open}
       <ContextMenu {controller} />

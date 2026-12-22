@@ -133,10 +133,10 @@
     z-index: 20;
     width: 336px;
     padding: 10px;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
+    border: 1px solid #00000012;
+    border-radius: 12px;
     background: #fff;
-    box-shadow: 0 6px 22px #20212430;
+    box-shadow: 0 8px 24px #20212424;
     opacity: 0;
     pointer-events: none;
     transform: translateY(-4px) scale(.97);
@@ -149,7 +149,7 @@
   .tab-preview-favicon img { display: block; width: 16px; height: 16px; object-fit: contain; }
   .tab-preview-title { flex: 1; min-width: 0; overflow: hidden; margin: 0; color: #3c4043; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .tab-preview-url { overflow: hidden; margin: 0 0 8px; color: #5f6368; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-  .tab-preview-frame { display: block; width: 314px; height: 177px; overflow: hidden; border: 1px solid #e8eaed; border-radius: 3px; background: #fff; }
+  .tab-preview-frame { display: block; width: 314px; height: 177px; overflow: hidden; border: 1px solid #00000010; border-radius: 8px; background: #fff; }
   .tab-preview-page { display: flex; flex-direction: column; width: 100%; height: 100%; }
   .tab-preview-page-bar { display: flex; flex: 0 0 26px; align-items: center; gap: 5px; height: 26px; padding: 0 7px; border-bottom: 1px solid #eceff1; background: #f8f9fa; color: #5f6368; font-size: 9px; }
   .tab-preview-page-bar .favicon { display: inline-grid; flex: 0 0 12px; place-items: center; width: 12px; height: 12px; margin: 0; overflow: hidden; }
@@ -161,7 +161,7 @@
   .tab-preview-page-body.empty { display: flex; align-items: center; justify-content: center; color: #5f6368; text-align: center; }
   .tab-preview-page-body .ntp-mini { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 16px; }
   .tab-preview-page-body .ntp-mini-logo { color: #397a45; font-size: 19px; font-weight: 700; }
-  .tab-preview-page-body .ntp-mini-box { width: 80%; padding: 5px 12px; border: 1px solid #dadce0; border-radius: 15px; color: #9aa0a6; font-size: 10px; text-align: left; }
+  .tab-preview-page-body .ntp-mini-box { width: 80%; padding: 5px 12px; border: 1px solid #dadce0; border-radius: 6px; color: #9aa0a6; font-size: 10px; text-align: left; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   }
@@ -258,10 +258,11 @@
     gap: 12px;
     padding: 0 10px;
     border: 1px solid transparent;
-    border-radius: 20px;
+    border-radius: 10px;
     background: #f0eeee;
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
   }
-  .omnibox:focus-within { border-color: #a8c7fa; background: #fff; box-shadow: 0 1px 3px #00000018; }
+  .omnibox:focus-within { border-color: #a8c7fa; background: #fff; box-shadow: 0 1px 3px #00000018, 0 0 0 3px #a8c7fa33; }
   .hummingweb-logo { width: 100%; max-width: 100%; justify-content: center; margin-bottom: 0; overflow: visible; color: #397a45; font-family: Garamond, Georgia, serif; font-size: clamp(24px, 9vw, 96px); letter-spacing: -.07em; line-height: 1.05; white-space: nowrap; }
   .hummingweb-logo span { color: inherit !important; }
   .brand-tagline { max-width: 520px; margin: 18px 0 42px; color: #397a45; font-family: Garamond, Georgia, serif; font-size: 17px; line-height: 1.4; text-align: center; }
@@ -335,22 +336,52 @@
   .google-logo span:nth-child(3) { color: #fbbc05; }
   .google-logo span:nth-child(5) { color: #34a853; }
   .ntp-search-box {
+    position: relative;
     display: flex;
     align-items: center;
-    width: min(650px, 92vw);
-    height: 58px;
-    gap: 14px;
-    padding: 0 12px 0 20px;
+    width: min(640px, 92vw);
+    height: 46px;
+    gap: 10px;
+    padding: 0 7px 0 14px;
     border: 1px solid #dadce0;
-    border-radius: 32px;
+    border-radius: 12px;
     background: #fff;
-    box-shadow: 0 2px 7px #20212424;
+    box-shadow: 0 1px 3px #20212416;
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease, background-color 200ms ease;
+    animation: ntp-search-in 420ms cubic-bezier(.2, .8, .2, 1) both;
   }
-  .ntp-search-box:focus-within { box-shadow: 0 2px 8px #20212438; }
-  .ntp-search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #202124; font-size: 16px; user-select: text; }
-  .search-plus { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #202124; cursor: pointer; font-size: 25px; font-weight: 300; line-height: 1; }
+  .ntp-search-box::before {
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: 14px;
+    background: linear-gradient(115deg, #397a45, #4285f4, #34a853, #fbbc05, #397a45);
+    background-size: 300% 300%;
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+    animation: ntp-search-glow 4.5s linear infinite;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .ntp-search-box:hover { border-color: #c7d1d9; box-shadow: 0 5px 16px #20212416; transform: translateY(-1px); }
+  .ntp-search-box:focus-within { border-color: #397a45; box-shadow: 0 6px 20px #2021241f; transform: translateY(-1px); }
+  .ntp-search-box:focus-within::before { opacity: 1; }
+  @keyframes ntp-search-in {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes ntp-search-glow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  .ntp-search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #202124; font-size: 15px; user-select: text; }
+  .search-plus { display: grid; flex: 0 0 30px; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #202124; cursor: pointer; font-size: 23px; font-weight: 300; line-height: 1; }
   .search-plus:hover { background: #f1f3f4; }
-  .search-arrow { display: grid; flex: 0 0 38px; place-items: center; width: 38px; height: 38px; margin-left: -4px; padding: 0; border: 0; border-radius: 50%; background: #edf2fa; color: #397a45; cursor: pointer; }
+  .search-arrow { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; margin-left: 0; padding: 0; border: 0; border-radius: 9px; background: #edf2fa; color: #397a45; cursor: pointer; }
   .search-arrow:hover { background: #dce6f7; }
   .ntp-attachments { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(650px, 92vw); margin-top: 12px; }
   .ntp-attachments[hidden] { display: none; }
@@ -412,7 +443,7 @@
   body[data-theme="dark"] .tab-picker-search { border-color: #50555a; }
   body[data-theme="dark"] .tab-picker-row:hover, body[data-theme="dark"] .tab-picker-row[aria-current="true"], body[data-theme="dark"] .tab-picker-icon { background: #35383b; }
   body[data-theme="dark"] .tab-picker-heading, body[data-theme="dark"] .tab-picker-search span, body[data-theme="dark"] .tab-picker-url, body[data-theme="dark"] .tab-picker-empty { color: #bdc1c6; }
-  .omnibox-ai { display: none; flex: 0 0 auto; padding: 6px 12px; border: 0; border-radius: 18px; background: #e8eaed; cursor: pointer; font-size: 13px; }
+  .omnibox-ai { display: none; flex: 0 0 auto; padding: 6px 12px; border: 0; border-radius: 7px; background: #e8eaed; cursor: pointer; font-size: 13px; }
   .omnibox:focus-within .omnibox-ai { display: block; }
   .suggestions { position: absolute; top: calc(100% + 4px); left: 0; right: 0; overflow: hidden; padding: 6px; border: 1px solid #dadce0; border-radius: 14px; background: #fff; box-shadow: 0 5px 16px #20212430; }
   .suggestions[hidden] { display: none; }
@@ -474,11 +505,15 @@
   body[data-theme="dark"] .omnibox, body[data-theme="dark"] .ntp-search-box, body[data-theme="dark"] .dialog input, body[data-theme="dark"] .dialog select { background: #35383b; color: #e8eaed; }
   body[data-theme="dark"] input, body[data-theme="dark"] .suggestion { color: #e8eaed; }
   body[data-theme="dark"] .suggestion:hover, body[data-theme="dark"] .suggestion.selected, body[data-theme="dark"] .shortcut:hover, body[data-theme="dark"] .icon-button:hover, body[data-theme="dark"] .bookmark-item:hover { background: #454a4f; }
+  body[data-theme="dark"] .ntp-search-box { border-color: #454a4f; background: #35383b; box-shadow: 0 2px 10px #00000042; }
+  body[data-theme="dark"] .ntp-search-box:hover { border-color: #5a6066; box-shadow: 0 6px 18px #00000052; }
+  body[data-theme="dark"] .ntp-search-box:focus-within { border-color: #9be3a8; box-shadow: 0 6px 22px #00000059; }
   body[data-theme="dark"] .ntp-search-box input { color: #e8eaed; }
   body[data-theme="dark"] .tab-preview-memory, body[data-theme="dark"] .page-preview p, body[data-theme="dark"] .tab-preview-url { color: #bdc1c6; }
-  body[data-theme="dark"] .tab-preview-frame { border-color: #3c4043; background: #17191c; }
+  body[data-theme="dark"] .tab-preview { border-color: #2c3034; box-shadow: 0 10px 28px #00000057; }
+  body[data-theme="dark"] .tab-preview-frame { border-color: #2f3337; background: #17191c; }
   body[data-theme="dark"] .tab-preview-view { background: #17191c; }
-  body[data-theme="dark"] .tab-preview-page-bar { border-color: #3c4043; background: #262a2e; color: #bdc1c6; }
+  body[data-theme="dark"] .tab-preview-page-bar { border-color: #2f3337; background: #262a2e; color: #bdc1c6; }
   body[data-theme="dark"] .tab-preview-page-body { color: #e8eaed; }
   body[data-theme="dark"] .tab-preview-page-body.empty { color: #bdc1c6; }
   body[data-theme="dark"] .tab-preview-page-body .ntp-mini-box { border-color: #50555a; }
@@ -700,6 +735,22 @@
   const forwardBtn = document.getElementById('forwardBtn');
   const customizeBtn = document.getElementById('customizeBtn');
   const proxyDrawer = document.getElementById('proxyDrawer');
+  function notifyHostFocus() {
+    if (!window.parent || window.parent === window) return;
+    try { window.parent.postMessage({ type: 'hummingos-browser-focus' }, location.origin); } catch {}
+  }
+  function bindFocusFrame(doc) {
+    if (!doc || doc.__hummingosFocusBound) return;
+    doc.__hummingosFocusBound = true;
+    doc.addEventListener('pointerdown', notifyHostFocus, true);
+    try {
+      doc.querySelectorAll('iframe').forEach(frame => {
+        try { bindFocusFrame(frame.contentDocument); } catch {}
+      });
+    } catch {}
+  }
+  document.addEventListener('pointerdown', notifyHostFocus, true);
+  window.addEventListener('focus', notifyHostFocus);
   let proxyStatusTimer = null;
   const proxyEngineFrame = document.createElement('iframe');
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
@@ -752,6 +803,7 @@
     let doc = null;
     try { doc = proxyEngineFrame.contentDocument; } catch {}
     if (!doc || !doc.getElementById('hummingProxyApp')) return;
+    bindFocusFrame(doc);
     if (!doc.getElementById('hummingweb-engine-style')) {
       const style = doc.createElement('style');
       style.id = 'hummingweb-engine-style';
@@ -984,6 +1036,10 @@
     });
     tabsContainer.appendChild(newTabBtn);
     renderTabPicker();
+    if (previewTabId != null) {
+      const hovered = tabsContainer.querySelector('.tab:hover');
+      if (!hovered || Number(hovered.dataset.id) !== previewTabId) hideTabPreview();
+    }
   }
 
   function renderTabPicker() {
@@ -1383,6 +1439,14 @@
     tabPreview.classList.remove('visible');
     tabPreview.setAttribute('aria-hidden', 'true');
   }
+
+  tabsContainer.addEventListener('mouseleave', hideTabPreview);
+  document.addEventListener('pointermove', event => {
+    if (previewTabId == null) return;
+    const target = event.target;
+    if (target && typeof target.closest === 'function' && target.closest('.tab')) return;
+    hideTabPreview();
+  }, { passive: true });
 
   function activateTab(id) {
     if (!tabs.some(tab => tab.id === id)) return;

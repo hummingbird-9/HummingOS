@@ -28,9 +28,10 @@
     {/each}
   </div>
   <div class="os-tray">
+    <button type="button" class="os-tray-theme" title="Switch theme" aria-label="Switch theme" data-theme-toggle onclick={() => controller.toggleTheme()}>{themeLabel}</button>
+    <button type="button" class="os-tray-date" title="Show date" aria-label="Show date" data-date-toggle onclick={() => controller.toggleDate()}>{controller.clock.date}</button>
     <button type="button" class="os-tray-clock" title="Quick settings and clock" aria-label="Quick settings and clock" data-quick-toggle onclick={() => controller.toggleQuick()}>
       <strong>{controller.clock.time}</strong>
-      <small><span class="os-tray-theme">{themeLabel}</span> · {controller.clock.date}</small>
     </button>
   </div>
 </nav>
