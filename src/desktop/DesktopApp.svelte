@@ -59,12 +59,25 @@
     }, 0);
   }
 
+  function taskbarRevealZone(event: PointerEvent): boolean {
+    const bar = root?.querySelector<HTMLElement>('.os-taskbar');
+    const rect = bar?.getBoundingClientRect();
+    const height = rect?.height || 48;
+    const slack = 4;
+    if (event.clientY < window.innerHeight - height - slack) return false;
+    if (controller.prefs.taskbarMode === 'floating') {
+      if (!rect) return false;
+      return event.clientX >= rect.left - slack && event.clientX <= rect.right + slack;
+    }
+    return true;
+  }
+
   function onPointerMove(event: PointerEvent): void {
-    if (!controller.prefs.taskbarAutoHide || controller.prefs.taskbarMode === 'floating') {
+    if (!controller.prefs.taskbarAutoHide) {
       if (taskbarRevealed) taskbarRevealed = false;
       return;
     }
-    if (event.clientY >= window.innerHeight - 9) taskbarRevealed = true;
+    if (taskbarRevealZone(event)) taskbarRevealed = true;
     else if (!(event.target as HTMLElement | null)?.closest('.os-taskbar')) taskbarRevealed = false;
   }
 
