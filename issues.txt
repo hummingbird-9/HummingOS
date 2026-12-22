@@ -17,3 +17,5 @@ remove the annoying top thing at settings that covers half the page just to show
 outline of the tab preview especially in dark mode is too visible needs to be more blendy in with the other colors
 
 remove unnecessary descriptions like the descriptions for apps and stuff in quick laucnh and many more
+
+desktop icons like terminal and settings are hard to see and hummingweb doenst have a clear bg i have an iq too high
