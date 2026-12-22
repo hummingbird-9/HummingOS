@@ -1878,9 +1878,6 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 
 /* App customization: monochrome icons, compact desktop icons, slim window corners and app dragging. */
 .os-root[data-monochrome-icons="true"] .os-app-icon-img{filter:grayscale(1) contrast(1.08) brightness(1.06) sepia(.32) hue-rotate(182deg) saturate(.55)!important}
-.os-app-icon-mark{display:grid;place-items:center;width:100%;height:100%;color:inherit;font-size:16px;font-weight:650;line-height:1}
-.os-launch-item .os-app-icon-mark{font-size:22px}
-.os-window-app-icon .os-app-icon-mark{font-size:11px}
 .os-root .os-window,.os-root .os-window[data-app="browser"],.os-root .os-window[data-app="console"],.os-root .os-window.maximized{border-radius:var(--app-corner-radius,3px)!important}
 .os-root .os-window>.os-window-titlebar,.os-root .os-window>.os-window-body{border-radius:0!important}
 .os-desktop-icon{width:72px!important;height:78px!important}
