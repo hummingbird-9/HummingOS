@@ -322,7 +322,7 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     clock24Hour: raw.clock24Hour === true,
     showDesktopIcons: raw.showDesktopIcons !== false,
     animations: raw.animations !== false,
-    virtualDiskGb: Number.isFinite(Number(raw.virtualDiskGb)) && Number(raw.virtualDiskGb) > 0 ? Math.min(1024, Math.round(Number(raw.virtualDiskGb))) : 10,
+    virtualDiskGb: Number.isFinite(Number(raw.virtualDiskGb)) && Number(raw.virtualDiskGb) > 0 ? Math.min(10, Math.round(Number(raw.virtualDiskGb))) : 10,
     userName: typeof raw.userName === 'string' ? raw.userName.trim().slice(0, 40) : '',
     lockOnOpen: raw.lockOnOpen === true,
     autoLockMinutes: [0, 1, 5, 15, 30].includes(Number(raw.autoLockMinutes)) ? Number(raw.autoLockMinutes) : 0,
