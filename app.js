@@ -143,7 +143,7 @@ const FALLBACK_BOOT_FILES = [
   ["desktop.css", true, 201387],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
-  ["assets/humming.png", true, 5342],
+  ["assets/humming.png", true, 9269],
   ["assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png", true, 6657988],
   ["assets/apps/Files/index.html", true, 3916],
   ["assets/apps/Calculator/index.html", true, 1940],
