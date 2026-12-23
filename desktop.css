@@ -2003,6 +2003,10 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-liquid="false"] .os-taskbar,
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-mode="floating"][data-taskbar-liquid="false"] .os-taskbar{background:rgb(26 31 38 / var(--taskbar-alpha,.55))!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-mode="floating"][data-taskbar-liquid="false"] .os-taskbar{border:1px solid rgba(220,232,245,.18)!important}
+.os-root[data-theme="light"][data-taskbar-mode="floating"] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-mode="floating"][data-taskbar-liquid] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-mode="floating"][data-taskbar-liquid="true"] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-mode="floating"][data-taskbar-liquid="false"] .os-taskbar{background:rgb(255 255 255 / var(--taskbar-alpha,.55))!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
 
 /* The taskbar turns transparent while an app icon is dragged, unless the option is off. */
 .os-root.os-app-dragging[data-taskbar-drag-transparent="true"] .os-taskbar,
