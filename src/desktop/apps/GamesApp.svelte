@@ -240,8 +240,13 @@
     .games-empty,.games-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:180px;padding:20px;text-align:center;opacity:.8;font-size:12px}
     .games-sentinel{width:100%;height:1px}
     .games-viewer{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-    .games-viewer-bar{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid color-mix(in srgb, currentColor 15%, transparent);flex:0 0 auto;flex-wrap:wrap}
-    .games-viewer-bar b{font-size:12px;font-weight:650;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+    .games-viewer-bar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid color-mix(in srgb, currentColor 15%, transparent);flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+    .games-viewer-bar::-webkit-scrollbar{display:none}
+    .games-viewer-bar .games-btn{height:28px;padding:0 8px;font-size:10px;white-space:nowrap;flex:0 0 auto}
+    .games-viewer-title{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 70px;margin-right:auto}
+    .games-viewer-title b{font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .games-viewer-title small{font-size:8px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .games-viewer-bar select{height:28px;border:1px solid color-mix(in srgb, currentColor 18%, transparent);border-radius:8px;background:color-mix(in srgb, currentColor 6%, transparent);color:inherit;padding:0 8px;font-size:10px;cursor:pointer;flex:0 0 auto}
     .games-viewer-frame{flex:1 1 auto;min-height:0;background:#000;position:relative}
     .games-viewer-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
     .games-offline-note{display:flex;align-items:center;gap:7px;padding:10px 12px;border:1px dashed color-mix(in srgb, currentColor 20%, transparent);border-radius:8px;margin-bottom:10px;font-size:10px;opacity:.85}
@@ -251,45 +256,14 @@
 </svelte:head>
 
 <div class="games-app" role="application" aria-label="Games">
-  <div class="games-header">
-    <div class="games-title">
-      <b>Games</b>
-      <small>{games.length ? `${games.length} games found` : 'Loading games…'}</small>
-    </div>
-    <div class="games-controls">
-      <label class="games-search">
-        <span aria-hidden="true">⌕</span>
-        <input type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false" bind:value={query} oninput={() => { limit = 60; }} />
-      </label>
-      <select aria-label="Sort games" bind:value={sortMode} onchange={() => { limit = 60; }}>
-        <option value="az">A to Z</option>
-        <option value="za">Z to A</option>
-      </select>
-      <div class="games-filter" role="group" aria-label="Filter games">
-        <button type="button" class:active={filterMode === 'all'} onclick={() => { filterMode = 'all'; limit = 60; }}>All</button>
-        <button type="button" class:active={filterMode === 'offline'} onclick={() => { filterMode = 'offline'; limit = 60; }}>Offline{downloadedCount ? ` (${downloadedCount})` : ''}</button>
-      </div>
-      <button type="button" class="games-btn" title="Refresh game list" onclick={() => void refreshCatalog(true)} disabled={loading}>Refresh</button>
-    </div>
-  </div>
-
-  <div class="games-banner" class:offline={!online}>
-    <span>{online ? 'Download a game to play it without internet.' : 'You are offline. Downloaded games still work.'}</span>
-    {#if fromCache}<span>· saved list</span>{/if}
-    {#if downloadedCount}<span>· {downloadedCount} offline</span>{/if}
-    {#if !swReady && downloadedCount}<span>· offline player starting…</span>{/if}
-  </div>
-
   {#if view === 'viewer' && activeGame}
-    <div class="games-header">
-      <button type="button" class="games-btn" onclick={closeViewer}>← Back</button>
-      <div class="games-title" style="min-width:0;margin-right:auto">
-        <b>{activeGame.title}</b>
-        <small>{activeDownload ? 'Playing downloaded copy' : online ? 'Playing from the game CDN' : 'Not downloaded'}</small>
-      </div>
-    </div>
-    <div class="games-viewer" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column">
+    <div class="games-viewer">
       <div class="games-viewer-bar">
+        <button type="button" class="games-btn" onclick={closeViewer}>← Back</button>
+        <div class="games-viewer-title">
+          <b>{activeGame.title}</b>
+          <small>{activeDownload ? 'Playing downloaded copy' : online ? 'Playing from the game CDN' : 'Not downloaded'}</small>
+        </div>
         {#if activeGame.htmlFiles.length > 1}
           <select aria-label="Game HTML file" value={activeHtml} onchange={event => { activeHtml = (event.currentTarget as HTMLSelectElement).value; frameKey += 1; }}>
             {#each activeGame.htmlFiles as file (file)}
@@ -330,6 +304,35 @@
       </div>
     </div>
   {:else}
+    <div class="games-header">
+      <div class="games-title">
+        <b>Games</b>
+        <small>{games.length ? `${games.length} games found` : 'Loading games…'}</small>
+      </div>
+      <div class="games-controls">
+        <label class="games-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false" bind:value={query} oninput={() => { limit = 60; }} />
+        </label>
+        <select aria-label="Sort games" bind:value={sortMode} onchange={() => { limit = 60; }}>
+          <option value="az">A to Z</option>
+          <option value="za">Z to A</option>
+        </select>
+        <div class="games-filter" role="group" aria-label="Filter games">
+          <button type="button" class:active={filterMode === 'all'} onclick={() => { filterMode = 'all'; limit = 60; }}>All</button>
+          <button type="button" class:active={filterMode === 'offline'} onclick={() => { filterMode = 'offline'; limit = 60; }}>Offline{downloadedCount ? ` (${downloadedCount})` : ''}</button>
+        </div>
+        <button type="button" class="games-btn" title="Refresh game list" onclick={() => void refreshCatalog(true)} disabled={loading}>Refresh</button>
+      </div>
+    </div>
+
+    <div class="games-banner" class:offline={!online}>
+      <span>{online ? 'Download a game to play it without internet.' : 'You are offline. Downloaded games still work.'}</span>
+      {#if fromCache}<span>· saved list</span>{/if}
+      {#if downloadedCount}<span>· {downloadedCount} offline</span>{/if}
+      {#if !swReady && downloadedCount}<span>· offline player starting…</span>{/if}
+    </div>
+
     <div class="games-body" bind:this={gamesBody}>
       {#if downloadedCount === 0 && online}
         <div class="games-offline-note">

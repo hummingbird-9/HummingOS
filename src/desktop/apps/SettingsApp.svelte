@@ -480,7 +480,7 @@
         <output id="top-bar-transparency-value">{controller.prefs.topBarTransparency}%</output>
       </label>
       <label class="setting-check">
-        <span><b>Liquid glass</b></span>
+        <span><b>Liquid glass</b><small>Applies to the Home taskbar and the top bar.</small></span>
         <input id="taskbar-liquid-glass" type="checkbox" checked={controller.prefs.taskbarLiquidGlass} onchange={event => controller.setPref('taskbarLiquidGlass', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-check">
@@ -493,7 +493,7 @@
         <output id="taskbar-transparency-value">{controller.taskbarTransparencyEffective}%</output>
       </label>
       <label class="setting-check">
-        <span><b>Transparent taskbar while dragging an app</b></span>
+        <span><b>Transparent app while dragging</b><small>The dragged app icon or window becomes transparent. The taskbar stays normal.</small></span>
         <input id="taskbar-drag-transparent" type="checkbox" checked={controller.prefs.taskbarDragTransparent} onchange={event => controller.setPref('taskbarDragTransparent', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-check settings-select-row">

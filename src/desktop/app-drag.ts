@@ -67,7 +67,7 @@ export function beginAppDrag(event: PointerEvent, app: AppRecord, controller: De
       setDragging(true);
       const icon = appIconSource(app, controller.prefs.hummingbirdIcons) || appIconFallbackSource(app);
       ghost = document.createElement('div');
-      ghost.className = 'os-app-drag-ghost';
+      ghost.className = 'os-app-drag-ghost' + (controller.prefs.taskbarDragTransparent ? ' is-transparent' : '');
       const image = document.createElement('img');
       image.src = icon;
       image.alt = '';
