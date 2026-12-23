@@ -59,12 +59,12 @@ function launchDocument() {
   <title>HummingOS</title>
   <link rel="icon" href="./assets/humming.png?v=20261222-favicon-pixel-bird">
   <link rel="stylesheet" href="./styles.css?v=20261218-remove-notes-cleanup">
-  <link rel="stylesheet" href="./desktop.css?v=20261222-launch-tab-1">
+  <link rel="stylesheet" href="./desktop.css?v=20261222-round-icon-1">
   <script>window.__HUMMINGOS_LAUNCHED__=true;window.__HUMMINGOS_BASE__=${baseScript};<\/script>
 </head>
 <body>
   <main id="app" aria-live="polite"><div class="initial-loading" role="status">Loading HummingOS…</div></main>
-  <script type="module" src="./app.js?v=20261222-launch-tab-1"><\/script>
+  <script type="module" src="./app.js?v=20261222-round-icon-1"><\/script>
 </body>
 </html>`;
 }
@@ -81,7 +81,7 @@ function fillLaunchDocument(doc) {
   icon.rel = 'icon';
   icon.href = APP_BASE + 'assets/humming.png?v=20261222-favicon-pixel-bird';
   doc.head.appendChild(icon);
-  for (const href of [APP_BASE + 'styles.css?v=20261218-remove-notes-cleanup', APP_BASE + 'desktop.css?v=20261222-launch-tab-1']) {
+  for (const href of [APP_BASE + 'styles.css?v=20261218-remove-notes-cleanup', APP_BASE + 'desktop.css?v=20261222-round-icon-1']) {
     const link = doc.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -102,7 +102,7 @@ function fillLaunchDocument(doc) {
   doc.body.replaceChildren(main);
   const module = doc.createElement('script');
   module.type = 'module';
-  module.src = APP_BASE + 'app.js?v=20261222-launch-tab-1';
+  module.src = APP_BASE + 'app.js?v=20261222-round-icon-1';
   doc.body.appendChild(module);
 }
 function launchHummingOS(mode) {
@@ -134,13 +134,13 @@ function showLaunchScreen() {
   $('[data-launch]').onclick = () => launchHummingOS(mode);
   $('[data-normal-launch]').onclick = showModes;
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-17";
+const BOOT_CACHE_VERSION = "hummingos-fallback-18";
 const FALLBACK_BOOT_FILES = [
   ["index.html", true, 717],
   ["app.js", true, 25180],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 624864],
-  ["desktop.css", true, 201387],
+  ["desktop.js", true, 624982],
+  ["desktop.css", true, 201435],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
   ["assets/humming.png", true, 9269],

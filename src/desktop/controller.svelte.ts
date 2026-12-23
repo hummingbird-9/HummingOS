@@ -233,8 +233,8 @@ function defaultPrefs(): Prefs {
     zoomLevel: 100,
     hummingbirdIcons: false,
     monochromeIcons: false,
-    appCornerRadius: 3,
-    appIconRadius: 22,
+    appCornerRadius: 5,
+    appIconRadius: 12,
     desktopAppIds: DESKTOP_ICON_APPS.slice(),
     pinnedAppIds: PINNED_APPS.slice(),
     clock24Hour: false,
@@ -266,10 +266,12 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
   const taskbarDefaultsRevision = Number(raw.taskbarDefaultsRevision) || 0;
   const radiusValue = Number(raw.appCornerRadius);
   const appCornerRadius = Number.isFinite(radiusValue)
-    ? (raw.appCornerRevision !== 2 && Math.round(radiusValue) === 6 ? 3 : Math.max(0, Math.min(16, Math.round(radiusValue))))
-    : 3;
+    ? (raw.appCornerRevision !== 3 && (Math.round(radiusValue) === 3 || Math.round(radiusValue) === 6) ? 5 : Math.max(0, Math.min(16, Math.round(radiusValue))))
+    : base.appCornerRadius;
   const iconRadiusValue = Number(raw.appIconRadius);
-  const appIconRadius = Number.isFinite(iconRadiusValue) ? Math.max(0, Math.min(50, Math.round(iconRadiusValue))) : base.appIconRadius;
+  const appIconRadius = Number.isFinite(iconRadiusValue)
+    ? (raw.appIconRevision !== 2 && Math.round(iconRadiusValue) === 22 ? 12 : Math.max(0, Math.min(50, Math.round(iconRadiusValue))))
+    : base.appIconRadius;
   return {
     theme: themes.includes(raw.theme) ? raw.theme : base.theme,
     wallpaper: typeof raw.wallpaper === 'string' && raw.wallpaper ? raw.wallpaper : base.wallpaper,
@@ -705,8 +707,9 @@ export class DesktopController {
       hummingbirdIcons: this.prefs.hummingbirdIcons,
       monochromeIcons: this.prefs.monochromeIcons,
       appCornerRadius: this.prefs.appCornerRadius,
-      appCornerRevision: 2,
+      appCornerRevision: 3,
       appIconRadius: this.prefs.appIconRadius,
+      appIconRevision: 2,
       desktopAppIds: [...this.prefs.desktopAppIds],
       pinnedAppIds: [...this.prefs.pinnedAppIds],
       clock24Hour: this.prefs.clock24Hour,

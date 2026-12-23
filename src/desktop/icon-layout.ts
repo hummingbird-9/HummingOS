@@ -3,10 +3,10 @@ export interface IconPoint {
   y: number;
 }
 
-export const ICON_WIDTH = 72;
-export const ICON_HEIGHT = 78;
-export const ICON_MARGIN = 16;
-export const ICON_GAP = 10;
+export const ICON_WIDTH = 64;
+export const ICON_HEIGHT = 70;
+export const ICON_MARGIN = 14;
+export const ICON_GAP = 8;
 
 export function workspaceSize(): { width: number; height: number } {
   const element = document.querySelector('#os-workspace');

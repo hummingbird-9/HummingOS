@@ -11307,8 +11307,8 @@ function cc() {
     zoomLevel: 100,
     hummingbirdIcons: !1,
     monochromeIcons: !1,
-    appCornerRadius: 3,
-    appIconRadius: 22,
+    appCornerRadius: 5,
+    appIconRadius: 12,
     desktopAppIds: su.slice(),
     pinnedAppIds: rp.slice(),
     clock24Hour: !1,
@@ -11336,7 +11336,7 @@ function Q1(e) {
     "night",
     "graphite",
     "forest"
-  ], n = Number(e.taskbarTransparency), i = Number(e.taskbarDefaultsRevision) || 0, s = Number(e.appCornerRadius), a = Number.isFinite(s) ? e.appCornerRevision !== 2 && Math.round(s) === 6 ? 3 : Math.max(0, Math.min(16, Math.round(s))) : 3, o = Number(e.appIconRadius), c = Number.isFinite(o) ? Math.max(0, Math.min(50, Math.round(o))) : t.appIconRadius;
+  ], n = Number(e.taskbarTransparency), i = Number(e.taskbarDefaultsRevision) || 0, s = Number(e.appCornerRadius), a = Number.isFinite(s) ? e.appCornerRevision !== 3 && (Math.round(s) === 3 || Math.round(s) === 6) ? 5 : Math.max(0, Math.min(16, Math.round(s))) : t.appCornerRadius, o = Number(e.appIconRadius), c = Number.isFinite(o) ? e.appIconRevision !== 2 && Math.round(o) === 22 ? 12 : Math.max(0, Math.min(50, Math.round(o))) : t.appIconRadius;
   return {
     theme: r.includes(e.theme) ? e.theme : t.theme,
     wallpaper: typeof e.wallpaper == "string" && e.wallpaper ? e.wallpaper : t.wallpaper,
@@ -11973,8 +11973,9 @@ var tS = class {
       hummingbirdIcons: this.prefs.hummingbirdIcons,
       monochromeIcons: this.prefs.monochromeIcons,
       appCornerRadius: this.prefs.appCornerRadius,
-      appCornerRevision: 2,
+      appCornerRevision: 3,
       appIconRadius: this.prefs.appIconRadius,
+      appIconRevision: 2,
       desktopAppIds: [...this.prefs.desktopAppIds],
       pinnedAppIds: [...this.prefs.pinnedAppIds],
       clock24Hour: this.prefs.clock24Hour,
@@ -12767,7 +12768,7 @@ function Uo() {
     height: Math.max(200, window.innerHeight - 44)
   };
 }
-function bi(e, t, r = 72, n = 78) {
+function bi(e, t, r = 64, n = 70) {
   const i = Uo(), s = 4, a = Math.max(s, i.width - r - s), o = Math.max(s, i.height - n - s);
   return {
     x: Math.round(Math.max(s, Math.min(a, e))),
@@ -12775,10 +12776,10 @@ function bi(e, t, r = 72, n = 78) {
   };
 }
 function bp(e, t) {
-  const r = Uo(), n = 72, i = 78, s = Math.max(1, Math.floor((r.width - 32 + 10) / 82)), a = Math.max(1, Math.floor((r.height - 32 + 10) / 88)), o = {};
+  const r = Uo(), n = 64, i = 70, s = Math.max(1, Math.floor((r.width - 28 + 8) / 72)), a = Math.max(1, Math.floor((r.height - 28 + 8) / 78)), o = {};
   return e.forEach((c, u) => {
-    let f = 16, d = 16;
-    t === "right" ? (f = r.width - 16 - n - Math.floor(u / a) * 82, d = 16 + u % a * 88) : t === "left" ? (f = 16 + Math.floor(u / a) * 82, d = 16 + u % a * 88) : (f = 16 + u % s * 82, d = 16 + Math.floor(u / s) * 88), o[c] = bi(f, d, n, i);
+    let f = 14, d = 14;
+    t === "right" ? (f = r.width - 14 - n - Math.floor(u / a) * 72, d = 14 + u % a * 78) : t === "left" ? (f = 14 + Math.floor(u / a) * 72, d = 14 + u % a * 78) : (f = 14 + u % s * 72, d = 14 + Math.floor(u / s) * 78), o[c] = bi(f, d, n, i);
   }), o;
 }
 function oS(e, t) {
@@ -12792,14 +12793,14 @@ function oS(e, t) {
   }
   if (!Object.keys(r).length) return bp(e, "left");
   if (!i.length) return r;
-  const s = Uo(), a = 82, o = 88, c = Math.max(1, Math.floor((s.width - 32 + 10) / a)), u = Math.max(1, Math.floor((s.height - 32 + 10) / o)), f = (d, h) => n.some((p) => Math.abs(p.x - d) < 72 * 0.7 && Math.abs(p.y - h) < 78 * 0.7);
+  const s = Uo(), a = 72, o = 78, c = Math.max(1, Math.floor((s.width - 28 + 8) / a)), u = Math.max(1, Math.floor((s.height - 28 + 8) / o)), f = (d, h) => n.some((p) => Math.abs(p.x - d) < 64 * 0.7 && Math.abs(p.y - h) < 70 * 0.7);
   for (const d of i) {
     let h = null;
     for (let w = 0; w < 3 && !h; w++) for (let v = 0; v < c * u; v++) {
       let y = 0, k = 0;
       w === 0 ? (y = Math.floor(v / u), k = v % u) : w === 1 ? (k = Math.floor(v / c), y = v % c) : (y = (Math.floor(v / u) + 1) % c, k = v % u);
-      const b = 16 + y * a, A = 16 + k * o;
-      if (!(b + 72 > s.width || A + 78 > s.height) && !f(b, A)) {
+      const b = 14 + y * a, A = 14 + k * o;
+      if (!(b + 64 > s.width || A + 70 > s.height) && !f(b, A)) {
         h = {
           x: b,
           y: A
@@ -12807,7 +12808,7 @@ function oS(e, t) {
         break;
       }
     }
-    const p = h || bi(16 + c * a, 16), m = bi(p.x, p.y);
+    const p = h || bi(14 + c * a, 14), m = bi(p.x, p.y);
     r[d] = m, n.push(m);
   }
   return r;
@@ -12860,7 +12861,7 @@ function dS(e, t) {
       ...l(s),
       moved: !0
     }, !0), b.preventDefault();
-    const T = bi(l(s).originX + S, l(s).originY + O, 72, 78);
+    const T = bi(l(s).originX + S, l(s).originY + O, 64, 70);
     _(i, {
       ...l(i),
       [l(s).id]: T
@@ -12897,7 +12898,7 @@ function dS(e, t) {
         x: 16,
         y: 16
       };
-      b[A] = bi(S.x, S.y, 72, 78);
+      b[A] = bi(S.x, S.y, 64, 70);
     }
     u(b, l(i)) || f(b);
   }
@@ -17372,7 +17373,7 @@ function Gf(e, t, r) {
 }
 function Ep(e, t, r) {
   const n = document.querySelector("#os-workspace")?.getBoundingClientRect(), i = e.uiScale || 1, s = n ? n.left : 0, a = n ? n.top : 0;
-  return bi((t - s) / i - 72 / 2, (r - a) / i - 78 / 2, 72, 78);
+  return bi((t - s) / i - 64 / 2, (r - a) / i - 70 / 2, 64, 70);
 }
 function Tp(e, t, r, n) {
   if (e.button !== 0) return;
