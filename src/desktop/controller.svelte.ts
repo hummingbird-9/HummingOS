@@ -22,6 +22,7 @@ export interface Prefs {
   browserAutoOpenMode: boolean;
   taskbarAutoHide: boolean;
   taskbarTransparency: number;
+  taskbarTransparencyCustom: boolean;
   taskbarMode: 'docked' | 'floating';
   taskbarLiquidGlass: boolean;
   taskbarShowSeconds: boolean;
@@ -230,6 +231,7 @@ function defaultPrefs(): Prefs {
     browserAutoOpenMode: false,
     taskbarAutoHide: false,
     taskbarTransparency: 45,
+    taskbarTransparencyCustom: false,
     taskbarMode: 'docked',
     taskbarLiquidGlass: false,
     taskbarShowSeconds: true,
@@ -276,6 +278,7 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
   const themes: ThemeName[] = ['light', 'night', 'graphite', 'forest'];
   const transparency = Number(raw.taskbarTransparency);
   const taskbarDefaultsRevision = Number(raw.taskbarDefaultsRevision) || 0;
+  const normalizedTaskbarTransparency = Number.isFinite(transparency) ? (taskbarDefaultsRevision < 3 && (transparency === 12 || transparency === 36) ? 45 : Math.max(0, Math.min(90, Math.round(transparency)))) : base.taskbarTransparency;
   const radiusValue = Number(raw.appCornerRadius);
   const cornerRevision = Number(raw.appCornerRevision) || 0;
   const roundedRadius = Math.round(radiusValue);
@@ -295,7 +298,8 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     browserOpenMode: ['normal', 'about:blank', 'blob'].includes(raw.browserOpenMode) ? raw.browserOpenMode : 'normal',
     browserAutoOpenMode: raw.browserAutoOpenMode === true,
     taskbarAutoHide: raw.taskbarAutoHide === true,
-    taskbarTransparency: Number.isFinite(transparency) ? (taskbarDefaultsRevision < 3 && (transparency === 12 || transparency === 36) ? 45 : Math.max(0, Math.min(90, transparency))) : base.taskbarTransparency,
+    taskbarTransparency: normalizedTaskbarTransparency,
+    taskbarTransparencyCustom: raw.taskbarTransparencyCustom === true || (raw.taskbarTransparencyCustom === undefined && normalizedTaskbarTransparency !== 45),
     taskbarMode: raw.taskbarMode === 'floating' ? 'floating' : 'docked',
     taskbarLiquidGlass: raw.taskbarLiquidGlass === true,
     taskbarShowSeconds: taskbarDefaultsRevision < 2 ? true : raw.taskbarShowSeconds === true,
@@ -527,6 +531,12 @@ export class DesktopController {
     return false;
   }
 
+  get taskbarTransparencyEffective(): number {
+    if (this.prefs.taskbarTransparencyCustom) return this.prefs.taskbarTransparency;
+    if (this.prefs.taskbarMode === 'floating') return 45;
+    return this.prefs.theme === 'light' ? 0 : 45;
+  }
+
   get uiScale(): number {
     const value = Number(this.prefs.zoomLevel);
     return value >= 50 && value <= 200 ? value / 100 : 1;
@@ -719,7 +729,8 @@ export class DesktopController {
       browserAutoOpenMode: this.prefs.browserAutoOpenMode,
       taskbarAutoHide: this.prefs.taskbarAutoHide,
       taskbarTransparency: this.prefs.taskbarTransparency,
-      taskbarDefaultsRevision: 3,
+      taskbarTransparencyCustom: this.prefs.taskbarTransparencyCustom,
+      taskbarDefaultsRevision: 4,
       taskbarMode: this.prefs.taskbarMode,
       taskbarLiquidGlass: this.prefs.taskbarLiquidGlass,
       taskbarShowSeconds: this.prefs.taskbarShowSeconds,
@@ -771,6 +782,7 @@ export class DesktopController {
       this.setZoomLevel(Number(value));
       return;
     }
+    if (key === 'taskbarTransparency') this.prefs.taskbarTransparencyCustom = true;
     this.prefs[key] = value;
     this.savePrefs();
   }

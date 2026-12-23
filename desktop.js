@@ -13,7 +13,7 @@ function kd() {
     reject: t
   };
 }
-var vE = 1 << 24, Jr = 2048, Lr = 4096, Nc = 8192, Sd = 16384, xd = 32768, Vl = 1 << 25, Ls = 65536, nv = 1 << 17, Ao = 1 << 19, Gn = 1 << 28, gE = 1 << 20, Gu = 1 << 21, zc = 1 << 22, Kn = 1 << 23, iv = 1 << 27, mi = 1 << 26, Ui = /* @__PURE__ */ Symbol("$state"), Ad = /* @__PURE__ */ Symbol("component"), Id = /* @__PURE__ */ Symbol("legacy props"), ov = /* @__PURE__ */ Symbol("proxy path"), Ed = /* @__PURE__ */ Symbol("attributes"), Kl = /* @__PURE__ */ Symbol("class"), Jl = /* @__PURE__ */ Symbol("style"), Yl = /* @__PURE__ */ Symbol("text"), ea = /* @__PURE__ */ Symbol("form reset"), Xl = new class extends Error {
+var vT = 1 << 24, Jr = 2048, Lr = 4096, Nc = 8192, Sd = 16384, xd = 32768, Vl = 1 << 25, Ls = 65536, nv = 1 << 17, Ao = 1 << 19, Gn = 1 << 28, gT = 1 << 20, Gu = 1 << 21, zc = 1 << 22, Kn = 1 << 23, iv = 1 << 27, mi = 1 << 26, Ui = /* @__PURE__ */ Symbol("$state"), Ad = /* @__PURE__ */ Symbol("component"), Id = /* @__PURE__ */ Symbol("legacy props"), ov = /* @__PURE__ */ Symbol("proxy path"), Td = /* @__PURE__ */ Symbol("attributes"), Kl = /* @__PURE__ */ Symbol("class"), Jl = /* @__PURE__ */ Symbol("style"), Yl = /* @__PURE__ */ Symbol("text"), ea = /* @__PURE__ */ Symbol("form reset"), Xl = new class extends Error {
   name = "StaleReactionError";
   message = "The reaction that called `getAbortSignal()` was re-run or destroyed";
 }(), av = !!globalThis.document?.contentType && /* @__PURE__ */ globalThis.document.contentType.includes("xml");
@@ -83,7 +83,7 @@ function Dc(e) {
     throw Rs(), vi;
   return Ii(e) ?? "";
 }
-function Td(e) {
+function Ed(e) {
   return e === this.v;
 }
 function fv(e, t) {
@@ -155,7 +155,7 @@ var xv = ~(Jr | Lr);
 function Kt(e, t) {
   e.f = e.f & xv | t;
 }
-function Ea(e) {
+function Ta(e) {
   (e.f & 512) !== 0 || e.edges === null ? Kt(e, 0) : Kt(e, Lr);
 }
 function Av(e) {
@@ -170,7 +170,7 @@ var nr = null;
 function mo(e) {
   nr = e;
 }
-function Ev(e, t) {
+function Tv(e, t) {
   const r = Iv(nr, "setContext");
   if (0)
     var n;
@@ -203,7 +203,7 @@ function Io() {
   return !0;
 }
 var ue = null;
-function Tv(e, t, r, n) {
+function Ev(e, t, r, n) {
   var i = Je, o = t.map(Io() ? ma : Hc);
   {
     n(o);
@@ -232,7 +232,7 @@ function Tv(e, t, r, n) {
         return;
       }
       var f = r.map((m) => /* @__PURE__ */ Nv(m)), d = null;
-      Eo(() => {
+      To(() => {
         for (var m of f) if (zv(m)) {
           s(m);
           return;
@@ -279,7 +279,7 @@ function ma(e) {
     dv: null,
     edges: null,
     effects: null,
-    equals: Td,
+    equals: Ed,
     f: t,
     fn: e,
     reactions: null,
@@ -310,21 +310,21 @@ function Nv(e, t, r, n) {
       var m = e();
       if (m === Xt) return;
       var h = Promise.resolve(m), v = Nr?.signal;
-      h.then((E) => {
-        Ql(), v?.aborted || d.resolve(E);
-      }, (E) => {
-        Ql(), !(v?.aborted || E === Xl && a === null) && d.reject(E === Xl ? ti : E);
+      h.then((T) => {
+        Ql(), v?.aborted || d.resolve(T);
+      }, (T) => {
+        Ql(), !(v?.aborted || T === Xl && a === null) && d.reject(T === Xl ? ti : T);
       });
-    } catch (E) {
-      d.reject(E);
+    } catch (T) {
+      d.reject(T);
     }
     var g = je, b = Nd();
     g.async_deriveds?.get(f)?.reject(ti), o.add(d), (g.async_deriveds ??= /* @__PURE__ */ new Map()).set(f, d);
-    const S = (E, A = void 0) => {
+    const S = (T, A = void 0) => {
       if (c !== null && A !== ti && (l ??= g, qr(g) !== qr(l))) {
         c.push(() => {
           var _ = (f.f & 16384) !== 0 || (g.linked ? g.async_deriveds?.get(f) !== d : !qr(g).linked);
-          S(E, _ ? ti : A);
+          S(T, _ ? ti : A);
         });
         return;
       }
@@ -334,10 +334,10 @@ function Nv(e, t, r, n) {
           return;
         } else if (A === ti) return;
       }
-      var y = i.equals(E) && !A && (i.f & 8388608) === 0;
-      qr(g).capture(i, A ?? E, y, !!A), a !== null && (a.switch(g), a.continued.push(() => u(!0)), a = null), n?.(A), n = void 0;
+      var y = i.equals(T) && !A && (i.f & 8388608) === 0;
+      qr(g).capture(i, A ?? T, y, !!A), a !== null && (a.switch(g), a.continued.push(() => u(!0)), a = null), n?.(A), n = void 0;
     };
-    d.promise.then(S, (E) => S(null, E || "unknown"));
+    d.promise.then(S, (T) => S(null, T || "unknown"));
   }), Ws(() => {
     n?.(ti), n = void 0;
     for (const f of o) f.reject(ti);
@@ -367,7 +367,7 @@ function Cv(e) {
 function Fs(e) {
   var t = Je, r = e.parent;
   if (!vn && r !== null && e.v !== Xt && (r.f & 24576) !== 0)
-    return lv(), Ea(e), e.v;
+    return lv(), Ta(e), e.v;
   zn(r);
   var n = Vv;
   try {
@@ -537,14 +537,14 @@ var Vn = class nc {
   }
   #w() {
     if (je = Ha = this, this.#e !== null && this.#a.length > 0) {
-      for (const E of this.#a) {
-        var t = this.#e.get(E) ?? 0;
-        t <= 1 ? this.#e.delete(E) : this.#e.set(E, t - 1);
+      for (const T of this.#a) {
+        var t = this.#e.get(T) ?? 0;
+        t <= 1 ? this.#e.delete(T) : this.#e.set(T, t - 1);
       }
       this.#a.length = 0;
     }
     if (qt?.derived_cache?.clear(), this.started = !0, Sl = this.id, this.#o !== null) {
-      for (const [E, A] of this.#o) this.#k(E, A);
+      for (const [T, A] of this.#o) this.#k(T, A);
       this.#o.clear();
     }
     this.activate();
@@ -553,11 +553,11 @@ var Vn = class nc {
       var a = ++Ku, l = this.#m(a);
       rc.push(l), us.push(a);
       try {
-        for (let E = 0; E < l.length; E++) {
-          var c = l[E];
+        for (let T = 0; T < l.length; T++) {
+          var c = l[T];
           (c.f & 16384) === 0 && this.#p(c, r, n, a);
         }
-      } catch (E) {
+      } catch (T) {
         const A = this.#b();
         if (A)
           this.#u(n), this.#u(r), this.#u(this.#n), this.#u(i);
@@ -567,26 +567,26 @@ var Vn = class nc {
         }
         this.#n = [];
         for (const y of l) Ld(y, 0);
-        throw A || this.discard(), E;
+        throw A || this.discard(), T;
       } finally {
         rc.pop(), us.pop();
       }
       if (this.#n.length > 0) {
-        for (const E of n) this.#n.push(E);
-        for (const E of r) this.#n.push(E);
+        for (const T of n) this.#n.push(T);
+        for (const T of r) this.#n.push(T);
         n.length = 0, r.length = 0;
       }
     }
     if (je = null, i.length > 0) {
       var u = nc.ensure();
-      for (const E of i) (E.f & 6144) !== 0 && u.schedule(E, Lr);
+      for (const T of i) (T.f & 6144) !== 0 && u.schedule(T, Lr);
     }
     if (ra = null, na = null, this.merge_requests !== null && this.merge_requests.size > 0) {
-      const E = Array.from(this.merge_requests, qr).filter((A) => A !== this && A.linked && !A.is_fork).sort((A, y) => A.id - y.id);
-      if (this.merge_requests.clear(), E.length > 0) {
+      const T = Array.from(this.merge_requests, qr).filter((A) => A !== this && A.linked && !A.is_fork).sort((A, y) => A.id - y.id);
+      if (this.merge_requests.clear(), T.length > 0) {
         this.#u(n), this.#u(r);
-        for (var f = this, d = E.length; d--; ) {
-          var m = E[d];
+        for (var f = this, d = T.length; d--; ) {
+          var m = T[d];
           m !== f && (m.#x(f), f = m);
         }
         return f;
@@ -607,7 +607,7 @@ var Vn = class nc {
     this.#i?.resolve();
     var S = je;
     if (!this.#e?.size && (this.#n.length === 0 || S !== null) && this.#g(), S !== null && qt !== null)
-      for (const [E, A] of qt.reverted_values) S.previous.get(E)?.wv !== A.wv && qt.reverted_values.delete(E);
+      for (const [T, A] of qt.reverted_values) S.previous.get(T)?.wv !== A.wv && qt.reverted_values.delete(T);
     return S;
   }
   #v(t) {
@@ -724,7 +724,7 @@ var Vn = class nc {
   discard() {
     this.#A(this.#r), this.#g(), this.#i?.resolve();
   }
-  #E() {
+  #T() {
     return;
     for (let o = pr; o !== null; o = o.next)
       if (o !== this) {
@@ -759,7 +759,7 @@ var Vn = class nc {
     (this.#r ??= /* @__PURE__ */ new Map()).set(t, ui?.size ? ui : null);
   }
   #A(t) {
-    t === null || t.size === 0 || (Ei(() => {
+    t === null || t.size === 0 || (Ti(() => {
       for (const [n, i] of t) {
         if (i === null) {
           n(this);
@@ -849,7 +849,7 @@ var Vn = class nc {
       }
     }
   }
-  #T() {
+  #E() {
     return;
     var t, r;
   }
@@ -938,7 +938,7 @@ function $v(e, t) {
   return r;
 }
 function Wv(e, t) {
-  Zs(), e.v = t.v, e.wv = t.wv, e.f = t.e ? e.f | Kn : e.f & ~Kn, (e.f & 2) !== 0 && (e.f |= mi, Ea(e));
+  Zs(), e.v = t.v, e.wv = t.wv, e.f = t.e ? e.f | Kn : e.f & ~Kn, (e.f & 2) !== 0 && (e.f |= mi, Ta(e));
 }
 var fs = /* @__PURE__ */ new Map(), Dd = !1, Yu = null;
 function Uv() {
@@ -986,7 +986,7 @@ function va(e, t) {
     f: 0,
     v: e,
     reactions: null,
-    equals: Td,
+    equals: Ed,
     rv: 0,
     wv: 0
   };
@@ -1089,9 +1089,9 @@ function He(e) {
       if (v === Ui) return e;
       var b = r.get(v);
       if (b === void 0) {
-        var S = v in h, E = S ? xn(h, v) : void 0;
-        (!S || E?.writable || !E && nt !== null) && (b = l(() => {
-          var y = E ? He(h[v]) : Xt, _ = /* @__PURE__ */ U(y, o);
+        var S = v in h, T = S ? xn(h, v) : void 0;
+        (!S || T?.writable || !T && nt !== null) && (b = l(() => {
+          var y = T ? He(h[v]) : Xt, _ = /* @__PURE__ */ U(y, o);
           return _;
         }), r.set(v, b));
       }
@@ -1121,26 +1121,26 @@ function He(e) {
       if (v === Ui) return !0;
       var g = r.get(v), b = g === void 0 && Reflect.has(h, v);
       return g !== void 0 || (Je !== null || nt !== null) && (!b || xn(h, v)?.writable) ? (g === void 0 && (g = l(() => {
-        var S = b ? He(h[v]) : Xt, E = /* @__PURE__ */ U(S, o);
-        return E;
+        var S = b ? He(h[v]) : Xt, T = /* @__PURE__ */ U(S, o);
+        return T;
       }), r.set(v, g)), s(g) !== Xt || v in t) : b;
     },
     set(h, v, g, b) {
       ia(i);
-      var S = r.get(v), E = xn(h, v), A = S === void 0 ? E !== void 0 : Vo(S) !== Xt;
-      if (!A && E === void 0 && v in h && (!(xn(t, v) ?? xn(Zu, v))?.writable || !Gl(h)))
+      var S = r.get(v), T = xn(h, v), A = S === void 0 ? T !== void 0 : Vo(S) !== Xt;
+      if (!A && T === void 0 && v in h && (!(xn(t, v) ?? xn(Zu, v))?.writable || !Gl(h)))
         return !0;
       if (n && v === "length") for (var y = g; y < Vo(S); y += 1) {
         var _ = r.get(y + "");
         _ === void 0 && y in h && (_ = m(y + "", xn(h, y)), r.set(y + "", _)), _ !== void 0 && ai(_, Xt);
       }
       if (S === void 0)
-        (!A || E?.writable) && (S = m(v, E), ai(S, He(g)), r.set(v, S));
+        (!A || T?.writable) && (S = m(v, T), ai(S, He(g)), r.set(v, S));
       else {
-        var T = l(() => He(g));
-        ai(S, T);
+        var E = l(() => He(g));
+        ai(S, E);
       }
-      if (E?.set && E.set.call(b, g), !A) {
+      if (T?.set && T.set.call(b, g), !A) {
         if (n && typeof v == "string") {
           var I = r.get("length"), C = Number(v);
           Number.isInteger(C) && C >= Vo(I) && ai(I, C + 1);
@@ -1152,8 +1152,8 @@ function He(e) {
     ownKeys(h) {
       s(i);
       var v = Reflect.ownKeys(h).filter((S) => {
-        var E = r.get(S);
-        return E === void 0 || ef(E) !== Xt;
+        var T = r.get(S);
+        return T === void 0 || ef(T) !== Xt;
       });
       for (var [g, b] of r) ef(b) !== Xt && !ev.call(h, g) && v.push(g);
       return v;
@@ -1181,7 +1181,7 @@ function eg() {
   if (tf === void 0) {
     tf = window, Qv = document;
     var e = Element.prototype, t = Node.prototype, r = Text.prototype;
-    Hd = xn(t, "firstChild").get, jd = xn(t, "nextSibling").get, Gl(e) && (e[Kl] = void 0, e[Ed] = null, e[Jl] = void 0, e.__e = void 0), Gl(r) && (r[Yl] = void 0);
+    Hd = xn(t, "firstChild").get, jd = xn(t, "nextSibling").get, Gl(e) && (e[Kl] = void 0, e[Td] = null, e[Jl] = void 0, e.__e = void 0), Gl(r) && (r[Yl] = void 0);
   }
 }
 function tg(e) {
@@ -1527,13 +1527,13 @@ function Vc(e, t = 0) {
   return Dn(t, e);
 }
 function G(e, t = [], r = [], n = []) {
-  Tv(n, t, r, (i) => {
+  Ev(n, t, r, (i) => {
     Dn(0, () => {
       e(...i.map(s));
     });
   });
 }
-function Eo(e, t = 0) {
+function To(e, t = 0) {
   var r = Dn(16 | t, e);
   return r;
 }
@@ -1653,7 +1653,7 @@ function Jc(e, t) {
     }
 }
 var Ig = null;
-function Eg(e) {
+function Tg(e) {
   De && /* @__PURE__ */ Nn(e) !== null && Wc(e);
 }
 var rf = !1;
@@ -1692,7 +1692,7 @@ function Qd(e, t, r, n = r) {
 function eh(e, t) {
   return t !== null && typeof t == "object" ? e.some((r) => r === t || ds(r) === t) : e.includes(t);
 }
-function Tg(e, t) {
+function Eg(e, t) {
   if (eo(e) && t.some((a) => a !== null && typeof a == "object")) {
     var r = /* @__PURE__ */ new Map();
     for (var n of e) {
@@ -1879,14 +1879,14 @@ function lh(e) {
       for (var b = Bc(), S = 0; S < kn.length; S++) ah(kn[S], e, b);
     return kn !== null && a !== null && a === l && a !== e && (o === null ? o = kn : o.push(...kn)), g;
   } catch (y) {
-    var E = y;
+    var T = y;
     try {
       if (Dd && (m & 2) !== 0) throw y;
-      E = gg(y);
+      T = gg(y);
     } finally {
-      sf(e, m, E, E === y);
+      sf(e, m, T, T === y);
     }
-    return E;
+    return T;
   } finally {
     var A = Nr?.signal;
     hn && t !== null && A !== void 0 && A.addEventListener("abort", () => {
@@ -1924,7 +1924,7 @@ function ch(e, t, r) {
     return;
   }
   var n = e.f & ~mi;
-  (r || (n & 8388608) !== 0 || !e.equals(t)) && (e.v = t, e.wv = Gs(!0), n = r ? n | Kn : n & ~Kn), e.f = n, Ea(e);
+  (r || (n & 8388608) !== 0 || !e.equals(t)) && (e.v = t, e.wv = Gs(!0), n = r ? n | Kn : n & ~Kn), e.f = n, Ta(e);
 }
 function Lg(e, t, r, n, i) {
   var o = Dg(t), a = e.deps, l = a, c = Yc();
@@ -1954,7 +1954,7 @@ function Lg(e, t, r, n, i) {
     e.edges = l;
   } else {
     var S = new Set(l);
-    if (v) for (var E = pr; E !== null; E = E.next) for (d of E.records?.get(e)?.deps ?? []) S.add(d);
+    if (v) for (var T = pr; T !== null; T = T.next) for (d of T.records?.get(e)?.deps ?? []) S.add(d);
     var A = v ? Array.from(S) : l;
     for (d of b ?? []) S.delete(d) || vs(e, d);
     if (g) for (d of S) (d.reactions ??= []).push(e);
@@ -2001,7 +2001,7 @@ function Rg(e, t, r, n) {
 function fh(e, t) {
   if (e.deps = t.deps, e.dv = (e.f & 2) !== 0 ? t.dv.slice() : t.dv, (e.f & 2) !== 0) {
     var r = e;
-    r.v = t.v, r.wv = t.wv, r.f = (t.e ? r.f | Kn : r.f & ~Kn) & ~mi, Ea(r);
+    r.v = t.v, r.wv = t.wv, r.f = (t.e ? r.f | Kn : r.f & ~Kn) & ~mi, Ta(r);
   }
   hn && wi(e.ac), e.ac = t.ac ?? null, t.ac = null;
 }
@@ -2031,7 +2031,7 @@ function vs(e, t) {
   }
   if (r === null && (t.f & 2) !== 0 && (Bt === null || !xo.call(Bt, t))) {
     var o = t;
-    if ((o.f & 512) !== 0 && (o.f ^= 512, ci?.delete(o)), o.v !== Xt && Ea(o), hn && tu(o)) {
+    if ((o.f & 512) !== 0 && (o.f ^= 512, ci?.delete(o)), o.v !== Xt && Ta(o), hn && tu(o)) {
       Zs(), Kt(o, Jr), o.dv = null;
       for (var a = pr; a !== null; a = a.next) a.records?.delete(o);
       ci?.delete(o);
@@ -2109,8 +2109,8 @@ function s(e) {
       }
     } else ut === null ? ss(h) : m = ls(h);
     if (m !== void 0 && o) {
-      var b = e.rv - Gr, S = oa ??= new Array(b + 1), E = S[b];
-      E === void 0 ? S[b] = m.wv : E !== m.wv && (S[b] = -1);
+      var b = e.rv - Gr, S = oa ??= new Array(b + 1), T = S[b];
+      T === void 0 ? S[b] = m.wv : T !== m.wv && (S[b] = -1);
     }
   } else ut !== null && (m = ut.get(e));
   if (i !== null && Hg(i, e, m === void 0 ? e.wv : m.wv), m !== void 0 && m !== e) {
@@ -2162,7 +2162,7 @@ function mh(e) {
 function vh(e) {
   return (mh(e) ?? ut?.get(e) ?? e).wv;
 }
-function Ei(e) {
+function Ti(e) {
   var t = On;
   try {
     return On = !0, e();
@@ -2199,7 +2199,7 @@ var Bg = [
   "defer",
   "disablepictureinpicture",
   "disableremoteplayback"
-], wE = [
+], wT = [
   ...Bg,
   "formNoValidate",
   "isMap",
@@ -2226,7 +2226,7 @@ var Ug = [
   "$derived",
   "$derived.deep",
   "$derived.by"
-], _E = [
+], _T = [
   ...Ug,
   "$state.eager",
   "$state.snapshot",
@@ -2428,7 +2428,7 @@ var Jg = Ls | Ao, lf = !1, Yg = class {
     this.#t = e, this.#e = t, this.#a = (i) => {
       var o = Je;
       o.b = this, o.f |= 128, r(i);
-    }, this.parent = Je.b, this.transform_error = n ?? this.parent?.transform_error ?? ((i) => i), this.#i = Eo(() => {
+    }, this.parent = Je.b, this.transform_error = n ?? this.parent?.transform_error ?? ((i) => i), this.#i = To(() => {
       if (De) {
         const i = Dc(this.#r);
         Ia();
@@ -2716,7 +2716,7 @@ function ie(e, t, r = !1) {
     }
     i.ensure(a, l);
   }
-  Eo(() => {
+  To(() => {
     var a = !1;
     t((l, c = 0) => {
       a = !0, o(c, l);
@@ -2727,7 +2727,7 @@ var eb = /* @__PURE__ */ Symbol("NaN");
 function yh(e, t, r) {
   De && Ia();
   var n = new _h(e), i = !Io();
-  Eo(() => {
+  To(() => {
     var o = t();
     o !== o && (o = eb), i && o !== null && typeof o == "object" && (o = {}), n.ensure(o, r);
   });
@@ -2895,36 +2895,36 @@ function it(e, t, r, n, i, o = null) {
     return eo(A) ? A : A == null ? [] : Ds(A);
   }), h = /* @__PURE__ */ new Map(), v = 0;
   function g(A) {
-    if ((E.effect.f & 16384) === 0) {
+    if ((T.effect.f & 16384) === 0) {
       var y = null;
-      if (E.pending.delete(A), v !== 1) {
+      if (T.pending.delete(A), v !== 1) {
         var _ = s(m);
-        E.fallback = d, sb(E, _, a, t, n), d !== null && (_.length === 0 ? (d.f & 268435456) === 0 ? fi(d) : (d.f ^= Gn, Jo(d, null, a)) : go(d, () => {
+        T.fallback = d, sb(T, _, a, t, n), d !== null && (_.length === 0 ? (d.f & 268435456) === 0 ? fi(d) : (d.f ^= Gn, Jo(d, null, a)) : go(d, () => {
           d = null;
         })), S();
       }
     }
   }
   function b(A) {
-    E.pending.delete(A), (E.effect.f & 16384) === 0 && S();
+    T.pending.delete(A), (T.effect.f & 16384) === 0 && S();
   }
   function S() {
-    for (var A, y = E.effect.last; y !== null; ) {
+    for (var A, y = T.effect.last; y !== null; ) {
       var _ = y.prev;
       if ((y.f & 32) !== 0 && y !== d) {
         if ((y.f & 268435456) === 0) break;
-        A ??= kh(E), !A.has(y) && !ab(E, y) && xr(y);
+        A ??= kh(T), !A.has(y) && !ab(T, y) && xr(y);
       }
       y = _;
     }
   }
-  var E = {
-    effect: Eo(() => {
+  var T = {
+    effect: To(() => {
       var A = ++v === 1, y = s(m), _ = y.length;
-      let T = !1;
-      De && Dc(a) === "[!" != (_ === 0) && (a = as(), dr(a), Kr(!1), T = !0);
+      let E = !1;
+      De && Dc(a) === "[!" != (_ === 0) && (a = as(), dr(a), Kr(!1), E = !0);
       for (var I = /* @__PURE__ */ new Set(), C = je, z = Bd() || !1, W = 0; W < _; W += 1) {
-        De && tn(Xe) === 8 && Ii(Xe) === "]" && (a = Xe, T = !0, Kr(!1));
+        De && tn(Xe) === 8 && Ii(Xe) === "]" && (a = Xe, E = !0, Kr(!1));
         var q = y[W], le = n(q, W);
         if (0)
           var re;
@@ -2938,7 +2938,7 @@ function it(e, t, r, n, i, o = null) {
       }), De && _ > 0 && dr(as()), !A || z) {
         if (h.set(C, I), z) {
           if (l.size !== I.size)
-            for (const [ce, Ee] of l) I.has(ce) || C.skip_effect(Ee.e);
+            for (const [ce, Te] of l) I.has(ce) || C.skip_effect(Te.e);
           C.oncommit(g), C.ondiscard(b);
         } else if (g(C), C !== null && C.has_skipped_branches) {
           for (const ce of I) {
@@ -2948,7 +2948,7 @@ function it(e, t, r, n, i, o = null) {
           _ === 0 && d !== null && C.unskip_effect(d);
         }
       }
-      T && Kr(!0), s(m);
+      E && Kr(!0), s(m);
     }),
     flags: t,
     items: l,
@@ -2973,8 +2973,8 @@ function sb(e, t, r, n, i) {
       if (b.f ^= Gn, o && b.nodes?.a?.unfix(), b === c)
         Jo(b, null, r), fi(b);
       else {
-        var E = f ? f.next : c;
-        b === e.effect.last && (e.effect.last = b.prev), b.prev && (b.prev.next = b.next), b.next && (b.next.prev = b.prev), cn(e, f, b), cn(e, b, E), Jo(b, E, r), fi(b), f = b, m = [], h = [], c = qo(f.next);
+        var T = f ? f.next : c;
+        b === e.effect.last && (e.effect.last = b.prev), b.prev && (b.prev.next = b.next), b.next && (b.next.prev = b.prev), cn(e, f, b), cn(e, b, T), Jo(b, T, r), fi(b), f = b, m = [], h = [], c = qo(f.next);
         continue;
       }
     if (b !== c) {
@@ -2982,10 +2982,10 @@ function sb(e, t, r, n, i) {
         if (m.length < h.length) {
           var A = h[0], y;
           f = A.prev;
-          var _ = m[0], T = m[m.length - 1];
+          var _ = m[0], E = m[m.length - 1];
           for (y = 0; y < m.length; y += 1) Jo(m[y], A, r);
           for (y = 0; y < h.length; y += 1) u.delete(h[y]);
-          cn(e, _.prev, T.next), cn(e, f, _), cn(e, T, A), c = A, f = T, S -= 1, m = [], h = [];
+          cn(e, _.prev, E.next), cn(e, f, _), cn(e, E, A), c = A, f = E, S -= 1, m = [], h = [];
         } else
           u.delete(b), Jo(b, c, r), cn(e, b.prev, b.next), cn(e, b, f === null ? e.effect.first : f.next), cn(e, f, b), f = b;
         continue;
@@ -3060,7 +3060,7 @@ function Sh(e, t) {
   }
   De || (i = Qr(document.head, gi()));
   try {
-    Eo(() => {
+    To(() => {
       var l = Mr(() => {
         Ws(() => {
           var c = l?.nodes;
@@ -3089,7 +3089,7 @@ function Ke(e, t, r, n, i, o) {
   }
   return o;
 }
-function El(e, t = {}, r, n) {
+function Tl(e, t = {}, r, n) {
   for (var i in r) {
     var o = r[i];
     t[i] !== o && (r[i] == null ? pg(e, i) : hg(e, i, o, n));
@@ -3100,7 +3100,7 @@ function Jn(e, t, r, n) {
   if (De || i !== t) {
     var o = ib(t, n);
     (!De || o !== $s(e, "style")) && (o == null ? vo(e, "style") : mg(e, o)), e[Jl] = t;
-  } else n && (Array.isArray(n) ? (El(e, r?.[0], n[0]), El(e, r?.[1], n[1], "important")) : El(e, r, n));
+  } else n && (Array.isArray(n) ? (Tl(e, r?.[0], n[0]), Tl(e, r?.[1], n[1], "important")) : Tl(e, r, n));
   return n;
 }
 function cb(e, t) {
@@ -3225,7 +3225,7 @@ function J(e, t, r, n) {
   o !== (i[t] = r) && (r == null ? vo(e, t) : typeof r != "string" && gb(e).has(t) ? e[t] = r : De && (typeof r == "number" || typeof r == "boolean") && o === String(r) || Uc(e, t, r));
 }
 function iu(e) {
-  return e[Ed] ??= {
+  return e[Td] ??= {
     [hb]: qc(e).includes("-"),
     [pb]: ue == null && e.namespaceURI === "http://www.w3.org/1999/xhtml"
   };
@@ -3247,19 +3247,19 @@ function mr(e, t, r = t) {
   var n = /* @__PURE__ */ new WeakSet();
   Qd(e, "input", async (i) => {
     var o = i ? e.defaultValue : e.value;
-    if (o = Tl(e) ? Ol(o) : o, r(o), je !== null && n.add(je), await kr(), o !== (o = t())) {
+    if (o = El(e) ? Ol(o) : o, r(o), je !== null && n.add(je), await kr(), o !== (o = t())) {
       var a = e.selectionStart, l = e.selectionEnd, c = e.value.length;
       if (e.value = o ?? "", l !== null) {
         var u = e.value.length;
         a === l && l === c && u > c ? (e.selectionStart = u, e.selectionEnd = u) : (e.selectionStart = a, e.selectionEnd = Math.min(l, u));
       }
     }
-  }), (De && e.defaultValue !== e.value || Ei(t) == null && e.value) && (r(Tl(e) ? Ol(e.value) : e.value), je !== null && n.add(je)), Vc(() => {
+  }), (De && e.defaultValue !== e.value || Ti(t) == null && e.value) && (r(El(e) ? Ol(e.value) : e.value), je !== null && n.add(je)), Vc(() => {
     var i = t();
-    e === document.activeElement && n.has($t) || Tl(e) && i === Ol(e.value) || e.type === "date" && !i && !e.value || i !== e.value && (e.value = i ?? "");
+    e === document.activeElement && n.has($t) || El(e) && i === Ol(e.value) || e.type === "date" && !i && !e.value || i !== e.value && (e.value = i ?? "");
   });
 }
-function Tl(e) {
+function El(e) {
   var t = e.type;
   return t === "number" || t === "range";
 }
@@ -3274,7 +3274,7 @@ function wt(e = Fc(), t, r, n) {
   return Zd(() => {
     var a, l;
     return Vc(() => {
-      a = l, l = n?.() || [], Ei(() => {
+      a = l, l = n?.() || [], Ti(() => {
         Pl(r(...l), e) || (t(e, ...l), a && Pl(r(...a), e) && t(null, ...a));
       });
     }), () => {
@@ -3299,7 +3299,7 @@ function bb(e) {
   }
 }
 function Xn(e, t, r, n) {
-  var i = !0, o = (r & 8) !== 0, a = (r & 16) !== 0, l = n, c = !0, u = void 0, f = () => a && i ? (u ??= /* @__PURE__ */ ma(n), s(u)) : (c && (c = !1, l = a ? Ei(n) : n), l);
+  var i = !0, o = (r & 8) !== 0, a = (r & 16) !== 0, l = n, c = !0, u = void 0, f = () => a && i ? (u ??= /* @__PURE__ */ ma(n), s(u)) : (c && (c = !1, l = a ? Ti(n) : n), l);
   let d;
   if (o) {
     var m = Ui in e || Id in e;
@@ -3323,13 +3323,13 @@ function Xn(e, t, r, n) {
   }
   var S = ((r & 1) !== 0 ? ma : Hc)(g);
   o && s(S);
-  var E = Je;
+  var T = Je;
   return (function(A, y) {
     if (arguments.length > 0) {
       const _ = y ? s(S) : i && o ? He(A) : A;
       return w(S, _), l !== void 0 && (l = _), A;
     }
-    return (E.f & 16384) !== 0 ? S.v : s(S);
+    return (T.f & 16384) !== 0 ? S.v : s(S);
   });
 }
 function wb(e) {
@@ -3513,18 +3513,18 @@ function kb(e) {
 }
 function Ar(e) {
   nr === null && Lc({ name: "onMount" }), ir(() => {
-    const t = Ei(e);
+    const t = Ti(e);
     if (typeof t == "function") return t;
   });
 }
-function Ti(e) {
-  nr === null && Lc({ name: "onDestroy" }), Ar(() => () => Ei(e));
+function Ei(e) {
+  nr === null && Lc({ name: "onDestroy" }), Ar(() => () => Ti(e));
 }
 eg();
 typeof window < "u" && ((globalThis.__svelte ??= {}).v ??= /* @__PURE__ */ new Set()).add("5");
 var Sb = /* @__PURE__ */ Symbol("hummingos-desktop-controller");
 function xb(e) {
-  Ev(Sb, e);
+  Tv(Sb, e);
 }
 var Nl = "accounts";
 function Ab() {
@@ -3555,7 +3555,7 @@ function mf(e, t) {
   }
   return n = Math.imul(n ^ n >>> 16, 2246822507) ^ Math.imul(i ^ i >>> 13, 3266489909), i = Math.imul(i ^ i >>> 16, 2246822507) ^ Math.imul(n ^ n >>> 13, 3266489909), (i >>> 0).toString(16).padStart(8, "0") + (n >>> 0).toString(16).padStart(8, "0");
 }
-function Eb(e) {
+function Tb(e) {
   if (!e || typeof e != "object") return null;
   const t = e, r = Yo(String(t.name || ""));
   if (!r || typeof t.id != "string" || !t.id) return null;
@@ -3571,7 +3571,7 @@ function Eb(e) {
     passwordHint: xh(t.passwordHint)
   };
 }
-var Tb = class {
+var Eb = class {
   storage;
   accounts = [];
   constructor(e) {
@@ -3580,7 +3580,7 @@ var Tb = class {
   async load() {
     if (this.accounts = [], this.storage?.storeGetAll) try {
       const e = await this.storage.storeGetAll(Nl);
-      this.accounts = e.map(Eb).filter((t) => !!t);
+      this.accounts = e.map(Tb).filter((t) => !!t);
     } catch (e) {
       console.warn("[HummingOS] Accounts could not be read", e);
     }
@@ -3801,7 +3801,7 @@ function Ih(e) {
 function Yn(e) {
   return Ih(e._zod.def) ?? e._zod.def.shape;
 }
-function Eh(e, t, r) {
+function Th(e, t, r) {
   Object.defineProperty(e, t, {
     get() {
       const n = r();
@@ -3811,23 +3811,23 @@ function Eh(e, t, r) {
     configurable: !0
   });
 }
-function Th(e, t, r) {
+function Eh(e, t, r) {
   t in e ? Oi(e, t, r) : e[t] = r;
 }
 function Yi(e, t, r, n) {
   const i = Yn(t);
   for (const o of r) {
     const a = Object.getOwnPropertyDescriptor(i, o);
-    a.enumerable && (a.get ? Eh(e, o, () => {
+    a.enumerable && (a.get ? Th(e, o, () => {
       const l = t._zod.def.shape[o];
       return n ? n(l, o) : l;
-    }) : Th(e, o, n ? n(a.value, o) : a.value));
+    }) : Eh(e, o, n ? n(a.value, o) : a.value));
   }
 }
 function Lb(e, t) {
   for (const r of Reflect.ownKeys(t)) {
     const n = Object.getOwnPropertyDescriptor(t, r);
-    n.enumerable && (n.get ? Eh(e, r, () => t[r]) : Th(e, r, n.value));
+    n.enumerable && (n.get ? Th(e, r, () => t[r]) : Eh(e, r, n.value));
   }
 }
 function Fr(...e) {
@@ -4499,7 +4499,7 @@ var bw = async (e, t, r) => {
     direction: "backward"
   } : { direction: "backward" };
   return du(e)(t, r, i);
-}, Iw = (e) => async (t, r, n) => du(e)(t, r, n), Ew = /^[cC][0-9a-z]{6,}$/, Tw = /^[0-9a-z]+$/, Ow = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/, Pw = /^[0-9a-vA-V]{20}$/, Mw = /^[A-Za-z0-9]{27}$/, Nw = /^[a-zA-Z0-9_-]{21}$/;
+}, Iw = (e) => async (t, r, n) => du(e)(t, r, n), Tw = /^[cC][0-9a-z]{6,}$/, Ew = /^[0-9a-z]+$/, Ow = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/, Pw = /^[0-9a-vA-V]{20}$/, Mw = /^[A-Za-z0-9]{27}$/, Nw = /^[a-zA-Z0-9_-]{21}$/;
 function zw(e) {
   return new RegExp(`^[a-zA-Z0-9_-]{${e}}$`);
 }
@@ -5016,13 +5016,13 @@ var A_ = /* @__PURE__ */ K("$ZodURL", (e, t) => {
   };
 }), I_ = /* @__PURE__ */ K("$ZodEmoji", (e, t) => {
   t.pattern ?? (t.pattern = Fw()), Dt.init(e, t);
-}), E_ = /* @__PURE__ */ K("$ZodNanoID", (e, t) => {
+}), T_ = /* @__PURE__ */ K("$ZodNanoID", (e, t) => {
   if (t.length !== void 0 && (!Number.isInteger(t.length) || t.length < 1)) throw new Error(`Invalid nanoid length: ${t.length}`);
   t.pattern ?? (t.pattern = t.length === void 0 ? Nw : zw(t.length)), Dt.init(e, t);
-}), T_ = /* @__PURE__ */ K("$ZodCUID", (e, t) => {
-  t.pattern ?? (t.pattern = Ew), Dt.init(e, t);
-}), O_ = /* @__PURE__ */ K("$ZodCUID2", (e, t) => {
+}), E_ = /* @__PURE__ */ K("$ZodCUID", (e, t) => {
   t.pattern ?? (t.pattern = Tw), Dt.init(e, t);
+}), O_ = /* @__PURE__ */ K("$ZodCUID2", (e, t) => {
+  t.pattern ?? (t.pattern = Ew), Dt.init(e, t);
 }), P_ = /* @__PURE__ */ K("$ZodULID", (e, t) => {
   t.pattern ?? (t.pattern = Ow), Dt.init(e, t);
 }), M_ = /* @__PURE__ */ K("$ZodXID", (e, t) => {
@@ -5331,11 +5331,11 @@ var ny = /* @__PURE__ */ K("$ZodObject", (e, t) => {
         g = u.issues.length;
       }
       if (b === "__proto__") continue;
-      const S = h[b], E = S._zod.optin, A = S._zod.optout, y = S._zod.run({
+      const S = h[b], T = S._zod.optin, A = S._zod.optout, y = S._zod.run({
         value: d[b],
         issues: []
       }, f);
-      y instanceof Promise ? m.push(y.then((_) => _s(_, u, b, d, E, A))) : _s(y, u, b, d, E, A);
+      y instanceof Promise ? m.push(y.then((_) => _s(_, u, b, d, T, A))) : _s(y, u, b, d, T, A);
     }
     return a ? Kh(m, d, u, f, i.value, e, v === !0) : m.length ? Promise.all(m).then(() => u) : u;
   };
@@ -5347,11 +5347,11 @@ var ny = /* @__PURE__ */ K("$ZodObject", (e, t) => {
       inst: e,
       memo: i,
       syms: g
-    }), S = (_) => `shape[${_}]._zod.run({ value: input[${_}], issues: [] }, ctx)`, E = (_, T) => `
+    }), S = (_) => `shape[${_}]._zod.run({ value: input[${_}], issues: [] }, ctx)`, T = (_, E) => `
           let ${_}_ab = false;
           for (let i = 0; i < ${_}.issues.length; i++) {
             const iss = ${_}.issues[i];
-            iss.path = iss.path ? [${T}, ...iss.path] : [${T}];
+            iss.path = iss.path ? [${E}, ...iss.path] : [${E}];
             payload.issues.push(iss);
             if (iss.continue !== true) ${_}_ab = true;
           }
@@ -5366,33 +5366,33 @@ var ny = /* @__PURE__ */ K("$ZodObject", (e, t) => {
     b.write(i ? "const newResult = memo.alloc(inst, payload, {}, ctx);" : "const newResult = {};");
     for (const _ of v.allKeys) {
       if (_ === "__proto__") continue;
-      const T = A[_], I = typeof _ == "symbol" ? `syms[${g.indexOf(_)}]` : Rb(_), C = `${I} in input`, z = h[_], W = z?._zod?.optin, q = W !== void 0, le = z?._zod?.optout === "optional";
-      if (b.write(`const ${T} = ${S(I)};`), q && le) {
-        const re = W === "optional" ? `${T}_present` : `${T}.value !== undefined || ${T}_present`;
+      const E = A[_], I = typeof _ == "symbol" ? `syms[${g.indexOf(_)}]` : Rb(_), C = `${I} in input`, z = h[_], W = z?._zod?.optin, q = W !== void 0, le = z?._zod?.optout === "optional";
+      if (b.write(`const ${E} = ${S(I)};`), q && le) {
+        const re = W === "optional" ? `${E}_present` : `${E}.value !== undefined || ${E}_present`;
         b.write(`
-        const ${T}_present = ${C};
-        if (!${T}.issues.length || ${T}_present) {
-          if (${T}.issues.length) {${E(T, I)}
+        const ${E}_present = ${C};
+        if (!${E}.issues.length || ${E}_present) {
+          if (${E}.issues.length) {${T(E, I)}
           }
 
           if (${re}) {
-            newResult[${I}] = ${T}.value;
+            newResult[${I}] = ${E}.value;
           }
         }
 
       `);
       } else q ? (b.write(`
-        if (${T}.issues.length) {${E(T, I)}
+        if (${E}.issues.length) {${T(E, I)}
         }
-      `), W === "defaulted" ? b.write(`newResult[${I}] = ${T}.value;`) : b.write(`
-        if (${T}.value !== undefined || ${C}) {
-          newResult[${I}] = ${T}.value;
+      `), W === "defaulted" ? b.write(`newResult[${I}] = ${E}.value;`) : b.write(`
+        if (${E}.value !== undefined || ${C}) {
+          newResult[${I}] = ${E}.value;
         }
       `)) : b.write(`
-        const ${T}_present = ${C};
-        if (${T}.issues.length) {${E(T, I)}
+        const ${E}_present = ${C};
+        if (${E}.issues.length) {${T(E, I)}
         }
-        if (!${T}_present && !${T}.issues.length) {
+        if (!${E}_present && !${E}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -5405,8 +5405,8 @@ var ny = /* @__PURE__ */ K("$ZodObject", (e, t) => {
           }
         }
 
-        if (${T}_present) {
-          newResult[${I}] = ${T}.value;
+        if (${E}_present) {
+          newResult[${I}] = ${E}.value;
         }
 
       `);
@@ -5710,7 +5710,7 @@ var sy = /* @__PURE__ */ K("$ZodRecord", (e, t) => {
     return r.value = i, r;
   };
 });
-function Ef(e, t) {
+function Tf(e, t) {
   return e.value = t.issues.length ? void 0 : t.value, e;
 }
 var Jh = /* @__PURE__ */ K("$ZodOptional", (e, t) => {
@@ -5727,7 +5727,7 @@ var Jh = /* @__PURE__ */ K("$ZodOptional", (e, t) => {
         value: r.value,
         issues: []
       }, n);
-      return i instanceof Promise ? i.then((o) => Ef(r, o)) : Ef(r, i);
+      return i instanceof Promise ? i.then((o) => Tf(r, o)) : Tf(r, i);
     }
     return t.innerType._zod.run(r, n);
   };
@@ -5744,10 +5744,10 @@ var Jh = /* @__PURE__ */ K("$ZodOptional", (e, t) => {
     if (r.value === void 0)
       return r.value = t.defaultValue, r;
     const i = t.innerType._zod.run(r, n);
-    return i instanceof Promise ? i.then((o) => Tf(o, t)) : Tf(i, t);
+    return i instanceof Promise ? i.then((o) => Ef(o, t)) : Ef(i, t);
   };
 });
-function Tf(e, t) {
+function Ef(e, t) {
   return e.value === void 0 && (e.value = t.defaultValue), e;
 }
 var py = /* @__PURE__ */ K("$ZodPrefault", (e, t) => {
@@ -6115,10 +6115,10 @@ var Iy = () => {
     }
   };
 };
-function Ey() {
+function Ty() {
   return { localeError: Iy() };
 }
-var Cf, Ty = class {
+var Cf, Ey = class {
   constructor() {
     this._map = /* @__PURE__ */ new WeakMap(), this._idmap = /* @__PURE__ */ new Map();
   }
@@ -6151,7 +6151,7 @@ var Cf, Ty = class {
   }
 };
 function Oy() {
-  return new Ty();
+  return new Ey();
 }
 (Cf = globalThis).__zod_globalRegistry ?? (Cf.__zod_globalRegistry = Oy());
 var Qo = globalThis.__zod_globalRegistry;
@@ -6585,7 +6585,7 @@ function hk(e, t) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function To(e) {
+function Eo(e) {
   return new h_({
     check: "overwrite",
     tx: e
@@ -6593,23 +6593,23 @@ function To(e) {
 }
 // @__NO_SIDE_EFFECTS__
 function pk(e) {
-  return /* @__PURE__ */ To((t) => t.normalize(e));
+  return /* @__PURE__ */ Eo((t) => t.normalize(e));
 }
 // @__NO_SIDE_EFFECTS__
 function mk() {
-  return /* @__PURE__ */ To((e) => e.trim());
+  return /* @__PURE__ */ Eo((e) => e.trim());
 }
 // @__NO_SIDE_EFFECTS__
 function vk() {
-  return /* @__PURE__ */ To((e) => e.toLowerCase());
+  return /* @__PURE__ */ Eo((e) => e.toLowerCase());
 }
 // @__NO_SIDE_EFFECTS__
 function gk() {
-  return /* @__PURE__ */ To((e) => e.toUpperCase());
+  return /* @__PURE__ */ Eo((e) => e.toUpperCase());
 }
 // @__NO_SIDE_EFFECTS__
 function bk() {
-  return /* @__PURE__ */ To((e) => Fb(e));
+  return /* @__PURE__ */ Eo((e) => Fb(e));
 }
 // @__NO_SIDE_EFFECTS__
 function wk(e, t, r) {
@@ -7036,7 +7036,7 @@ var Ik = {
   datetime: "date-time",
   json_string: "json-string",
   regex: ""
-}, Ek = /* @__PURE__ */ new Map([[Zh, Ww], [vu, Uw]]), fp = (e) => Ek.get(e) ?? e, Tk = (e, t, r, n) => {
+}, Tk = /* @__PURE__ */ new Map([[Zh, Ww], [vu, Uw]]), fp = (e) => Tk.get(e) ?? e, Ek = (e, t, r, n) => {
   const i = r;
   i.type = "string";
   const { minimum: o, maximum: a, format: l, patterns: c, contentEncoding: u, laxFormat: f } = dn(e);
@@ -7165,7 +7165,7 @@ function gc(e, t, r) {
     const g = t[v];
     if (!Array.isArray(g)) continue;
     const b = g.map((S) => gc(e, S, r));
-    b.some((S, E) => S !== g[E]) && (t = {
+    b.some((S, T) => S !== g[T]) && (t = {
       ...t,
       [v]: b
     });
@@ -7320,7 +7320,7 @@ var Jk = (e, t) => {
   }));
 }, rn = /* @__PURE__ */ K("ZodError", Jk, void 0, { Parent: Error }), Yk = /* @__PURE__ */ cu(rn), Xk = /* @__PURE__ */ uu(rn), Qk = /* @__PURE__ */ fu(rn), e0 = /* @__PURE__ */ du(rn), t0 = /* @__PURE__ */ ww(rn), r0 = /* @__PURE__ */ _w(rn), n0 = /* @__PURE__ */ yw(rn), i0 = /* @__PURE__ */ kw(rn), o0 = /* @__PURE__ */ Sw(rn), a0 = /* @__PURE__ */ xw(rn), s0 = /* @__PURE__ */ Aw(rn), l0 = /* @__PURE__ */ Iw(rn);
 function c0() {
-  pn.localeError || Cn(Ey());
+  pn.localeError || Cn(Ty());
 }
 function Xs() {
   pn.memoizer || Cn({ memoizer: xy() });
@@ -7353,7 +7353,7 @@ var Ht = /* @__PURE__ */ K("ZodType", (e, t) => (c0(), Ft.init(e, t), e.def = t,
     return this.check(s1(e, t));
   },
   overwrite(e) {
-    return this.check(/* @__PURE__ */ To(e));
+    return this.check(/* @__PURE__ */ Eo(e));
   },
   optional() {
     return Vf(this);
@@ -7485,7 +7485,7 @@ var Ht = /* @__PURE__ */ K("ZodType", (e, t) => (c0(), Ft.init(e, t), e.def = t,
     return this._zod.def;
   }
 }), pp = /* @__PURE__ */ K("_ZodString", (e, t) => {
-  mu.init(e, t), Ht.init(e, t), e._zod.processJSONSchema = (r, n, i) => Tk(e, r, n, i);
+  mu.init(e, t), Ht.init(e, t), e._zod.processJSONSchema = (r, n, i) => Ek(e, r, n, i);
 }, /* @__PURE__ */ Dh({
   format: (e) => dn(e).format ?? null,
   minLength: (e) => dn(e).minimum ?? null,
@@ -7597,10 +7597,10 @@ var Ht = /* @__PURE__ */ K("ZodType", (e, t) => (c0(), Ft.init(e, t), e.def = t,
     return this.check(/* @__PURE__ */ Zy(I0, e));
   },
   cidrv4(e) {
-    return this.check(/* @__PURE__ */ Gy(E0, e));
+    return this.check(/* @__PURE__ */ Gy(T0, e));
   },
   cidrv6(e) {
-    return this.check(/* @__PURE__ */ Vy(T0, e));
+    return this.check(/* @__PURE__ */ Vy(E0, e));
   },
   e164(e) {
     return this.check(/* @__PURE__ */ Yy(M0, e));
@@ -7642,9 +7642,9 @@ var jt = /* @__PURE__ */ K("ZodStringFormat", (e, t) => {
 }), b0 = /* @__PURE__ */ K("ZodEmoji", (e, t) => {
   I_.init(e, t), jt.init(e, t);
 }), w0 = /* @__PURE__ */ K("ZodNanoID", (e, t) => {
-  E_.init(e, t), jt.init(e, t);
-}), _0 = /* @__PURE__ */ K("ZodCUID", (e, t) => {
   T_.init(e, t), jt.init(e, t);
+}), _0 = /* @__PURE__ */ K("ZodCUID", (e, t) => {
+  E_.init(e, t), jt.init(e, t);
 }), y0 = /* @__PURE__ */ K("ZodCUID2", (e, t) => {
   O_.init(e, t), jt.init(e, t);
 }), k0 = /* @__PURE__ */ K("ZodULID", (e, t) => {
@@ -7657,9 +7657,9 @@ var jt = /* @__PURE__ */ K("ZodStringFormat", (e, t) => {
   R_.init(e, t), jt.init(e, t);
 }), I0 = /* @__PURE__ */ K("ZodIPv6", (e, t) => {
   H_.init(e, t), jt.init(e, t);
-}), E0 = /* @__PURE__ */ K("ZodCIDRv4", (e, t) => {
+}), T0 = /* @__PURE__ */ K("ZodCIDRv4", (e, t) => {
   j_.init(e, t), jt.init(e, t);
-}), T0 = /* @__PURE__ */ K("ZodCIDRv6", (e, t) => {
+}), E0 = /* @__PURE__ */ K("ZodCIDRv6", (e, t) => {
   $_.init(e, t), jt.init(e, t);
 }), O0 = /* @__PURE__ */ K("ZodBase64", (e, t) => {
   W_.init(e, t), jt.init(e, t);
@@ -8323,7 +8323,7 @@ function Is(e) {
   for (let n = 0; n < t.length; n++) r[n] = t.charCodeAt(n);
   return r;
 }
-var yE = (() => {
+var yT = (() => {
   const e = /* @__PURE__ */ new Uint32Array(256);
   for (let t = 0; t < 256; t++) {
     let r = t;
@@ -8473,7 +8473,7 @@ var Hr = Uint8Array, co = Uint16Array, x1 = Int32Array, kp = new Hr([
   };
 }, Ap = xp(kp, 2), Ip = Ap.b, I1 = Ap.r;
 Ip[28] = 258, I1[258] = 28;
-var Ep = xp(Sp, 0), E1 = Ep.b, kE = Ep.r, kc = new co(32768);
+var Tp = xp(Sp, 0), T1 = Tp.b, kT = Tp.r, kc = new co(32768);
 for (var Mt = 0; Mt < 32768; ++Mt) {
   var ri = (Mt & 43690) >> 1 | (Mt & 21845) << 1;
   ri = (ri & 52428) >> 2 | (ri & 13107) << 2, ri = (ri & 61680) >> 4 | (ri & 3855) << 4, kc[Mt] = ((ri & 65280) >> 8 | (ri & 255) << 8) >> 1;
@@ -8491,14 +8491,14 @@ var ca = (function(e, t, r) {
   } else
     for (l = new co(n), i = 0; i < n; ++i) e[i] && (l[i] = kc[a[e[i] - 1]++] >> 15 - e[i]);
   return l;
-}), Ta = new Hr(288);
-for (var Mt = 0; Mt < 144; ++Mt) Ta[Mt] = 8;
-for (var Mt = 144; Mt < 256; ++Mt) Ta[Mt] = 9;
-for (var Mt = 256; Mt < 280; ++Mt) Ta[Mt] = 7;
-for (var Mt = 280; Mt < 288; ++Mt) Ta[Mt] = 8;
-var Tp = new Hr(32);
-for (var Mt = 0; Mt < 32; ++Mt) Tp[Mt] = 5;
-var T1 = /* @__PURE__ */ ca(Ta, 9, 1), O1 = /* @__PURE__ */ ca(Tp, 5, 1), jl = function(e) {
+}), Ea = new Hr(288);
+for (var Mt = 0; Mt < 144; ++Mt) Ea[Mt] = 8;
+for (var Mt = 144; Mt < 256; ++Mt) Ea[Mt] = 9;
+for (var Mt = 256; Mt < 280; ++Mt) Ea[Mt] = 7;
+for (var Mt = 280; Mt < 288; ++Mt) Ea[Mt] = 8;
+var Ep = new Hr(32);
+for (var Mt = 0; Mt < 32; ++Mt) Ep[Mt] = 5;
+var E1 = /* @__PURE__ */ ca(Ea, 9, 1), O1 = /* @__PURE__ */ ca(Ep, 5, 1), jl = function(e) {
   for (var t = e[0], r = 1; r < e.length; ++r) e[r] > t && (t = e[r]);
   return t;
 }, ln = function(e, t, r) {
@@ -8545,11 +8545,11 @@ var T1 = /* @__PURE__ */ ca(Ta, 9, 1), O1 = /* @__PURE__ */ ca(Tp, 5, 1), jl = f
   do {
     if (!h) {
       f = ln(e, d, 1);
-      var E = ln(e, d + 1, 3);
-      if (d += 3, E)
-        if (E == 1) h = T1, v = O1, g = 9, b = 5;
-        else if (E == 2) {
-          var T = ln(e, d, 31) + 257, I = ln(e, d + 10, 15) + 4, C = T + ln(e, d + 5, 31) + 1;
+      var T = ln(e, d + 1, 3);
+      if (d += 3, T)
+        if (T == 1) h = E1, v = O1, g = 9, b = 5;
+        else if (T == 2) {
+          var E = ln(e, d, 31) + 257, I = ln(e, d + 10, 15) + 4, C = E + ln(e, d + 5, 31) + 1;
           d += 14;
           for (var z = new Hr(C), W = new Hr(19), q = 0; q < I; ++q) W[A1[q]] = ln(e, d + q * 3, 7);
           d += I * 3;
@@ -8559,11 +8559,11 @@ var T1 = /* @__PURE__ */ ca(Ta, 9, 1), O1 = /* @__PURE__ */ ca(Tp, 5, 1), jl = f
             var A = ge >> 4;
             if (A < 16) z[q++] = A;
             else {
-              var ce = 0, Ee = 0;
-              for (A == 16 ? (Ee = 3 + ln(e, d, 3), d += 2, ce = z[q - 1]) : A == 17 ? (Ee = 3 + ln(e, d, 7), d += 3) : A == 18 && (Ee = 11 + ln(e, d, 127), d += 7); Ee--; ) z[q++] = ce;
+              var ce = 0, Te = 0;
+              for (A == 16 ? (Te = 3 + ln(e, d, 3), d += 2, ce = z[q - 1]) : A == 17 ? (Te = 3 + ln(e, d, 7), d += 3) : A == 18 && (Te = 11 + ln(e, d, 127), d += 7); Te--; ) z[q++] = ce;
             }
           }
-          var Me = z.subarray(0, T), ze = z.subarray(T);
+          var Me = z.subarray(0, E), ze = z.subarray(E);
           g = jl(Me), b = jl(ze), h = ca(Me, g, 1), v = ca(ze, b, 1);
         } else Rr(1);
       else {
@@ -8592,14 +8592,14 @@ var T1 = /* @__PURE__ */ ca(Ta, 9, 1), O1 = /* @__PURE__ */ ca(Tp, 5, 1), jl = f
         te = d, h = null;
         break;
       } else {
-        var Te = oe - 254;
+        var Ee = oe - 254;
         if (oe > 264) {
           var q = oe - 257, fe = kp[q];
-          Te = ln(e, d, (1 << fe) - 1) + Ip[q], d += fe;
+          Ee = ln(e, d, (1 << fe) - 1) + Ip[q], d += fe;
         }
         var xe = v[Bl(e, d) & me], Oe = xe >> 4;
         xe || Rr(3), d += xe & 15;
-        var ze = E1[Oe];
+        var ze = T1[Oe];
         if (Oe > 3) {
           var fe = Sp[Oe];
           ze += Bl(e, d) & (1 << fe) - 1, d += fe;
@@ -8609,7 +8609,7 @@ var T1 = /* @__PURE__ */ ca(Ta, 9, 1), O1 = /* @__PURE__ */ ca(Tp, 5, 1), jl = f
           break;
         }
         u && S(m + 131072);
-        var Re = m + Te;
+        var Re = m + Ee;
         if (m < ze) {
           var Le = o - ze, qe = Math.min(ze, Re);
           for (Le + m < 0 && Rr(3); m < qe; ++m) r[m] = n[Le + m];
@@ -8620,7 +8620,7 @@ var T1 = /* @__PURE__ */ ca(Ta, 9, 1), O1 = /* @__PURE__ */ ca(Tp, 5, 1), jl = f
     t.l = h, t.p = te, t.b = m, t.f = f, h && (f = 1, t.m = g, t.d = v, t.n = b);
   } while (!f && (u || m < r.length));
   return m != r.length && l ? bu(r, 0, m) : r.subarray(0, m);
-}, z1 = /* @__PURE__ */ new Hr(0), En = function(e, t) {
+}, z1 = /* @__PURE__ */ new Hr(0), Tn = function(e, t) {
   return e[t] | e[t + 1] << 8;
 }, Vr = function(e, t) {
   return (e[t] | e[t + 1] << 8 | e[t + 2] << 16 | e[t + 3] << 24) >>> 0;
@@ -8656,27 +8656,27 @@ function td(e, t) {
   }
 }
 var R1 = function(e, t) {
-  return t + 30 + En(e, t + 26) + En(e, t + 28);
+  return t + 30 + Tn(e, t + 26) + Tn(e, t + 28);
 }, F1 = function(e, t, r) {
   return t ? td(e) : r ? r(e) : td(e, !0);
 }, H1 = function(e) {
   return new Date((e >> 25) + 1980, (e >> 21 & 15) - 1, e >> 16 & 31, e >> 11 & 31, e >> 5 & 63, (e & 31) << 1);
 }, j1 = function(e, t, r) {
-  var n = En(e, t + 28), i = En(e, t + 30), o = F1(e.subarray(t + 46, t + 46 + n), En(e, t + 8) & 2048, r), a = t + 46 + n, l = B1(e, a, i, Vr(e, t + 20), Vr(e, t + 24), Vr(e, t + 42)), c = l[0], u = l[1], f = l[2];
+  var n = Tn(e, t + 28), i = Tn(e, t + 30), o = F1(e.subarray(t + 46, t + 46 + n), Tn(e, t + 8) & 2048, r), a = t + 46 + n, l = B1(e, a, i, Vr(e, t + 20), Vr(e, t + 24), Vr(e, t + 42)), c = l[0], u = l[1], f = l[2];
   return [
-    En(e, t + 10),
+    Tn(e, t + 10),
     H1(Vr(e, t + 12)),
     c,
     u,
     o,
-    a + i + En(e, t + 32),
+    a + i + Tn(e, t + 32),
     Vr(e, t + 38),
     f
   ];
 }, B1 = function(e, t, r, n, i, o) {
   var a = n == 4294967295, l = i == 4294967295, c = o == 4294967295, u = t + r;
   if (a + l + c) {
-    for (; t + 4 < u; t += 4 + En(e, t + 2)) if (En(e, t) == 1) return [
+    for (; t + 4 < u; t += 4 + Tn(e, t + 2)) if (Tn(e, t) == 1) return [
       a ? ua(e, t + 4 + 8 * l) : n,
       l ? ua(e, t + 4) : i,
       c ? ua(e, t + 4 + 8 * (l + a)) : o,
@@ -8692,19 +8692,19 @@ var R1 = function(e, t) {
 };
 function $1(e, t) {
   for (var r = /* @__PURE__ */ Object.create(null), n = e.length, i = n - 22; Vr(e, i) != 101010256; --i) (i < 0 || n - i > 65558) && Rr(13);
-  var o = En(e, i + 8), a = Vr(e, i + 16);
+  var o = Tn(e, i + 8), a = Vr(e, i + 16);
   if (Vr(e, i - 20) == 117853008) {
     var l = ua(e, i - 12);
     Vr(e, l) == 101075792 && (o = Vr(e, l + 32), a = ua(e, l + 48));
   }
   if (!o) return r;
   for (var c = t && t.filter, u = t && t.filenameDecoder, f = 0; f < o; ++f) {
-    var d = j1(e, a, u), m = d[0], h = d[1], v = d[2], g = d[3], b = d[4], S = d[5], E = d[6], A = R1(e, d[7]);
+    var d = j1(e, a, u), m = d[0], h = d[1], v = d[2], g = d[3], b = d[4], S = d[5], T = d[6], A = R1(e, d[7]);
     a = S, (a > n || A + v > n || m == 8 && g > v * 1032) && Rr(13), (!c || c({
       name: b,
       compression: m,
       mtime: h,
-      attrs: E,
+      attrs: T,
       size: v,
       originalSize: g
     })) && (m ? m == 8 ? r[b] = C1(e.subarray(A, A + v), { out: new Hr(g) }) : Rr(14, "unknown compression type " + m) : r[b] = bu(e, A, A + v));
@@ -8732,8 +8732,8 @@ function Z1(e, t = wu) {
   const r = new DataView(e.buffer, e.byteOffset, e.byteLength), n = Math.max(0, e.length - 65557);
   let i = -1;
   for (let S = e.length - 22; S >= n; S--) if (r.getUint32(S, !0) === W1) {
-    const E = Pr(r, S + 20);
-    if (S + 22 + E === e.length) {
+    const T = Pr(r, S + 20);
+    if (S + 22 + T === e.length) {
       i = S;
       break;
     }
@@ -8749,7 +8749,7 @@ function Z1(e, t = wu) {
   const b = new TextDecoder("utf-8", { fatal: !0 });
   for (let S = 0; S < c; S++) {
     if (v + 46 > e.length || ni(r, v) !== U1) throw new ae("HMNG_BAD_ZIP", "The ZIP central directory is damaged.");
-    const E = Pr(r, v + 8), A = Pr(r, v + 10), y = ni(r, v + 16), _ = ni(r, v + 20), T = ni(r, v + 24), I = Pr(r, v + 28), C = Pr(r, v + 30), z = Pr(r, v + 32), W = ni(r, v + 42);
+    const T = Pr(r, v + 8), A = Pr(r, v + 10), y = ni(r, v + 16), _ = ni(r, v + 20), E = ni(r, v + 24), I = Pr(r, v + 28), C = Pr(r, v + 30), z = Pr(r, v + 32), W = ni(r, v + 42);
     if (v + 46 + I + C + z > e.length) throw new ae("HMNG_BAD_ZIP", "The ZIP central directory entry is truncated.");
     let q;
     try {
@@ -8757,39 +8757,39 @@ function Z1(e, t = wu) {
     } catch {
       throw new ae("HMNG_BAD_ZIP", "An archive entry name is not valid UTF-8.");
     }
-    if (E & 1) throw new ae("HMNG_ENCRYPTED", `Encrypted entries are not supported: "${q}".`);
+    if (T & 1) throw new ae("HMNG_ENCRYPTED", `Encrypted entries are not supported: "${q}".`);
     if (A !== 0 && A !== 8) throw new ae("HMNG_UNSUPPORTED_METHOD", `Unsupported compression method ${A} for "${q}".`);
-    if (_ === 4294967295 || T === 4294967295 || W === 4294967295) throw new ae("HMNG_BAD_ZIP", "ZIP64 entries are not supported.");
+    if (_ === 4294967295 || E === 4294967295 || W === 4294967295) throw new ae("HMNG_BAD_ZIP", "ZIP64 entries are not supported.");
     if (k1(q, "archive entry path"), m.has(q)) throw new ae("HMNG_DUPLICATE_ENTRY", `Duplicate archive entry: "${q}".`);
     const le = q.toLowerCase();
     if (h.has(le)) throw new ae("HMNG_DUPLICATE_ENTRY", `Archive entries differ only by case: "${q}".`);
-    if (m.add(q), h.add(le), T > t.maxFileSize) throw new ae("HMNG_TOO_LARGE", `Entry "${q}" is too large (${T} bytes).`);
+    if (m.add(q), h.add(le), E > t.maxFileSize) throw new ae("HMNG_TOO_LARGE", `Entry "${q}" is too large (${E} bytes).`);
     if (_ > e.length) throw new ae("HMNG_BAD_ZIP", `Entry "${q}" has an invalid compressed size.`);
-    if (A !== 0 && T > 0) {
-      const Me = T / Math.max(_, 1);
+    if (A !== 0 && E > 0) {
+      const Me = E / Math.max(_, 1);
       if (Me > t.maxRatio) throw new ae("HMNG_TOO_LARGE", `Entry "${q}" exceeds the maximum compression ratio (${Math.round(Me)}:1).`);
     }
-    if (g += T, g > t.maxTotalSize) throw new ae("HMNG_TOO_LARGE", "The package expands beyond the maximum total size.");
+    if (g += E, g > t.maxTotalSize) throw new ae("HMNG_TOO_LARGE", "The package expands beyond the maximum total size.");
     if (W + 30 > e.length || ni(r, W) !== q1) throw new ae("HMNG_BAD_ZIP", `The local header for "${q}" is damaged.`);
     const re = Pr(r, W + 6), Z = Pr(r, W + 8), ge = Pr(r, W + 26), ce = Pr(r, W + 28);
     if (re & 1) throw new ae("HMNG_ENCRYPTED", `Encrypted entries are not supported: "${q}".`);
     if (Z !== A) throw new ae("HMNG_BAD_ZIP", `Compression method mismatch for "${q}".`);
     if (W + 30 + ge + ce > e.length) throw new ae("HMNG_BAD_ZIP", `The local header for "${q}" is truncated.`);
-    let Ee;
+    let Te;
     try {
-      Ee = b.decode(e.subarray(W + 30, W + 30 + ge));
+      Te = b.decode(e.subarray(W + 30, W + 30 + ge));
     } catch {
       throw new ae("HMNG_BAD_ZIP", "An archive entry name is not valid UTF-8.");
     }
-    if (Ee !== q) throw new ae("HMNG_BAD_ZIP", `Local and central entry names differ for "${q}".`);
+    if (Te !== q) throw new ae("HMNG_BAD_ZIP", `Local and central entry names differ for "${q}".`);
     if (W + 30 + ge + ce + _ > e.length) throw new ae("HMNG_BAD_ZIP", `Entry "${q}" data extends past the end of the file.`);
     d.push({
       name: q,
-      flags: E,
+      flags: T,
       method: A,
       crc32: y,
       compressedSize: _,
-      uncompressedSize: T,
+      uncompressedSize: E,
       localHeaderOffset: W
     }), v += 46 + I + C + z;
   }
@@ -8816,20 +8816,20 @@ function G1(e, t, r = wu) {
   return n;
 }
 var V1 = /^(mimetype|hmng\.json|integrity\.json|index\/.*|META-INF\/.*|app\/.*)$/;
-function Es(e) {
-  if (Array.isArray(e)) return e.map(Es);
+function Ts(e) {
+  if (Array.isArray(e)) return e.map(Ts);
   if (e && typeof e == "object") {
     const t = {};
     for (const r of Object.keys(e).sort()) {
       const n = e[r];
-      n !== void 0 && (t[r] = Es(n));
+      n !== void 0 && (t[r] = Ts(n));
     }
     return t;
   }
   return e;
 }
 function K1(e, t) {
-  return JSON.stringify(Es(e)) === JSON.stringify(Es(t));
+  return JSON.stringify(Ts(e)) === JSON.stringify(Ts(t));
 }
 async function Gi(e, t = {}) {
   const r = {
@@ -8879,8 +8879,8 @@ async function Gi(e, t = {}) {
   for (const Z of g.assets) if (!o[Z.path]) throw new ae("HMNG_INDEX_INVALID", `Index asset file is missing: "${Z.path}".`);
   const S = new Set(ns(g.entry));
   for (const Z of ns(d.entry)) if (!S.has(Z)) throw new ae("HMNG_INDEX_INVALID", `The index does not list the entry file "${Z}".`);
-  const E = new Set(g.packages);
-  for (const Z of Object.keys(d.imports || {})) if (!E.has(Z)) throw new ae("HMNG_INDEX_INVALID", `The index packages list must include "${Z}".`);
+  const T = new Set(g.packages);
+  for (const Z of Object.keys(d.imports || {})) if (!T.has(Z)) throw new ae("HMNG_INDEX_INVALID", `The index packages list must include "${Z}".`);
   const A = o["integrity.json"];
   let y;
   try {
@@ -8890,15 +8890,15 @@ async function Gi(e, t = {}) {
   }
   const _ = v1.safeParse(y);
   if (!_.success) throw new ae("HMNG_INTEGRITY", "The integrity record is not valid.");
-  const T = _.data, I = i.filter((Z) => Z !== "mimetype" && Z !== "integrity.json" && !Z.startsWith("META-INF/"));
+  const E = _.data, I = i.filter((Z) => Z !== "mimetype" && Z !== "integrity.json" && !Z.startsWith("META-INF/"));
   for (const Z of I) {
-    const ge = T.files[Z];
+    const ge = E.files[Z];
     if (!ge) throw new ae("HMNG_INTEGRITY", `No integrity record for "${Z}".`);
     const ce = o[Z];
     if (ge.size !== ce.byteLength) throw new ae("HMNG_INTEGRITY", `Size mismatch for "${Z}".`);
     if (await Xf(ce) !== ge.sha256) throw new ae("HMNG_INTEGRITY", `Checksum mismatch for "${Z}". The package is corrupted or was changed.`);
   }
-  for (const Z of Object.keys(T.files)) if (!I.includes(Z)) throw new ae("HMNG_INTEGRITY", `The integrity record lists an unexpected file "${Z}".`);
+  for (const Z of Object.keys(E.files)) if (!I.includes(Z)) throw new ae("HMNG_INTEGRITY", `The integrity record lists an unexpected file "${Z}".`);
   const C = await Xf(A), z = [];
   let W = !1, q = null, le, re;
   if (d.signature) {
@@ -8914,15 +8914,15 @@ async function Gi(e, t = {}) {
     if (ce.algorithm !== "Ed25519") throw new ae("HMNG_SIGNATURE_INVALID", `Unsupported signature algorithm "${String(ce.algorithm)}".`);
     if (!ce.publicKey || !ce.signature) throw new ae("HMNG_SIGNATURE_INVALID", "The signature record is incomplete.");
     if (le = typeof ce.publisher == "string" ? ce.publisher : void 0, re = typeof ce.keyId == "string" ? ce.keyId : void 0, t.verifySignature !== !1) {
-      const Ee = globalThis.crypto?.subtle;
+      const Te = globalThis.crypto?.subtle;
       let Me = null;
       try {
-        if (!Ee) throw new Error("WebCrypto is not available.");
-        const ze = Is(ce.publicKey), $ = Is(ce.signature), me = await Ee.importKey("raw", ze, { name: "Ed25519" }, !1, ["verify"]);
-        Me = await Ee.verify("Ed25519", me, $, A);
+        if (!Te) throw new Error("WebCrypto is not available.");
+        const ze = Is(ce.publicKey), $ = Is(ce.signature), me = await Te.importKey("raw", ze, { name: "Ed25519" }, !1, ["verify"]);
+        Me = await Te.verify("Ed25519", me, $, A);
       } catch (ze) {
         const $ = ze instanceof Error ? ze.message : String(ze);
-        if (/not supported|unsupported|NotSupported|unrecognized|invalid algorithm|unknown/i.test($) || !Ee)
+        if (/not supported|unsupported|NotSupported|unrecognized|invalid algorithm|unknown/i.test($) || !Te)
           Me = null, z.push("Ed25519 signature verification is not supported by this browser. The package is signed but its publisher could not be verified here.");
         else throw new ae("HMNG_SIGNATURE_INVALID", `The package signature is not valid: ${$}`);
       }
@@ -8934,7 +8934,7 @@ async function Gi(e, t = {}) {
     manifest: d,
     files: o,
     moduleIndex: g,
-    integrity: T,
+    integrity: E,
     contentHash: C,
     signed: W,
     signatureValid: q,
@@ -9136,7 +9136,7 @@ var _u = [
 function Mp(e) {
   return e.runtime === "builtin" && e.component ? e.id === "browser" ? "HummingWeb" : e.component.charAt(0).toUpperCase() + e.component.slice(1) : e.id.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "app";
 }
-function Ts(e, t = !1) {
+function Es(e, t = !1) {
   if (!e) return "";
   const r = e.icon || e.iconFallback || `./assets/apps/${Mp(e)}/img/icon.png`;
   return t && e.runtime === "builtin" && /\/icon\.png$/i.test(r) ? r.replace(/\/icon\.png$/i, "/icon-humming.png") : r;
@@ -10057,9 +10057,9 @@ Workspace files are stored in ~/Workspace. This browser terminal does not execut
       ], b = iS.split(`
 `);
       for (; b.length && !b[0].trim(); ) b.shift();
-      for (let E = 0; E < b.length; E++) b[E] = b[E].replace(/\s+$/, "");
-      const S = Math.max(...b.map((E) => E.length)) + 4;
-      return Array.from({ length: Math.max(b.length, g.length) }, (E, A) => (b[A] || "").padEnd(S) + (g[A] || "")).join(`
+      for (let T = 0; T < b.length; T++) b[T] = b[T].replace(/\s+$/, "");
+      const S = Math.max(...b.map((T) => T.length)) + 4;
+      return Array.from({ length: Math.max(b.length, g.length) }, (T, A) => (b[A] || "").padEnd(S) + (g[A] || "")).join(`
 `);
     }
     if (r === "df" || r === "du" || r === "free") {
@@ -10657,7 +10657,7 @@ function xc(e) {
   const t = Number(e) || 0;
   return t ? t < 1024 ? t + " B" : t < 1048576 ? (t / 1024).toFixed(1) + " KB" : t < 1073741824 ? (t / 1073741824 * 1024).toFixed(1) + " MB" : (t / 1073741824).toFixed(2) + " GB" : "";
 }
-var Tt = "/home/hummingbird", Os = Tt + "/Workspace", Lp = "hummingos.terminal.fs.v1", Rp = "hummingos.files.trash.v1", Fp = "hummingos.files.recent.v1", SS = /* @__PURE__ */ new Set([
+var Et = "/home/hummingbird", Os = Et + "/Workspace", Lp = "hummingos.terminal.fs.v1", Rp = "hummingos.files.trash.v1", Fp = "hummingos.files.recent.v1", SS = /* @__PURE__ */ new Set([
   ".keep",
   ".DS_Store",
   "Thumbs.db"
@@ -10826,7 +10826,7 @@ function Mi(e) {
   });
   return $l.set(e, r), r;
 }
-async function ES(e, t) {
+async function TS(e, t) {
   const r = gn(e);
   if (!r?.vfsList) return [];
   try {
@@ -10866,7 +10866,7 @@ async function jp(e, t) {
     });
   }, u = o ? i.opfsAvailable ? "opfs" : "indexeddb" : "shared";
   for (const f of An.map(dt)) l(f, "vfs", u);
-  if (o) for (const f of await ES(e, r))
+  if (o) for (const f of await TS(e, r))
     fa(f.path) || (f.kind === "dir" ? l(f.path, "vfs", f.backend || u) : c({
       key: "vfs:file:" + f.path,
       name: jr(f.path),
@@ -11027,7 +11027,7 @@ async function $p(e, t, r = "") {
     mime: St(n)
   };
 }
-async function TS(e, t) {
+async function ES(e, t) {
   await Mi(e);
   const r = dt(t);
   if (r === "/" || r === "/home/hummingbird") throw new Error("A folder name is required.");
@@ -11262,7 +11262,7 @@ var da = [
   110,
   125,
   150
-], Eu = [
+], Tu = [
   {
     id: "light",
     label: "Light"
@@ -11365,6 +11365,7 @@ function Ic() {
     browserAutoOpenMode: !1,
     taskbarAutoHide: !1,
     taskbarTransparency: 45,
+    taskbarTransparencyCustom: !1,
     taskbarMode: "docked",
     taskbarLiquidGlass: !1,
     taskbarShowSeconds: !0,
@@ -11409,11 +11410,11 @@ function WS(e) {
     "night",
     "graphite",
     "forest"
-  ], n = Number(e.taskbarTransparency), i = Number(e.taskbarDefaultsRevision) || 0, o = Number(e.appCornerRadius), a = Number(e.appCornerRevision) || 0, l = Math.round(o), c = Number.isFinite(o) ? a < 5 && (l === 9 || a < 4 && [
+  ], n = Number(e.taskbarTransparency), i = Number(e.taskbarDefaultsRevision) || 0, o = Number.isFinite(n) ? i < 3 && (n === 12 || n === 36) ? 45 : Math.max(0, Math.min(90, Math.round(n))) : t.taskbarTransparency, a = Number(e.appCornerRadius), l = Number(e.appCornerRevision) || 0, c = Math.round(a), u = Number.isFinite(a) ? l < 5 && (c === 9 || l < 4 && [
     3,
     5,
     6
-  ].includes(l)) ? t.appCornerRadius : Math.max(0, Math.min(24, l)) : t.appCornerRadius, u = Number(e.appIconRadius), f = Number.isFinite(u) ? e.appIconRevision !== 2 && Math.round(u) === 22 ? 12 : Math.max(0, Math.min(50, Math.round(u))) : t.appIconRadius, d = Number(e.appIconSize), m = Number.isFinite(d) ? Math.max(24, Math.min(64, Math.round(d))) : t.appIconSize;
+  ].includes(c)) ? t.appCornerRadius : Math.max(0, Math.min(24, c)) : t.appCornerRadius, f = Number(e.appIconRadius), d = Number.isFinite(f) ? e.appIconRevision !== 2 && Math.round(f) === 22 ? 12 : Math.max(0, Math.min(50, Math.round(f))) : t.appIconRadius, m = Number(e.appIconSize), h = Number.isFinite(m) ? Math.max(24, Math.min(64, Math.round(m))) : t.appIconSize;
   return {
     theme: r.includes(e.theme) ? e.theme : t.theme,
     wallpaper: typeof e.wallpaper == "string" && e.wallpaper ? e.wallpaper : t.wallpaper,
@@ -11425,7 +11426,8 @@ function WS(e) {
     ].includes(e.browserOpenMode) ? e.browserOpenMode : "normal",
     browserAutoOpenMode: e.browserAutoOpenMode === !0,
     taskbarAutoHide: e.taskbarAutoHide === !0,
-    taskbarTransparency: Number.isFinite(n) ? i < 3 && (n === 12 || n === 36) ? 45 : Math.max(0, Math.min(90, n)) : t.taskbarTransparency,
+    taskbarTransparency: o,
+    taskbarTransparencyCustom: e.taskbarTransparencyCustom === !0 || e.taskbarTransparencyCustom === void 0 && o !== 45,
     taskbarMode: e.taskbarMode === "floating" ? "floating" : "docked",
     taskbarLiquidGlass: e.taskbarLiquidGlass === !0,
     taskbarShowSeconds: i < 2 ? !0 : e.taskbarShowSeconds === !0,
@@ -11449,9 +11451,9 @@ function WS(e) {
     monochromeIcons: e.monochromeIcons === !0,
     monochromeIconTint: e.monochromeIconTint === !0,
     monochromeIconColor: typeof e.monochromeIconColor == "string" && /^#[0-9a-fA-F]{6}$/.test(e.monochromeIconColor) ? e.monochromeIconColor : t.monochromeIconColor,
-    appCornerRadius: c,
-    appIconRadius: f,
-    appIconSize: m,
+    appCornerRadius: u,
+    appIconRadius: d,
+    appIconSize: h,
     desktopAppIds: ud(e.desktopAppIds, yu),
     pinnedAppIds: ud(e.pinnedAppIds, Pp),
     clock24Hour: e.clock24Hour === !0,
@@ -11660,16 +11662,16 @@ var qS = class {
   set dateOpen(e) {
     w(this.#u, e, !0);
   }
-  #E = /* @__PURE__ */ U(He({
+  #T = /* @__PURE__ */ U(He({
     open: !1,
     x: 0,
     y: 0
   }));
   get contextMenu() {
-    return s(this.#E);
+    return s(this.#T);
   }
   set contextMenu(e) {
-    w(this.#E, e, !0);
+    w(this.#T, e, !0);
   }
   #A = /* @__PURE__ */ U(!1);
   get aboutOpen() {
@@ -11700,12 +11702,12 @@ var qS = class {
   set installPrompt(e) {
     w(this.#I, e, !0);
   }
-  #T = /* @__PURE__ */ U(null);
+  #E = /* @__PURE__ */ U(null);
   get confirmPrompt() {
-    return s(this.#T);
+    return s(this.#E);
   }
   set confirmPrompt(e) {
-    w(this.#T, e, !0);
+    w(this.#E, e, !0);
   }
   #g = /* @__PURE__ */ U(He([]));
   get notifications() {
@@ -11754,7 +11756,7 @@ var qS = class {
   filesOpenSerial = 0;
   constructor(e = {}) {
     this.storage = e.storage || null, this.onExit = e.onExit || (() => {
-    }), this.bootLog = Array.isArray(e.bootLog) ? e.bootLog : [], this.mode = String(e.mode || "javascript"), this.version = String(e.version || "2.0.0"), this.registry = new rS(this.storage), this.installer = new tS(this.registry, this.storage), this.accountService = new Tb(this.storage);
+    }), this.bootLog = Array.isArray(e.bootLog) ? e.bootLog : [], this.mode = String(e.mode || "javascript"), this.version = String(e.version || "2.0.0"), this.registry = new rS(this.storage), this.installer = new tS(this.registry, this.storage), this.accountService = new Eb(this.storage);
     const t = WS(e.initialState?.prefs);
     this.prefs = t;
     try {
@@ -11828,6 +11830,9 @@ var qS = class {
   }
   get startupSignInRequired() {
     return !1;
+  }
+  get taskbarTransparencyEffective() {
+    return this.prefs.taskbarTransparencyCustom ? this.prefs.taskbarTransparency : this.prefs.taskbarMode === "floating" ? 45 : this.prefs.theme === "light" ? 0 : 45;
   }
   get uiScale() {
     const e = Number(this.prefs.zoomLevel);
@@ -12052,7 +12057,8 @@ var qS = class {
       browserAutoOpenMode: this.prefs.browserAutoOpenMode,
       taskbarAutoHide: this.prefs.taskbarAutoHide,
       taskbarTransparency: this.prefs.taskbarTransparency,
-      taskbarDefaultsRevision: 3,
+      taskbarTransparencyCustom: this.prefs.taskbarTransparencyCustom,
+      taskbarDefaultsRevision: 4,
       taskbarMode: this.prefs.taskbarMode,
       taskbarLiquidGlass: this.prefs.taskbarLiquidGlass,
       taskbarShowSeconds: this.prefs.taskbarShowSeconds,
@@ -12108,7 +12114,7 @@ var qS = class {
       this.setZoomLevel(Number(t));
       return;
     }
-    this.prefs[e] = t, this.savePrefs();
+    e === "taskbarTransparency" && (this.prefs.taskbarTransparencyCustom = !0), this.prefs[e] = t, this.savePrefs();
   }
   setZoomLevel(e) {
     const t = Up.includes(Number(e)) ? Number(e) : 100;
@@ -12889,15 +12895,15 @@ var qS = class {
   destroy() {
     this.destroyed = !0, this.autoLockTimer && clearInterval(this.autoLockTimer), this.clockTimer && clearInterval(this.clockTimer), this.toastTimer && clearTimeout(this.toastTimer), this.themeListeners.clear(), this.messageSubscribers.clear();
   }
-}, Tu = /* @__PURE__ */ new Map();
+}, Eu = /* @__PURE__ */ new Map();
 function ZS(e, t) {
-  Tu.set(e, t);
+  Eu.set(e, t);
 }
 function GS(e) {
-  Tu.delete(e);
+  Eu.delete(e);
 }
 function Go(e) {
-  return e ? Tu.get(e) : void 0;
+  return e ? Eu.get(e) : void 0;
 }
 var VS = /* @__PURE__ */ j('<header class="os-topbar"><div class="os-top-left"><div class="os-brand"><img src="./assets/humminglogo.png" alt="humming[bird]Tech"/><span>HummingOS</span></div> <button class="os-top-button">Activities</button> <span class="os-top-separator"></span> <span class="os-workspace-label">Desktop</span></div> <div class="os-top-right"><button class="os-top-button os-status"><span>◖◗</span> <span> </span></button> <button class="os-clock" aria-label="Quick settings and clock"><strong> </strong> <small> </small></button></div></header>');
 function KS(e, t) {
@@ -12915,7 +12921,7 @@ Yt(["click"]);
 var JS = /* @__PURE__ */ j('<header class="os-island-topbar" role="toolbar" aria-label="Top bar"><button type="button" class="os-island-brand" aria-label="About HummingOS" title="About HummingOS" data-about-toggle=""><img src="./assets/humming.png" alt=""/> <span>HummingOS</span></button> <button type="button" class="os-island-search" aria-label="Search apps" title="Search apps" data-island-search=""><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.4"></circle><path d="M10.4 10.4L14 14" stroke-linecap="round"></path></svg></button> <span class="os-task-separator"></span> <div class="os-island-spacer"></div> <button type="button" class="os-island-theme" title="Switch theme" aria-label="Switch theme" data-island-theme=""> </button> <button type="button" class="os-island-date" title="Show date" aria-label="Show date" data-island-date=""> </button> <button type="button" class="os-island-clock" title="Quick settings and clock" aria-label="Quick settings and clock" data-island-clock=""><strong> </strong></button></header>');
 function YS(e, t) {
   xt(t, !0);
-  const r = /* @__PURE__ */ pe(() => Eu.find((h) => h.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
+  const r = /* @__PURE__ */ pe(() => Tu.find((h) => h.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
   var n = JS(), i = x(n), o = p(i, 2), a = p(o, 6), l = D(a, !0), c = p(a, 2), u = D(c, !0), f = p(c, 2), d = x(f), m = D(d, !0);
   k(f), k(n), G(() => {
     R(l, s(r)), R(u, t.controller.clock.date), R(m, t.controller.clock.time);
@@ -12926,7 +12932,7 @@ var XS = /* @__PURE__ */ j('<img class="os-app-icon-img" alt="" draggable="false
 function Mn(e, t) {
   xt(t, !0);
   let r = Xn(t, "hummingbird", 3, !1), n = /* @__PURE__ */ U(!1), i = /* @__PURE__ */ U(!1);
-  const o = /* @__PURE__ */ pe(() => (r() && !s(n) ? Ts(t.app, !0) : "") || Ts(t.app, !1) || Np(t.app));
+  const o = /* @__PURE__ */ pe(() => (r() && !s(n) ? Es(t.app, !0) : "") || Es(t.app, !1) || Np(t.app));
   ir(() => {
     r() || w(n, !1);
   }), ir(() => {
@@ -12986,9 +12992,9 @@ function QS(e, t) {
   for (const d of i) {
     let m = null;
     for (let g = 0; g < 3 && !m; g++) for (let b = 0; b < c * u; b++) {
-      let S = 0, E = 0;
-      g === 0 ? (S = Math.floor(b / u), E = b % u) : g === 1 ? (E = Math.floor(b / c), S = b % c) : (S = (Math.floor(b / u) + 1) % c, E = b % u);
-      const A = 14 + S * a, y = 14 + E * l;
+      let S = 0, T = 0;
+      g === 0 ? (S = Math.floor(b / u), T = b % u) : g === 1 ? (T = Math.floor(b / c), S = b % c) : (S = (Math.floor(b / u) + 1) % c, T = b % u);
+      const A = 14 + S * a, y = 14 + T * l;
       if (!(A + 70 > o.width || y + 76 > o.height) && !f(A, y)) {
         m = {
           x: A,
@@ -13008,11 +13014,11 @@ function ix(e, t) {
   const r = /* @__PURE__ */ pe(() => t.controller.desktopIconIds);
   let n = /* @__PURE__ */ U(null), i = /* @__PURE__ */ U(He({})), o = /* @__PURE__ */ U(null), a = null, l = null, c;
   function u(y, _) {
-    return s(r).every((T) => y[T] && _[T] && y[T].x === _[T].x && y[T].y === _[T].y);
+    return s(r).every((E) => y[E] && _[E] && y[E].x === _[E].x && y[E].y === _[E].y);
   }
   ir(() => {
     const y = QS(s(r), t.controller.iconPositions);
-    u(y, Ei(() => s(i))) || w(i, y, !0);
+    u(y, Ti(() => s(i))) || w(i, y, !0);
   }), ir(() => {
     t.controller.prefs.zoomLevel, requestAnimationFrame(() => {
       s(o) || b();
@@ -13024,7 +13030,7 @@ function ix(e, t) {
   function d(y, _) {
     if (y.button !== 0) return;
     y.stopPropagation();
-    const T = s(i)[_] || {
+    const E = s(i)[_] || {
       x: 16,
       y: 16
     };
@@ -13033,8 +13039,8 @@ function ix(e, t) {
       pointerId: y.pointerId,
       startX: y.clientX,
       startY: y.clientY,
-      originX: T.x,
-      originY: T.y,
+      originX: E.x,
+      originY: E.y,
       moved: !1
     }, !0), w(n, _, !0);
     try {
@@ -13044,13 +13050,13 @@ function ix(e, t) {
   }
   function m(y) {
     if (!s(o) || y.pointerId !== s(o).pointerId) return;
-    const _ = t.controller.uiScale || 1, T = (y.clientX - s(o).startX) / _, I = (y.clientY - s(o).startY) / _;
-    if (!s(o).moved && Math.hypot(T, I) < 5) return;
+    const _ = t.controller.uiScale || 1, E = (y.clientX - s(o).startX) / _, I = (y.clientY - s(o).startY) / _;
+    if (!s(o).moved && Math.hypot(E, I) < 5) return;
     s(o).moved || w(o, {
       ...s(o),
       moved: !0
     }, !0), y.preventDefault();
-    const C = Vi(s(o).originX + T, s(o).originY + I, 70, 76);
+    const C = Vi(s(o).originX + E, s(o).originY + I, 70, 76);
     w(i, {
       ...s(i),
       [s(o).id]: C
@@ -13068,12 +13074,12 @@ function ix(e, t) {
       a = null;
     }, 450));
   }
-  function v(y, _, T = !1) {
+  function v(y, _, E = !1) {
     if (a === _) {
       y.preventDefault(), y.stopPropagation(), a = null, l && (clearTimeout(l), l = null);
       return;
     }
-    if (T) {
+    if (E) {
       const I = t.controller.desktopVfsItems.find((C) => C.id === _);
       I && t.controller.openDesktopItem(I);
       return;
@@ -13082,28 +13088,28 @@ function ix(e, t) {
   }
   function g(y, _) {
     y.preventDefault(), y.stopPropagation();
-    const T = document.querySelector("#os-workspace")?.getBoundingClientRect(), I = t.controller.uiScale || 1;
-    t.controller.openIconContextMenu(_, "desktop", T ? (y.clientX - T.left) / I : y.clientX, T ? (y.clientY - T.top) / I : y.clientY);
+    const E = document.querySelector("#os-workspace")?.getBoundingClientRect(), I = t.controller.uiScale || 1;
+    t.controller.openIconContextMenu(_, "desktop", E ? (y.clientX - E.left) / I : y.clientX, E ? (y.clientY - E.top) / I : y.clientY);
   }
   function b() {
     const y = {};
     for (const _ of s(r)) {
-      const T = s(i)[_] || {
+      const E = s(i)[_] || {
         x: 16,
         y: 16
       };
-      y[_] = Vi(T.x, T.y, 70, 76);
+      y[_] = Vi(E.x, E.y, 70, 76);
     }
     u(y, s(i)) || f(y);
   }
   Ar(() => {
     window.addEventListener("resize", b);
-  }), Ti(() => {
+  }), Ei(() => {
     window.removeEventListener("resize", b), l && clearTimeout(l);
   });
-  var S = nx(), E = x(S);
-  it(E, 17, () => t.controller.desktopApps, (y) => y.id, (y, _) => {
-    const T = /* @__PURE__ */ pe(() => s(i)[s(_).id] || {
+  var S = nx(), T = x(S);
+  it(T, 17, () => t.controller.desktopApps, (y) => y.id, (y, _) => {
+    const E = /* @__PURE__ */ pe(() => s(i)[s(_).id] || {
       x: 16,
       y: 16
     });
@@ -13120,12 +13126,12 @@ function ix(e, t) {
     }), k(z);
     var q = p(z, 2), le = D(q, !0);
     k(I), G(() => {
-      C = Ke(I, 1, "os-desktop-icon", null, C, { dragging: s(n) === s(_).id }), J(I, "data-desktop-app", s(_).id), Jn(I, `left:${s(T).x}px;top:${s(T).y}px`), J(I, "aria-label", s(_).name), J(z, "data-app-icon", s(_).id), R(le, s(_).name);
+      C = Ke(I, 1, "os-desktop-icon", null, C, { dragging: s(n) === s(_).id }), J(I, "data-desktop-app", s(_).id), Jn(I, `left:${s(E).x}px;top:${s(E).y}px`), J(I, "aria-label", s(_).name), J(z, "data-app-icon", s(_).id), R(le, s(_).name);
     }), M("pointerdown", I, (re) => d(re, s(_).id)), M("pointermove", I, m), M("pointerup", I, h), rr("pointercancel", I, h), rr("dragstart", I, (re) => re.preventDefault()), M("click", I, (re) => v(re, s(_).id)), M("contextmenu", I, (re) => g(re, s(_).id)), N(y, I);
   });
-  var A = p(E, 2);
+  var A = p(T, 2);
   it(A, 17, () => t.controller.desktopVfsItems, (y) => y.id, (y, _) => {
-    const T = /* @__PURE__ */ pe(() => s(i)[s(_).id] || {
+    const E = /* @__PURE__ */ pe(() => s(i)[s(_).id] || {
       x: 16,
       y: 16
     }), I = /* @__PURE__ */ pe(() => s(_).kind === "app" ? t.controller.appFor(s(_).appId || "") : void 0);
@@ -13141,15 +13147,15 @@ function ix(e, t) {
         }
       });
     }, re = (ce) => {
-      var Ee = tx();
-      G((Me) => J(Ee, "src", Me), [() => Bi(s(_).name)]), N(ce, Ee);
+      var Te = tx();
+      G((Me) => J(Te, "src", Me), [() => Bi(s(_).name)]), N(ce, Te);
     };
     ie(q, (ce) => {
       s(I) ? ce(le) : ce(re, -1);
     }), k(W);
     var Z = p(W, 2), ge = D(Z, !0);
     k(C), G(() => {
-      z = Ke(C, 1, "os-desktop-icon", null, z, { dragging: s(n) === s(_).id }), J(C, "data-desktop-file", s(_).path), J(C, "data-desktop-kind", s(_).kind), Jn(C, `left:${s(T).x}px;top:${s(T).y}px`), J(C, "aria-label", s(_).name), J(W, "data-app-icon", s(_).kind === "app" ? s(_).appId : s(_).id), R(ge, s(_).name);
+      z = Ke(C, 1, "os-desktop-icon", null, z, { dragging: s(n) === s(_).id }), J(C, "data-desktop-file", s(_).path), J(C, "data-desktop-kind", s(_).kind), Jn(C, `left:${s(E).x}px;top:${s(E).y}px`), J(C, "aria-label", s(_).name), J(W, "data-app-icon", s(_).kind === "app" ? s(_).appId : s(_).id), R(ge, s(_).name);
     }), M("pointerdown", C, (ce) => d(ce, s(_).id)), M("pointermove", C, m), M("pointerup", C, h), rr("pointercancel", C, h), rr("dragstart", C, (ce) => ce.preventDefault()), M("click", C, (ce) => v(ce, s(_).id, !0)), N(y, C);
   }), k(S), wt(S, (y) => c = y, () => c), N(e, S), At();
 }
@@ -13212,7 +13218,7 @@ function ax(e, t) {
     t.controller.prefs.theme, a();
   }), Ar(() => {
     ZS(t.win.id, o), window.addEventListener("message", l);
-  }), Ti(() => {
+  }), Ei(() => {
     GS(t.win.id), window.removeEventListener("message", l);
     try {
       r && (r.src = "about:blank");
@@ -13222,17 +13228,17 @@ function ax(e, t) {
   var c = ox();
   J(c, "src", `./assets/apps/HummingWeb/index.html?v=${n}`), wt(c, (u) => r = u, () => r), rr("load", c, a), ho(c), N(e, c), At();
 }
-var sx = /* @__PURE__ */ j('<span class="files-crumb-sep">›</span>'), lx = /* @__PURE__ */ j('<!> <button type="button" class="files-crumb"> </button>', 1), cx = /* @__PURE__ */ j('<button type="button" class="files-nav" data-files-up="" title="Up one folder">↑</button> <div class="files-pathbar" aria-label="Current folder"></div>', 1), ux = /* @__PURE__ */ j('<strong class="files-view-title"> </strong>'), fx = /* @__PURE__ */ j('<input class="files-filter" type="search" placeholder="Find in folder" aria-label="Find in folder"/> <button type="button" data-files-new-file="">+ File</button> <button type="button" data-files-new-folder="">+ Folder</button> <button type="button" data-files-import="">Import</button> <input type="file" multiple="" hidden=""/>', 1), dx = /* @__PURE__ */ j('<div class="files-create-bar"><span> <b> </b></span> <input data-files-create-input="" type="text"/> <button type="button" class="editor-save" data-files-create-confirm="">Create</button> <button type="button">Cancel</button></div>'), Ka = /* @__PURE__ */ j('<button type="button"><span class="files-nav-icon"><img alt="" draggable="false"/></span><span> </span></button>'), hx = /* @__PURE__ */ j('<div class="files-network" data-files-network=""><img class="files-network-icon" alt="" draggable="false"/> <h3> </h3> <dl><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Connection</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div> <div><dt>Secure context</dt><dd> </dd></div></dl></div>'), px = /* @__PURE__ */ j('<button type="button"><img class="files-recent-icon" alt="" draggable="false"/> <span><b> </b><small> </small></span></button>'), mx = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/><b>No recent locations yet</b></div>'), vx = /* @__PURE__ */ j('<div class="files-recent-locations"><!></div>'), gx = /* @__PURE__ */ j('<div class="files-empty"><span class="files-spinner"></span><b>Loading folders and files…</b></div>'), bx = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/><b>Could not list this folder.</b><small> </small></div>'), wx = /* @__PURE__ */ j('<button type="button"><span class="files-tile-icon"><img class="files-file-icon" alt="" draggable="false"/></span> <span class="files-tile-name"> </span></button>'), dd = /* @__PURE__ */ j('<div class="files-grid"></div>'), _x = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/><b>Wastebin is empty</b></div>'), yx = /* @__PURE__ */ j('<img class="files-folder-icon" alt="" draggable="false"/>'), kx = /* @__PURE__ */ j('<img class="files-thumb" alt="" draggable="false"/>'), Sx = /* @__PURE__ */ j('<img class="files-file-icon" alt="" draggable="false"/>'), xx = /* @__PURE__ */ j('<button type="button"><span class="files-tile-icon"><!></span> <span class="files-tile-name"> </span></button>'), Ax = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/> <b> </b></div>'), Ix = /* @__PURE__ */ j('<img class="files-detail-folder" alt="" draggable="false"/>'), Ex = /* @__PURE__ */ j('<img class="files-detail-image"/>'), Tx = /* @__PURE__ */ j('<small class="files-detail-note">Image preview is not available.</small>'), Ox = /* @__PURE__ */ j('<img class="files-detail-file" alt="" draggable="false"/> <!>', 1), Px = /* @__PURE__ */ j("<div><dt>Size</dt><dd> </dd></div>"), Mx = /* @__PURE__ */ j("<div><dt>Modified</dt><dd> </dd></div>"), Nx = /* @__PURE__ */ j('<button type="button" data-files-download="">Download</button>'), zx = /* @__PURE__ */ j('<div class="files-detail-preview"><!></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Type</dt><dd> </dd></div> <!> <div><dt>Storage</dt><dd> </dd></div> <!></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-files-open=""> </button> <!> <button type="button" class="danger" data-files-delete="">Delete</button></div>', 1), Cx = /* @__PURE__ */ j('<div class="files-detail-preview"><img class="files-detail-file" alt="" draggable="false"/></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Deleted</dt><dd> </dd></div> <div><dt>Size</dt><dd> </dd></div></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-trash-restore="">Restore</button> <button type="button" class="danger" data-trash-delete="">Delete forever</button></div>', 1), Dx = /* @__PURE__ */ j('<div class="files-details-placeholder"><b>Details</b></div>'), Lx = /* @__PURE__ */ j('<div class="files-viewer-backdrop" role="presentation"><section class="files-viewer" role="dialog" aria-modal="true"><header><b> </b> <button type="button" data-files-viewer-close="">Close</button></header> <div class="files-viewer-body"><img/></div> <footer><small> </small> <button type="button" data-files-viewer-download="">Download</button></footer></section></div>'), Rx = /* @__PURE__ */ j('<div class="files-app files-browser"><div class="files-toolbar"><div class="files-breadcrumb"><button type="button" class="files-nav" data-files-back="" title="Back">‹</button> <button type="button" class="files-nav" data-files-forward="" title="Forward">›</button> <!></div> <div class="files-toolbar-actions"><!> <button type="button" class="files-icon-button" data-files-refresh="" title="Refresh">⟳</button> <button type="button" class="files-icon-button" data-files-open-files-home="" title="Home">⌂</button></div></div> <!> <div class="files-content files-dolphin"><aside class="files-sidebar"><b>Places</b> <!> <button type="button" data-files-place="trash"><span class="files-nav-icon"><img alt="" draggable="false"/></span><span> </span></button> <b>Remote</b> <!> <b>Recent</b> <!> <b>Devices</b> <!> <div class="files-sidebar-foot"><small>Storage</small> <em> </em></div></aside> <section class="files-main"><div class="files-stage"><!></div> <div data-files-details=""><!></div></section></div> <div class="files-foot"><span><!></span> <span> </span></div> <!></div>');
+var sx = /* @__PURE__ */ j('<span class="files-crumb-sep">›</span>'), lx = /* @__PURE__ */ j('<!> <button type="button" class="files-crumb"> </button>', 1), cx = /* @__PURE__ */ j('<button type="button" class="files-nav" data-files-up="" title="Up one folder">↑</button> <div class="files-pathbar" aria-label="Current folder"></div>', 1), ux = /* @__PURE__ */ j('<strong class="files-view-title"> </strong>'), fx = /* @__PURE__ */ j('<input class="files-filter" type="search" placeholder="Find in folder" aria-label="Find in folder"/> <button type="button" data-files-new-file="">+ File</button> <button type="button" data-files-new-folder="">+ Folder</button> <button type="button" data-files-import="">Import</button> <input type="file" multiple="" hidden=""/>', 1), dx = /* @__PURE__ */ j('<div class="files-create-bar"><span> <b> </b></span> <input data-files-create-input="" type="text"/> <button type="button" class="editor-save" data-files-create-confirm="">Create</button> <button type="button">Cancel</button></div>'), Ka = /* @__PURE__ */ j('<button type="button"><span class="files-nav-icon"><img alt="" draggable="false"/></span><span> </span></button>'), hx = /* @__PURE__ */ j('<div class="files-network" data-files-network=""><img class="files-network-icon" alt="" draggable="false"/> <h3> </h3> <dl><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Connection</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div> <div><dt>Secure context</dt><dd> </dd></div></dl></div>'), px = /* @__PURE__ */ j('<button type="button"><img class="files-recent-icon" alt="" draggable="false"/> <span><b> </b><small> </small></span></button>'), mx = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/><b>No recent locations yet</b></div>'), vx = /* @__PURE__ */ j('<div class="files-recent-locations"><!></div>'), gx = /* @__PURE__ */ j('<div class="files-empty"><span class="files-spinner"></span><b>Loading folders and files…</b></div>'), bx = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/><b>Could not list this folder.</b><small> </small></div>'), wx = /* @__PURE__ */ j('<button type="button"><span class="files-tile-icon"><img class="files-file-icon" alt="" draggable="false"/></span> <span class="files-tile-name"> </span></button>'), dd = /* @__PURE__ */ j('<div class="files-grid"></div>'), _x = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/><b>Wastebin is empty</b></div>'), yx = /* @__PURE__ */ j('<img class="files-folder-icon" alt="" draggable="false"/>'), kx = /* @__PURE__ */ j('<img class="files-thumb" alt="" draggable="false"/>'), Sx = /* @__PURE__ */ j('<img class="files-file-icon" alt="" draggable="false"/>'), xx = /* @__PURE__ */ j('<button type="button"><span class="files-tile-icon"><!></span> <span class="files-tile-name"> </span></button>'), Ax = /* @__PURE__ */ j('<div class="files-empty"><img class="files-empty-folder" alt="" draggable="false"/> <b> </b></div>'), Ix = /* @__PURE__ */ j('<img class="files-detail-folder" alt="" draggable="false"/>'), Tx = /* @__PURE__ */ j('<img class="files-detail-image"/>'), Ex = /* @__PURE__ */ j('<small class="files-detail-note">Image preview is not available.</small>'), Ox = /* @__PURE__ */ j('<img class="files-detail-file" alt="" draggable="false"/> <!>', 1), Px = /* @__PURE__ */ j("<div><dt>Size</dt><dd> </dd></div>"), Mx = /* @__PURE__ */ j("<div><dt>Modified</dt><dd> </dd></div>"), Nx = /* @__PURE__ */ j('<button type="button" data-files-download="">Download</button>'), zx = /* @__PURE__ */ j('<div class="files-detail-preview"><!></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Type</dt><dd> </dd></div> <!> <div><dt>Storage</dt><dd> </dd></div> <!></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-files-open=""> </button> <!> <button type="button" class="danger" data-files-delete="">Delete</button></div>', 1), Cx = /* @__PURE__ */ j('<div class="files-detail-preview"><img class="files-detail-file" alt="" draggable="false"/></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Deleted</dt><dd> </dd></div> <div><dt>Size</dt><dd> </dd></div></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-trash-restore="">Restore</button> <button type="button" class="danger" data-trash-delete="">Delete forever</button></div>', 1), Dx = /* @__PURE__ */ j('<div class="files-details-placeholder"><b>Details</b></div>'), Lx = /* @__PURE__ */ j('<div class="files-viewer-backdrop" role="presentation"><section class="files-viewer" role="dialog" aria-modal="true"><header><b> </b> <button type="button" data-files-viewer-close="">Close</button></header> <div class="files-viewer-body"><img/></div> <footer><small> </small> <button type="button" data-files-viewer-download="">Download</button></footer></section></div>'), Rx = /* @__PURE__ */ j('<div class="files-app files-browser"><div class="files-toolbar"><div class="files-breadcrumb"><button type="button" class="files-nav" data-files-back="" title="Back">‹</button> <button type="button" class="files-nav" data-files-forward="" title="Forward">›</button> <!></div> <div class="files-toolbar-actions"><!> <button type="button" class="files-icon-button" data-files-refresh="" title="Refresh">⟳</button> <button type="button" class="files-icon-button" data-files-open-files-home="" title="Home">⌂</button></div></div> <!> <div class="files-content files-dolphin"><aside class="files-sidebar"><b>Places</b> <!> <button type="button" data-files-place="trash"><span class="files-nav-icon"><img alt="" draggable="false"/></span><span> </span></button> <b>Remote</b> <!> <b>Recent</b> <!> <b>Devices</b> <!> <div class="files-sidebar-foot"><small>Storage</small> <em> </em></div></aside> <section class="files-main"><div class="files-stage"><!></div> <div data-files-details=""><!></div></section></div> <div class="files-foot"><span><!></span> <span> </span></div> <!></div>');
 function Fx(e, t) {
   xt(t, !0);
   const r = "./assets/apps/Files/img/", n = {
-    [Tt]: "home.png",
-    [Tt + "/Desktop"]: "desktop.png",
-    [Tt + "/Documents"]: "documents.png",
-    [Tt + "/Downloads"]: "downloads.png",
-    [Tt + "/Music"]: "music.png",
-    [Tt + "/Pictures"]: "pictures.png",
-    [Tt + "/Videos"]: "videos.png"
+    [Et]: "home.png",
+    [Et + "/Desktop"]: "desktop.png",
+    [Et + "/Documents"]: "documents.png",
+    [Et + "/Downloads"]: "downloads.png",
+    [Et + "/Music"]: "music.png",
+    [Et + "/Pictures"]: "pictures.png",
+    [Et + "/Videos"]: "videos.png"
   };
   function i(O) {
     return r + (n[dt(O || "/home/hummingbird")] || "folder.png");
@@ -13245,50 +13251,50 @@ function Fx(e, t) {
       id: "home",
       label: "Home",
       icon: "home",
-      image: i(Tt),
-      path: Tt
+      image: i(Et),
+      path: Et
     },
     {
       id: "desktop",
       label: "Desktop",
       icon: "desktop",
-      image: i(Tt + "/Desktop"),
-      path: Tt + "/Desktop"
+      image: i(Et + "/Desktop"),
+      path: Et + "/Desktop"
     },
     {
       id: "documents",
       label: "Documents",
       icon: "documents",
-      image: i(Tt + "/Documents"),
-      path: Tt + "/Documents"
+      image: i(Et + "/Documents"),
+      path: Et + "/Documents"
     },
     {
       id: "downloads",
       label: "Downloads",
       icon: "downloads",
-      image: i(Tt + "/Downloads"),
-      path: Tt + "/Downloads"
+      image: i(Et + "/Downloads"),
+      path: Et + "/Downloads"
     },
     {
       id: "music",
       label: "Music",
       icon: "music",
-      image: i(Tt + "/Music"),
-      path: Tt + "/Music"
+      image: i(Et + "/Music"),
+      path: Et + "/Music"
     },
     {
       id: "pictures",
       label: "Pictures",
       icon: "pictures",
-      image: i(Tt + "/Pictures"),
-      path: Tt + "/Pictures"
+      image: i(Et + "/Pictures"),
+      path: Et + "/Pictures"
     },
     {
       id: "videos",
       label: "Videos",
       icon: "videos",
-      image: i(Tt + "/Videos"),
-      path: Tt + "/Videos"
+      image: i(Et + "/Videos"),
+      path: Et + "/Videos"
     }
   ], l = [{
     id: "network",
@@ -13309,11 +13315,11 @@ function Fx(e, t) {
     image: o("recent-locations"),
     special: "recent-locations"
   }];
-  let u = /* @__PURE__ */ U(He(Tt)), f = /* @__PURE__ */ U(""), d = /* @__PURE__ */ U("home"), m = /* @__PURE__ */ U(He([])), h = /* @__PURE__ */ U(He([])), v = /* @__PURE__ */ U(He([])), g = /* @__PURE__ */ U(!1), b = /* @__PURE__ */ U(""), S = /* @__PURE__ */ U(""), E = /* @__PURE__ */ U(null), A = /* @__PURE__ */ U(He({})), y = /* @__PURE__ */ U(He({})), _ = /* @__PURE__ */ U(null), T = /* @__PURE__ */ U(null), I = /* @__PURE__ */ U(He([Tt])), C = /* @__PURE__ */ U(0), z = /* @__PURE__ */ U(""), W = /* @__PURE__ */ U(""), q = /* @__PURE__ */ U(void 0), le = /* @__PURE__ */ U(void 0), re = 0, Z = 0, ge = [], ce = 0, Ee = 0, Me = {
+  let u = /* @__PURE__ */ U(He(Et)), f = /* @__PURE__ */ U(""), d = /* @__PURE__ */ U("home"), m = /* @__PURE__ */ U(He([])), h = /* @__PURE__ */ U(He([])), v = /* @__PURE__ */ U(He([])), g = /* @__PURE__ */ U(!1), b = /* @__PURE__ */ U(""), S = /* @__PURE__ */ U(""), T = /* @__PURE__ */ U(null), A = /* @__PURE__ */ U(He({})), y = /* @__PURE__ */ U(He({})), _ = /* @__PURE__ */ U(null), E = /* @__PURE__ */ U(null), I = /* @__PURE__ */ U(He([Et])), C = /* @__PURE__ */ U(0), z = /* @__PURE__ */ U(""), W = /* @__PURE__ */ U(""), q = /* @__PURE__ */ U(void 0), le = /* @__PURE__ */ U(void 0), re = 0, Z = 0, ge = [], ce = 0, Te = 0, Me = {
     key: "",
     time: 0
   }, ze = !1;
-  const $ = /* @__PURE__ */ pe(() => s(m).find((O) => O.key === s(E)) || null), me = /* @__PURE__ */ pe(() => s(h).find((O) => "trash:" + O.id === s(E)) || null), te = /* @__PURE__ */ pe(() => s(S).trim() ? s(m).filter((O) => O.name.toLowerCase().includes(s(S).trim().toLowerCase())) : s(m)), oe = /* @__PURE__ */ pe(() => s(C) > 0), Te = /* @__PURE__ */ pe(() => s(C) < s(I).length - 1), fe = /* @__PURE__ */ pe(() => s(f) === ""), xe = /* @__PURE__ */ pe(() => qe(s(u), s(f))), Oe = /* @__PURE__ */ pe(() => t.controller.networkInfo), Re = /* @__PURE__ */ pe(() => [
+  const $ = /* @__PURE__ */ pe(() => s(m).find((O) => O.key === s(T)) || null), me = /* @__PURE__ */ pe(() => s(h).find((O) => "trash:" + O.id === s(T)) || null), te = /* @__PURE__ */ pe(() => s(S).trim() ? s(m).filter((O) => O.name.toLowerCase().includes(s(S).trim().toLowerCase())) : s(m)), oe = /* @__PURE__ */ pe(() => s(C) > 0), Ee = /* @__PURE__ */ pe(() => s(C) < s(I).length - 1), fe = /* @__PURE__ */ pe(() => s(f) === ""), xe = /* @__PURE__ */ pe(() => qe(s(u), s(f))), Oe = /* @__PURE__ */ pe(() => t.controller.networkInfo), Re = /* @__PURE__ */ pe(() => [
     {
       id: "drive",
       label: "Internal Drive (" + (Number(t.controller.prefs.virtualDiskGb) || 10) + " GiB)",
@@ -13370,7 +13376,7 @@ function Fx(e, t) {
     ge = [];
   }
   function st() {
-    Z += 1, Be(), w(A, {}, !0), w(y, {}, !0), w(_, null), w(T, null);
+    Z += 1, Be(), w(A, {}, !0), w(y, {}, !0), w(_, null), w(E, null);
   }
   async function Lt(O) {
     try {
@@ -13402,7 +13408,7 @@ function Fx(e, t) {
       }
       delete H[O], w(A, H, !0);
     }
-    s($)?.key === O && w(_, null), s(T)?.entry.key === O && (w(T, null), t.controller.showToast("Could not show that image.", "error"));
+    s($)?.key === O && w(_, null), s(E)?.entry.key === O && (w(E, null), t.controller.showToast("Could not show that image.", "error"));
   }
   async function Nt(O) {
     if (O.kind !== "file" || !yn(O)) return null;
@@ -13431,7 +13437,7 @@ function Fx(e, t) {
   }
   async function ve(O) {
     const H = ++re;
-    st(), w(g, !0), w(b, ""), O || w(E, null);
+    st(), w(g, !0), w(b, ""), O || w(T, null);
     try {
       if (s(f) === "trash")
         w(h, xa(t.controller), !0), w(m, [], !0);
@@ -13456,20 +13462,20 @@ function Fx(e, t) {
     if (H === re) {
       if (O) {
         const V = s(m).find((ne) => ne.name === O);
-        if (V && (w(E, V.key, !0), yn(V))) {
+        if (V && (w(T, V.key, !0), yn(V))) {
           const ne = await Nt(V);
-          s(E) === V.key && w(_, ne, !0);
+          s(T) === V.key && w(_, ne, !0);
         }
-      } else if (s(E)) {
-        const V = s(m).find((ne) => ne.key === s(E));
-        V ? yn(V) && w(_, await Nt(V), !0) : w(E, null);
+      } else if (s(T)) {
+        const V = s(m).find((ne) => ne.key === s(T));
+        V ? yn(V) && w(_, await Nt(V), !0) : w(T, null);
       }
       he(H);
     }
   }
   async function Pe(O, H = {}) {
     const V = dt(O);
-    w(f, ""), w(u, V, !0), w(S, ""), w(z, ""), w(E, null), w(d, H.activeId !== void 0 ? H.activeId : ft(V), !0), H.record !== !1 && (w(I, [...s(I).slice(0, s(C) + 1), V], !0), w(C, s(I).length - 1), CS(t.controller, V)), t.controller.setWindowTitle(t.win.id, "Files — " + qe(V, "")), await ve(H.selectName);
+    w(f, ""), w(u, V, !0), w(S, ""), w(z, ""), w(T, null), w(d, H.activeId !== void 0 ? H.activeId : ft(V), !0), H.record !== !1 && (w(I, [...s(I).slice(0, s(C) + 1), V], !0), w(C, s(I).length - 1), CS(t.controller, V)), t.controller.setWindowTitle(t.win.id, "Files — " + qe(V, "")), await ve(H.selectName);
   }
   async function pt(O) {
     const H = s(C) + O;
@@ -13483,15 +13489,15 @@ function Fx(e, t) {
   }
   async function Ve(O) {
     if (w(d, O.id, !0), O.special) {
-      w(f, O.special, !0), w(E, null), w(S, ""), w(z, ""), t.controller.setWindowTitle(t.win.id, "Files — " + qe(s(u), O.special)), await ve();
+      w(f, O.special, !0), w(T, null), w(S, ""), w(z, ""), t.controller.setWindowTitle(t.win.id, "Files — " + qe(s(u), O.special)), await ve();
       return;
     }
     O.path && await Pe(O.path, { activeId: O.id });
   }
   async function B(O) {
-    if (w(E, O.key, !0), w(b, ""), yn(O)) {
+    if (w(T, O.key, !0), w(b, ""), yn(O)) {
       const H = s(A)[O.key] || await Nt(O);
-      s(E) === O.key && w(_, H || null, !0);
+      s(T) === O.key && w(_, H || null, !0);
     } else w(_, null);
   }
   async function ee(O) {
@@ -13514,7 +13520,7 @@ function Fx(e, t) {
       await be(O);
       return;
     }
-    w(E, H);
+    w(T, H);
   }
   async function Qe(O) {
     if (O.kind === "dir") {
@@ -13533,7 +13539,7 @@ function Fx(e, t) {
     }
     if (yn(O)) {
       const H = s(A)[O.key] || await Nt(O);
-      H ? w(T, {
+      H ? w(E, {
         entry: O,
         url: H
       }, !0) : t.controller.showToast("Could not show that image.", "error");
@@ -13564,7 +13570,7 @@ function Fx(e, t) {
     const H = Ps(s(u), O), V = s(z);
     try {
       if (V === "folder")
-        await TS(t.controller, H), w(z, ""), w(W, ""), await ve(O), t.controller.showToast("Created folder " + O);
+        await ES(t.controller, H), w(z, ""), w(W, ""), await ve(O), t.controller.showToast("Created folder " + O);
       else {
         const ne = await $p(t.controller, H, "");
         w(z, ""), w(W, ""), await ve(O), t.controller.openTextEditor({
@@ -13616,7 +13622,7 @@ function Fx(e, t) {
     }))
       try {
         let V = !1;
-        H || (V = await MS(t.controller, O)), V || await Wp(t.controller, O), s(E) === O.key && w(E, null), await ve(), t.controller.showToast(V ? "Moved to Wastebin: " + O.name : "Deleted " + O.name);
+        H || (V = await MS(t.controller, O)), V || await Wp(t.controller, O), s(T) === O.key && w(T, null), await ve(), t.controller.showToast(V ? "Moved to Wastebin: " + O.name : "Deleted " + O.name);
       } catch (V) {
         t.controller.showToast("Could not delete " + O.name + ": " + (V instanceof Error ? V.message : String(V)), "error");
       }
@@ -13630,7 +13636,7 @@ function Fx(e, t) {
   }
   async function be(O) {
     try {
-      await NS(t.controller, O), w(E, null), await ve(), t.controller.showToast("Restored " + O.name);
+      await NS(t.controller, O), w(T, null), await ve(), t.controller.showToast("Restored " + O.name);
     } catch (H) {
       t.controller.showToast("Could not restore " + O.name + ": " + (H instanceof Error ? H.message : String(H)), "error");
     }
@@ -13641,7 +13647,7 @@ function Fx(e, t) {
       message: "This cannot be undone.",
       confirmLabel: "Delete forever",
       danger: !0
-    }) && (await zS(t.controller, O), w(E, null), await ve(), t.controller.showToast("Deleted " + O.name));
+    }) && (await zS(t.controller, O), w(T, null), await ve(), t.controller.showToast("Deleted " + O.name));
   }
   async function ot(O) {
     const H = dt(O.path || "/home/hummingbird");
@@ -13653,14 +13659,14 @@ function Fx(e, t) {
   Ar(() => {
     ce = t.controller.systemFilesVersion;
     const O = t.controller.filesOpenRequest;
-    O ? (Ee = O.id, ot(O)) : (t.controller.setWindowTitle(t.win.id, "Files — Home"), ve());
+    O ? (Te = O.id, ot(O)) : (t.controller.setWindowTitle(t.win.id, "Files — Home"), ve());
   }), ir(() => {
     const O = t.controller.systemFilesVersion;
     O !== ce && (ce = O, ve(s($)?.name));
   }), ir(() => {
     const O = t.controller.filesOpenRequest;
-    !O || O.id === Ee || (Ee = O.id, ot(O));
-  }), Ti(() => {
+    !O || O.id === Te || (Te = O.id, ot(O));
+  }), Ei(() => {
     ze = !0, re += 1, Z += 1, Be();
   });
   var vt = Rx(), vr = x(vt), Ir = x(vr), Zt = x(Ir), Ze = p(Zt, 2), et = p(Ze, 2), zt = (O) => {
@@ -13719,7 +13725,7 @@ function Fx(e, t) {
   ie(Qt, (O) => {
     s(z) && s(fe) && O(bn);
   });
-  var Er = p(Qt, 2), sr = x(Er), br = p(x(sr), 2);
+  var Tr = p(Qt, 2), sr = x(Tr), br = p(x(sr), 2);
   it(br, 17, () => a, (O) => O.id, (O, H) => {
     var V = Ka(), ne = x(V), we = D(ne), Se = p(ne), Ie = D(Se, !0);
     k(V), G(() => {
@@ -13728,7 +13734,7 @@ function Fx(e, t) {
       Ve(s(H));
     }), N(O, V);
   });
-  var Dr = p(br, 2), wn = x(Dr), ct = D(wn), Ge = p(wn), Et = D(Ge);
+  var Dr = p(br, 2), wn = x(Dr), ct = D(wn), Ge = p(wn), Tt = D(Ge);
   k(Dr);
   var Gt = p(Dr, 4);
   it(Gt, 17, () => l, (O) => O.id, (O, H) => {
@@ -13748,8 +13754,8 @@ function Fx(e, t) {
       Ve(s(H));
     }), N(O, V);
   });
-  var Tr = p(lr, 4);
-  it(Tr, 17, () => s(Re), (O) => O.id, (O, H) => {
+  var Er = p(lr, 4);
+  it(Er, 17, () => s(Re), (O) => O.id, (O, H) => {
     var V = Ka(), ne = x(V), we = D(ne), Se = p(ne), Ie = D(Se, !0);
     k(V), G(() => {
       Ke(V, 1, Sr(s(d) === s(H).id ? "active" : "")), J(V, "data-files-place", s(H).id), J(we, "src", s(H).image), R(Ie, s(H).label);
@@ -13757,7 +13763,7 @@ function Fx(e, t) {
       Ve(s(H));
     }), N(O, V);
   });
-  var _n = p(Tr, 2), nn = p(x(_n), 2), Qn = D(nn, !0);
+  var _n = p(Er, 2), nn = p(x(_n), 2), Qn = D(nn, !0);
   k(_n), k(sr);
   var Ln = p(sr, 2), Rn = x(Ln), Ni = x(Rn), to = (O) => {
     var H = hx(), V = x(H), ne = p(V, 2), we = D(ne, !0), Se = p(ne, 2), Ie = x(Se), rt = p(x(Ie)), We = D(rt, !0);
@@ -13806,7 +13812,7 @@ function Fx(e, t) {
         let gt;
         var Wt = x(Fe), mt = D(Wt), Ut = p(Wt, 2), Rt = D(Ut, !0);
         k(Fe), G((_t) => {
-          gt = Ke(Fe, 1, "files-tile", null, gt, { selected: s(E) === "trash:" + s(We).id }), J(Fe, "data-trash-item", s(We).id), J(Fe, "title", s(We).originalPath), J(mt, "src", _t), R(Rt, s(We).name);
+          gt = Ke(Fe, 1, "files-tile", null, gt, { selected: s(T) === "trash:" + s(We).id }), J(Fe, "data-trash-item", s(We).id), J(Fe, "title", s(We).originalPath), J(mt, "src", _t), R(Rt, s(We).name);
         }, [() => Bi(s(We).name)]), M("click", Fe, () => {
           ke(s(We));
         }), N(rt, Fe);
@@ -13838,7 +13844,7 @@ function Fx(e, t) {
       }), k(Ie);
       var mt = p(Ie, 2), Ut = D(mt, !0);
       k(we), G((Rt) => {
-        Se = Ke(we, 1, "files-tile", null, Se, { selected: s(ne).key === s(E) }), J(we, "data-files-entry", s(ne).path), J(we, "data-files-kind", s(ne).kind), J(we, "data-files-type", Rt), J(we, "title", s(ne).path), R(Ut, s(ne).name);
+        Se = Ke(we, 1, "files-tile", null, Se, { selected: s(ne).key === s(T) }), J(we, "data-files-entry", s(ne).path), J(we, "data-files-kind", s(ne).kind), J(we, "data-files-type", Rt), J(we, "title", s(ne).path), R(Ut, s(ne).name);
       }, [() => s(ne).kind === "dir" ? "folder" : Su(s(ne).name)]), M("click", we, () => {
         ee(s(ne));
       }), N(V, we);
@@ -13859,13 +13865,13 @@ function Fx(e, t) {
       var bt = Ix();
       G(($r) => J(bt, "src", $r), [() => i(s($).path)]), N(yt, bt);
     }, Se = (yt) => {
-      var bt = Ex();
+      var bt = Tx();
       G(() => {
         J(bt, "src", s(_)), J(bt, "alt", s($).name);
       }), rr("error", bt, () => Pt(s($).key)), ho(bt), N(yt, bt);
     }, Ie = /* @__PURE__ */ pe(() => yn(s($)) && s(_)), rt = (yt) => {
       var bt = Ox(), $r = Ot(bt), Li = p($r, 2), Ri = (ei) => {
-        var Bn = Tx();
+        var Bn = Ex();
         N(ei, Bn);
       }, $o = /* @__PURE__ */ pe(() => yn(s($)) && s(y)[s($).key]);
       ie(Li, (ei) => {
@@ -13933,8 +13939,8 @@ function Fx(e, t) {
   };
   ie(Mo, (O) => {
     s($) ? O(No) : s(me) ? O(Ci, 1) : O(il, -1);
-  }), k(on), k(Ln), k(Er);
-  var zo = p(Er, 2), no = x(zo), Co = x(no), Do = (O) => {
+  }), k(on), k(Ln), k(Tr);
+  var zo = p(Tr, 2), no = x(zo), Co = x(no), Do = (O) => {
     var H = un();
     G(() => R(H, `${s(h).length ?? ""} item${s(h).length === 1 ? "" : "s"} in Wastebin`)), N(O, H);
   }, Lo = (O) => {
@@ -13960,19 +13966,19 @@ function Fx(e, t) {
     k(ne);
     var rt = p(ne, 2), We = D(rt), Fe = p(rt, 2), gt = x(Fe), Wt = D(gt, !0), mt = p(gt, 2);
     k(Fe), k(V), k(H), G(() => {
-      J(V, "aria-label", s(T).entry.name), R(Se, s(T).entry.name), J(We, "src", s(T).url), J(We, "alt", s(T).entry.name), R(Wt, s(T).entry.path);
+      J(V, "aria-label", s(E).entry.name), R(Se, s(E).entry.name), J(We, "src", s(E).url), J(We, "alt", s(E).entry.name), R(Wt, s(E).entry.path);
     }), M("click", H, (Ut) => {
-      Ut.target === Ut.currentTarget && w(T, null);
+      Ut.target === Ut.currentTarget && w(E, null);
     }), M("click", Ie, () => {
-      w(T, null);
-    }), rr("error", We, () => Pt(s(T).entry.key)), ho(We), M("click", mt, () => {
-      s(T) && Ne(s(T).entry);
+      w(E, null);
+    }), rr("error", We, () => Pt(s(E).entry.key)), ho(We), M("click", mt, () => {
+      s(E) && Ne(s(E).entry);
     }), N(O, H);
   };
   ie(Fo, (O) => {
-    s(T) && O(Ho);
+    s(E) && O(Ho);
   }), k(vt), G((O) => {
-    Zt.disabled = !s(oe), Ze.disabled = !s(Te), Ke(Dr, 1, Sr(s(d) === "trash" ? "active" : "")), J(ct, "src", O), R(Et, `Wastebin${s(h).length ? " (" + s(h).length + ")" : ""}`), R(Qn, t.controller.storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"), ro = Ke(on, 1, "files-details", null, ro, { empty: !s($) && !s(me) }), R(Ro, t.controller.storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB");
+    Zt.disabled = !s(oe), Ze.disabled = !s(Ee), Ke(Dr, 1, Sr(s(d) === "trash" ? "active" : "")), J(ct, "src", O), R(Tt, `Wastebin${s(h).length ? " (" + s(h).length + ")" : ""}`), R(Qn, t.controller.storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"), ro = Ke(on, 1, "files-details", null, ro, { empty: !s($) && !s(me) }), R(Ro, t.controller.storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB");
   }, [() => o("trash")]), M("click", Zt, () => {
     pt(-1);
   }), M("click", Ze, () => {
@@ -13980,7 +13986,7 @@ function Fx(e, t) {
   }), M("click", at, () => {
     ve(s($)?.name);
   }), M("click", It, () => {
-    Pe(Tt, { activeId: "home" });
+    Pe(Et, { activeId: "home" });
   }), M("click", Dr, () => {
     Ve({
       id: "trash",
@@ -13999,9 +14005,9 @@ Yt([
 var Hx = /* @__PURE__ */ j("<em>•</em>"), jx = /* @__PURE__ */ j('<div class="editor-saveas"><span>Save as</span> <input type="text" data-editor-save-as-input="" aria-label="Save file path"/> <button type="button" class="editor-save" data-editor-save-as-confirm="">Save</button> <button type="button">Cancel</button></div>'), Bx = /* @__PURE__ */ j('<div class="editor-error" role="alert"> </div>'), $x = /* @__PURE__ */ j('<div class="editor-loading">Loading file…</div>'), Wx = /* @__PURE__ */ j('<textarea class="editor-textarea" data-editor-textarea="" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Open a file from Files or start typing here."></textarea>'), Ux = /* @__PURE__ */ j('<div class="editor-app"><div class="editor-toolbar"><div class="editor-file"><span class="editor-file-icon"><img alt="" draggable="false"/></span> <span class="editor-file-copy"><b> <!></b> <small> </small></span></div> <div class="editor-actions"><button type="button" data-editor-new="" title="New file">New</button> <button type="button" data-editor-open-files="" title="Open a file in Files">Open…</button> <button type="button" data-editor-reload="" title="Reload file">Reload</button> <button type="button" data-editor-download="" title="Download file">Download</button> <button type="button" class="editor-save" data-editor-save=""> </button></div></div> <!> <!> <div class="editor-body"><!></div> <div class="editor-status"><span> </span> <span> </span></div></div>');
 function qx(e, t) {
   xt(t, !0);
-  let r = Xn(t, "controller", 7), n = /* @__PURE__ */ U("Untitled.txt"), i = /* @__PURE__ */ U(""), o = /* @__PURE__ */ U("terminal"), a = /* @__PURE__ */ U(void 0), l = /* @__PURE__ */ U(""), c = /* @__PURE__ */ U(""), u = /* @__PURE__ */ U(""), f = /* @__PURE__ */ U(!1), d = /* @__PURE__ */ U(!1), m = /* @__PURE__ */ U(""), h = /* @__PURE__ */ U(""), v = /* @__PURE__ */ U(!1), g = /* @__PURE__ */ U(""), b = /* @__PURE__ */ U(void 0), S = null, E = /* @__PURE__ */ U(1), A = /* @__PURE__ */ U(1);
+  let r = Xn(t, "controller", 7), n = /* @__PURE__ */ U("Untitled.txt"), i = /* @__PURE__ */ U(""), o = /* @__PURE__ */ U("terminal"), a = /* @__PURE__ */ U(void 0), l = /* @__PURE__ */ U(""), c = /* @__PURE__ */ U(""), u = /* @__PURE__ */ U(""), f = /* @__PURE__ */ U(!1), d = /* @__PURE__ */ U(!1), m = /* @__PURE__ */ U(""), h = /* @__PURE__ */ U(""), v = /* @__PURE__ */ U(!1), g = /* @__PURE__ */ U(""), b = /* @__PURE__ */ U(void 0), S = null, T = /* @__PURE__ */ U(1), A = /* @__PURE__ */ U(1);
   const y = /* @__PURE__ */ pe(() => s(c) !== s(u)), _ = /* @__PURE__ */ pe(() => s(c) ? s(c).split(`
-`).length : 1), T = /* @__PURE__ */ pe(() => new TextEncoder().encode(s(c)).length);
+`).length : 1), E = /* @__PURE__ */ pe(() => new TextEncoder().encode(s(c)).length);
   function I() {
     requestAnimationFrame(() => {
       try {
@@ -14128,16 +14134,16 @@ function qx(e, t) {
     }));
   }
   function ce() {
-    r().openFilesAt(s(i) ? Si(s(i)) : Tt, s(n));
+    r().openFilesAt(s(i) ? Si(s(i)) : Et, s(n));
   }
-  function Ee() {
+  function Te() {
     r().downloadBlob(s(n), new Blob([s(c)], { type: s(l) || St(s(n)) }));
   }
   function Me() {
     if (!s(b)) return;
     const L = s(c).slice(0, s(b).selectionStart || 0).split(`
 `);
-    w(E, L.length, !0), w(A, (L[L.length - 1]?.length || 0) + 1);
+    w(T, L.length, !0), w(A, (L[L.length - 1]?.length || 0) + 1);
   }
   function ze(L) {
     if ((L.ctrlKey || L.metaKey) && !L.altKey && (L.key === "s" || L.key === "S")) {
@@ -14158,7 +14164,7 @@ function qx(e, t) {
     const L = r().editorRequest;
     L && (L.id ?? null) !== S && z(L);
   });
-  var $ = Ux(), me = x($), te = x(me), oe = x(te), Te = D(oe), fe = p(oe, 2), xe = x(fe), Oe = x(xe, !0), Re = p(Oe), Le = (L) => {
+  var $ = Ux(), me = x($), te = x(me), oe = x(te), Ee = D(oe), fe = p(oe, 2), xe = x(fe), Oe = x(xe, !0), Re = p(Oe), Le = (L) => {
     var X = Hx();
     N(L, X);
   };
@@ -14196,19 +14202,19 @@ function qx(e, t) {
     N(L, X);
   }, Qe = (L) => {
     var X = Wx();
-    Eg(X), wt(X, (be) => w(b, be), () => s(b)), G(() => J(X, "aria-label", "Editing " + s(n))), M("keydown", X, ze), M("keyup", X, Me), M("click", X, Me), M("input", X, Me), mr(X, () => s(c), (be) => w(c, be)), N(L, X);
+    Tg(X), wt(X, (be) => w(b, be), () => s(b)), G(() => J(X, "aria-label", "Editing " + s(n))), M("keydown", X, ze), M("keyup", X, Me), M("click", X, Me), M("input", X, Me), mr(X, () => s(c), (be) => w(c, be)), N(L, X);
   };
   ie(ee, (L) => {
     s(f) ? L(ke) : L(Qe, -1);
   }), k(B);
   var P = p(B, 2), Q = x(P), _e = D(Q, !0), se = p(Q, 2), Ne = D(se);
   k(P), k($), G((L, X) => {
-    J(Te, "src", L), R(Oe, s(n)), R(ft, s(i) || "Not saved yet"), Pt.disabled = !s(i) || s(f), he.disabled = s(d) || s(f), R(ve, s(d) ? "Saving…" : "Save"), R(_e, s(h) || (s(y) ? "Unsaved changes" : s(i) ? "Ready" : "Start typing or open a file")), R(Ne, `${s(_) ?? ""} lines · Ln ${s(E) ?? ""}, Col ${s(A) ?? ""} · ${X ?? ""}${s(l) ? " · " + s(l) : ""}`);
-  }, [() => Bi(s(n) || "Untitled.txt"), () => xc(s(T)) || "0 B"]), M("click", st, () => {
+    J(Ee, "src", L), R(Oe, s(n)), R(ft, s(i) || "Not saved yet"), Pt.disabled = !s(i) || s(f), he.disabled = s(d) || s(f), R(ve, s(d) ? "Saving…" : "Save"), R(_e, s(h) || (s(y) ? "Unsaved changes" : s(i) ? "Ready" : "Start typing or open a file")), R(Ne, `${s(_) ?? ""} lines · Ln ${s(T) ?? ""}, Col ${s(A) ?? ""} · ${X ?? ""}${s(l) ? " · " + s(l) : ""}`);
+  }, [() => Bi(s(n) || "Untitled.txt"), () => xc(s(E)) || "0 B"]), M("click", st, () => {
     Z();
   }), M("click", Lt, ce), M("click", Pt, () => {
     ge();
-  }), M("click", Nt, Ee), M("click", he, () => {
+  }), M("click", Nt, Te), M("click", he, () => {
     q();
   }), N(e, $), At();
 }
@@ -14236,7 +14242,7 @@ function Vx(e, t) {
       neg: 3
     };
     let S = "start";
-    const E = () => {
+    const T = () => {
       const A = g.pop();
       if (A === "neg") {
         v.push(-v.pop());
@@ -14251,7 +14257,7 @@ function Vx(e, t) {
     else if (A === "(")
       g.push(A), S = "open";
     else if (A === ")") {
-      for (; g.length && g.at(-1) !== "("; ) E();
+      for (; g.length && g.at(-1) !== "("; ) T();
       if (g.pop() !== "(") throw new Error("Mismatched parentheses");
       S = "value";
     } else {
@@ -14260,12 +14266,12 @@ function Vx(e, t) {
         "start",
         "operator",
         "open"
-      ].includes(S) && (y = "neg"), y !== "neg") for (; g.length && g.at(-1) !== "(" && (b[g.at(-1)] || 0) >= (b[y] || 0); ) E();
+      ].includes(S) && (y = "neg"), y !== "neg") for (; g.length && g.at(-1) !== "(" && (b[g.at(-1)] || 0) >= (b[y] || 0); ) T();
       g.push(y), S = "operator";
     }
     for (; g.length; ) {
       if (g.at(-1) === "(") throw new Error("Mismatched parentheses");
-      E();
+      T();
     }
     if (v.length !== 1 || !Number.isFinite(v[0])) throw new Error("Cannot calculate");
     return Number(v[0].toPrecision(11)).toString();
@@ -14327,7 +14333,7 @@ function ha(e) {
   return new URL(e, document.baseURI).href;
 }
 var Ja = null, Ya = null;
-function Ec(e) {
+function Tc(e) {
   return new Promise((t, r) => {
     const n = document.querySelector(`script[data-humming-asset="${e}"]`);
     if (n) {
@@ -14357,25 +14363,25 @@ function Kx(e) {
 function Jx() {
   return Ja || (Ja = (async () => {
     const e = Kx(ha("./assets/xterm/xterm.css"));
-    if (await Ec(ha("./assets/xterm/xterm.js")), await Ec(ha("./assets/xterm/addon-fit.js")), await e, !window.Terminal) throw new Error("The terminal emulator did not load.");
+    if (await Tc(ha("./assets/xterm/xterm.js")), await Tc(ha("./assets/xterm/addon-fit.js")), await e, !window.Terminal) throw new Error("The terminal emulator did not load.");
   })().catch((e) => {
     throw Ja = null, e;
   })), Ja;
 }
 function Gp() {
-  return Ya || (Ya = Ec(ha("./assets/nano/nano.js")).then(() => {
+  return Ya || (Ya = Tc(ha("./assets/nano/nano.js")).then(() => {
     if (!window.createNanoModule) throw new Error("The GNU nano module did not load.");
   }).catch((e) => {
     throw Ya = null, e;
   })), Ya;
 }
-var Tn = null;
+var En = null;
 async function Yx() {
   return await Gp(), window.createNanoModule({
     nanoHooks: {
-      readByte: () => Tn ? Tn.readByte() : Promise.resolve(-1),
-      readPending: () => Tn ? Tn.readPending() : -1,
-      write: (e, t) => Tn?.write(e, t)
+      readByte: () => En ? En.readByte() : Promise.resolve(-1),
+      readPending: () => En ? En.readPending() : -1,
+      write: (e, t) => En?.write(e, t)
     },
     locateFile: (e) => ha("./assets/nano/" + e)
   });
@@ -14456,8 +14462,8 @@ async function Xx(e) {
   }
   f.TTY?.default_tty_ops && (f.TTY.default_tty_ops.ioctl_tiocgwinsz = () => [l.rows, l.cols]);
   const g = [], b = [];
-  let S = !1, E = !1, A = !1, y = null, _ = null;
-  const T = new TextDecoder("utf-8"), I = new TextEncoder(), C = { dispose() {
+  let S = !1, T = !1, A = !1, y = null, _ = null;
+  const E = new TextDecoder("utf-8"), I = new TextEncoder(), C = { dispose() {
   } }, z = { dispose() {
   } }, W = typeof ResizeObserver < "u" ? new ResizeObserver(() => le()) : null;
   let q = 0;
@@ -14481,14 +14487,14 @@ async function Xx(e) {
       return g.length ? g.shift() : -1;
     },
     write($, me) {
-      const te = T.decode(me, { stream: !0 });
+      const te = E.decode(me, { stream: !0 });
       te && (te.includes("\x1B[?1049h") && (A = !0), l.write(te), A && te.includes("\x1B[?1049l") && !y && !S && (y = setTimeout(() => {
-        Ee(0, "");
+        Te(0, "");
       }, 60)));
     }
   };
-  Tn = ge, C.dispose = l.onData(($) => re($)).dispose, z.dispose = l.onResize(() => {
-    if (!(!E || S)) {
+  En = ge, C.dispose = l.onData(($) => re($)).dispose, z.dispose = l.onResize(() => {
+    if (!(!T || S)) {
       try {
         f._nano_send_winch?.();
       } catch {
@@ -14497,7 +14503,7 @@ async function Xx(e) {
     }
   }).dispose, W && W.observe(r);
   async function ce() {
-    const $ = [], me = [], te = /* @__PURE__ */ new Set(), oe = /* @__PURE__ */ new Map(), Te = (fe) => {
+    const $ = [], me = [], te = /* @__PURE__ */ new Set(), oe = /* @__PURE__ */ new Map(), Ee = (fe) => {
       let xe = [];
       try {
         xe = f.FS.readdir(fe);
@@ -14514,7 +14520,7 @@ async function Xx(e) {
           continue;
         }
         if (f.FS.isDir(Le.mode))
-          te.has(Re) || (te.add(Re), Te(Re));
+          te.has(Re) || (te.add(Re), Ee(Re));
         else try {
           const qe = f.FS.readFile(Re, { encoding: "utf8" });
           typeof qe == "string" && oe.set(Re, qe);
@@ -14523,7 +14529,7 @@ async function Xx(e) {
       }
     };
     for (const fe of m) try {
-      f.FS.isDir(f.FS.stat(fe).mode) && Te(fe);
+      f.FS.isDir(f.FS.stat(fe).mode) && Ee(fe);
     } catch {
     }
     for (const fe of te)
@@ -14545,9 +14551,9 @@ async function Xx(e) {
       removed: me
     };
   }
-  async function Ee($, me) {
+  async function Te($, me) {
     if (S) return;
-    S = !0, E = !1, y && clearTimeout(y), _ && clearTimeout(_), q && cancelAnimationFrame(q), W?.disconnect();
+    S = !0, T = !1, y && clearTimeout(y), _ && clearTimeout(_), q && cancelAnimationFrame(q), W?.disconnect();
     try {
       C.dispose();
     } catch {
@@ -14557,7 +14563,7 @@ async function Xx(e) {
     } catch {
     }
     for (const oe of b.splice(0)) oe(-1);
-    Tn === ge && (Tn = null);
+    En === ge && (En = null);
     let te = [];
     try {
       const oe = await ce();
@@ -14585,11 +14591,11 @@ async function Xx(e) {
   } catch {
   }
   const Me = t.nanoResolveArgs(e.args);
-  E = !0;
+  T = !0;
   try {
     f.callMain(Me);
   } catch ($) {
-    return await Ee(1, $ instanceof Error ? $.message : String($)), {
+    return await Te(1, $ instanceof Error ? $.message : String($)), {
       focus() {
       },
       paste() {
@@ -14602,7 +14608,7 @@ async function Xx(e) {
     };
   }
   _ = setTimeout(() => {
-    S || ze() || Ee(1, A ? "" : "GNU nano exited before the interface opened.");
+    S || ze() || Te(1, A ? "" : "GNU nano exited before the interface opened.");
   }, 1200);
   function ze() {
     return A ? !0 : b.length > 0 || g.length > 0;
@@ -14630,9 +14636,9 @@ async function Xx(e) {
     },
     kill() {
       if (!S) {
-        S = !0, E = !1;
+        S = !0, T = !1;
         for (const $ of b.splice(0)) $(-1);
-        Tn === ge && (Tn = null), W?.disconnect(), ce().catch(() => {
+        En === ge && (En = null), W?.disconnect(), ce().catch(() => {
         }).finally(() => {
           try {
             l.dispose();
@@ -14665,8 +14671,8 @@ var Qx = /* @__PURE__ */ j(`<style>.os-root .os-window .console-app .terminal-fl
     }</style>`), e2 = /* @__PURE__ */ j('<p class="terminal-banner">HummingOS terminal</p>'), t2 = /* @__PURE__ */ j('<p class="console-boot"> </p>'), r2 = /* @__PURE__ */ j('<div class="terminal-command-line"><span class="terminal-prompt"><span class="terminal-prompt-user">[hummingbird@hummingos</span> <span class="terminal-prompt-path"> </span><span class="terminal-prompt-user">]$</span></span> <span class="terminal-command-text"> </span></div>'), n2 = /* @__PURE__ */ j("<pre> </pre>"), i2 = /* @__PURE__ */ j('<div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback"><!> <!> <!> <form><span class="terminal-prompt"><span class="terminal-prompt-user">[hummingbird@hummingos</span> <span class="terminal-prompt-path"> </span><span class="terminal-prompt-user">]$</span></span> <input id="console-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command"/></form></div>'), o2 = /* @__PURE__ */ j('<div class="console-nano-loading" role="status">Starting GNU nano…</div>'), a2 = /* @__PURE__ */ j('<div class="console-nano-shell" data-console-nano="true"><!> <div class="console-nano-terminal"></div></div>'), s2 = /* @__PURE__ */ j('<div class="console-app" role="application" aria-label="Console"><!> <div class="terminal-context-menu" id="terminal-context-menu" role="menu" tabindex="-1"><button type="button" data-terminal-action="copy" role="menuitem">Copy selected text</button> <button type="button" data-terminal-action="paste" role="menuitem">Paste</button> <button type="button" data-terminal-action="select-all" role="menuitem">Select all</button> <div class="terminal-context-divider"></div> <button type="button" data-terminal-action="clear" role="menuitem">Clear scrollback</button> <button type="button" data-terminal-action="reset" role="menuitem">Reset terminal</button></div> <span aria-hidden="true"></span></div>');
 function l2(e, t) {
   xt(t, !0);
-  const r = cS(t.api), n = Ei(() => Array.isArray(t.api.bootLog) ? t.api.bootLog : []);
-  let i = /* @__PURE__ */ U(He([])), o = /* @__PURE__ */ U(!0), a = /* @__PURE__ */ U(!0), l = /* @__PURE__ */ U(!1), c = /* @__PURE__ */ U(""), u = /* @__PURE__ */ U(He(r.promptPath())), f = /* @__PURE__ */ U(!1), d = /* @__PURE__ */ U(0), m = /* @__PURE__ */ U(0), h = /* @__PURE__ */ U(!1), v = /* @__PURE__ */ U(null), g = /* @__PURE__ */ U(!1), b = /* @__PURE__ */ U(""), S = null, E, A, y, _, T, I, C = 0, z = !1;
+  const r = cS(t.api), n = Ti(() => Array.isArray(t.api.bootLog) ? t.api.bootLog : []);
+  let i = /* @__PURE__ */ U(He([])), o = /* @__PURE__ */ U(!0), a = /* @__PURE__ */ U(!0), l = /* @__PURE__ */ U(!1), c = /* @__PURE__ */ U(""), u = /* @__PURE__ */ U(He(r.promptPath())), f = /* @__PURE__ */ U(!1), d = /* @__PURE__ */ U(0), m = /* @__PURE__ */ U(0), h = /* @__PURE__ */ U(!1), v = /* @__PURE__ */ U(null), g = /* @__PURE__ */ U(!1), b = /* @__PURE__ */ U(""), S = null, T, A, y, _, E, I, C = 0, z = !1;
   function W() {
     y && (y.scrollTop = y.scrollHeight);
   }
@@ -14743,7 +14749,7 @@ function l2(e, t) {
         }]), w(u, r.promptPath(), !0), w(c, ""), w(l, !1), w(h, !1), q(), w(v, {
           args: Qe.run.args,
           cwd: Qe.run.cwd
-        }, !0), w(g, !0), w(b, ""), await kr(), W(), await Ee();
+        }, !0), w(g, !0), w(b, ""), await kr(), W(), await Te();
         return;
       }
       Qe.clear ? (w(i, [], !0), w(o, !!Qe.showBanner, !0), w(a, !1)) : (C += 1, ge([{
@@ -14754,16 +14760,16 @@ function l2(e, t) {
       }, ...Qe.entries])), w(u, r.promptPath(), !0), w(c, ""), w(l, !1), await kr(), W(), Z();
     }
   }
-  async function Ee() {
+  async function Te() {
     const B = s(v);
-    if (!(!B || !E))
+    if (!(!B || !T))
       try {
         S && (S.kill(), S = null);
         const ee = await Xx({
           shell: r,
           args: B.args,
           cwd: B.cwd,
-          mount: E,
+          mount: T,
           onExit: (ke) => {
             Me(ke);
           }
@@ -14834,7 +14840,7 @@ function l2(e, t) {
     B.key === "Escape" && q();
   }
   async function me(B) {
-    if (T?.contains(B.target)) return;
+    if (E?.contains(B.target)) return;
     if (s(v)) {
       if (B.target?.closest(".terminal-context-menu")) return;
       S?.focus();
@@ -14850,16 +14856,16 @@ function l2(e, t) {
     }
   }
   function te(B) {
-    if (s(f) && T && !T.contains(B.target) && q(), B.button !== 0 || s(v)) return;
+    if (s(f) && E && !E.contains(B.target) && q(), B.button !== 0 || s(v)) return;
     const ee = B.target;
-    !ee || T?.contains(ee) || ee === _ && requestAnimationFrame(() => {
+    !ee || E?.contains(ee) || ee === _ && requestAnimationFrame(() => {
       z || re();
     });
   }
   function oe() {
     re();
   }
-  function Te(B) {
+  function Ee(B) {
     B.target === _ && re();
   }
   function fe(B) {
@@ -15012,17 +15018,17 @@ function l2(e, t) {
       s(g) && Q(Qe);
     });
     var P = p(ke, 2);
-    wt(P, (Q) => E = Q, () => E), k(ee), N(B, ee);
+    wt(P, (Q) => T = Q, () => T), k(ee), N(B, ee);
   };
   ie(ve, (B) => {
     s(v) ? B(pt, -1) : B(Pe);
   });
   var lt = p(ve, 2);
-  wt(lt, (B) => T = B, () => T);
+  wt(lt, (B) => E = B, () => E);
   var Ve = p(lt, 2);
   wt(Ve, (B) => I = B, () => I), k(he), wt(he, (B) => A = B, () => A), G(() => {
     J(lt, "hidden", !s(f)), Jn(lt, `left:${s(d) ?? ""}px;top:${s(m) ?? ""}px`), Ke(Ve, 1, Sr(s(h) ? "terminal-floating-cursor is-visible" : "terminal-floating-cursor"));
-  }), M("contextmenu", he, ft), M("click", he, me), M("pointerdown", he, te), M("keydown", he, $), M("input", he, oe), M("keyup", he, Te), M("focusin", he, fe), M("focusout", he, xe), M("click", lt, Nt), M("keydown", lt, $), N(e, he), At();
+  }), M("contextmenu", he, ft), M("click", he, me), M("pointerdown", he, te), M("keydown", he, $), M("input", he, oe), M("keyup", he, Ee), M("focusin", he, fe), M("focusout", he, xe), M("click", lt, Nt), M("keydown", lt, $), N(e, he), At();
 }
 Yt([
   "contextmenu",
@@ -15034,13 +15040,13 @@ Yt([
   "focusin",
   "focusout"
 ]);
-var Wl = /* @__PURE__ */ new Map(), c2 = /* @__PURE__ */ j('<button type="button"> </button>'), u2 = /* @__PURE__ */ j('<img alt=""/>'), f2 = /* @__PURE__ */ j('<button type="button" class="settings-picture-button">Remove picture</button>'), d2 = /* @__PURE__ */ j('<p class="settings-avatar-error" role="alert"> </p>'), h2 = /* @__PURE__ */ j("<option> </option>"), p2 = /* @__PURE__ */ j('<button type="button"><i></i> </button>'), m2 = /* @__PURE__ */ j('<label class="setting-range"><span><b>Monochrome icon color</b></span> <input id="monochrome-icon-color" type="color"/> <output> </output></label>'), v2 = /* @__PURE__ */ j('<img class="wall-swatch" alt="" loading="lazy" decoding="async"/>'), g2 = /* @__PURE__ */ j('<span class="wall-swatch wall-swatch-flurry" aria-hidden="true"></span>'), b2 = /* @__PURE__ */ j('<button type="button"><!> <b> </b></button>'), w2 = /* @__PURE__ */ j('<div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small> <button type="button" class="settings-link">Refresh</button></div>'), _2 = /* @__PURE__ */ j('<span class="settings-app-icon"><!></span>'), y2 = /* @__PURE__ */ j('<label><input type="checkbox"/> <span> </span></label>'), k2 = /* @__PURE__ */ j('<div class="settings-app-perms"></div>'), S2 = /* @__PURE__ */ j('<p class="settings-app-noperms">No permissions requested.</p>'), x2 = /* @__PURE__ */ j('<div class="settings-app-card"><div class="settings-app-head"><!> <div class="settings-app-title"><b> </b> <small> </small></div></div> <!> <div class="settings-app-actions"><button type="button">Open</button> <button type="button" class="settings-uninstall">Uninstall</button></div></div>'), A2 = /* @__PURE__ */ j('<div class="settings-apps"></div>'), I2 = /* @__PURE__ */ j('<p class="settings-apps-empty">No installed applications yet.</p>'), E2 = /* @__PURE__ */ j('<p class="settings-inline-note" id="disk-note"> </p>'), T2 = /* @__PURE__ */ j('<div class="settings-app"><aside class="settings-sidebar"><b>Settings</b> <label class="settings-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <input id="settings-search" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"/></label> <!></aside> <div class="settings-page"><p class="settings-search-empty" id="settings-search-empty">No settings match your search.</p> <section class="settings-account" id="settings-account"><h2>Account</h2> <div class="settings-account-row"><span class="settings-account-avatar" aria-hidden="true"><!></span> <div class="settings-account-info"><b> </b></div> <button type="button" class="settings-signin" data-action="signin"> </button></div> <div class="settings-picture-actions"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden=""/> <button type="button" class="settings-picture-button"> </button> <!></div> <!> <label class="setting-check"><span><b>Login screen when HummingOS opens</b></span> <input id="lock-on-open" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Automatic locking</b></span> <select id="auto-lock-minutes"></select></label></section> <section id="settings-appearance"><h2>Appearance</h2> <div class="theme-grid"></div> <label class="setting-range"><span><b>Accent color</b></span> <input type="color" id="accent-color"/></label> <label class="setting-check settings-select-row"><span><b>Text size</b></span> <select id="font-scale"><option>Small (90%)</option><option>Normal (100%)</option><option>Large (110%)</option><option>Extra large (120%)</option></select></label> <label class="setting-check settings-select-row"><span><b>Desktop zoom</b></span> <select id="zoom-level"><option>75%</option><option>80%</option><option>90%</option><option>100%</option><option>110%</option><option>125%</option><option>150%</option></select></label> <label class="setting-check"><span><b>Hummingbird app icons</b></span> <input id="hummingbird-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Monochrome app icons</b></span> <input id="monochrome-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Colorize monochrome icons</b></span> <input id="monochrome-icon-tint" type="checkbox"/></label> <!> <label class="setting-range"><span><b>App icon size</b></span> <input id="app-icon-size" type="range" min="24" max="64" step="1"/> <output id="app-icon-size-value"> </output></label> <label class="setting-range"><span><b>App corner roundness</b></span> <input id="app-corner-radius" type="range" min="0" max="24" step="1"/> <output id="app-corner-radius-value"> </output></label> <label class="setting-range"><span><b>App icon roundness</b></span> <input id="app-icon-radius" type="range" min="0" max="50" step="1"/> <output id="app-icon-radius-value"> </output></label> <label class="setting-check"><span><b>Animations</b></span> <input id="animations" type="checkbox"/></label></section> <section id="settings-background"><h2>Desktop background</h2> <div class="wall-grid"></div> <div class="wall-apply-row"><span> </span> <button type="button" data-wall-apply="">Apply</button></div></section> <section id="settings-taskbar"><h2>Home taskbar</h2> <div class="theme-grid taskbar-mode-grid"><button type="button" data-taskbar-mode="docked"><i class="swatch docked"></i>Docked</button> <button type="button" data-taskbar-mode="floating"><i class="swatch floating"></i>Floating island</button></div> <label class="setting-check"><span><b>Island top bar</b><small>Show the clock, search and About bird in a full-width macOS-style bar at the top when the taskbar is a floating island.</small></span> <input id="island-top-bar" type="checkbox"/></label> <label class="setting-range"><span><b>Top bar transparency</b><small>Used by the full-width top bar.</small></span> <input id="top-bar-transparency" type="range" min="0" max="90" step="1"/> <output id="top-bar-transparency-value"> </output></label> <label class="setting-check"><span><b>Liquid glass</b></span> <input id="taskbar-liquid-glass" type="checkbox"/></label> <label class="setting-check"><span><b>Automatically hide Home taskbar</b></span> <input id="taskbar-autohide" type="checkbox"/></label> <label class="setting-range"><span><b>Taskbar transparency</b><small>Used by dark themes. Light theme stays solid white.</small></span> <input id="taskbar-transparency" type="range" min="0" max="90" step="1"/> <output id="taskbar-transparency-value"> </output></label> <label class="setting-check"><span><b>Transparent taskbar while dragging an app</b></span> <input id="taskbar-drag-transparent" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Icon size</b></span> <select id="taskbar-icon-size"><option>Small</option><option>Normal</option><option>Large</option></select></label> <label class="setting-check"><span><b>Show seconds in clock</b></span> <input id="taskbar-show-seconds" type="checkbox"/></label> <label class="setting-check"><span><b>24-hour clock</b></span> <input id="clock-24h" type="checkbox"/></label></section> <section id="settings-desktop"><h2>Desktop</h2> <label class="setting-check"><span><b>Show desktop icons</b></span> <input id="show-desktop-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Reduce motion</b></span> <input id="reduce-motion" type="checkbox"/></label> <div class="settings-action-row"><button type="button" class="settings-startup">Reset desktop settings</button></div></section> <section id="settings-browser"><h2>Launch tab</h2> <label class="field"><b>Open HummingOS in</b> <select id="hummingos-launch-mode"><option>Normal page</option><option>about:blank</option><option>blob:</option></select></label> <p>When you revisit the HummingOS page, it shows a launch button for this mode. The button opens HummingOS in a new browser tab with a blob or about:blank address. Each launch gets a new blob address.</p></section> <section id="settings-applications"><h2>Applications</h2> <div class="settings-app-actions"><input type="file" accept=".hmng,application/x-hummingos-package" hidden=""/> <input type="file" accept=".html,.htm,text/html" hidden=""/> <button type="button" class="settings-startup">Install .hmng package</button> <button type="button" class="settings-startup">Import HTML app</button></div> <!> <!></section> <section id="settings-files"><h2>Files &amp; disk</h2> <label class="setting-range"><span><b>Disk size</b></span> <input id="disk-size" type="number" min="1" max="1024" step="1"/> <output>GB</output></label> <div class="settings-action-row"><button type="button" class="settings-startup" id="disk-apply"> </button> <button type="button" class="settings-startup">Refresh storage</button></div> <!> <div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small></div> <div class="settings-action-row"><button type="button" class="settings-startup settings-logout">Clear browser data</button></div></section> <section id="settings-network"><h2>Network</h2> <dl class="settings-network"><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Origin</dt><dd> </dd></div> <div><dt>Proxy</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div></dl> <p>Lightweight mode is in HummingWeb → Customize HummingProxy → Browsing mode. It loads sites directly with your internet connection and no proxy.</p></section> <section id="settings-about"><h2>About this desktop</h2> <div class="settings-action-row"><button type="button" data-action="logout" class="settings-startup settings-logout" title="Lock HummingOS and return to the login screen">Log out / Lock screen</button> <button type="button" data-action="startup" class="settings-startup">Return to startup</button></div></section></div></div>');
+var Wl = /* @__PURE__ */ new Map(), c2 = /* @__PURE__ */ j('<button type="button"> </button>'), u2 = /* @__PURE__ */ j('<img alt=""/>'), f2 = /* @__PURE__ */ j('<button type="button" class="settings-picture-button">Remove picture</button>'), d2 = /* @__PURE__ */ j('<p class="settings-avatar-error" role="alert"> </p>'), h2 = /* @__PURE__ */ j("<option> </option>"), p2 = /* @__PURE__ */ j('<button type="button"><i></i> </button>'), m2 = /* @__PURE__ */ j('<label class="setting-range"><span><b>Monochrome icon color</b></span> <input id="monochrome-icon-color" type="color"/> <output> </output></label>'), v2 = /* @__PURE__ */ j('<img class="wall-swatch" alt="" loading="lazy" decoding="async"/>'), g2 = /* @__PURE__ */ j('<span class="wall-swatch wall-swatch-flurry" aria-hidden="true"></span>'), b2 = /* @__PURE__ */ j('<button type="button"><!> <b> </b></button>'), w2 = /* @__PURE__ */ j('<div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small> <button type="button" class="settings-link">Refresh</button></div>'), _2 = /* @__PURE__ */ j('<span class="settings-app-icon"><!></span>'), y2 = /* @__PURE__ */ j('<label><input type="checkbox"/> <span> </span></label>'), k2 = /* @__PURE__ */ j('<div class="settings-app-perms"></div>'), S2 = /* @__PURE__ */ j('<p class="settings-app-noperms">No permissions requested.</p>'), x2 = /* @__PURE__ */ j('<div class="settings-app-card"><div class="settings-app-head"><!> <div class="settings-app-title"><b> </b> <small> </small></div></div> <!> <div class="settings-app-actions"><button type="button">Open</button> <button type="button" class="settings-uninstall">Uninstall</button></div></div>'), A2 = /* @__PURE__ */ j('<div class="settings-apps"></div>'), I2 = /* @__PURE__ */ j('<p class="settings-apps-empty">No installed applications yet.</p>'), T2 = /* @__PURE__ */ j('<p class="settings-inline-note" id="disk-note"> </p>'), E2 = /* @__PURE__ */ j('<div class="settings-app"><aside class="settings-sidebar"><b>Settings</b> <label class="settings-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <input id="settings-search" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"/></label> <!></aside> <div class="settings-page"><p class="settings-search-empty" id="settings-search-empty">No settings match your search.</p> <section class="settings-account" id="settings-account"><h2>Account</h2> <div class="settings-account-row"><span class="settings-account-avatar" aria-hidden="true"><!></span> <div class="settings-account-info"><b> </b></div> <button type="button" class="settings-signin" data-action="signin"> </button></div> <div class="settings-picture-actions"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden=""/> <button type="button" class="settings-picture-button"> </button> <!></div> <!> <label class="setting-check"><span><b>Login screen when HummingOS opens</b></span> <input id="lock-on-open" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Automatic locking</b></span> <select id="auto-lock-minutes"></select></label></section> <section id="settings-appearance"><h2>Appearance</h2> <div class="theme-grid"></div> <label class="setting-range"><span><b>Accent color</b></span> <input type="color" id="accent-color"/></label> <label class="setting-check settings-select-row"><span><b>Text size</b></span> <select id="font-scale"><option>Small (90%)</option><option>Normal (100%)</option><option>Large (110%)</option><option>Extra large (120%)</option></select></label> <label class="setting-check settings-select-row"><span><b>Desktop zoom</b></span> <select id="zoom-level"><option>75%</option><option>80%</option><option>90%</option><option>100%</option><option>110%</option><option>125%</option><option>150%</option></select></label> <label class="setting-check"><span><b>Hummingbird app icons</b></span> <input id="hummingbird-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Monochrome app icons</b></span> <input id="monochrome-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Colorize monochrome icons</b></span> <input id="monochrome-icon-tint" type="checkbox"/></label> <!> <label class="setting-range"><span><b>App icon size</b></span> <input id="app-icon-size" type="range" min="24" max="64" step="1"/> <output id="app-icon-size-value"> </output></label> <label class="setting-range"><span><b>App corner roundness</b></span> <input id="app-corner-radius" type="range" min="0" max="24" step="1"/> <output id="app-corner-radius-value"> </output></label> <label class="setting-range"><span><b>App icon roundness</b></span> <input id="app-icon-radius" type="range" min="0" max="50" step="1"/> <output id="app-icon-radius-value"> </output></label> <label class="setting-check"><span><b>Animations</b></span> <input id="animations" type="checkbox"/></label></section> <section id="settings-background"><h2>Desktop background</h2> <div class="wall-grid"></div> <div class="wall-apply-row"><span> </span> <button type="button" data-wall-apply="">Apply</button></div></section> <section id="settings-taskbar"><h2>Home taskbar</h2> <div class="theme-grid taskbar-mode-grid"><button type="button" data-taskbar-mode="docked"><i class="swatch docked"></i>Docked</button> <button type="button" data-taskbar-mode="floating"><i class="swatch floating"></i>Floating island</button></div> <label class="setting-check"><span><b>Island top bar</b><small>Show the clock, search and About bird in a full-width macOS-style bar at the top when the taskbar is a floating island.</small></span> <input id="island-top-bar" type="checkbox"/></label> <label class="setting-range"><span><b>Top bar transparency</b><small>Used by the full-width top bar.</small></span> <input id="top-bar-transparency" type="range" min="0" max="90" step="1"/> <output id="top-bar-transparency-value"> </output></label> <label class="setting-check"><span><b>Liquid glass</b></span> <input id="taskbar-liquid-glass" type="checkbox"/></label> <label class="setting-check"><span><b>Automatically hide Home taskbar</b></span> <input id="taskbar-autohide" type="checkbox"/></label> <label class="setting-range"><span><b>Taskbar transparency</b><small>Light theme starts solid white. Floating island and dark themes start at 45%.</small></span> <input id="taskbar-transparency" type="range" min="0" max="90" step="1"/> <output id="taskbar-transparency-value"> </output></label> <label class="setting-check"><span><b>Transparent taskbar while dragging an app</b></span> <input id="taskbar-drag-transparent" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Icon size</b></span> <select id="taskbar-icon-size"><option>Small</option><option>Normal</option><option>Large</option></select></label> <label class="setting-check"><span><b>Show seconds in clock</b></span> <input id="taskbar-show-seconds" type="checkbox"/></label> <label class="setting-check"><span><b>24-hour clock</b></span> <input id="clock-24h" type="checkbox"/></label></section> <section id="settings-desktop"><h2>Desktop</h2> <label class="setting-check"><span><b>Show desktop icons</b></span> <input id="show-desktop-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Reduce motion</b></span> <input id="reduce-motion" type="checkbox"/></label> <div class="settings-action-row"><button type="button" class="settings-startup">Reset desktop settings</button></div></section> <section id="settings-browser"><h2>Launch tab</h2> <label class="field"><b>Open HummingOS in</b> <select id="hummingos-launch-mode"><option>Normal page</option><option>about:blank</option><option>blob:</option></select></label> <p>When you revisit the HummingOS page, it shows a launch button for this mode. The button opens HummingOS in a new browser tab with a blob or about:blank address. Each launch gets a new blob address.</p></section> <section id="settings-applications"><h2>Applications</h2> <div class="settings-app-actions"><input type="file" accept=".hmng,application/x-hummingos-package" hidden=""/> <input type="file" accept=".html,.htm,text/html" hidden=""/> <button type="button" class="settings-startup">Install .hmng package</button> <button type="button" class="settings-startup">Import HTML app</button></div> <!> <!></section> <section id="settings-files"><h2>Files &amp; disk</h2> <label class="setting-range"><span><b>Disk size</b></span> <input id="disk-size" type="number" min="1" max="1024" step="1"/> <output>GB</output></label> <div class="settings-action-row"><button type="button" class="settings-startup" id="disk-apply"> </button> <button type="button" class="settings-startup">Refresh storage</button></div> <!> <div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small></div> <div class="settings-action-row"><button type="button" class="settings-startup settings-logout">Clear browser data</button></div></section> <section id="settings-network"><h2>Network</h2> <dl class="settings-network"><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Origin</dt><dd> </dd></div> <div><dt>Proxy</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div></dl> <p>Lightweight mode is in HummingWeb → Customize HummingProxy → Browsing mode. It loads sites directly with your internet connection and no proxy.</p></section> <section id="settings-about"><h2>About this desktop</h2> <div class="settings-action-row"><button type="button" data-action="logout" class="settings-startup settings-logout" title="Lock HummingOS and return to the login screen">Log out / Lock screen</button> <button type="button" data-action="startup" class="settings-startup">Return to startup</button></div></section></div></div>');
 function O2(e, t) {
   xt(t, !0);
   let r = Xn(t, "controller", 7), n = /* @__PURE__ */ U(null);
   const i = /* @__PURE__ */ pe(() => s(n) ?? r().prefs.wallpaper);
-  let o = /* @__PURE__ */ U(He({})), a, l, c, u = /* @__PURE__ */ U(""), f = /* @__PURE__ */ U(!1), d = /* @__PURE__ */ U(null), m = /* @__PURE__ */ U(!1), h = /* @__PURE__ */ U(null), v = /* @__PURE__ */ U(10), g = /* @__PURE__ */ U(!1), b = /* @__PURE__ */ U(""), S = /* @__PURE__ */ U("#2f7fb8"), E, A = /* @__PURE__ */ U("account"), y = /* @__PURE__ */ U(""), _ = /* @__PURE__ */ U(!1);
-  const T = [
+  let o = /* @__PURE__ */ U(He({})), a, l, c, u = /* @__PURE__ */ U(""), f = /* @__PURE__ */ U(!1), d = /* @__PURE__ */ U(null), m = /* @__PURE__ */ U(!1), h = /* @__PURE__ */ U(null), v = /* @__PURE__ */ U(10), g = /* @__PURE__ */ U(!1), b = /* @__PURE__ */ U(""), S = /* @__PURE__ */ U("#2f7fb8"), T, A = /* @__PURE__ */ U("account"), y = /* @__PURE__ */ U(""), _ = /* @__PURE__ */ U(!1);
+  const E = [
     "account",
     "appearance",
     "background",
@@ -15064,10 +15070,10 @@ function O2(e, t) {
     about: "About"
   };
   function C(F) {
-    if (!E) return;
+    if (!T) return;
     const Y = F.trim().toLowerCase();
     let de = !1;
-    for (const ye of Array.from(E.querySelectorAll(":scope > section"))) {
+    for (const ye of Array.from(T.querySelectorAll(":scope > section"))) {
       const kt = ye.querySelector("h2"), hr = !!(Y && (kt?.textContent || "").toLowerCase().includes(Y));
       let ur = !Y || hr;
       for (const Vt of Array.from(ye.children)) {
@@ -15091,18 +15097,18 @@ function O2(e, t) {
   function z(F) {
     w(A, F, !0);
     const Y = document.getElementById("settings-" + F);
-    if (!Y || !E) return;
-    const de = E.scrollTop + Y.getBoundingClientRect().top - E.getBoundingClientRect().top - 8;
-    E.scrollTo({
+    if (!Y || !T) return;
+    const de = T.scrollTop + Y.getBoundingClientRect().top - T.getBoundingClientRect().top - 8;
+    T.scrollTo({
       top: Math.max(0, de),
       behavior: r().prefs.reduceMotion || !r().prefs.animations ? "auto" : "smooth"
     });
   }
   function W() {
-    if (!E) return;
-    const F = E.getBoundingClientRect().top;
-    let Y = T[0];
-    for (const de of T) {
+    if (!T) return;
+    const F = T.getBoundingClientRect().top;
+    let Y = E[0];
+    for (const de of E) {
       const ye = document.getElementById("settings-" + de);
       ye && ye.getBoundingClientRect().top - F <= 30 && (Y = de);
     }
@@ -15176,7 +15182,7 @@ function O2(e, t) {
       w(v, r().prefs.virtualDiskGb || F, !0);
     }
   }
-  async function Ee() {
+  async function Te() {
     w(g, !0), w(b, "");
     const F = Math.max(1, Math.min(1024, Number(s(v)) || 10));
     w(v, F, !0);
@@ -15280,7 +15286,7 @@ function O2(e, t) {
         r().showToast(ye instanceof Error ? ye.message : String(ye), "error");
       }
   }
-  function Te(F, Y) {
+  function Ee(F, Y) {
     const de = F.grantedPermissions || [], ye = de.includes(Y) ? de.filter((kt) => kt !== Y) : [...de, Y];
     r().setAppPermissions(F.id, ye);
   }
@@ -15288,7 +15294,7 @@ function O2(e, t) {
     return F.runtime === "hmng" ? "HMNG executable" : "HTML application";
   }
   function xe(F) {
-    r().prefs.taskbarTransparency = Math.max(0, Math.min(90, Number(F) || 0));
+    r().prefs.taskbarTransparencyCustom = !0, r().prefs.taskbarTransparency = Math.max(0, Math.min(90, Number(F) || 0));
   }
   function Oe(F) {
     r().prefs.topBarTransparency = Math.max(0, Math.min(90, Number(F) || 0));
@@ -15302,10 +15308,10 @@ function O2(e, t) {
   function qe(F) {
     r().prefs.appIconSize = Math.max(24, Math.min(64, Math.round(Number(F) || 0)));
   }
-  var ft = T2(), Be = x(ft), st = p(x(Be), 2), Lt = p(x(st), 2);
+  var ft = E2(), Be = x(ft), st = p(x(Be), 2), Lt = p(x(st), 2);
   Ue(Lt), k(st);
   var Pt = p(st, 2);
-  it(Pt, 17, () => T, bo, (F, Y) => {
+  it(Pt, 17, () => E, bo, (F, Y) => {
     var de = c2();
     let ye;
     var kt = D(de, !0);
@@ -15355,7 +15361,7 @@ function O2(e, t) {
   var Ze;
   ji(Zt), k(Ir), k(ve);
   var et = p(ve, 2), zt = p(x(et), 2);
-  it(zt, 21, () => Eu, (F) => F.id, (F, Y) => {
+  it(zt, 21, () => Tu, (F) => F.id, (F, Y) => {
     var de = p2(), ye = x(de), kt = p(ye, 1, !0);
     k(de), G(() => {
       Ke(de, 1, Sr(r().prefs.theme === s(Y).id ? "selected" : "")), J(de, "data-theme-choice", s(Y).id), Ke(ye, 1, `swatch ${s(Y).id ?? ""}`), R(kt, s(Y).label);
@@ -15371,7 +15377,7 @@ function O2(e, t) {
   Qt.value = Qt.__value = "110";
   var bn = p(Qt);
   bn.value = bn.__value = "120", k(Ct);
-  var Er;
+  var Tr;
   ji(Ct), k(ar);
   var sr = p(ar, 2), br = p(x(sr), 2), Dr = x(br);
   Dr.value = Dr.__value = "75";
@@ -15381,13 +15387,13 @@ function O2(e, t) {
   ct.value = ct.__value = "90";
   var Ge = p(ct);
   Ge.value = Ge.__value = "100";
-  var Et = p(Ge);
-  Et.value = Et.__value = "110";
-  var Gt = p(Et);
+  var Tt = p(Ge);
+  Tt.value = Tt.__value = "110";
+  var Gt = p(Tt);
   Gt.value = Gt.__value = "125";
   var lr = p(Gt);
   lr.value = lr.__value = "150", k(br);
-  var Tr;
+  var Er;
   ji(br), k(sr);
   var _n = p(sr, 2), nn = p(x(_n), 2);
   Ue(nn), k(_n);
@@ -15517,7 +15523,7 @@ function O2(e, t) {
             return r().prefs.hummingbirdIcons;
           }
         }), k(sn), N(Ur, sn);
-      }, Or = /* @__PURE__ */ pe(() => Ts(s(ye)));
+      }, Or = /* @__PURE__ */ pe(() => Es(s(ye)));
       ie(ur, (Ur) => {
         s(Or) && Ur(wr);
       });
@@ -15535,7 +15541,7 @@ function O2(e, t) {
             () => yc(Uo)?.description || "",
             () => (s(ye).grantedPermissions || []).includes(Uo),
             () => yc(Uo)?.title || Uo
-          ]), M("change", Fa, () => Te(s(ye), Uo)), N(Wo, Ra);
+          ]), M("change", Fa, () => Ee(s(ye), Uo)), N(Wo, Ra);
         }), k(sn), N(Ur, sn);
       }, Um = (Ur) => {
         var sn = S2();
@@ -15563,7 +15569,7 @@ function O2(e, t) {
   var vl = p(pl, 2), La = x(vl), ym = D(La, !0), km = p(La, 2);
   k(vl);
   var Du = p(vl, 2), Sm = (F) => {
-    var Y = E2(), de = D(Y, !0);
+    var Y = T2(), de = D(Y, !0);
     G(() => R(de, s(b))), N(F, Y);
   };
   ie(Du, (F) => {
@@ -15571,7 +15577,7 @@ function O2(e, t) {
   });
   var gl = p(Du, 2), Lu = x(gl), xm = D(Lu), Am = p(Lu, 2), Im = D(Am);
   k(gl);
-  var Em = p(gl, 2), Tm = D(Em);
+  var Tm = p(gl, 2), Em = D(Tm);
   k(hl);
   var bl = p(hl, 2), Ru = p(x(bl), 2), wl = x(Ru), Om = p(x(wl)), Pm = D(Om, !0);
   k(wl);
@@ -15584,8 +15590,8 @@ function O2(e, t) {
   var Fu = p(kl, 2), Rm = p(x(Fu)), Fm = D(Rm, !0);
   k(Fu), k(Ru), zr(2), k(bl);
   var Hu = p(bl, 2), ju = p(x(Hu), 2), Bu = x(ju), Hm = p(Bu, 2);
-  k(ju), k(Hu), k(Nt), wt(Nt, (F) => E = F, () => E), k(ft), G((F, Y, de, ye) => {
-    J(he, "hidden", !s(_)), R(Qe, r().displayName), R(Q, s(q) ? "Switch account" : "Sign in"), Ne.disabled = !s(q) || s(f), R(L, s(f) ? "Saving picture…" : s(q)?.avatar ? "Change picture" : "Choose profile picture"), _r(vr, r().prefs.lockOnOpen), Ze !== (Ze = F) && (Zt.value = (Zt.__value = Ze) ?? "", si(Zt, Ze)), $n(or, s(S)), Er !== (Er = Y) && (Ct.value = (Ct.__value = Er) ?? "", si(Ct, Er)), Tr !== (Tr = de) && (br.value = (br.__value = Tr) ?? "", si(br, Tr)), _r(nn, r().prefs.hummingbirdIcons), _r(Ln, r().prefs.monochromeIcons), _r(Ni, r().prefs.monochromeIconTint), $n(tt, r().prefs.appIconSize), R(Fn, `${r().prefs.appIconSize ?? ""}px`), $n(on, r().prefs.appCornerRadius), R(Mo, `${r().prefs.appCornerRadius ?? ""}px`), $n(Ci, r().prefs.appIconRadius), R(zo, `${r().prefs.appIconRadius ?? ""}%`), _r(Co, r().prefs.animations), R(ol, s(i) === r().prefs.wallpaper ? "Current background" : "Background selected — not applied yet"), za.disabled = s(i) === r().prefs.wallpaper, Ke(Ho, 1, Sr(r().prefs.taskbarMode === "docked" ? "selected" : "")), Ke(O, 1, Sr(r().prefs.taskbarMode === "floating" ? "selected" : "")), _r(V, r().prefs.islandTopBar), $n(we, r().prefs.topBarTransparency), R(Ie, `${r().prefs.topBarTransparency ?? ""}%`), _r(We, r().prefs.taskbarLiquidGlass), _r(gt, r().prefs.taskbarAutoHide), $n(mt, r().prefs.taskbarTransparency), R(Rt, `${r().prefs.taskbarTransparency ?? ""}%`), _r(cr, r().prefs.taskbarDragTransparent), oo !== (oo = r().prefs.taskbarIconSize) && (er.value = (er.__value = oo) ?? "", si(er, oo)), _r(Di, r().prefs.taskbarShowSeconds), _r(so, r().prefs.clock24Hour), _r(yt, r().prefs.showDesktopIcons), _r($r, r().prefs.reduceMotion), Da !== (Da = r().prefs.browserOpenMode) && (Bn.value = (Bn.__value = Da) ?? "", si(Bn, Da)), dl.disabled = s(m), zu.disabled = s(m), $n(ml, s(v)), La.disabled = s(g), R(ym, s(g) ? "Applying…" : "Set disk size"), Jn(xm, `width:${s(re)}%`), R(Im, `${ye ?? ""} · ${r().storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"}${s(h) === null ? "" : s(h) ? " · persistent" : " · best effort"}`), R(Pm, r().networkInfo.protocol), R(Nm, r().networkInfo.host || "Local file"), R(Cm, r().networkInfo.origin), R(Lm, r().networkInfo.proxy), R(Fm, r().networkInfo.webSocket);
+  k(ju), k(Hu), k(Nt), wt(Nt, (F) => T = F, () => T), k(ft), G((F, Y, de, ye) => {
+    J(he, "hidden", !s(_)), R(Qe, r().displayName), R(Q, s(q) ? "Switch account" : "Sign in"), Ne.disabled = !s(q) || s(f), R(L, s(f) ? "Saving picture…" : s(q)?.avatar ? "Change picture" : "Choose profile picture"), _r(vr, r().prefs.lockOnOpen), Ze !== (Ze = F) && (Zt.value = (Zt.__value = Ze) ?? "", si(Zt, Ze)), $n(or, s(S)), Tr !== (Tr = Y) && (Ct.value = (Ct.__value = Tr) ?? "", si(Ct, Tr)), Er !== (Er = de) && (br.value = (br.__value = Er) ?? "", si(br, Er)), _r(nn, r().prefs.hummingbirdIcons), _r(Ln, r().prefs.monochromeIcons), _r(Ni, r().prefs.monochromeIconTint), $n(tt, r().prefs.appIconSize), R(Fn, `${r().prefs.appIconSize ?? ""}px`), $n(on, r().prefs.appCornerRadius), R(Mo, `${r().prefs.appCornerRadius ?? ""}px`), $n(Ci, r().prefs.appIconRadius), R(zo, `${r().prefs.appIconRadius ?? ""}%`), _r(Co, r().prefs.animations), R(ol, s(i) === r().prefs.wallpaper ? "Current background" : "Background selected — not applied yet"), za.disabled = s(i) === r().prefs.wallpaper, Ke(Ho, 1, Sr(r().prefs.taskbarMode === "docked" ? "selected" : "")), Ke(O, 1, Sr(r().prefs.taskbarMode === "floating" ? "selected" : "")), _r(V, r().prefs.islandTopBar), $n(we, r().prefs.topBarTransparency), R(Ie, `${r().prefs.topBarTransparency ?? ""}%`), _r(We, r().prefs.taskbarLiquidGlass), _r(gt, r().prefs.taskbarAutoHide), $n(mt, r().taskbarTransparencyEffective), R(Rt, `${r().taskbarTransparencyEffective ?? ""}%`), _r(cr, r().prefs.taskbarDragTransparent), oo !== (oo = r().prefs.taskbarIconSize) && (er.value = (er.__value = oo) ?? "", si(er, oo)), _r(Di, r().prefs.taskbarShowSeconds), _r(so, r().prefs.clock24Hour), _r(yt, r().prefs.showDesktopIcons), _r($r, r().prefs.reduceMotion), Da !== (Da = r().prefs.browserOpenMode) && (Bn.value = (Bn.__value = Da) ?? "", si(Bn, Da)), dl.disabled = s(m), zu.disabled = s(m), $n(ml, s(v)), La.disabled = s(g), R(ym, s(g) ? "Applying…" : "Set disk size"), Jn(xm, `width:${s(re)}%`), R(Im, `${ye ?? ""} · ${r().storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"}${s(h) === null ? "" : s(h) ? " · persistent" : " · best effort"}`), R(Pm, r().networkInfo.protocol), R(Nm, r().networkInfo.host || "Local file"), R(Cm, r().networkInfo.origin), R(Lm, r().networkInfo.proxy), R(Fm, r().networkInfo.webSocket);
   }, [
     () => String(r().prefs.autoLockMinutes),
     () => String(r().prefs.fontScale),
@@ -15599,9 +15605,9 @@ function O2(e, t) {
     r().prefs.browserOpenMode = F.currentTarget.value, r().savePrefs();
   }), M("change", ul, te), M("change", fl, oe), M("click", dl, () => l?.click()), M("click", zu, () => c?.click()), M("input", ml, (F) => {
     w(v, Number(F.currentTarget.value) || 10, !0);
-  }), M("click", La, Ee), M("click", km, () => {
+  }), M("click", La, Te), M("click", km, () => {
     ce();
-  }), M("click", Tm, () => {
+  }), M("click", Em, () => {
     Me();
   }), M("click", Bu, () => r().logout()), M("click", Hm, () => r().returnToStartup()), N(e, ft), At();
 }
@@ -15921,8 +15927,8 @@ var U2 = /* @__PURE__ */ j(`<style>.games-app{display:flex;flex-direction:column
     @media (prefers-reduced-motion: reduce){.games-card{transition:none}.games-card:hover{transform:none}}</style>`), q2 = /* @__PURE__ */ j("<span>· saved list</span>"), Z2 = /* @__PURE__ */ j("<span> </span>"), G2 = /* @__PURE__ */ j("<span>· offline player starting…</span>"), V2 = /* @__PURE__ */ j("<option> </option>"), K2 = /* @__PURE__ */ j('<select aria-label="Game HTML file"></select>'), J2 = /* @__PURE__ */ j('<button type="button" class="games-btn" disabled=""> </button>'), Y2 = /* @__PURE__ */ j('<button type="button" class="games-btn danger">Remove download</button>'), X2 = /* @__PURE__ */ j('<button type="button" class="games-btn primary">Download offline</button>'), Q2 = /* @__PURE__ */ j('<div class="games-error" style="padding:6px 12px"> </div>'), eA = /* @__PURE__ */ j('<iframe allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; pointer-lock" allowfullscreen=""></iframe>'), tA = /* @__PURE__ */ j('<div class="games-empty"><b> </b> <span>Turn on internet and download this game to play it offline.</span> <button type="button" class="games-btn">Back to games</button></div>'), rA = /* @__PURE__ */ j('<div class="games-header"><button type="button" class="games-btn">← Back</button> <div class="games-title" style="min-width:0;margin-right:auto"><b> </b> <small> </small></div></div> <div class="games-viewer" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column"><div class="games-viewer-bar"><!> <button type="button" class="games-btn">Reload</button> <button type="button" class="games-btn">Run through proxy</button> <!></div> <!> <div class="games-viewer-frame"><!></div></div>', 1), nA = /* @__PURE__ */ j('<div class="games-offline-note"><b>Offline play:</b> <span>Press Download on any game. It stays in this browser and works without internet.</span></div>'), iA = /* @__PURE__ */ j('<div class="games-loading">Loading games…</div>'), oA = /* @__PURE__ */ j('<div class="games-empty"><b>Could not load games</b> <span> </span> <button type="button" class="games-btn">Try again</button></div>'), aA = /* @__PURE__ */ j('<div class="games-empty"><b> </b> <span> </span></div>'), sA = /* @__PURE__ */ j('<img alt="" loading="lazy" decoding="async"/>'), lA = /* @__PURE__ */ j('<span class="games-offline-badge">Offline</span>'), cA = /* @__PURE__ */ j('<div class="games-progress" aria-label="Download progress"><i></i></div> <small> </small>', 1), uA = /* @__PURE__ */ j('<div class="games-error"> </div>'), fA = /* @__PURE__ */ j("<small> </small>"), dA = /* @__PURE__ */ j('<button type="button" disabled=""> </button>'), hA = /* @__PURE__ */ j('<button type="button" title="Remove offline download">Remove</button>'), pA = /* @__PURE__ */ j('<button type="button">Download</button>'), mA = /* @__PURE__ */ j('<article class="games-card"><div class="games-cover" role="button" tabindex="0"><!> <!></div> <div class="games-card-info"><div class="games-card-title" role="button" tabindex="0"> </div> <!> <div class="games-card-actions"><button type="button" class="play">Play</button> <!></div></div></article>'), vA = /* @__PURE__ */ j('<div class="games-more"><button type="button" class="games-btn"> </button></div>'), gA = /* @__PURE__ */ j('<div class="games-more"><small> </small></div>'), bA = /* @__PURE__ */ j('<div class="games-grid"></div> <!>', 1), wA = /* @__PURE__ */ j('<div class="games-body"><!> <!></div>'), _A = /* @__PURE__ */ j('<div class="games-app" role="application" aria-label="Games"><div class="games-header"><div class="games-title"><b>Games</b> <small> </small></div> <div class="games-controls"><label class="games-search"><span aria-hidden="true">⌕</span> <input type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" spellcheck="false"/></label> <select aria-label="Sort games"><option>A to Z</option><option>Z to A</option></select> <div class="games-filter" role="group" aria-label="Filter games"><button type="button">All</button> <button type="button"> </button></div> <button type="button" class="games-btn" title="Refresh game list">Refresh</button></div></div> <div><span> </span> <!> <!> <!></div> <!></div>');
 function yA(e, t) {
   xt(t, !0);
-  let r = /* @__PURE__ */ U(He([])), n = /* @__PURE__ */ U(!0), i = /* @__PURE__ */ U(""), o = /* @__PURE__ */ U(!1), a = /* @__PURE__ */ U(""), l = /* @__PURE__ */ U("az"), c = /* @__PURE__ */ U("all"), u = /* @__PURE__ */ U(60), f = /* @__PURE__ */ U(He(typeof navigator > "u" ? !0 : navigator.onLine)), d = /* @__PURE__ */ U(He({})), m = /* @__PURE__ */ U(He({})), h = /* @__PURE__ */ U(He({})), v = /* @__PURE__ */ U(!1), g = /* @__PURE__ */ U(""), b = /* @__PURE__ */ U("index.html"), S = /* @__PURE__ */ U(0), E = /* @__PURE__ */ U(He({})), A = /* @__PURE__ */ U("grid");
-  const y = /* @__PURE__ */ pe(() => s(r).find((L) => L.folder === s(g)) || null), _ = /* @__PURE__ */ pe(() => s(g) ? s(d)[s(g)] : void 0), T = /* @__PURE__ */ pe(() => Object.keys(s(d)).length), I = /* @__PURE__ */ pe(() => {
+  let r = /* @__PURE__ */ U(He([])), n = /* @__PURE__ */ U(!0), i = /* @__PURE__ */ U(""), o = /* @__PURE__ */ U(!1), a = /* @__PURE__ */ U(""), l = /* @__PURE__ */ U("az"), c = /* @__PURE__ */ U("all"), u = /* @__PURE__ */ U(60), f = /* @__PURE__ */ U(He(typeof navigator > "u" ? !0 : navigator.onLine)), d = /* @__PURE__ */ U(He({})), m = /* @__PURE__ */ U(He({})), h = /* @__PURE__ */ U(He({})), v = /* @__PURE__ */ U(!1), g = /* @__PURE__ */ U(""), b = /* @__PURE__ */ U("index.html"), S = /* @__PURE__ */ U(0), T = /* @__PURE__ */ U(He({})), A = /* @__PURE__ */ U("grid");
+  const y = /* @__PURE__ */ pe(() => s(r).find((L) => L.folder === s(g)) || null), _ = /* @__PURE__ */ pe(() => s(g) ? s(d)[s(g)] : void 0), E = /* @__PURE__ */ pe(() => Object.keys(s(d)).length), I = /* @__PURE__ */ pe(() => {
     const L = s(a).trim().toLowerCase(), X = s(r).filter((be) => s(c) === "offline" && !s(d)[be.folder] ? !1 : L ? `${be.title} ${be.folder} ${be.searchText || ""}`.toLowerCase().includes(L) : !0);
     return s(l) === "az" ? X : [...X].sort((be, Ce) => Ce.title.localeCompare(be.title, void 0, {
       sensitivity: "base",
@@ -15996,7 +16002,7 @@ function yA(e, t) {
   async function ce(L) {
     s(m)[L.folder] || (w(d, await B2(L.folder), !0), z(`${L.title} removed from offline games`));
   }
-  function Ee(L) {
+  function Te(L) {
     return s(d)[L.folder] ? om(L) : em(L);
   }
   function Me() {
@@ -16028,7 +16034,7 @@ function yA(e, t) {
     w(d, Pu(), !0), window.addEventListener("online", ze), window.addEventListener("offline", $), W(), lm().then((L) => {
       w(v, L, !0), L && w(S, s(S) + 1);
     });
-  }), Ti(() => {
+  }), Ei(() => {
     window.removeEventListener("online", ze), window.removeEventListener("offline", $);
   });
   var me = _A();
@@ -16036,7 +16042,7 @@ function yA(e, t) {
     var X = U2();
     N(L, X);
   });
-  var te = x(me), oe = x(te), Te = p(x(oe), 2), fe = D(Te, !0);
+  var te = x(me), oe = x(te), Ee = p(x(oe), 2), fe = D(Ee, !0);
   k(oe);
   var xe = p(oe, 2), Oe = x(xe), Re = p(x(Oe), 2);
   Ue(Re), k(Oe);
@@ -16063,17 +16069,17 @@ function yA(e, t) {
   });
   var ke = p(B, 2), Qe = (L) => {
     var X = Z2(), be = D(X);
-    G(() => R(be, `· ${s(T) ?? ""} offline`)), N(L, X);
+    G(() => R(be, `· ${s(E) ?? ""} offline`)), N(L, X);
   };
   ie(ke, (L) => {
-    s(T) && L(Qe);
+    s(E) && L(Qe);
   });
   var P = p(ke, 2), Q = (L) => {
     var X = G2();
     N(L, X);
   };
   ie(P, (L) => {
-    !s(v) && s(T) && L(Q);
+    !s(v) && s(E) && L(Q);
   }), k(Pe);
   var _e = p(Pe, 2), se = (L) => {
     var X = rA(), be = Ot(X), Ce = x(be), ot = p(Ce, 2), vt = x(ot), vr = D(vt, !0), Ir = p(vt, 2), Zt = D(Ir, !0);
@@ -16081,14 +16087,14 @@ function yA(e, t) {
     var Ze = p(be, 2), et = x(Ze), zt = x(et), gr = (ct) => {
       var Ge = K2();
       it(Ge, 20, () => s(y).htmlFiles, (Gt) => Gt, (Gt, lr) => {
-        var Tr = V2(), _n = D(Tr, !0), nn = {};
+        var Er = V2(), _n = D(Er, !0), nn = {};
         G(() => {
-          R(_n, lr), nn !== (nn = lr) && (Tr.value = (Tr.__value = nn) ?? "");
-        }), N(Gt, Tr);
+          R(_n, lr), nn !== (nn = lr) && (Er.value = (Er.__value = nn) ?? "");
+        }), N(Gt, Er);
       }), k(Ge);
-      var Et;
+      var Tt;
       ji(Ge), G(() => {
-        Et !== (Et = s(b)) && (Ge.value = (Ge.__value = Et) ?? "", si(Ge, Et));
+        Tt !== (Tt = s(b)) && (Ge.value = (Ge.__value = Tt) ?? "", si(Ge, Tt));
       }), M("change", Ge, (Gt) => {
         w(b, Gt.currentTarget.value, !0), w(S, s(S) + 1);
       }), N(ct, Ge);
@@ -16097,8 +16103,8 @@ function yA(e, t) {
       s(y).htmlFiles.length > 1 && ct(gr);
     });
     var or = p(zt, 2), ar = p(or, 2), Ct = p(ar, 2), at = (ct) => {
-      var Ge = J2(), Et = D(Ge, !0);
-      G((Gt) => R(Et, Gt), [() => s(m)[s(y).folder].total ? Math.round(s(m)[s(y).folder].completed / s(m)[s(y).folder].total * 100) + "%" : "Starting…"]), N(ct, Ge);
+      var Ge = J2(), Tt = D(Ge, !0);
+      G((Gt) => R(Tt, Gt), [() => s(m)[s(y).folder].total ? Math.round(s(m)[s(y).folder].completed / s(m)[s(y).folder].total * 100) + "%" : "Starting…"]), N(ct, Ge);
     }, It = (ct) => {
       var Ge = Y2();
       M("click", Ge, () => {
@@ -16106,30 +16112,30 @@ function yA(e, t) {
       }), N(ct, Ge);
     }, Qt = (ct) => {
       var Ge = X2();
-      G((Et) => Ge.disabled = Et, [() => !s(f) || !!s(h)[s(y).folder]]), M("click", Ge, () => {
+      G((Tt) => Ge.disabled = Tt, [() => !s(f) || !!s(h)[s(y).folder]]), M("click", Ge, () => {
         ge(s(y));
       }), N(ct, Ge);
     };
     ie(Ct, (ct) => {
       s(m)[s(y).folder] ? ct(at) : s(_) ? ct(It, 1) : ct(Qt, -1);
     }), k(et);
-    var bn = p(et, 2), Er = (ct) => {
-      var Ge = Q2(), Et = D(Ge, !0);
-      G(() => R(Et, s(h)[s(y).folder])), N(ct, Ge);
+    var bn = p(et, 2), Tr = (ct) => {
+      var Ge = Q2(), Tt = D(Ge, !0);
+      G(() => R(Tt, s(h)[s(y).folder])), N(ct, Ge);
     };
     ie(bn, (ct) => {
-      s(h)[s(y).folder] && ct(Er);
+      s(h)[s(y).folder] && ct(Tr);
     });
     var sr = p(bn, 2), br = x(sr), Dr = (ct) => {
-      var Ge = Yr(), Et = Ot(Ge);
-      yh(Et, () => `${s(y).folder}:${s(b)}:${s(_)?.downloadedAt || 0}:${s(S)}`, (Gt) => {
+      var Ge = Yr(), Tt = Ot(Ge);
+      yh(Tt, () => `${s(y).folder}:${s(b)}:${s(_)?.downloadedAt || 0}:${s(S)}`, (Gt) => {
         var lr = eA();
         G(() => {
           J(lr, "title", s(y).title), J(lr, "src", s(Z));
         }), N(Gt, lr);
       }), N(ct, Ge);
     }, wn = (ct) => {
-      var Ge = tA(), Et = x(Ge), Gt = D(Et), lr = p(Et, 4);
+      var Ge = tA(), Tt = x(Ge), Gt = D(Tt), lr = p(Tt, 4);
       k(Ge), G(() => R(Gt, `${s(y).title ?? ""} is not downloaded.`)), M("click", lr, le), N(ct, Ge);
     };
     ie(br, (ct) => {
@@ -16145,7 +16151,7 @@ function yA(e, t) {
       N(Ze, et);
     };
     ie(be, (Ze) => {
-      s(T) === 0 && s(f) && Ze(Ce);
+      s(E) === 0 && s(f) && Ze(Ce);
     });
     var ot = p(be, 2), vt = (Ze) => {
       var et = iA();
@@ -16163,18 +16169,18 @@ function yA(e, t) {
     }, Zt = (Ze) => {
       var et = bA(), zt = Ot(et);
       it(zt, 21, () => s(C), (Ct) => Ct.folder, (Ct, at) => {
-        const It = /* @__PURE__ */ pe(() => s(m)[s(at).folder]), Qt = /* @__PURE__ */ pe(() => s(d)[s(at).folder]), bn = /* @__PURE__ */ pe(() => Ee(s(at)));
-        var Er = mA(), sr = x(Er), br = x(sr), Dr = ($e) => {
+        const It = /* @__PURE__ */ pe(() => s(m)[s(at).folder]), Qt = /* @__PURE__ */ pe(() => s(d)[s(at).folder]), bn = /* @__PURE__ */ pe(() => Te(s(at)));
+        var Tr = mA(), sr = x(Tr), br = x(sr), Dr = ($e) => {
           var tt = sA();
           G(() => J(tt, "src", s(bn))), rr("error", tt, () => {
-            w(E, {
-              ...s(E),
+            w(T, {
+              ...s(T),
               [s(at).folder]: !0
             }, !0);
           }), ho(tt), N($e, tt);
         };
         ie(br, ($e) => {
-          s(bn) && !s(E)[s(at).folder] && $e(Dr);
+          s(bn) && !s(T)[s(at).folder] && $e(Dr);
         });
         var wn = p(br, 2), ct = ($e) => {
           var tt = lA();
@@ -16183,7 +16189,7 @@ function yA(e, t) {
         ie(wn, ($e) => {
           s(Qt) && $e(ct);
         }), k(sr);
-        var Ge = p(sr, 2), Et = x(Ge), Gt = D(Et, !0), lr = p(Et, 2), Tr = ($e) => {
+        var Ge = p(sr, 2), Tt = x(Ge), Gt = D(Tt, !0), lr = p(Tt, 2), Er = ($e) => {
           var tt = cA(), Br = Ot(tt), Fn = D(Br), zi = p(Br, 2), on = D(zi);
           G((ro, Mo) => {
             Jn(Fn, ro), R(on, `${s(It).total ? `Files ${s(It).completed}/${s(It).total}` : "Preparing…"}${Mo ?? ""}`);
@@ -16196,7 +16202,7 @@ function yA(e, t) {
           G((Fn) => R(Br, `${s(Qt).fileCount ?? ""} files · ${Fn ?? ""} saved`), [() => W2(s(Qt).bytes)]), N($e, tt);
         };
         ie(lr, ($e) => {
-          s(It) ? $e(Tr) : s(h)[s(at).folder] ? $e(_n, 1) : s(Qt) && $e(nn, 2);
+          s(It) ? $e(Er) : s(h)[s(at).folder] ? $e(_n, 1) : s(Qt) && $e(nn, 2);
         });
         var Qn = p(lr, 2), Ln = x(Qn), Rn = p(Ln, 2), Ni = ($e) => {
           var tt = dA(), Br = D(tt, !0);
@@ -16216,13 +16222,13 @@ function yA(e, t) {
         };
         ie(Rn, ($e) => {
           s(It) ? $e(Ni) : s(Qt) ? $e(to, 1) : $e(Po, -1);
-        }), k(Qn), k(Ge), k(Er), G(() => {
+        }), k(Qn), k(Ge), k(Tr), G(() => {
           J(sr, "aria-label", `Play ${s(at).title}`), R(Gt, s(at).title);
         }), M("click", sr, () => q(s(at))), M("keydown", sr, ($e) => {
           ($e.key === "Enter" || $e.key === " ") && ($e.preventDefault(), q(s(at)));
-        }), M("click", Et, () => q(s(at))), M("keydown", Et, ($e) => {
+        }), M("click", Tt, () => q(s(at))), M("keydown", Tt, ($e) => {
           $e.key === "Enter" && q(s(at));
-        }), M("click", Ln, () => q(s(at))), N(Ct, Er);
+        }), M("click", Ln, () => q(s(at))), N(Ct, Tr);
       }), k(zt);
       var gr = p(zt, 2), or = (Ct) => {
         var at = vA(), It = x(at), Qt = D(It);
@@ -16244,12 +16250,12 @@ function yA(e, t) {
   ie(_e, (L) => {
     s(A) === "viewer" && s(y) ? L(se) : L(Ne, -1);
   }), k(me), G(() => {
-    R(fe, s(r).length ? `${s(r).length} games from the Cloudflare game CDN` : "Cloudflare game CDN"), Lt = Ke(st, 1, "", null, Lt, { active: s(c) === "all" }), Nt = Ke(Pt, 1, "", null, Nt, { active: s(c) === "offline" }), R(he, `Offline${s(T) ? ` (${s(T)})` : ""}`), ve.disabled = s(n), pt = Ke(Pe, 1, "games-banner", null, pt, { offline: !s(f) }), R(Ve, s(f) ? "Download a game to play it without internet." : "You are offline. Downloaded games still work.");
+    R(fe, s(r).length ? `${s(r).length} games from the Cloudflare game CDN` : "Cloudflare game CDN"), Lt = Ke(st, 1, "", null, Lt, { active: s(c) === "all" }), Nt = Ke(Pt, 1, "", null, Nt, { active: s(c) === "offline" }), R(he, `Offline${s(E) ? ` (${s(E)})` : ""}`), ve.disabled = s(n), pt = Ke(Pe, 1, "games-banner", null, pt, { offline: !s(f) }), R(Ve, s(f) ? "Download a game to play it without internet." : "You are offline. Downloaded games still work.");
   }), M("input", Re, () => {
     w(u, 60);
   }), mr(Re, () => s(a), (L) => w(a, L)), M("change", Le, () => {
     w(u, 60);
-  }), fb(Le, () => s(l), (L) => w(l, Le.multiple ? Tg(s(l), L) : L)), M("click", st, () => {
+  }), fb(Le, () => s(l), (L) => w(l, Le.multiple ? Eg(s(l), L) : L)), M("click", st, () => {
     w(c, "all"), w(u, 60);
   }), M("click", Pt, () => {
     w(c, "offline"), w(u, 60);
@@ -16371,7 +16377,7 @@ var Oo = [
   8,
   0,
   11
-], EA = [
+], TA = [
   0,
   97,
   115,
@@ -16380,7 +16386,7 @@ var Oo = [
   0,
   1,
   0
-], TA = [
+], EA = [
   ...Oo,
   5,
   3,
@@ -16404,8 +16410,8 @@ function cm(e = !1) {
     simd: t && Hi(SA),
     threads: t && r && n && Hi(AA),
     exceptions: t && Hi(IA),
-    componentModel: t && Hi(EA),
-    memory64: t && Hi(TA),
+    componentModel: t && Hi(TA),
+    memory64: t && Hi(EA),
     crossOriginIsolated: n
   };
   return ql = i, i;
@@ -16695,8 +16701,8 @@ function jA(e) {
       }
       case "fs.writeFile": {
         f("storage");
-        const b = String(g.path ?? ""), S = g.data === void 0 || g.data === null ? "" : String(g.data), E = g.encoding === "base64" ? Is(S) : S;
-        return await t.files.write(b, E), !0;
+        const b = String(g.path ?? ""), S = g.data === void 0 || g.data === null ? "" : String(g.data), T = g.encoding === "base64" ? Is(S) : S;
+        return await t.files.write(b, T), !0;
       }
       case "fs.list":
         return f("storage"), { entries: await t.files.list(g.prefix ? String(g.prefix) : void 0) };
@@ -16704,8 +16710,8 @@ function jA(e) {
         return f("storage"), await t.files.remove(String(g.path ?? "")), !0;
       case "downloads.save": {
         f("downloads");
-        const b = g.data === void 0 || g.data === null ? "" : String(g.data), S = g.encoding === "base64" ? Is(b) : new TextEncoder().encode(b), E = new Blob([S], { type: String(g.mime || "application/octet-stream") });
-        return t.download(String(g.name || "download").replace(/[\\/:*?"<>|]/g, "_"), E), !0;
+        const b = g.data === void 0 || g.data === null ? "" : String(g.data), S = g.encoding === "base64" ? Is(b) : new TextEncoder().encode(b), T = new Blob([S], { type: String(g.mime || "application/octet-stream") });
+        return t.download(String(g.name || "download").replace(/[\\/:*?"<>|]/g, "_"), T), !0;
       }
       case "clipboard.readText":
         return f("clipboard.read"), { text: await t.clipboard.readText() };
@@ -16739,12 +16745,12 @@ function jA(e) {
         if (b.protocol !== "http:" && b.protocol !== "https:") throw new ae("HMNG_PERMISSION_DENIED", `The "${b.protocol}" URL scheme is not allowed for network requests.`);
         if (r.allowedHosts && r.allowedHosts.length && !FA(b.hostname, r.allowedHosts)) throw new ae("HMNG_PERMISSION_DENIED", `"${b.hostname}" is not in the allowed host list of this application.`);
         const S = {};
-        if (g.headers && typeof g.headers == "object") for (const [_, T] of Object.entries(g.headers)) S[_] = String(T);
-        const E = {
+        if (g.headers && typeof g.headers == "object") for (const [_, E] of Object.entries(g.headers)) S[_] = String(E);
+        const T = {
           method: String(g.method || "GET").toUpperCase(),
           headers: S,
           body: g.body === null || g.body === void 0 ? null : String(g.body)
-        }, A = r.fetch ? await r.fetch(b.href, E) : await HA(b.href, E), y = r.maxFetchBytes || RA;
+        }, A = r.fetch ? await r.fetch(b.href, T) : await HA(b.href, T), y = r.maxFetchBytes || RA;
         if (A.bytes.byteLength > y) throw new ae("HMNG_BAD_REQUEST", "The network response is too large for a sandboxed application.");
         return {
           ok: A.ok,
@@ -16768,8 +16774,8 @@ function jA(e) {
     if (!g || v.source !== g) return;
     const b = v.data;
     if (!b || typeof b != "object" || b.__hummingos !== !0 || b.token !== i) return;
-    const S = b.id, E = String(b.method || ""), A = b.params && typeof b.params == "object" ? b.params : {};
-    Promise.resolve().then(() => d(E, A)).then((y) => c({
+    const S = b.id, T = String(b.method || ""), A = b.params && typeof b.params == "object" ? b.params : {};
+    Promise.resolve().then(() => d(T, A)).then((y) => c({
       __hummingosReply: !0,
       token: i,
       id: S,
@@ -17118,7 +17124,7 @@ var $A = `(function () {
   window.hummingos = Object.freeze(api);
   window.HummingOS = window.hummingos;
 })();`, WA = /(\b(?:import|export)\s+(?:[^'";]*?\s+from\s+)?)(['"])([^'"\n]+)\2/g, UA = /(\bimport\s*\(\s*)(['"])([^'"\n]+)\2/g, qA = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
-function Tc(e, t, r) {
+function Ec(e, t, r) {
   const n = (o) => {
     if (!o) return o;
     if (o.startsWith("hmng:/")) return "hmng:/" + (o.slice(6).startsWith("app/") ? o.slice(6) : "app/" + o.slice(6).replace(/^\/+/, ""));
@@ -17362,14 +17368,14 @@ function YA(e, t, r, n) {
         /^(https?:)?\/\//i.test(v) && h.remove();
         continue;
       }
-      const E = String(h.getAttribute("type") || "").toLowerCase(), A = o.createElement("script");
-      E === "module" && A.setAttribute("type", "module");
+      const T = String(h.getAttribute("type") || "").toLowerCase(), A = o.createElement("script");
+      T === "module" && A.setAttribute("type", "module");
       const y = fn(r[S]);
-      A.textContent = E === "module" || /^(text|application)\/(javascript|ecmascript)/.test(E) || !E ? Tc(y, S, r) : y, h.replaceWith(A);
+      A.textContent = T === "module" || /^(text|application)\/(javascript|ecmascript)/.test(T) || !T ? Ec(y, S, r) : y, h.replaceWith(A);
       continue;
     }
     const g = String(h.getAttribute("type") || "").toLowerCase(), b = h.textContent || "";
-    (g === "module" || /\bimport\s*[({'"]/.test(b)) && (h.textContent = Tc(b, l, r));
+    (g === "module" || /\bimport\s*[({'"]/.test(b)) && (h.textContent = Ec(b, l, r));
   }
   for (const [h, v] of [
     ["img", "src"],
@@ -17397,8 +17403,8 @@ function YA(e, t, r, n) {
   for (const h of Array.from(o.querySelectorAll("use, image"))) for (const v of ["href", "xlink:href"]) {
     const g = h.getAttribute(v);
     if (!g) continue;
-    const b = g.indexOf("#"), S = b >= 0 ? g.slice(0, b) : g, E = b >= 0 ? g.slice(b) : "", A = $i(S, l, r);
-    A && h.setAttribute(v, pa(A, r) + E);
+    const b = g.indexOf("#"), S = b >= 0 ? g.slice(0, b) : g, T = b >= 0 ? g.slice(b) : "", A = $i(S, l, r);
+    A && h.setAttribute(v, pa(A, r) + T);
   }
   const c = o.createElement("meta");
   c.setAttribute("http-equiv", "Content-Security-Policy"), c.setAttribute("content", n.csp);
@@ -17433,7 +17439,7 @@ function XA(e, t, r, n) {
       mime: l
     } : /\.m?js$/i.test(c) ? i.files[o] = {
       encoding: "text",
-      data: Tc(fn(a), o, e),
+      data: Ec(fn(a), o, e),
       mime: "text/javascript"
     } : b1(o) && l !== "application/wasm" ? i.files[o] = {
       encoding: "text",
@@ -17492,7 +17498,7 @@ function dm(e, t, r, n, i, o) {
     },
     permissions: o,
     theme: () => Ki(vd(t.host)),
-    onThemeChange: (T) => {
+    onThemeChange: (E) => {
       if (typeof t.host.onThemeChange != "function") return () => {
       };
       const I = t.host.onThemeChange((C) => {
@@ -17501,15 +17507,15 @@ function dm(e, t, r, n, i, o) {
           b.style.background = Cs(z), b.style.colorScheme = z;
         } catch {
         }
-        T(z);
+        E(z);
       });
       return typeof I == "function" ? I : () => {
       };
     }
   };
-  let E;
+  let T;
   try {
-    E = jA({
+    T = jA({
       iframe: b,
       token: n,
       app: S.app,
@@ -17523,16 +17529,16 @@ function dm(e, t, r, n, i, o) {
         maxFetchBytes: t.maxFetchBytes
       }
     });
-  } catch (T) {
-    throw b.remove(), T;
+  } catch (E) {
+    throw b.remove(), E;
   }
-  const A = (T) => {
+  const A = (E) => {
     try {
-      if (T.source !== b.contentWindow) return;
+      if (E.source !== b.contentWindow) return;
     } catch {
       return;
     }
-    const I = T.data;
+    const I = E.data;
     if (!(!I || I.__hummingosRuntime !== !0 || I.token !== n)) {
       if (I.type === "error") {
         const C = String(I.message || "Application error");
@@ -17563,16 +17569,16 @@ function dm(e, t, r, n, i, o) {
     keyId: e.keyId,
     warnings: e.warnings.slice(),
     contentHash: e.contentHash,
-    sendEvent(T, I) {
-      E.sendEvent(T, I);
+    sendEvent(E, I) {
+      T.sendEvent(E, I);
     },
-    setPermissions(T) {
-      const I = Mu(a.permissions, T);
-      S.permissions = I, E.setPermissions(I);
+    setPermissions(E) {
+      const I = Mu(a.permissions, E);
+      S.permissions = I, T.setPermissions(I);
     },
     dispose() {
       if (!y) {
-        y = !0, window.removeEventListener("message", A), E.dispose();
+        y = !0, window.removeEventListener("message", A), T.dispose();
         try {
           b.src = "about:blank";
         } catch {
@@ -17583,8 +17589,8 @@ function dm(e, t, r, n, i, o) {
   };
   try {
     b.srcdoc = g;
-  } catch (T) {
-    throw _.dispose(), new ae("HMNG_LAUNCH", `The application page could not be created: ${Ah(T)}`);
+  } catch (E) {
+    throw _.dispose(), new ae("HMNG_LAUNCH", `The application page could not be created: ${Ah(E)}`);
   }
   return _;
 }
@@ -17694,12 +17700,12 @@ function oI(e, t) {
   function d(_) {
     return new TextDecoder().decode(_);
   }
-  function m(_, T) {
+  function m(_, E) {
     const I = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map();
     return {
       app: {
         id: _,
-        name: T,
+        name: E,
         version: "preview"
       },
       permissions: [],
@@ -17761,9 +17767,9 @@ function oI(e, t) {
     };
   }
   function h(_) {
-    let T = null, I = null, C = null, z = !1;
+    let E = null, I = null, C = null, z = !1;
     const W = () => {
-      if (T && (T.remove(), T = null), C) {
+      if (E && (E.remove(), E = null), C) {
         try {
           C();
         } catch {
@@ -17783,21 +17789,21 @@ function oI(e, t) {
         if (z) return;
         W();
         const Z = Ki(t.controller.prefs.theme);
-        T = document.createElement("iframe"), T.className = "aw-preview-frame", T.title = "App preview", T.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups"), T.style.cssText = `display:block;width:100%;height:100%;border:0;background:${Cs(Z)};color-scheme:${Z}`;
+        E = document.createElement("iframe"), E.className = "aw-preview-frame", E.title = "App preview", E.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups"), E.style.cssText = `display:block;width:100%;height:100%;border:0;background:${Cs(Z)};color-scheme:${Z}`;
         const ge = (ce) => {
-          const Ee = Ki(ce);
-          if (T) {
-            T.style.background = Cs(Ee), T.style.colorScheme = Ee;
+          const Te = Ki(ce);
+          if (E) {
+            E.style.background = Cs(Te), E.style.colorScheme = Te;
             try {
-              T.contentWindow?.postMessage({
+              E.contentWindow?.postMessage({
                 __hummingosTheme: !0,
-                theme: Ee
+                theme: Te
               }, "*");
             } catch {
             }
           }
         };
-        T.srcdoc = LA(re, Z), T.addEventListener("load", () => ge(t.controller.prefs.theme)), C = t.controller.onThemeChange(ge), _.append(T);
+        E.srcdoc = LA(re, Z), E.addEventListener("load", () => ge(t.controller.prefs.theme)), C = t.controller.onThemeChange(ge), _.append(E);
       },
       async showHmng(re) {
         if (!z) {
@@ -17814,7 +17820,7 @@ function oI(e, t) {
               permissions: Z.manifest.permissions.slice(),
               host: ge,
               sharedModules: t.controller.resolveSharedModule,
-              dialogMessage: (ce, Ee) => t.controller.notify(ce, Ee),
+              dialogMessage: (ce, Te) => t.controller.notify(ce, Te),
               onError: (ce) => console.error("[HummingOS App Studio preview] " + ce)
             }), z && (I.dispose(), I = null);
           } catch (Z) {
@@ -17831,28 +17837,28 @@ function oI(e, t) {
   const v = {
     listApps: () => t.controller.apps.map(u),
     async readAppFiles(_) {
-      const T = t.controller.appFor(_);
-      if (!T) return null;
-      const I = u(T);
+      const E = t.controller.appFor(_);
+      if (!E) return null;
+      const I = u(E);
       try {
-        if (T.runtime === "html") {
+        if (E.runtime === "html") {
           const z = [];
-          for (const [W, q] of Object.entries(T.files || {})) typeof q == "string" && z.push({
+          for (const [W, q] of Object.entries(E.files || {})) typeof q == "string" && z.push({
             name: W,
             kind: f(W),
             content: q
           });
-          return !z.length && typeof T.html == "string" && z.push({
+          return !z.length && typeof E.html == "string" && z.push({
             name: "index.html",
             kind: "text",
-            content: T.html
+            content: E.html
           }), {
             info: I,
             files: z
           };
         }
-        if (T.runtime === "hmng" && t.controller.storage?.appReadPackage) {
-          const z = await t.controller.storage.appReadPackage(T.id);
+        if (E.runtime === "hmng" && t.controller.storage?.appReadPackage) {
+          const z = await t.controller.storage.appReadPackage(E.id);
           if (z) {
             const W = await Gi(new Uint8Array(await z.arrayBuffer())), q = [];
             for (const [le, re] of Object.entries(W.files)) {
@@ -17872,7 +17878,7 @@ function oI(e, t) {
             };
           }
         }
-        const C = c[T.id];
+        const C = c[E.id];
         if (C) {
           const z = await fetch(`./assets/apps/${C}/index.html?v=${encodeURIComponent(t.controller.version)}`, { cache: "no-cache" });
           if (!z.ok) return {
@@ -17883,7 +17889,7 @@ function oI(e, t) {
             name: "index.html",
             kind: "text",
             content: await z.text()
-          }], q = T.icon || T.iconFallback || "";
+          }], q = E.icon || E.iconFallback || "";
           if (q && !/^data:/i.test(q)) {
             const le = q.split("/").slice(-2).join("/");
             W.push({
@@ -17909,7 +17915,7 @@ function oI(e, t) {
       }
     },
     async saveWebApp(_) {
-      const T = await t.controller.installer.installHtml({
+      const E = await t.controller.installer.installHtml({
         id: _.id,
         name: _.name,
         description: _.description,
@@ -17917,22 +17923,22 @@ function oI(e, t) {
         icon: _.icon,
         files: _.files
       }, { source: "custom" });
-      return await t.controller.refreshApps(), u(t.controller.appFor(T.id) || T);
+      return await t.controller.refreshApps(), u(t.controller.appFor(E.id) || E);
     },
     async deleteApp(_) {
-      const T = t.controller.appFor(_);
-      if (!T || T.source === "builtin") throw new Error("Built-in applications cannot be removed.");
+      const E = t.controller.appFor(_);
+      if (!E || E.source === "builtin") throw new Error("Built-in applications cannot be removed.");
       const I = t.controller.windows.find((C) => C.appId === _ && C.id !== t.win.id);
       I && t.controller.closeWindow(I.id), await t.controller.installer.uninstall(_), await t.controller.refreshApps();
     },
     openApp(_) {
       t.controller.openApp(_);
     },
-    async installHmng(_, T) {
-      return t.controller.promptInstallHmng(_, T);
+    async installHmng(_, E) {
+      return t.controller.promptInstallHmng(_, E);
     },
-    exportFile(_, T, I) {
-      t.controller.downloadBytes(_, T, I);
+    exportFile(_, E, I) {
+      t.controller.downloadBytes(_, E, I);
     },
     createPreview: h,
     showToast(_) {
@@ -17949,7 +17955,7 @@ function oI(e, t) {
       if (a) return;
       w(n, !1), w(i, _ instanceof Error ? _.message : String(_), !0), console.error("[HummingOS] App Studio could not load", _);
     }
-  }), Ti(() => {
+  }), Ei(() => {
     a = !0;
     for (const _ of Array.from(l)) try {
       _();
@@ -17964,16 +17970,16 @@ function oI(e, t) {
   });
   var g = iI(), b = x(g);
   wt(b, (_) => r = _, () => r);
-  var S = p(b, 2), E = (_) => {
-    var T = rI();
-    N(_, T);
+  var S = p(b, 2), T = (_) => {
+    var E = rI();
+    N(_, E);
   };
   ie(S, (_) => {
-    s(n) && !s(i) && _(E);
+    s(n) && !s(i) && _(T);
   });
   var A = p(S, 2), y = (_) => {
-    var T = nI(), I = p(x(T), 2), C = D(I, !0), z = p(I, 2);
-    k(T), G(() => R(C, s(i))), M("click", z, () => t.controller.closeWindow(t.win.id)), N(_, T);
+    var E = nI(), I = p(x(E), 2), C = D(I, !0), z = p(I, 2);
+    k(E), G(() => R(C, s(i))), M("click", z, () => t.controller.closeWindow(t.win.id)), N(_, E);
   };
   ie(A, (_) => {
     s(i) && _(y);
@@ -18010,18 +18016,18 @@ function cI(e, t) {
           permissions: s(l).slice(),
           host: v,
           sharedModules: t.controller.resolveSharedModule,
-          dialogMessage: (E, A) => t.controller.notify(E, A),
+          dialogMessage: (T, A) => t.controller.notify(T, A),
           onError: g
         });
       } else {
-        const b = t.app.files && typeof t.app.files == "object" ? t.app.files : {}, S = String(t.app.entry || "app/index.html").replace(/^app\//, "") || "index.html", E = typeof b[S] == "string" ? b[S] : typeof t.app.html == "string" && t.app.html ? t.app.html : typeof b["index.html"] == "string" ? b["index.html"] : "";
-        if (!E.trim()) throw new Error("This HTML application has no entry page.");
+        const b = t.app.files && typeof t.app.files == "object" ? t.app.files : {}, S = String(t.app.entry || "app/index.html").replace(/^app\//, "") || "index.html", T = typeof b[S] == "string" ? b[S] : typeof t.app.html == "string" && t.app.html ? t.app.html : typeof b["index.html"] == "string" ? b["index.html"] : "";
+        if (!T.trim()) throw new Error("This HTML application has no entry page.");
         const A = {};
         for (const [y, _] of Object.entries(b))
           typeof _ == "string" && (A["app/" + y.replace(/^\.?\//, "")] = _);
-        if (A["app/" + S] = E, a) return;
+        if (A["app/" + S] = T, a) return;
         o = await eI({
-          html: E,
+          html: T,
           files: A,
           htmlBasePath: "app/" + S,
           container: r,
@@ -18038,7 +18044,7 @@ function cI(e, t) {
       if (a) return;
       w(i, !1), w(n, v instanceof Error ? v.message : String(v), !0), console.error("[HummingOS] " + t.app.name + " could not start", v);
     }
-  }), Ti(() => {
+  }), Ei(() => {
     a = !0;
     try {
       o?.dispose();
@@ -18056,7 +18062,7 @@ function cI(e, t) {
     s(i) && !s(n) && v(d);
   });
   var m = p(f, 2), h = (v) => {
-    var g = sI(), b = x(g), S = D(b), E = p(b, 2), A = D(E, !0), y = p(E, 2);
+    var g = sI(), b = x(g), S = D(b), T = p(b, 2), A = D(T, !0), y = p(T, 2);
     k(g), G(() => {
       R(S, `${t.app.name ?? ""} could not start`), R(A, s(n));
     }), M("click", y, () => t.controller.closeWindow(t.win.id)), N(v, g);
@@ -18149,7 +18155,7 @@ function fI(e, t) {
           return t.win;
         }
       });
-    }, E = (I) => {
+    }, T = (I) => {
       Vx(I, {});
     }, A = (I) => {
       var C = Yr(), z = Ot(C);
@@ -18171,7 +18177,7 @@ function fI(e, t) {
           return t.win;
         }
       });
-    }, T = (I) => {
+    }, E = (I) => {
       oI(I, {
         get controller() {
           return r();
@@ -18182,7 +18188,7 @@ function fI(e, t) {
       });
     };
     ie(v, (I) => {
-      t.app.component === "browser" ? I(g) : t.app.component === "files" ? I(b, 1) : t.app.component === "editor" ? I(S, 2) : t.app.component === "calculator" ? I(E, 3) : t.app.component === "console" ? I(A, 4) : t.app.component === "settings" ? I(y, 5) : t.app.component === "games" ? I(_, 6) : t.app.component === "studio" && I(T, 7);
+      t.app.component === "browser" ? I(g) : t.app.component === "files" ? I(b, 1) : t.app.component === "editor" ? I(S, 2) : t.app.component === "calculator" ? I(T, 3) : t.app.component === "console" ? I(A, 4) : t.app.component === "settings" ? I(y, 5) : t.app.component === "games" ? I(_, 6) : t.app.component === "studio" && I(E, 7);
     }), N(m, h);
   }, f = (m) => {
     cI(m, {
@@ -18249,7 +18255,7 @@ function pI(e, t) {
   }
   ir(() => {
     n && !o && c();
-  }), Ti(() => {
+  }), Ei(() => {
     o?.disconnect(), o = null;
   });
   var u = hI();
@@ -18270,10 +18276,10 @@ function pI(e, t) {
   });
   var g = p(h, 2), b = D(g, !0);
   k(m);
-  var S = p(m, 2), E = x(S), A = p(E, 2), y = p(A, 2);
+  var S = p(m, 2), T = x(S), A = p(T, 2), y = p(A, 2);
   k(S), k(d);
-  var _ = p(d, 2), T = x(_);
-  fI(T, {
+  var _ = p(d, 2), E = x(_);
+  fI(E, {
     get controller() {
       return t.controller;
     },
@@ -18291,7 +18297,7 @@ function pI(e, t) {
     }), J(u, "data-app", t.win.appId), J(u, "data-window", t.win.id), J(u, "aria-label", t.win.title), Jn(u, I), R(b, t.win.title), J(A, "title", t.win.maximized ? "Restore" : "Maximize"), J(A, "aria-label", t.win.maximized ? "Restore" : "Maximize"), J(_, "id", `body-${t.win.id}`);
   }, [() => `left:${t.win.left}px;top:${t.win.top}px;width:${t.win.width}px;height:${t.win.height}px;z-index:${t.win.z};min-width:${Math.min(t.win.width, Math.max(290, s(r)?.window.minWidth || 0))}px;min-height:${Math.min(t.win.height, Math.max(210, s(r)?.window.minHeight || 0))}px`]), M("pointerdown", u, () => t.controller.focusWindow(t.win.id)), M("pointerdown", d, l), M("dblclick", d, (I) => {
     I.target.closest("button,.humming-browser-tab,.humming-browser-tabbar") || t.controller.toggleMaximize(t.win.id);
-  }), M("click", E, (I) => {
+  }), M("click", T, (I) => {
     I.stopPropagation(), t.controller.minimizeWindow(t.win.id);
   }), M("click", A, (I) => {
     I.stopPropagation(), t.controller.toggleMaximize(t.win.id);
@@ -18339,10 +18345,10 @@ function vm(e, t, r, n) {
     if (g.pointerId !== a || !c && Math.hypot(g.clientX - i, g.clientY - o) < 6) return;
     if (!c) {
       c = !0, u(!0);
-      const S = Ts(t, r.prefs.hummingbirdIcons) || Np(t);
+      const S = Es(t, r.prefs.hummingbirdIcons) || Np(t);
       l = document.createElement("div"), l.className = "os-app-drag-ghost";
-      const E = document.createElement("img");
-      E.src = S, E.alt = "", E.draggable = !1, l.append(E), document.body.append(l);
+      const T = document.createElement("img");
+      T.src = S, T.alt = "", T.draggable = !1, l.append(T), document.body.append(l);
     }
     g.preventDefault(), l && (l.style.left = g.clientX + "px", l.style.top = g.clientY + "px");
     const b = gd(g.clientX, g.clientY, n.source);
@@ -18389,8 +18395,8 @@ function yI(e, t) {
       }
       vm(te, oe, r(), {
         source: "launcher",
-        onDrop: (Te, fe, xe) => {
-          Te === "taskbar" ? (r().pinApp(oe.id), r().toggleLauncher(!1), r().showToast(oe.name + " added to taskbar")) : Te === "desktop" && (r().addDesktopApp(oe.id, mm(r(), fe, xe)), r().toggleLauncher(!1), r().showToast(oe.name + " added to desktop"));
+        onDrop: (Ee, fe, xe) => {
+          Ee === "taskbar" ? (r().pinApp(oe.id), r().toggleLauncher(!1), r().showToast(oe.name + " added to taskbar")) : Ee === "desktop" && (r().addDesktopApp(oe.id, mm(r(), fe, xe)), r().toggleLauncher(!1), r().showToast(oe.name + " added to desktop"));
         }
       });
     }
@@ -18406,29 +18412,29 @@ function yI(e, t) {
     G(() => J(oe, "src", r().avatar)), N(te, oe);
   }, S = (te) => {
     var oe = un();
-    G((Te) => R(oe, Te), [() => (r().activeAccount?.name || "S").charAt(0).toUpperCase()]), N(te, oe);
+    G((Ee) => R(oe, Ee), [() => (r().activeAccount?.name || "S").charAt(0).toUpperCase()]), N(te, oe);
   };
   ie(g, (te) => {
     r().avatar ? te(b) : te(S, -1);
   }), k(v);
-  var E = p(v, 2), A = D(E, !0);
+  var T = p(v, 2), A = D(T, !0);
   k(h);
   var y = p(h, 2), _ = x(y);
   Ue(_), wt(_, (te) => n = te, () => n), k(y);
-  var T = p(y, 2);
+  var E = p(y, 2);
   k(m);
   var I = p(m, 2), C = x(I);
   it(C, 21, () => FS, (te) => te.id, (te, oe) => {
-    var Te = vI();
+    var Ee = vI();
     let fe;
-    var xe = x(Te), Oe = D(xe, !0), Re = p(xe), Le = D(Re, !0);
-    k(Te), G((qe) => {
-      J(Te, "data-launch-category", s(oe).id), fe = Ke(Te, 1, "", null, fe, { active: qe }), R(Oe, s(oe).icon), R(Le, s(oe).label);
-    }, [() => !r().launcherQuery.trim() && r().launcherCategory === s(oe).id]), M("click", Te, () => c(s(oe).id)), N(te, Te);
+    var xe = x(Ee), Oe = D(xe, !0), Re = p(xe), Le = D(Re, !0);
+    k(Ee), G((qe) => {
+      J(Ee, "data-launch-category", s(oe).id), fe = Ke(Ee, 1, "", null, fe, { active: qe }), R(Oe, s(oe).icon), R(Le, s(oe).label);
+    }, [() => !r().launcherQuery.trim() && r().launcherCategory === s(oe).id]), M("click", Ee, () => c(s(oe).id)), N(te, Ee);
   }), k(C);
   var z = p(C, 2), W = x(z), q = D(W, !0), le = p(W, 2), re = x(le), Z = (te) => {
-    var oe = Yr(), Te = Ot(oe);
-    it(Te, 17, () => s(o), (fe) => fe.id, (fe, xe) => {
+    var oe = Yr(), Ee = Ot(oe);
+    it(Ee, 17, () => s(o), (fe) => fe.id, (fe, xe) => {
       var Oe = gI(), Re = x(Oe), Le = x(Re);
       Mn(Le, {
         get app() {
@@ -18444,13 +18450,13 @@ function yI(e, t) {
       }), M("pointerdown", Oe, (Be) => u(Be, s(xe))), M("click", Oe, () => f(s(xe))), N(fe, Oe);
     }), N(te, oe);
   }, ge = (te) => {
-    var oe = bI(), Te = D(oe, !0);
-    G((fe) => R(Te, fe), [() => r().launcherQuery.trim() ? "No applications match your search." : "No applications in this category yet."]), N(te, oe);
+    var oe = bI(), Ee = D(oe, !0);
+    G((fe) => R(Ee, fe), [() => r().launcherQuery.trim() ? "No applications match your search." : "No applications in this category yet."]), N(te, oe);
   };
   ie(re, (te) => {
     s(o).length ? te(Z) : te(ge, -1);
   }), k(le), k(z), k(I);
-  var ce = p(I, 2), Ee = x(ce), Me = p(Ee, 2), ze = x(Me), $ = (te) => {
+  var ce = p(I, 2), Te = x(ce), Me = p(Te, 2), ze = x(Me), $ = (te) => {
     var oe = wI();
     M("click", oe, () => r().logout()), N(te, oe);
   };
@@ -18460,7 +18466,7 @@ function yI(e, t) {
   var me = p(ze, 2);
   k(Me), k(ce), k(d), wt(d, (te) => i = te, () => i), G(() => {
     J(h, "title", r().activeAccount ? "Signed in as " + r().activeAccount.name : "Sign in"), R(A, r().activeAccount?.name || "Sign in"), R(q, s(a));
-  }), M("click", h, () => r().openSignInPrompt()), mr(_, () => r().launcherQuery, (te) => r().launcherQuery = te), M("click", T, () => r().toggleLauncher(!1)), M("click", Ee, () => {
+  }), M("click", h, () => r().openSignInPrompt()), mr(_, () => r().launcherQuery, (te) => r().launcherQuery = te), M("click", E, () => r().toggleLauncher(!1)), M("click", Te, () => {
     r().toggleLauncher(!1), r().openAbout();
   }), M("click", me, () => r().returnToStartup()), N(e, d), At();
 }
@@ -18501,9 +18507,9 @@ function xI(e, t) {
   }));
   var f = SI(), d = x(f), m = p(x(d), 2), h = D(m, !0);
   k(d);
-  var v = p(d, 2), g = x(v), b = D(g, !0), S = p(g, 2), E = D(S, !0);
+  var v = p(d, 2), g = x(v), b = D(g, !0), S = p(g, 2), T = D(S, !0);
   k(v);
-  var A = p(v, 2), y = x(A), _ = p(y, 2), T = x(_), I = x(T);
+  var A = p(v, 2), y = x(A), _ = p(y, 2), E = x(_), I = x(E);
   {
     let ve = /* @__PURE__ */ pe(() => t.controller.appFor("games"));
     Mn(I, {
@@ -18515,7 +18521,7 @@ function xI(e, t) {
       }
     });
   }
-  k(T), zr(), k(_);
+  k(E), zr(), k(_);
   var C = p(_, 2), z = x(C), W = x(z);
   {
     let ve = /* @__PURE__ */ pe(() => t.controller.appFor("browser"));
@@ -18542,7 +18548,7 @@ function xI(e, t) {
     });
   }
   k(le), zr(), k(q), k(A);
-  var Z = p(A, 2), ge = p(x(Z), 2), ce = x(ge), Ee = x(ce), Me = D(Ee, !0);
+  var Z = p(A, 2), ge = p(x(Z), 2), ce = x(ge), Te = x(ce), Me = D(Te, !0);
   k(ce);
   var ze = p(ce, 2);
   it(ze, 21, () => i, bo, (ve, Pe) => {
@@ -18564,7 +18570,7 @@ function xI(e, t) {
       s(Pe) === null ? ee(Ve) : ee(B, -1);
     }), N(ve, pt);
   }), k($), k(ge), k(Z);
-  var me = p(Z, 2), te = p(x(me), 2), oe = x(te), Te = p(x(oe)), fe = D(Te);
+  var me = p(Z, 2), te = p(x(me), 2), oe = x(te), Ee = p(x(oe)), fe = D(Ee);
   k(oe);
   var xe = p(oe, 2), Oe = p(x(xe)), Re = D(Oe, !0);
   k(xe);
@@ -18574,12 +18580,12 @@ function xI(e, t) {
   k(Be);
   var Pt = p(Be, 2), Nt = p(x(Pt)), he = D(Nt, !0);
   k(Pt), k(te), k(me), k(f), G(() => {
-    R(h, t.controller.clock.date), R(b, s(u)), R(E, s(l)), R(Me, s(o)), R(fe, `${t.controller.networkInfo.protocol ?? ""}${t.controller.networkInfo.secure ? " (secure)" : ""}`), R(Re, t.controller.networkInfo.host || "Local file"), R(ft, t.controller.networkInfo.proxy), R(Lt, t.controller.networkInfo.webSocket), R(he, t.controller.networkInfo.online ? "Online" : "Offline");
+    R(h, t.controller.clock.date), R(b, s(u)), R(T, s(l)), R(Me, s(o)), R(fe, `${t.controller.networkInfo.protocol ?? ""}${t.controller.networkInfo.secure ? " (secure)" : ""}`), R(Re, t.controller.networkInfo.host || "Local file"), R(ft, t.controller.networkInfo.proxy), R(Lt, t.controller.networkInfo.webSocket), R(he, t.controller.networkInfo.online ? "Online" : "Offline");
   }), M("click", y, () => t.controller.toggleTheme()), M("click", _, () => t.controller.openApp("games")), M("click", C, () => t.controller.openApp("browser")), M("click", q, () => t.controller.openApp("settings")), N(e, f), At();
 }
 Yt(["click"]);
 var wd = /* @__PURE__ */ j("<span> </span>"), AI = /* @__PURE__ */ j('<span class="blank"></span>'), II = /* @__PURE__ */ j('<section class="os-quick-panel os-date-panel" id="os-date" role="dialog" aria-label="Date"><div class="os-panel-heading"><strong>Date</strong> <small> </small></div> <div class="os-date-full"> </div> <div class="os-quick-section"><b> </b> <div class="os-quick-calendar"><div class="os-quick-calendar-week"></div> <div class="os-quick-calendar-days"></div></div></div></section>');
-function EI(e, t) {
+function TI(e, t) {
   xt(t, !0);
   let r = /* @__PURE__ */ U(He(/* @__PURE__ */ new Date())), n = null;
   Ar(() => (w(r, /* @__PURE__ */ new Date(), !0), n = setInterval(() => {
@@ -18604,7 +18610,7 @@ function EI(e, t) {
     month: "long",
     year: "numeric"
   })), l = /* @__PURE__ */ pe(() => s(r).getDate()), c = /* @__PURE__ */ pe(() => {
-    const _ = s(r).getFullYear(), T = s(r).getMonth(), I = (new Date(_, T, 1).getDay() + 6) % 7, C = new Date(_, T + 1, 0).getDate(), z = [];
+    const _ = s(r).getFullYear(), E = s(r).getMonth(), I = (new Date(_, E, 1).getDay() + 6) % 7, C = new Date(_, E + 1, 0).getDate(), z = [];
     for (let W = 0; W < I; W++) z.push(null);
     for (let W = 1; W <= C; W++) z.push(W);
     for (; z.length % 7; ) z.push(null);
@@ -18612,30 +18618,30 @@ function EI(e, t) {
   });
   var u = II(), f = x(u), d = p(x(f), 2), m = D(d, !0);
   k(f);
-  var h = p(f, 2), v = D(h, !0), g = p(h, 2), b = x(g), S = D(b, !0), E = p(b, 2), A = x(E);
-  it(A, 21, () => i, bo, (_, T) => {
+  var h = p(f, 2), v = D(h, !0), g = p(h, 2), b = x(g), S = D(b, !0), T = p(b, 2), A = x(T);
+  it(A, 21, () => i, bo, (_, E) => {
     var I = wd(), C = D(I, !0);
-    G(() => R(C, s(T))), N(_, I);
+    G(() => R(C, s(E))), N(_, I);
   }), k(A);
   var y = p(A, 2);
-  it(y, 21, () => s(c), bo, (_, T) => {
+  it(y, 21, () => s(c), bo, (_, E) => {
     var I = Yr(), C = Ot(I), z = (q) => {
       var le = AI();
       N(q, le);
     }, W = (q) => {
       var le = wd(), re = D(le, !0);
       G(() => {
-        Ke(le, 1, Sr(s(T) === s(l) ? "today" : "")), R(re, s(T));
+        Ke(le, 1, Sr(s(E) === s(l) ? "today" : "")), R(re, s(E));
       }), N(q, le);
     };
     ie(C, (q) => {
-      s(T) === null ? q(z) : q(W, -1);
+      s(E) === null ? q(z) : q(W, -1);
     }), N(_, I);
-  }), k(y), k(E), k(g), k(u), G(() => {
+  }), k(y), k(T), k(g), k(u), G(() => {
     R(m, t.controller.clock.time), R(v, s(a)), R(S, s(o));
   }), N(e, u), At();
 }
-var TI = /* @__PURE__ */ j('<div aria-hidden="true"><canvas></canvas></div>');
+var EI = /* @__PURE__ */ j('<div aria-hidden="true"><canvas></canvas></div>');
 function OI(e, t) {
   xt(t, !0);
   let r = Xn(t, "active", 3, !0), n = /* @__PURE__ */ U(void 0), i = null, o = 0, a = !1;
@@ -18655,10 +18661,10 @@ function OI(e, t) {
         S.addEventListener("load", () => b(), { once: !0 }), S.addEventListener("error", () => b(), { once: !0 });
         return;
       }
-      const E = document.createElement("script");
-      E.id = l, E.src = c, E.async = !0, E.addEventListener("load", () => {
-        E.dataset.loaded = "true", b();
-      }, { once: !0 }), E.addEventListener("error", () => b(), { once: !0 }), document.head.appendChild(E);
+      const T = document.createElement("script");
+      T.id = l, T.src = c, T.async = !0, T.addEventListener("load", () => {
+        T.dataset.loaded = "true", b();
+      }, { once: !0 }), T.addEventListener("error", () => b(), { once: !0 }), document.head.appendChild(T);
     });
   }
   function d() {
@@ -18673,14 +18679,14 @@ function OI(e, t) {
     d();
     const b = o;
     if (await f(), b !== o || !r() || a || !s(n)) return;
-    const S = s(n), E = u();
-    if (!E) return;
+    const S = s(n), T = u();
+    if (!T) return;
     const A = (y) => {
       y.preventDefault(), b === o && (i = null);
     };
     S.addEventListener("webglcontextlost", A);
     try {
-      const y = E(S);
+      const y = T(S);
       typeof y == "function" ? i = () => {
         S.removeEventListener("webglcontextlost", A), y();
       } : S.removeEventListener("webglcontextlost", A);
@@ -18696,10 +18702,10 @@ function OI(e, t) {
     return m(), () => {
       d();
     };
-  }), Ti(() => {
+  }), Ei(() => {
     a = !0, d();
   });
-  var h = TI();
+  var h = EI();
   let v;
   var g = x(h);
   wt(g, (b) => w(n, b), () => s(n)), k(h), G(() => v = Ke(h, 1, "os-flurry", null, v, { "is-static": !r() })), N(e, h), At();
@@ -18724,8 +18730,8 @@ function zI(e, t) {
       const I = t.controller.prefs.pinnedAppIds.indexOf(y), C = I + A;
       return I >= 0 && C >= 0 && C < t.controller.prefs.pinnedAppIds.length;
     }
-    const _ = t.controller.windows.findIndex((I) => I.id === s(o).windowId || I.appId === y), T = _ + A;
-    return _ >= 0 && T >= 0 && T < t.controller.windows.length;
+    const _ = t.controller.windows.findIndex((I) => I.id === s(o).windowId || I.appId === y), E = _ + A;
+    return _ >= 0 && E >= 0 && E < t.controller.windows.length;
   }
   function f(A) {
     const y = s(o).appId;
@@ -18749,32 +18755,32 @@ function zI(e, t) {
     w(n, Math.round(Math.max(6, Math.min(s(o).x, A.width - y - 6))), !0), w(i, Math.round(Math.max(6, Math.min(s(o).y, A.height - _ - 6))), !0);
   });
   var g = NI(), b = x(g), S = (A) => {
-    var y = PI(), _ = Ot(y), T = D(_, !0), I = p(_, 2), C = p(I, 2), z = p(C, 4), W = p(z, 2), q = p(W, 2), le = p(q, 4), re = p(le, 2);
+    var y = PI(), _ = Ot(y), E = D(_, !0), I = p(_, 2), C = p(I, 2), z = p(C, 4), W = p(z, 2), q = p(W, 2), le = p(q, 4), re = p(le, 2);
     G((Z, ge) => {
-      R(T, s(a).name), z.disabled = Z, W.disabled = ge, le.disabled = !s(l);
+      R(E, s(a).name), z.disabled = Z, W.disabled = ge, le.disabled = !s(l);
     }, [() => !u(-1), () => !u(1)]), M("click", I, h), M("click", C, v), M("click", z, () => f(-1)), M("click", W, () => f(1)), M("click", q, m), M("click", le, d), M("click", re, () => t.controller.moveAppToTrash(s(o).appId)), N(A, y);
-  }, E = (A) => {
-    var y = MI(), _ = Ot(y), T = p(_, 2), I = p(T, 2), C = p(I, 4), z = p(C, 2);
-    M("click", _, () => c("top")), M("click", T, () => c("left")), M("click", I, () => c("right")), M("click", C, () => {
+  }, T = (A) => {
+    var y = MI(), _ = Ot(y), E = p(_, 2), I = p(E, 2), C = p(I, 4), z = p(C, 2);
+    M("click", _, () => c("top")), M("click", E, () => c("left")), M("click", I, () => c("right")), M("click", C, () => {
       t.controller.closePanels(), t.controller.openApp("settings");
     }), M("click", z, m), N(A, y);
   };
   ie(b, (A) => {
-    s(o).appId && s(a) ? A(S) : A(E, -1);
+    s(o).appId && s(a) ? A(S) : A(T, -1);
   }), k(g), wt(g, (A) => r = A, () => r), G(() => Jn(g, `left:${s(n)}px;top:${s(i)}px`)), N(e, g), At();
 }
 Yt(["click"]);
 var CI = /* @__PURE__ */ j('<button type="button"><span class="os-pinned-icon"><!></span></button>'), DI = /* @__PURE__ */ j('<span class="os-task-icon"><!></span>'), LI = /* @__PURE__ */ j('<button type="button"><!> <small> </small></button>'), RI = /* @__PURE__ */ j('<nav class="os-taskbar" aria-label="Home taskbar"><button class="os-start-button" type="button" aria-label="Applications"><img src="./assets/humming.png" alt=""/></button> <span class="os-task-separator"></span> <div class="os-pinned-apps"></div> <span class="os-task-separator"></span> <div class="os-running-apps" id="os-running-apps"></div> <div class="os-tray"><button type="button" class="os-tray-search" title="Search apps" aria-label="Search apps" data-search-toggle=""><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.4"></circle><path d="M10.4 10.4L14 14" stroke-linecap="round"></path></svg></button> <button type="button" class="os-tray-theme" title="Switch theme" aria-label="Switch theme" data-theme-toggle=""> </button> <button type="button" class="os-tray-date" title="Show date" aria-label="Show date" data-date-toggle=""> </button> <button type="button" class="os-tray-clock" title="Quick settings and clock" aria-label="Quick settings and clock" data-quick-toggle=""><strong> </strong></button></div></nav>');
 function FI(e, t) {
   xt(t, !0);
-  const r = /* @__PURE__ */ pe(() => Eu.find((y) => y.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
+  const r = /* @__PURE__ */ pe(() => Tu.find((y) => y.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
   function n(y, _) {
-    const T = Array.from(document.querySelectorAll(".os-pinned-apps button[data-open-app]")).filter((W) => W.dataset.openApp !== y);
-    let I = T.findIndex((W) => {
+    const E = Array.from(document.querySelectorAll(".os-pinned-apps button[data-open-app]")).filter((W) => W.dataset.openApp !== y);
+    let I = E.findIndex((W) => {
       const q = W.getBoundingClientRect();
       return _ < q.left + q.width / 2;
     });
-    I < 0 && (I = T.length);
+    I < 0 && (I = E.length);
     const C = t.controller.prefs.pinnedAppIds.filter((W) => W !== y), z = [
       ...C.slice(0, I),
       y,
@@ -18790,12 +18796,12 @@ function FI(e, t) {
       }
       vm(y, _, t.controller, {
         source: "taskbar",
-        onMove: (T, I, C) => {
+        onMove: (E, I, C) => {
           const z = document.querySelector(".os-taskbar")?.getBoundingClientRect();
           z && C >= z.top - 16 && C <= z.bottom + 10 && n(_.id, I);
         },
-        onDrop: (T, I, C) => {
-          t.controller.reorderPinnedApps(t.controller.prefs.pinnedAppIds, !0), T === "desktop" && (t.controller.addDesktopApp(_.id, mm(t.controller, I, C)), t.controller.showToast(_.name + " added to desktop"));
+        onDrop: (E, I, C) => {
+          t.controller.reorderPinnedApps(t.controller.prefs.pinnedAppIds, !0), E === "desktop" && (t.controller.addDesktopApp(_.id, mm(t.controller, I, C)), t.controller.showToast(_.name + " added to desktop"));
         }
       });
     }
@@ -18803,14 +18809,14 @@ function FI(e, t) {
   function o(y) {
     pm() || t.controller.openApp(y.id);
   }
-  function a(y, _, T = "") {
+  function a(y, _, E = "") {
     y.preventDefault(), y.stopPropagation();
     const I = document.querySelector("#os-workspace")?.getBoundingClientRect(), C = t.controller.uiScale || 1;
-    t.controller.openIconContextMenu(_, "taskbar", I ? (y.clientX - I.left) / C : y.clientX, I ? (y.clientY - I.top) / C : y.clientY, T);
+    t.controller.openIconContextMenu(_, "taskbar", I ? (y.clientX - I.left) / C : y.clientX, I ? (y.clientY - I.top) / C : y.clientY, E);
   }
   var l = RI(), c = x(l), u = p(c, 4);
   it(u, 21, () => t.controller.pinnedApps, (y) => y.id, (y, _) => {
-    var T = CI(), I = x(T), C = x(I);
+    var E = CI(), I = x(E), C = x(I);
     Mn(C, {
       get app() {
         return s(_);
@@ -18818,20 +18824,20 @@ function FI(e, t) {
       get hummingbird() {
         return t.controller.prefs.hummingbirdIcons;
       }
-    }), k(I), k(T), G(() => {
-      J(T, "data-open-app", s(_).id), J(T, "title", s(_).name), J(T, "aria-label", s(_).name), J(I, "data-app-icon", s(_).id);
-    }), M("pointerdown", T, (z) => i(z, s(_))), M("click", T, () => o(s(_))), M("contextmenu", T, (z) => a(z, s(_).id)), N(y, T);
+    }), k(I), k(E), G(() => {
+      J(E, "data-open-app", s(_).id), J(E, "title", s(_).name), J(E, "aria-label", s(_).name), J(I, "data-app-icon", s(_).id);
+    }), M("pointerdown", E, (z) => i(z, s(_))), M("click", E, () => o(s(_))), M("contextmenu", E, (z) => a(z, s(_).id)), N(y, E);
   }), k(u);
   var f = p(u, 4);
   it(f, 21, () => t.controller.windows, (y) => y.id, (y, _) => {
-    const T = /* @__PURE__ */ pe(() => t.controller.appFor(s(_).appId));
+    const E = /* @__PURE__ */ pe(() => t.controller.appFor(s(_).appId));
     var I = LI();
     let C;
     var z = x(I), W = (re) => {
       var Z = DI(), ge = x(Z);
       Mn(ge, {
         get app() {
-          return s(T);
+          return s(E);
         },
         get hummingbird() {
           return t.controller.prefs.hummingbirdIcons;
@@ -18839,7 +18845,7 @@ function FI(e, t) {
       }), k(Z), G(() => J(Z, "data-app-icon", s(_).appId)), N(re, Z);
     };
     ie(z, (re) => {
-      s(T) && re(W);
+      s(E) && re(W);
     });
     var q = p(z, 2), le = D(q, !0);
     k(I), G(() => {
@@ -18849,7 +18855,7 @@ function FI(e, t) {
       }), J(I, "data-task-window", s(_).id), J(I, "title", s(_).title), R(le, s(_).title);
     }), M("click", I, () => t.controller.toggleTaskbarWindow(s(_).id)), M("contextmenu", I, (re) => a(re, s(_).appId, s(_).id)), N(y, I);
   }), k(f);
-  var d = p(f, 2), m = x(d), h = p(m, 2), v = D(h, !0), g = p(h, 2), b = D(g, !0), S = p(g, 2), E = x(S), A = D(E, !0);
+  var d = p(f, 2), m = x(d), h = p(m, 2), v = D(h, !0), g = p(h, 2), b = D(g, !0), S = p(g, 2), T = x(S), A = D(T, !0);
   k(S), k(d), k(l), G((y) => {
     J(l, "data-mode", t.controller.prefs.taskbarMode), J(l, "data-liquid", y), R(v, s(r)), R(b, t.controller.clock.date), R(A, t.controller.clock.time);
   }, [() => String(t.controller.prefs.taskbarLiquidGlass)]), M("click", c, () => t.controller.toggleLauncher()), M("click", m, () => t.controller.toggleLauncher(!0)), M("click", h, () => t.controller.toggleTheme()), M("click", g, () => t.controller.toggleDate()), M("click", S, () => t.controller.toggleQuick()), N(e, l), At();
@@ -18876,7 +18882,7 @@ function GI(e, t) {
     }
     await r().signIn(ve, s(i), s(o), s(a)), r().lock.error ? requestAnimationFrame(() => c?.focus({ preventScroll: !0 })) : (w(i, ""), w(o, ""));
   }
-  function E() {
+  function T() {
     w(n, ""), w(i, ""), w(o, ""), w(a, ""), r().lock.error = "", r().lock.hint = "", r().lock.attempts = 0, kr().then(() => l?.focus({ preventScroll: !0 }));
   }
   ir(() => {
@@ -18892,7 +18898,7 @@ function GI(e, t) {
   }), Ar(() => {
     r().accounts.length === 0 && kr().then(() => l?.focus({ preventScroll: !0 }));
   });
-  var A = ZI(), y = p(x(A), 2), _ = x(y), T = D(_, !0), I = p(_), C = D(I, !0);
+  var A = ZI(), y = p(x(A), 2), _ = x(y), E = D(_, !0), I = p(_), C = D(I, !0);
   k(y);
   var z = p(y, 2), W = x(z), q = (he) => {
     var ve = jI(), Pe = x(ve);
@@ -18915,7 +18921,7 @@ function GI(e, t) {
       }), M("click", B, () => b(s(Ve))), N(lt, B);
     });
     var pt = p(Pe, 2);
-    k(ve), M("click", pt, E), N(he, ve);
+    k(ve), M("click", pt, T), N(he, ve);
   };
   ie(W, (he) => {
     r().accounts.length && he(q);
@@ -18933,15 +18939,15 @@ function GI(e, t) {
   ie(re, (he) => {
     s(m)?.avatar ? he(Z) : s(m) ? he(ge, 1) : he(ce, -1);
   }), k(le);
-  var Ee = p(le, 2), Me = D(Ee, !0), ze = p(Ee, 2), $ = x(ze), me = p(x($), 2);
+  var Te = p(le, 2), Me = D(Te, !0), ze = p(Te, 2), $ = x(ze), me = p(x($), 2);
   Ue(me), wt(me, (he) => l = he, () => l), k($);
   var te = p($, 2), oe = p(x(te), 2);
   Ue(oe), wt(oe, (he) => c = he, () => c);
-  var Te = p(oe, 2), fe = (he) => {
+  var Ee = p(oe, 2), fe = (he) => {
     var ve = BI(), Pe = D(ve, !0);
     G(() => R(Pe, s(d) ? "Create a password for this account to sign in." : "New accounts need a password.")), N(he, ve);
   };
-  ie(Te, (he) => {
+  ie(Ee, (he) => {
     s(h) && he(fe);
   }), k(te);
   var xe = p(te, 2), Oe = (he) => {
@@ -18978,7 +18984,7 @@ function GI(e, t) {
   });
   var Pt = p(st, 2), Nt = D(Pt, !0);
   k(Be), k(ze), k(z), k(A), G(() => {
-    R(T, r().clock.time), R(C, r().clock.date), R(Me, s(v)), me.disabled = r().lock.busy, J(oe, "autocomplete", s(h) ? "new-password" : "off"), oe.disabled = r().lock.busy, Pt.disabled = r().lock.busy, R(Nt, r().lock.busy ? "Signing in…" : "Sign in");
+    R(E, r().clock.time), R(C, r().clock.date), R(Me, s(v)), me.disabled = r().lock.busy, J(oe, "autocomplete", s(h) ? "new-password" : "off"), oe.disabled = r().lock.busy, Pt.disabled = r().lock.busy, R(Nt, r().lock.busy ? "Signing in…" : "Sign in");
   }), rr("submit", ze, S), mr(me, () => s(n), (he) => w(n, he)), mr(oe, () => s(i), (he) => w(i, he)), N(e, A), At();
 }
 Yt(["click"]);
@@ -18994,36 +19000,36 @@ function KI(e, t) {
     R(a, `HummingOS ${t.controller.version ?? ""}`), R(u, t.controller.storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"), R(m, `${t.controller.apps.length ?? ""} registered`);
   }), N(e, r), At();
 }
-var JI = /* @__PURE__ */ j("<span> </span>"), YI = /* @__PURE__ */ j('<div role="status"><div class="os-notification-copy"><b> </b> <!></div> <button type="button" aria-label="Dismiss notification">×</button></div>'), XI = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog os-desktop-file-dialog" role="dialog" aria-modal="true"><h2> </h2> <p class="os-dialog-sub"> </p> <pre class="os-desktop-file-content"> </pre> <div class="os-dialog-actions"><button type="button" class="os-dialog-primary">Close</button></div></section></div>'), QI = /* @__PURE__ */ j('<label class="os-permission-row"><input type="checkbox"/> <span><b> </b> <small> </small></span></label>'), eE = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog" role="dialog" aria-modal="true" aria-label="Application permissions"><h2> </h2> <p class="os-dialog-sub"> </p> <dl class="os-dialog-meta"><div><dt>Version</dt><dd> </dd></div> <div><dt>Package size</dt><dd> </dd></div> <div><dt>Publisher</dt><dd> </dd></div> <div><dt>Signature</dt><dd> </dd></div></dl> <div class="os-permission-list"><strong>Permissions</strong> <!></div> <p class="os-dialog-note">Permissions you do not allow stay blocked. You can change them later in Settings → Applications. Applications run in a sandboxed frame and cannot read the desktop directly.</p> <div class="os-dialog-actions"><button type="button" class="os-dialog-cancel">Cancel</button> <button type="button" class="os-dialog-primary"> </button></div></section></div>'), tE = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog os-about-dialog" role="dialog" aria-modal="true" aria-label="About HummingOS"><!> <div class="os-dialog-actions"><button type="button" class="os-dialog-primary">Close</button></div></section></div>'), rE = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog os-dialog-small" role="dialog" aria-modal="true"><h2> </h2> <p class="os-dialog-sub"> </p> <div class="os-dialog-actions"><button type="button" class="os-dialog-cancel">Cancel</button> <button type="button"> </button></div></section></div>'), nE = /* @__PURE__ */ j('<div class="os-notifications" aria-live="polite"></div> <!> <!> <!> <!>', 1);
-function iE(e, t) {
+var JI = /* @__PURE__ */ j("<span> </span>"), YI = /* @__PURE__ */ j('<div role="status"><div class="os-notification-copy"><b> </b> <!></div> <button type="button" aria-label="Dismiss notification">×</button></div>'), XI = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog os-desktop-file-dialog" role="dialog" aria-modal="true"><h2> </h2> <p class="os-dialog-sub"> </p> <pre class="os-desktop-file-content"> </pre> <div class="os-dialog-actions"><button type="button" class="os-dialog-primary">Close</button></div></section></div>'), QI = /* @__PURE__ */ j('<label class="os-permission-row"><input type="checkbox"/> <span><b> </b> <small> </small></span></label>'), eT = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog" role="dialog" aria-modal="true" aria-label="Application permissions"><h2> </h2> <p class="os-dialog-sub"> </p> <dl class="os-dialog-meta"><div><dt>Version</dt><dd> </dd></div> <div><dt>Package size</dt><dd> </dd></div> <div><dt>Publisher</dt><dd> </dd></div> <div><dt>Signature</dt><dd> </dd></div></dl> <div class="os-permission-list"><strong>Permissions</strong> <!></div> <p class="os-dialog-note">Permissions you do not allow stay blocked. You can change them later in Settings → Applications. Applications run in a sandboxed frame and cannot read the desktop directly.</p> <div class="os-dialog-actions"><button type="button" class="os-dialog-cancel">Cancel</button> <button type="button" class="os-dialog-primary"> </button></div></section></div>'), tT = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog os-about-dialog" role="dialog" aria-modal="true" aria-label="About HummingOS"><!> <div class="os-dialog-actions"><button type="button" class="os-dialog-primary">Close</button></div></section></div>'), rT = /* @__PURE__ */ j('<div class="os-dialog-scrim" role="presentation"><section class="os-dialog os-dialog-small" role="dialog" aria-modal="true"><h2> </h2> <p class="os-dialog-sub"> </p> <div class="os-dialog-actions"><button type="button" class="os-dialog-cancel">Cancel</button> <button type="button"> </button></div></section></div>'), nT = /* @__PURE__ */ j('<div class="os-notifications" aria-live="polite"></div> <!> <!> <!> <!>', 1);
+function iT(e, t) {
   xt(t, !0);
   function r(h) {
     return !Number.isFinite(h) || h <= 0 ? "0 KB" : h < 1048576 ? Math.max(1, Math.round(h / 1024)) + " KB" : (h / 1048576).toFixed(2) + " MB";
   }
-  var n = nE(), i = Ot(n);
+  var n = nT(), i = Ot(n);
   it(i, 21, () => t.controller.notifications, (h) => h.id, (h, v) => {
     var g = YI();
     let b;
-    var S = x(g), E = x(S), A = D(E, !0), y = p(E, 2), _ = (I) => {
+    var S = x(g), T = x(S), A = D(T, !0), y = p(T, 2), _ = (I) => {
       var C = JI(), z = D(C, !0);
       G(() => R(z, s(v).body)), N(I, C);
     };
     ie(y, (I) => {
       s(v).body && I(_);
     }), k(S);
-    var T = p(S, 2);
+    var E = p(S, 2);
     k(g), G(() => {
       b = Ke(g, 1, "os-notification", null, b, {
         success: s(v).tone === "success",
         error: s(v).tone === "error"
       }), R(A, s(v).title);
-    }), M("click", T, () => t.controller.dismissNotification(s(v).id)), N(h, g);
+    }), M("click", E, () => t.controller.dismissNotification(s(v).id)), N(h, g);
   }), k(i);
   var o = p(i, 2), a = (h) => {
     const v = /* @__PURE__ */ pe(() => t.controller.desktopFileView);
-    var g = XI(), b = x(g), S = x(b), E = D(S, !0), A = p(S, 2), y = D(A, !0), _ = p(A, 2), T = D(_, !0), I = p(_, 2), C = D(I);
+    var g = XI(), b = x(g), S = x(b), T = D(S, !0), A = p(S, 2), y = D(A, !0), _ = p(A, 2), E = D(_, !0), I = p(_, 2), C = D(I);
     k(b), k(g), G((z) => {
-      J(b, "aria-label", s(v).name), R(E, s(v).name), R(y, z), R(T, s(v).content || "This file is empty.");
+      J(b, "aria-label", s(v).name), R(T, s(v).name), R(y, z), R(E, s(v).content || "This file is empty.");
     }, [() => s(v).source === "terminal" ? "~" + s(v).path.slice(17) : "/" + s(v).path]), M("click", g, (z) => {
       z.target === z.currentTarget && t.controller.closeDesktopFile();
     }), M("click", C, () => t.controller.closeDesktopFile()), N(h, g);
@@ -19033,61 +19039,61 @@ function iE(e, t) {
   });
   var l = p(o, 2), c = (h) => {
     const v = /* @__PURE__ */ pe(() => t.controller.installPrompt);
-    var g = eE(), b = x(g), S = x(b), E = D(S), A = p(S, 2), y = D(A, !0), _ = p(A, 2), T = x(_), I = p(x(T)), C = D(I);
-    k(T);
-    var z = p(T, 2), W = p(x(z)), q = D(W, !0);
+    var g = eT(), b = x(g), S = x(b), T = D(S), A = p(S, 2), y = D(A, !0), _ = p(A, 2), E = x(_), I = p(x(E)), C = D(I);
+    k(E);
+    var z = p(E, 2), W = p(x(z)), q = D(W, !0);
     k(z);
     var le = p(z, 2), re = p(x(le)), Z = D(re, !0);
     k(le);
-    var ge = p(le, 2), ce = p(x(ge)), Ee = D(ce, !0);
+    var ge = p(le, 2), ce = p(x(ge)), Te = D(ce, !0);
     k(ge), k(_);
     var Me = p(_, 2), ze = p(x(Me), 2);
-    it(ze, 16, () => s(v).requested, (Te) => Te, (Te, fe) => {
+    it(ze, 16, () => s(v).requested, (Ee) => Ee, (Ee, fe) => {
       const xe = /* @__PURE__ */ pe(() => yc(fe)), Oe = /* @__PURE__ */ pe(() => s(v).updating && (s(v).inspection.existing?.grantedPermissions || []).includes(fe));
       var Re = QI(), Le = x(Re);
       Ue(Le);
       var qe = p(Le, 2), ft = x(qe), Be = D(ft, !0), st = p(ft, 2), Lt = D(st);
       k(qe), k(Re), G((Pt) => {
         _r(Le, Pt), Le.disabled = s(Oe), R(Be, s(xe)?.title || fe), R(Lt, `${(s(xe)?.description || "Access to this part of HummingOS.") ?? ""}${s(Oe) ? " Already granted." : ""}`);
-      }, [() => s(v).selected.includes(fe) || s(Oe)]), M("change", Le, () => t.controller.toggleInstallPermission(fe)), N(Te, Re);
+      }, [() => s(v).selected.includes(fe) || s(Oe)]), M("change", Le, () => t.controller.toggleInstallPermission(fe)), N(Ee, Re);
     }), k(Me);
     var $ = p(Me, 4), me = x($), te = p(me, 2), oe = D(te, !0);
-    k($), k(b), k(g), G((Te) => {
-      R(E, `${s(v).updating ? "Update " : "Install "}${s(v).manifest.name ?? ""}?`), R(y, s(v).manifest.description || "This application asks for permission before it can use part of HummingOS."), R(C, `${s(v).updating && s(v).inspection.existing ? s(v).inspection.existing.version + " → " : ""}${s(v).manifest.version ?? ""}`), R(q, Te), R(Z, s(v).manifest.author || s(v).inspection.publisher || "Not stated"), R(Ee, s(v).inspection.signed && s(v).inspection.signatureValid ? "Signed and verified" : "Not signed"), R(oe, s(v).updating ? "Update" : "Install");
+    k($), k(b), k(g), G((Ee) => {
+      R(T, `${s(v).updating ? "Update " : "Install "}${s(v).manifest.name ?? ""}?`), R(y, s(v).manifest.description || "This application asks for permission before it can use part of HummingOS."), R(C, `${s(v).updating && s(v).inspection.existing ? s(v).inspection.existing.version + " → " : ""}${s(v).manifest.version ?? ""}`), R(q, Ee), R(Z, s(v).manifest.author || s(v).inspection.publisher || "Not stated"), R(Te, s(v).inspection.signed && s(v).inspection.signatureValid ? "Signed and verified" : "Not signed"), R(oe, s(v).updating ? "Update" : "Install");
     }, [() => r(s(v).bytes.byteLength)]), M("click", me, () => t.controller.cancelInstallPrompt()), M("click", te, () => t.controller.confirmInstallPrompt()), N(h, g);
   };
   ie(l, (h) => {
     t.controller.installPrompt && h(c);
   });
   var u = p(l, 2), f = (h) => {
-    var v = tE(), g = x(v), b = x(g);
+    var v = tT(), g = x(v), b = x(g);
     KI(b, { get controller() {
       return t.controller;
     } });
-    var S = p(b, 2), E = D(S);
+    var S = p(b, 2), T = D(S);
     k(g), k(v), M("click", v, (A) => {
       A.target === A.currentTarget && t.controller.closeAbout();
-    }), M("click", E, () => t.controller.closeAbout()), N(h, v);
+    }), M("click", T, () => t.controller.closeAbout()), N(h, v);
   };
   ie(u, (h) => {
     t.controller.aboutOpen && h(f);
   });
   var d = p(u, 2), m = (h) => {
     const v = /* @__PURE__ */ pe(() => t.controller.confirmPrompt);
-    var g = rE(), b = x(g), S = x(b), E = D(S, !0), A = p(S, 2), y = D(A, !0), _ = p(A, 2), T = x(_), I = p(T, 2);
+    var g = rT(), b = x(g), S = x(b), T = D(S, !0), A = p(S, 2), y = D(A, !0), _ = p(A, 2), E = x(_), I = p(E, 2);
     let C;
     var z = D(I, !0);
     k(_), k(b), k(g), G(() => {
-      J(b, "aria-label", s(v).title), R(E, s(v).title), R(y, s(v).message), C = Ke(I, 1, "os-dialog-primary", null, C, { danger: s(v).danger }), R(z, s(v).confirmLabel);
-    }), M("click", T, () => t.controller.resolveConfirm(!1)), M("click", I, () => t.controller.resolveConfirm(!0)), N(h, g);
+      J(b, "aria-label", s(v).title), R(T, s(v).title), R(y, s(v).message), C = Ke(I, 1, "os-dialog-primary", null, C, { danger: s(v).danger }), R(z, s(v).confirmLabel);
+    }), M("click", E, () => t.controller.resolveConfirm(!1)), M("click", I, () => t.controller.resolveConfirm(!0)), N(h, g);
   };
   ie(d, (h) => {
     t.controller.confirmPrompt && h(m);
   }), N(e, n), At();
 }
 Yt(["click", "change"]);
-var oE = /* @__PURE__ */ j('<img alt=""/>'), aE = /* @__PURE__ */ j('<button type="button"><span><!></span> <b> </b></button>'), sE = /* @__PURE__ */ j('<div class="os-signin-accounts"></div>'), lE = /* @__PURE__ */ j('<label><span>Confirm password</span> <input type="password" maxlength="80" autocomplete="new-password"/></label> <label><span>Password hint (optional)</span> <input type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Shown after 3 wrong passwords"/></label>', 1), cE = /* @__PURE__ */ j('<p class="os-lock-error" role="alert"> </p>'), uE = /* @__PURE__ */ j('<p class="os-lock-hint"> </p>'), fE = /* @__PURE__ */ j('<div class="os-signin-scrim" role="presentation"><section class="os-dialog os-signin-dialog" role="dialog" aria-modal="true" aria-label="Sign in"><h2> </h2> <!> <form class="os-signin-form" autocomplete="off"><label><span>User name</span> <input type="text" maxlength="40" placeholder="Your name" autocomplete="off" spellcheck="false"/></label> <label><span>Password</span> <input type="password" maxlength="80"/></label> <!> <!> <!> <div class="os-dialog-actions"><button type="button" class="os-dialog-cancel"> </button> <button type="submit" class="os-dialog-primary"> </button></div></form></section></div>');
-function dE(e, t) {
+var oT = /* @__PURE__ */ j('<img alt=""/>'), aT = /* @__PURE__ */ j('<button type="button"><span><!></span> <b> </b></button>'), sT = /* @__PURE__ */ j('<div class="os-signin-accounts"></div>'), lT = /* @__PURE__ */ j('<label><span>Confirm password</span> <input type="password" maxlength="80" autocomplete="new-password"/></label> <label><span>Password hint (optional)</span> <input type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Shown after 3 wrong passwords"/></label>', 1), cT = /* @__PURE__ */ j('<p class="os-lock-error" role="alert"> </p>'), uT = /* @__PURE__ */ j('<p class="os-lock-hint"> </p>'), fT = /* @__PURE__ */ j('<div class="os-signin-scrim" role="presentation"><section class="os-dialog os-signin-dialog" role="dialog" aria-modal="true" aria-label="Sign in"><h2> </h2> <!> <form class="os-signin-form" autocomplete="off"><label><span>User name</span> <input type="text" maxlength="40" placeholder="Your name" autocomplete="off" spellcheck="false"/></label> <label><span>Password</span> <input type="password" maxlength="80"/></label> <!> <!> <!> <div class="os-dialog-actions"><button type="button" class="os-dialog-cancel"> </button> <button type="submit" class="os-dialog-primary"> </button></div></form></section></div>');
+function dT(e, t) {
   xt(t, !0);
   let r = Xn(t, "controller", 7), n = /* @__PURE__ */ U(He(r().activeAccount?.name || r().prefs.userName || "")), i = /* @__PURE__ */ U(""), o = /* @__PURE__ */ U(""), a = /* @__PURE__ */ U(""), l = /* @__PURE__ */ U(!1), c, u;
   const f = /* @__PURE__ */ pe(() => r().accounts.find(($) => $.name.toLowerCase() === s(n).trim().toLowerCase()) || null), d = /* @__PURE__ */ pe(() => !s(f) || !s(f).passwordHash);
@@ -19119,13 +19125,13 @@ function dE(e, t) {
       }
     });
   });
-  var v = fE(), g = x(v), b = x(g), S = D(b, !0), E = p(b, 2), A = ($) => {
-    var me = sE();
+  var v = fT(), g = x(v), b = x(g), S = D(b, !0), T = p(b, 2), A = ($) => {
+    var me = sT();
     it(me, 21, () => r().accounts, (te) => te.id, (te, oe) => {
-      var Te = aE();
+      var Ee = aT();
       let fe;
-      var xe = x(Te), Oe = x(xe), Re = (Be) => {
-        var st = oE();
+      var xe = x(Ee), Oe = x(xe), Re = (Be) => {
+        var st = oT();
         G(() => J(st, "src", s(oe).avatar)), N(Be, st);
       }, Le = (Be) => {
         var st = un();
@@ -19135,23 +19141,23 @@ function dE(e, t) {
         s(oe).avatar ? Be(Re) : Be(Le, -1);
       }), k(xe);
       var qe = p(xe, 2), ft = D(qe, !0);
-      k(Te), G(() => {
-        J(Te, "title", "Sign in as " + s(oe).name), fe = Ke(Te, 1, "", null, fe, { selected: s(f)?.id === s(oe).id }), R(ft, s(oe).name);
-      }), M("click", Te, () => h(s(oe))), N(te, Te);
+      k(Ee), G(() => {
+        J(Ee, "title", "Sign in as " + s(oe).name), fe = Ke(Ee, 1, "", null, fe, { selected: s(f)?.id === s(oe).id }), R(ft, s(oe).name);
+      }), M("click", Ee, () => h(s(oe))), N(te, Ee);
     }), k(me), N($, me);
   };
-  ie(E, ($) => {
+  ie(T, ($) => {
     r().accounts.length && $(A);
   });
-  var y = p(E, 2), _ = x(y), T = p(x(_), 2);
-  Ue(T), wt(T, ($) => c = $, () => c), k(_);
+  var y = p(T, 2), _ = x(y), E = p(x(_), 2);
+  Ue(E), wt(E, ($) => c = $, () => c), k(_);
   var I = p(_, 2), C = p(x(I), 2);
   Ue(C), wt(C, ($) => u = $, () => u), k(I);
   var z = p(I, 2), W = ($) => {
-    var me = lE(), te = Ot(me), oe = p(x(te), 2);
+    var me = lT(), te = Ot(me), oe = p(x(te), 2);
     Ue(oe), k(te);
-    var Te = p(te, 2), fe = p(x(Te), 2);
-    Ue(fe), k(Te), G(() => {
+    var Ee = p(te, 2), fe = p(x(Ee), 2);
+    Ue(fe), k(Ee), G(() => {
       oe.disabled = s(l), fe.disabled = s(l);
     }), mr(oe, () => s(o), (xe) => w(o, xe)), mr(fe, () => s(a), (xe) => w(a, xe)), N($, me);
   };
@@ -19159,29 +19165,29 @@ function dE(e, t) {
     s(d) && $(W);
   });
   var q = p(z, 2), le = ($) => {
-    var me = cE(), te = D(me, !0);
+    var me = cT(), te = D(me, !0);
     G(() => R(te, r().lock.error)), N($, me);
   };
   ie(q, ($) => {
     r().lock.error && $(le);
   });
   var re = p(q, 2), Z = ($) => {
-    var me = uE(), te = D(me);
+    var me = uT(), te = D(me);
     G(() => R(te, `Hint: ${r().lock.hint ?? ""}`)), N($, me);
   };
   ie(re, ($) => {
     r().lock.hint && $(Z);
   });
-  var ge = p(re, 2), ce = x(ge), Ee = D(ce, !0), Me = p(ce, 2), ze = D(Me, !0);
+  var ge = p(re, 2), ce = x(ge), Te = D(ce, !0), Me = p(ce, 2), ze = D(Me, !0);
   k(ge), k(y), k(g), k(v), G(() => {
-    R(S, r().activeAccount ? r().activeAccount.name : "Sign in to HummingOS"), T.disabled = s(l), J(C, "autocomplete", s(d) ? "new-password" : "off"), C.disabled = s(l), R(Ee, r().activeAccount ? "Close" : "Continue without signing in"), Me.disabled = s(l), R(ze, s(l) ? "Signing in…" : "Sign in");
+    R(S, r().activeAccount ? r().activeAccount.name : "Sign in to HummingOS"), E.disabled = s(l), J(C, "autocomplete", s(d) ? "new-password" : "off"), C.disabled = s(l), R(Te, r().activeAccount ? "Close" : "Continue without signing in"), Me.disabled = s(l), R(ze, s(l) ? "Signing in…" : "Sign in");
   }), M("click", v, ($) => {
     $.target === $.currentTarget && r().continueWithoutSignIn();
-  }), rr("submit", y, m), mr(T, () => s(n), ($) => w(n, $)), mr(C, () => s(i), ($) => w(i, $)), M("click", ce, () => r().continueWithoutSignIn()), N(e, v), At();
+  }), rr("submit", y, m), mr(E, () => s(n), ($) => w(n, $)), mr(C, () => s(i), ($) => w(i, $)), M("click", ce, () => r().continueWithoutSignIn()), N(e, v), At();
 }
 Yt(["click"]);
-var hE = /* @__PURE__ */ j('<section><div class="os-wallpaper"></div> <!> <!> <!> <div class="os-workspace" id="os-workspace"><!> <div class="os-window-layer" id="os-window-layer"></div> <!> <!> <!> <!></div> <!> <!> <!> <!> <div id="os-toast" role="status"> </div></section>');
-function pE(e, t) {
+var hT = /* @__PURE__ */ j('<section><div class="os-wallpaper"></div> <!> <!> <!> <div class="os-workspace" id="os-workspace"><!> <div class="os-window-layer" id="os-window-layer"></div> <!> <!> <!> <!></div> <!> <!> <!> <!> <div id="os-toast" role="status"> </div></section>');
+function pT(e, t) {
   xt(t, !0);
   let r = Xn(t, "controller", 7);
   xb(r());
@@ -19278,7 +19284,7 @@ function pE(e, t) {
   function S(P) {
     return !P.ctrlKey || !P.altKey || P.metaKey ? !1 : String(P.key || "").toLowerCase() === "t" || P.code === "KeyT";
   }
-  function E() {
+  function T() {
     r().lock.visible || r().openApp("console");
   }
   const A = /* @__PURE__ */ new WeakMap();
@@ -19290,7 +19296,7 @@ function pE(e, t) {
     }
     P || (a = !0, r().toggleLauncher());
   }
-  function T() {
+  function E() {
     if (r().lock.visible) {
       a = !1;
       return;
@@ -19303,13 +19309,13 @@ function pE(e, t) {
       return;
     }
     if (S(P)) {
-      P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), E();
+      P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), T();
       return;
     }
-    g(P) && (P.preventDefault(), P.stopImmediatePropagation(), Ee(P));
+    g(P) && (P.preventDefault(), P.stopImmediatePropagation(), Te(P));
   }
   function C(P) {
-    b(P) && (P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), T());
+    b(P) && (P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), E());
   }
   function z(P) {
     let Q;
@@ -19352,7 +19358,7 @@ function pE(e, t) {
   }
   function q(P) {
     const Q = P.detail;
-    Q && (Q.phase === "down" ? _(!!Q.repeat) : Q.phase === "up" ? T() : Q.phase === "terminal" && E());
+    Q && (Q.phase === "down" ? _(!!Q.repeat) : Q.phase === "up" ? E() : Q.phase === "terminal" && T());
   }
   function le(P, Q) {
     const _e = Go(P.id);
@@ -19447,7 +19453,7 @@ function pE(e, t) {
   function ce() {
     r().refreshDesktopItems(), r().showToast("Desktop refreshed");
   }
-  function Ee(P) {
+  function Te(P) {
     if (b(P)) {
       P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), _(P.repeat);
       return;
@@ -19455,7 +19461,7 @@ function pE(e, t) {
     if (r().lock.visible) return;
     const Q = String(P.key || "").toLowerCase(), _e = Q === "t" || P.code === "KeyT";
     if (S(P)) {
-      P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), E();
+      P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), T();
       return;
     }
     if (P.target?.closest?.(".console-nano-shell")) return;
@@ -19509,7 +19515,7 @@ function pE(e, t) {
     P.altKey && P.key === "F4" && se && (P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), r().closeWindow(se.id));
   }
   function Me(P) {
-    b(P) && (P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), T());
+    b(P) && (P.preventDefault(), P.stopPropagation(), P.stopImmediatePropagation(), E());
   }
   function ze() {
     r().noteActivity();
@@ -19523,13 +19529,13 @@ function pE(e, t) {
       }
     } catch {
     }
-    document.addEventListener("keydown", Ee, !0), document.addEventListener("keyup", Me, !0), window.addEventListener("pointerdown", ze, !0), window.addEventListener("blur", d), window.addEventListener("hummingos-home-key", q);
+    document.addEventListener("keydown", Te, !0), document.addEventListener("keyup", Me, !0), window.addEventListener("pointerdown", ze, !0), window.addEventListener("blur", d), window.addEventListener("hummingos-home-key", q);
     const P = () => W(document);
     return document.addEventListener("load", P, !0), y = setInterval(() => W(document), 400), W(document), () => {
-      document.removeEventListener("keydown", Ee, !0), document.removeEventListener("keyup", Me, !0), window.removeEventListener("pointerdown", ze, !0), window.removeEventListener("blur", d), window.removeEventListener("hummingos-home-key", q), document.removeEventListener("load", P, !0), y && clearInterval(y), y = null, l && clearInterval(l);
+      document.removeEventListener("keydown", Te, !0), document.removeEventListener("keyup", Me, !0), window.removeEventListener("pointerdown", ze, !0), window.removeEventListener("blur", d), window.removeEventListener("hummingos-home-key", q), document.removeEventListener("load", P, !0), y && clearInterval(y), y = null, l && clearInterval(l);
     };
   });
-  var $ = hE();
+  var $ = hT();
   let me;
   var te = p(x($), 2), oe = (P) => {
     {
@@ -19542,11 +19548,11 @@ function pE(e, t) {
   ie(te, (P) => {
     s(c) === "flurry" && P(oe);
   });
-  var Te = p(te, 2);
-  KS(Te, { get controller() {
+  var Ee = p(te, 2);
+  KS(Ee, { get controller() {
     return r();
   } });
-  var fe = p(Te, 2), xe = (P) => {
+  var fe = p(Ee, 2), xe = (P) => {
     YS(P, { get controller() {
       return r();
     } });
@@ -19586,7 +19592,7 @@ function pE(e, t) {
     r().quickOpen && P(st);
   });
   var Lt = p(Be, 2), Pt = (P) => {
-    EI(P, { get controller() {
+    TI(P, { get controller() {
       return r();
     } });
   };
@@ -19614,7 +19620,7 @@ function pE(e, t) {
     r().lock.visible && P(pt);
   });
   var lt = p(Pe, 2), Ve = (P) => {
-    dE(P, { get controller() {
+    dT(P, { get controller() {
       return r();
     } });
   };
@@ -19622,7 +19628,7 @@ function pE(e, t) {
     r().signInPromptOpen && P(Ve);
   });
   var B = p(lt, 2);
-  iE(B, { get controller() {
+  iT(B, { get controller() {
     return r();
   } });
   var ee = p(B, 2);
@@ -19642,7 +19648,7 @@ function pE(e, t) {
     () => String(r().prefs.showDesktopIcons),
     () => String(r().prefs.monochromeIcons),
     () => String(r().prefs.monochromeIcons && r().prefs.monochromeIconTint),
-    () => `--taskbar-alpha:${Math.max(0.1, 1 - r().prefs.taskbarTransparency / 100)};--topbar-alpha:${Math.max(0.1, 1 - r().prefs.topBarTransparency / 100)};--accent:${r().prefs.accentColor};--ui-scale:${r().uiScale};--font-scale:${r().prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(24, Number(r().prefs.appCornerRadius) || 0))}px;--app-icon-radius:${Math.max(0, Math.min(50, Math.round(Number(r().prefs.appIconRadius) || 0)))}%;--app-icon-size:${Math.max(24, Math.min(64, Math.round(Number(r().prefs.appIconSize) || 38)))}px;--mono-icon-hue:${v(r().prefs.monochromeIconColor)}deg;--wallpaper-image:${US(r().prefs.wallpaper)}`
+    () => `--taskbar-alpha:${Math.max(0.1, 1 - r().taskbarTransparencyEffective / 100)};--topbar-alpha:${Math.max(0.1, 1 - r().prefs.topBarTransparency / 100)};--accent:${r().prefs.accentColor};--ui-scale:${r().uiScale};--font-scale:${r().prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(24, Number(r().prefs.appCornerRadius) || 0))}px;--app-icon-radius:${Math.max(0, Math.min(50, Math.round(Number(r().prefs.appIconRadius) || 0)))}%;--app-icon-size:${Math.max(24, Math.min(64, Math.round(Number(r().prefs.appIconSize) || 38)))}px;--mono-icon-hue:${v(r().prefs.monochromeIconColor)}deg;--wallpaper-image:${US(r().prefs.wallpaper)}`
   ]), rr("pointerdown", $, u, !0), M("pointermove", $, h), rr("pointerleave", $, () => {
     w(o, !1);
   }), M("keydown", $, ze), M("contextmenu", $, (P) => {
@@ -19654,7 +19660,7 @@ Yt([
   "keydown",
   "contextmenu"
 ]);
-function mE(e) {
+function mT(e) {
   window.HummingOSDesktop = {
     listApps() {
       return e.apps.filter((t) => t.id !== "computer").map((t) => ({
@@ -19702,21 +19708,21 @@ function mE(e) {
     }
   };
 }
-function SE(e = {}) {
+function ST(e = {}) {
   const t = new qS(e);
   t.startClock();
   const r = document.querySelector("#app") || document.body;
   document.documentElement.classList.add("os-desktop-active");
   let n = null;
   try {
-    r.replaceChildren(), n = nu(pE, {
+    r.replaceChildren(), n = nu(pT, {
       target: r,
       props: { controller: t }
     });
   } catch (i) {
     throw console.error("[HummingOS] The desktop could not be mounted", i), i;
   }
-  return mE(t), {
+  return mT(t), {
     controller: t,
     destroy() {
       try {
@@ -19729,5 +19735,5 @@ function SE(e = {}) {
 }
 export {
   qS as DesktopController,
-  SE as startDesktop
+  ST as startDesktop
 };

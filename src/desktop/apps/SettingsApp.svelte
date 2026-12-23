@@ -305,6 +305,7 @@
   }
 
   function setTaskbarTransparency(value: number): void {
+    controller.prefs.taskbarTransparencyCustom = true;
     controller.prefs.taskbarTransparency = Math.max(0, Math.min(90, Number(value) || 0));
   }
 
@@ -487,9 +488,9 @@
         <input id="taskbar-autohide" type="checkbox" checked={controller.prefs.taskbarAutoHide} onchange={event => controller.setPref('taskbarAutoHide', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-range">
-        <span><b>Taskbar transparency</b><small>Used by dark themes. Light theme stays solid white.</small></span>
-        <input id="taskbar-transparency" type="range" min="0" max="90" step="1" value={controller.prefs.taskbarTransparency} oninput={event => setTaskbarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
-        <output id="taskbar-transparency-value">{controller.prefs.taskbarTransparency}%</output>
+        <span><b>Taskbar transparency</b><small>Light theme starts solid white. Floating island and dark themes start at 45%.</small></span>
+        <input id="taskbar-transparency" type="range" min="0" max="90" step="1" value={controller.taskbarTransparencyEffective} oninput={event => setTaskbarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <output id="taskbar-transparency-value">{controller.taskbarTransparencyEffective}%</output>
       </label>
       <label class="setting-check">
         <span><b>Transparent taskbar while dragging an app</b></span>
