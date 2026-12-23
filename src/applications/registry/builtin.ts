@@ -100,8 +100,8 @@ export const BUILTIN_APPS: AppRecord[] = [
   {
     id: 'games',
     name: 'Games',
-    description: 'Play games from hummingbird-9.github.io',
-    icon: './assets/apps/Games/img/icon.svg',
+    description: 'Play games online or offline from the game CDN',
+    icon: './assets/apps/Games/img/icon.png',
     mark: '▶',
     category: 'Multimedia',
     runtime: 'builtin',

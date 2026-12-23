@@ -30,7 +30,6 @@ export function offlineGameUrl(folder: string, relativePath: string): string {
 }
 
 export function offlineCoverUrl(game: GameEntry): string {
-  if (game.coverManifestKnown && !game.coverPath) return '';
   return offlineGameUrl(game.folder, game.coverPath || 'cover.png');
 }
 

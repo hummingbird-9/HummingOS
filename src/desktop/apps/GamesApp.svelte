@@ -2,7 +2,6 @@
   import { onDestroy, onMount } from 'svelte';
   import type { DesktopController, WindowRecord } from '../controller.svelte';
   import {
-    GAMES_SITE_URL,
     gameCoverUrl,
     gameEntryFile,
     gameUrl,
@@ -130,13 +129,33 @@
   }
 
   function coverFor(game: GameEntry): string {
-    if (downloads[game.folder] && swReady) return offlineCoverUrl(game);
+    if (downloads[game.folder]) return offlineCoverUrl(game);
     return gameCoverUrl(game);
   }
 
-  function openSite(): void {
-    const popup = window.open(GAMES_SITE_URL, '_blank', 'noopener');
-    if (!popup) toast('The browser blocked the new tab.', 'error');
+  function openThroughProxy(): void {
+    if (!activeGame) return;
+    if (!online) {
+      toast('Connect to the internet to run games through the proxy.', 'error');
+      return;
+    }
+    const url = gameUrl(activeGame, activeHtml);
+    if (!url) return;
+    controller.openApp('browser');
+    let attempts = 0;
+    const timer = setInterval(() => {
+      const frame = document.querySelector<HTMLIFrameElement>('.hummingweb-app-frame');
+      let target: any = null;
+      try { target = frame?.contentWindow; } catch {}
+      if (target && typeof target.HummingWebOpenThroughProxy === 'function') {
+        clearInterval(timer);
+        target.HummingWebOpenThroughProxy(url);
+        toast(`${activeGame.title} opened in HummingWeb through the proxy`);
+      } else if (++attempts > 80) {
+        clearInterval(timer);
+        toast('HummingWeb did not become ready. Try again.', 'error');
+      }
+    }, 150);
   }
 
   let onOnline = () => { online = true; };
@@ -189,7 +208,6 @@
     .games-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb, #2e9e5b 50%, transparent);box-shadow:0 6px 18px color-mix(in srgb, currentColor 14%, transparent)}
     .games-cover{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;background:color-mix(in srgb, currentColor 9%, transparent);cursor:pointer;overflow:hidden}
     .games-cover img{width:100%;height:100%;object-fit:cover;display:block}
-    .games-cover-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:26px;font-weight:800;color:color-mix(in srgb, currentColor 50%, transparent);background:linear-gradient(135deg,color-mix(in srgb, #2e9e5b 20%, transparent),color-mix(in srgb, #2e6b9e 18%, transparent))}
     .games-offline-badge{position:absolute;top:6px;right:6px;padding:2px 6px;border-radius:999px;background:#2e9e5b;color:#fff;font-size:9px;font-weight:700;letter-spacing:.02em}
     .games-card-info{display:flex;flex-direction:column;gap:6px;padding:8px}
     .games-card-title{font-size:11px;font-weight:650;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:28px;cursor:pointer}
@@ -219,9 +237,8 @@
   <div class="games-header">
     <div class="games-title">
       <b>Games</b>
-      <small>{games.length ? `${games.length} games from hummingbird-9.github.io` : 'hummingbird-9.github.io games'}</small>
+      <small>{games.length ? `${games.length} games from the Cloudflare game CDN` : 'Cloudflare game CDN'}</small>
     </div>
-    <button type="button" class="games-btn" onclick={openSite}>Open website</button>
     <div class="games-controls">
       <label class="games-search">
         <span aria-hidden="true">⌕</span>
@@ -264,6 +281,7 @@
           </select>
         {/if}
         <button type="button" class="games-btn" onclick={() => { frameKey += 1; }}>Reload</button>
+        <button type="button" class="games-btn" disabled={!online} title={online ? 'Open this game in HummingWeb through the proxy' : 'Connect to the internet to run games through the proxy'} onclick={openThroughProxy}>Run through proxy</button>
         {#if downloading[activeGame.folder]}
           <button type="button" class="games-btn" disabled>{downloading[activeGame.folder].total ? Math.round((downloading[activeGame.folder].completed / downloading[activeGame.folder].total) * 100) + '%' : 'Starting…'}</button>
         {:else if activeDownload}
@@ -325,8 +343,6 @@
               <div class="games-cover" role="button" tabindex="0" aria-label={`Play ${game.title}`} onclick={() => openGame(game)} onkeydown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGame(game); } }}>
                 {#if cover && !brokenCovers[game.folder]}
                   <img src={cover} alt="" loading="lazy" decoding="async" onerror={() => { brokenCovers = { ...brokenCovers, [game.folder]: true }; }} />
-                {:else}
-                  <span class="games-cover-fallback" aria-hidden="true">{game.title.slice(0, 1).toUpperCase()}</span>
                 {/if}
                 {#if download}<span class="games-offline-badge">Offline</span>{/if}
               </div>

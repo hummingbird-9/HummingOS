@@ -81,6 +81,7 @@
     {/each}
   </div>
   <div class="os-tray">
+    <button type="button" class="os-tray-search" title="Search apps" aria-label="Search apps" data-search-toggle onclick={() => controller.toggleLauncher(true)}><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.4"></circle><path d="M10.4 10.4L14 14" stroke-linecap="round"></path></svg></button>
     <button type="button" class="os-tray-theme" title="Switch theme" aria-label="Switch theme" data-theme-toggle onclick={() => controller.toggleTheme()}>{themeLabel}</button>
     <button type="button" class="os-tray-date" title="Show date" aria-label="Show date" data-date-toggle onclick={() => controller.toggleDate()}>{controller.clock.date}</button>
     <button type="button" class="os-tray-clock" title="Quick settings and clock" aria-label="Quick settings and clock" data-quick-toggle onclick={() => controller.toggleQuick()}>

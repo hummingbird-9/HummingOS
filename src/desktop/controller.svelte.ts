@@ -26,6 +26,9 @@ export interface Prefs {
   taskbarLiquidGlass: boolean;
   taskbarShowSeconds: boolean;
   taskbarIconSize: 'small' | 'normal' | 'large';
+  taskbarDragTransparent: boolean;
+  islandTopBar: boolean;
+  topBarTransparency: number;
   accentColor: string;
   fontScale: number;
   zoomLevel: number;
@@ -231,6 +234,9 @@ function defaultPrefs(): Prefs {
     taskbarLiquidGlass: false,
     taskbarShowSeconds: true,
     taskbarIconSize: 'normal',
+    taskbarDragTransparent: true,
+    islandTopBar: false,
+    topBarTransparency: 45,
     accentColor: '#2f7fb8',
     fontScale: 100,
     zoomLevel: 100,
@@ -292,6 +298,9 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     taskbarLiquidGlass: raw.taskbarLiquidGlass === true,
     taskbarShowSeconds: taskbarDefaultsRevision < 2 ? true : raw.taskbarShowSeconds === true,
     taskbarIconSize: ['small', 'normal', 'large'].includes(raw.taskbarIconSize) ? raw.taskbarIconSize : 'normal',
+    taskbarDragTransparent: raw.taskbarDragTransparent !== false,
+    islandTopBar: raw.islandTopBar === true,
+    topBarTransparency: Number.isFinite(Number(raw.topBarTransparency)) ? Math.max(0, Math.min(90, Math.round(Number(raw.topBarTransparency)))) : base.topBarTransparency,
     accentColor: typeof raw.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.accentColor) ? raw.accentColor : base.accentColor,
     fontScale: [90, 100, 110, 120].includes(Number(raw.fontScale)) ? Number(raw.fontScale) : 100,
     zoomLevel: ZOOM_LEVELS.includes(Number(raw.zoomLevel)) ? Number(raw.zoomLevel) : 100,
@@ -713,6 +722,9 @@ export class DesktopController {
       taskbarLiquidGlass: this.prefs.taskbarLiquidGlass,
       taskbarShowSeconds: this.prefs.taskbarShowSeconds,
       taskbarIconSize: this.prefs.taskbarIconSize,
+      taskbarDragTransparent: this.prefs.taskbarDragTransparent,
+      islandTopBar: this.prefs.islandTopBar,
+      topBarTransparency: this.prefs.topBarTransparency,
       accentColor: this.prefs.accentColor,
       fontScale: this.prefs.fontScale,
       zoomLevel: this.prefs.zoomLevel,

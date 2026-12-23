@@ -23,7 +23,6 @@ export const GAMES_PART_ROOTS = Array.from({ length: 12 }, (_, index) => `https:
 export const GAMES_PROXY_ROOTS: Record<string, string> = {
   krillion: 'https://proxy-games.humming6ird-9.workers.dev/'
 };
-export const GAMES_SITE_URL = 'https://hummingbird-9.github.io/games.html';
 export const GAMES_CATALOG_CACHE_KEY = 'hummingos.games.catalog.v1';
 
 const HIDDEN_GAME_FOLDERS = new Set(['cloudflare', 'PolyTrack  0.6.3 Ranked']);
@@ -70,7 +69,6 @@ export function gameUrl(game: GameEntry, htmlFile?: string): string {
 }
 
 export function gameCoverUrl(game: GameEntry): string {
-  if (game.coverManifestKnown && !game.coverPath) return '';
   const coverPath = game.coverPath || 'cover.png';
   const coverPart = normalizedPart(game.coverPart);
   const root = game.coverPartReady === true && coverPart ? GAMES_PART_ROOTS[coverPart - 1] : GAMES_CDN_ROOT;
@@ -140,52 +138,54 @@ export async function loadCatalog(): Promise<{ games: GameEntry[]; fromCache: bo
   }
 }
 
-async function fetchGitHubFileList(folder: string): Promise<GameFile[]> {
+const BUNDLED_FILE_INDEX_URL = './assets/apps/Games/file-index.json';
+let bundledFileIndexPromise: Promise<Record<string, Array<[string, number | null]>> | null> | null = null;
+
+function loadBundledFileIndex(): Promise<Record<string, Array<[string, number | null]>> | null> {
+  if (!bundledFileIndexPromise) {
+    bundledFileIndexPromise = fetch(BUNDLED_FILE_INDEX_URL, { cache: 'force-cache' })
+      .then(response => response.ok ? response.json() : null)
+      .catch(() => null);
+  }
+  return bundledFileIndexPromise;
+}
+
+async function bundledGameFileList(folder: string): Promise<GameFile[]> {
+  const index = await loadBundledFileIndex();
+  const rows = index && Array.isArray(index[folder]) ? index[folder] : [];
   const files: GameFile[] = [];
-  const walk = async (relative: string): Promise<void> => {
-    const apiPath = encodeGamePath(relative ? folder + '/' + relative : folder);
-    const response = await fetch(`https://api.github.com/repos/hummingbird-9/games/contents/${apiPath}?ref=main`, {
-      headers: { Accept: 'application/vnd.github+json' }
-    });
-    if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status);
-    const entries = await response.json();
-    if (!Array.isArray(entries)) throw new Error('Unexpected GitHub folder response.');
-    for (const entry of entries) {
-      if (!entry || typeof entry.path !== 'string') continue;
-      if (entry.type === 'dir') await walk(relative ? relative + '/' + entry.name : entry.name);
-      else if (entry.type === 'file') {
-        const inside = relative ? relative + '/' + entry.name : entry.name;
-        files.push({ path: inside, size: typeof entry.size === 'number' ? entry.size : undefined });
-      }
-    }
-  };
-  await walk('');
-  return files.filter(item => item.path && !item.path.startsWith('.git/'));
+  for (const row of rows) {
+    if (!Array.isArray(row) || typeof row[0] !== 'string' || !row[0].trim()) continue;
+    files.push({ path: row[0].trim(), size: typeof row[1] === 'number' ? row[1] : undefined });
+  }
+  return files;
 }
 
 export async function fetchGameFileList(game: GameEntry): Promise<GameFile[]> {
+  const bundled = await bundledGameFileList(game.folder);
+  if (bundled.length) return bundled;
   const base = gameFilesRoot(game) + '.cdn/file-list/' + encodeURIComponent(game.folder);
   let lastError: unknown = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      const url = attempt === 0 ? base : base + '?retry=' + Date.now() + '-' + attempt;
-      const response = await fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const response = await fetch(base, { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       if (!data || !Array.isArray(data.files)) throw new Error('Unexpected game file list.');
       const files = data.files
         .filter((item: unknown) => item && typeof (item as { path?: unknown }).path === 'string' && (item as { path: string }).path.trim())
-        .map((item: { path: string; size?: number }) => ({ path: item.path.trim(), size: typeof item.size === 'number' ? item.size : undefined }));
+        .map((item: { path: string; size?: number }) => {
+          let filePath = item.path.trim();
+          if (filePath.startsWith(game.folder + '/')) filePath = filePath.slice(game.folder.length + 1);
+          return { path: filePath, size: typeof item.size === 'number' ? item.size : undefined };
+        })
+        .filter((item: GameFile) => Boolean(item.path));
       if (!files.length) throw new Error('No files were found in this game folder.');
       return files;
     } catch (error) {
       lastError = error;
-      await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+      await new Promise(resolve => setTimeout(resolve, 450 * (attempt + 1)));
     }
   }
-  try {
-    const files = await fetchGitHubFileList(game.folder);
-    if (files.length) return files;
-  } catch {}
-  throw new Error(lastError instanceof Error ? lastError.message : 'Could not load the game file list.');
+  throw new Error(lastError instanceof Error ? lastError.message : 'Could not load the game file list from the game CDN.');
 }

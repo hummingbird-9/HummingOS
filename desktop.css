@@ -1990,3 +1990,59 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root .os-context-menu button:active{transform:scale(.985)}
 .os-root .os-pinned-apps button:active,.os-root .os-tray button:active{transform:scale(.94)}
 .os-root[data-reduce-motion="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* ===== 2026-12-23 taskbar, island top bar, quick panel and drag refinements ===== */
+/* Light theme taskbar is solid white. Dark themes use the transparency slider value. */
+.os-root[data-theme="light"] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-mode] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-liquid] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-mode][data-taskbar-liquid] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-mode="floating"] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-liquid="true"][data-taskbar-mode] .os-taskbar,
+.os-root[data-theme="light"][data-taskbar-liquid="true"][data-taskbar-mode="floating"] .os-taskbar{background:#ffffff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-liquid="false"] .os-taskbar,
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-mode="floating"][data-taskbar-liquid="false"] .os-taskbar{background:rgb(26 31 38 / var(--taskbar-alpha,.55))!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-mode="floating"][data-taskbar-liquid="false"] .os-taskbar{border:1px solid rgba(220,232,245,.18)!important}
+
+/* The taskbar turns transparent while an app icon is dragged, unless the option is off. */
+.os-root.os-app-dragging[data-taskbar-drag-transparent="true"] .os-taskbar,
+.os-root.os-app-dragging[data-taskbar-drag-transparent="true"][data-theme="light"] .os-taskbar,
+.os-root.os-app-dragging[data-taskbar-drag-transparent="true"][data-taskbar-mode="floating"] .os-taskbar,
+.os-root.os-app-dragging[data-taskbar-drag-transparent="true"][data-theme="light"][data-taskbar-mode="floating"] .os-taskbar{background:rgb(255 255 255 / .45)!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
+.os-root.os-app-dragging[data-taskbar-drag-transparent="true"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar,
+.os-root.os-app-dragging[data-taskbar-drag-transparent="true"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-mode="floating"] .os-taskbar{background:rgb(26 31 38 / .35)!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
+
+/* Floating island top bar with clock, search and the About hummingbird. */
+.os-island-topbar{position:absolute;z-index:10;top:10px;left:0;right:0;margin:0 auto;width:min(760px,calc(100% - 24px));height:40px;display:flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid rgba(65,83,96,.24);border-radius:14px;background:rgb(255 255 255 / var(--topbar-alpha,.55));color:#26333d;box-shadow:0 8px 26px rgba(16,30,42,.18);backdrop-filter:blur(20px) saturate(1.1);-webkit-backdrop-filter:blur(20px) saturate(1.1);animation:os-panel-refined .18s cubic-bezier(.2,.8,.2,1) both}
+.os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-island-topbar{background:rgb(26 31 36 / var(--topbar-alpha,.55));color:#e7edf3;border-color:rgba(220,232,245,.18);box-shadow:0 10px 30px rgba(0,0,0,.42)}
+.os-island-topbar button{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;min-width:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:9px;line-height:1;white-space:nowrap;cursor:pointer}
+.os-island-topbar button:hover{background:rgba(128,128,128,.18)}
+.os-island-topbar .os-task-separator{background:currentColor;opacity:.22}
+.os-island-brand{padding:0 7px 0 3px!important;font-weight:650}
+.os-island-brand img{width:24px;height:24px;object-fit:contain}
+.os-island-brand span{font-size:10px}
+.os-island-search{padding:0 8px!important}
+.os-island-spacer{flex:1 1 auto;min-width:0}
+.os-island-theme{font-weight:600}
+.os-island-clock strong{font-size:10px;font-weight:650}
+.os-island-date,.os-island-clock{padding:0 8px!important}
+.os-root[data-island-topbar="true"] .os-taskbar .os-tray{display:none!important}
+.os-root[data-island-topbar="true"] .os-desktop-icons{top:62px!important}
+.os-root[data-island-topbar="true"] .os-quick-panel{top:58px!important}
+.os-tray-search svg{display:block}
+@media(max-width:620px){
+  .os-island-topbar{width:calc(100% - 16px);top:8px;height:38px;padding:4px 6px;gap:3px;border-radius:12px}
+  .os-island-brand span{display:none}
+  .os-island-date{display:none!important}
+  .os-root[data-island-topbar="true"] .os-quick-panel{top:52px!important}
+  .os-root[data-island-topbar="true"] .os-desktop-icons{top:56px!important}
+}
+
+/* Settings helper text for compact rows. */
+.settings-page .setting-check span small{display:block;margin-top:2px;color:var(--desk-muted);font-size:8px;line-height:1.35}
+
+/* Quick settings uses the real app icons. */
+.os-root .os-quick-grid button>span.os-quick-icon{grid-row:span 2;display:grid;place-items:center;min-width:27px;width:27px;height:27px;color:var(--desk-text)!important;font-size:0}
+.os-root .os-quick-grid button>span.os-quick-icon .os-app-icon{width:26px;height:26px}
+.os-root .os-quick-grid button>span.os-quick-icon img{width:25px;height:25px;object-fit:contain;border-radius:var(--app-icon-radius,12%)}
+.os-root .os-quick-grid button>span.os-quick-theme-glyph{width:21px!important;height:21px!important;min-width:21px!important;margin:0 3px;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 0 50%,transparent 50% 100%)}

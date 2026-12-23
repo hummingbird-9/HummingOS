@@ -5,6 +5,7 @@
   import { wallpaperImageCss, wallpaperInfo } from './controller.svelte';
   import { browserCommandsFor } from './browser-bus';
   import TopBar from './components/TopBar.svelte';
+  import IslandTopBar from './components/IslandTopBar.svelte';
   import DesktopIcons from './components/DesktopIcons.svelte';
   import WindowFrame from './components/WindowFrame.svelte';
   import Launcher from './components/Launcher.svelte';
@@ -32,8 +33,8 @@
     const target = event.target as HTMLElement | null;
     if (!target) return;
     if (controller.launcherOpen && !target.closest('#os-launcher') && !target.closest('.os-start-button')) controller.launcherOpen = false;
-    if (controller.quickOpen && !target.closest('#os-quick') && !target.closest('.os-tray') && !target.closest('.os-top-button')) controller.quickOpen = false;
-    if (controller.dateOpen && !target.closest('#os-date') && !target.closest('.os-tray')) controller.dateOpen = false;
+    if (controller.quickOpen && !target.closest('#os-quick') && !target.closest('.os-tray') && !target.closest('.os-island-topbar') && !target.closest('.os-top-button')) controller.quickOpen = false;
+    if (controller.dateOpen && !target.closest('#os-date') && !target.closest('.os-tray') && !target.closest('.os-island-topbar')) controller.dateOpen = false;
     if (controller.contextMenu.open && !target.closest('#os-context')) controller.contextMenu.open = false;
   }
 
@@ -463,10 +464,12 @@
   data-taskbar-mode={controller.prefs.taskbarMode}
   data-taskbar-liquid={String(controller.prefs.taskbarLiquidGlass)}
   data-taskbar-icons={controller.prefs.taskbarIconSize}
+  data-taskbar-drag-transparent={String(controller.prefs.taskbarDragTransparent)}
+  data-island-topbar={String(controller.prefs.taskbarMode === 'floating' && controller.prefs.islandTopBar)}
   data-desktop-icons={String(controller.prefs.showDesktopIcons)}
   data-monochrome-icons={String(controller.prefs.monochromeIcons)}
   data-monochrome-tint={String(controller.prefs.monochromeIcons && controller.prefs.monochromeIconTint)}
-  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(24, Number(controller.prefs.appCornerRadius) || 0))}px;--app-icon-radius:${Math.max(0, Math.min(50, Math.round(Number(controller.prefs.appIconRadius) || 0)))}%;--app-icon-size:${Math.max(24, Math.min(64, Math.round(Number(controller.prefs.appIconSize) || 38)))}px;--mono-icon-hue:${hexToHue(controller.prefs.monochromeIconColor)}deg;--wallpaper-image:${wallpaperImageCss(controller.prefs.wallpaper)}`}
+  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--topbar-alpha:${Math.max(0.1, 1 - controller.prefs.topBarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(24, Number(controller.prefs.appCornerRadius) || 0))}px;--app-icon-radius:${Math.max(0, Math.min(50, Math.round(Number(controller.prefs.appIconRadius) || 0)))}%;--app-icon-size:${Math.max(24, Math.min(64, Math.round(Number(controller.prefs.appIconSize) || 38)))}px;--mono-icon-hue:${hexToHue(controller.prefs.monochromeIconColor)}deg;--wallpaper-image:${wallpaperImageCss(controller.prefs.wallpaper)}`}
   onpointerdowncapture={closePanelsFromPointer}
   onpointermove={onPointerMove}
   onpointerleave={() => { taskbarRevealed = false; }}
@@ -478,6 +481,9 @@
     <FlurryBackground active={!controller.prefs.reduceMotion && controller.prefs.animations} />
   {/if}
   <TopBar {controller} />
+  {#if controller.prefs.taskbarMode === 'floating' && controller.prefs.islandTopBar}
+    <IslandTopBar {controller} />
+  {/if}
   <div class="os-workspace" id="os-workspace" bind:this={workspace} oncontextmenu={onWorkspaceContextMenu}>
     <DesktopIcons {controller} />
     <div class="os-window-layer" id="os-window-layer">

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { DesktopController } from '../controller.svelte';
+  import AppIcon from './AppIcon.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
 
@@ -43,10 +44,10 @@
   </div>
 
   <div class="os-quick-grid">
-    <button type="button" onclick={() => controller.toggleTheme()}><span>◐</span><b>Appearance</b></button>
-    <button type="button" onclick={() => controller.openApp('settings')}><span>▧</span><b>Settings</b></button>
-    <button type="button" onclick={() => controller.openApp('browser')}><span>▣</span><b>Browser</b></button>
-    <button type="button" onclick={() => controller.openApp('console')}><span>&gt;_</span><b>Console</b></button>
+    <button type="button" onclick={() => controller.toggleTheme()}><span class="os-quick-icon os-quick-theme-glyph" aria-hidden="true"></span><b>Appearance</b></button>
+    <button type="button" onclick={() => controller.openApp('games')}><span class="os-quick-icon" aria-hidden="true"><AppIcon app={controller.appFor('games')} hummingbird={controller.prefs.hummingbirdIcons} /></span><b>Games</b></button>
+    <button type="button" onclick={() => controller.openApp('browser')}><span class="os-quick-icon" aria-hidden="true"><AppIcon app={controller.appFor('browser')} hummingbird={controller.prefs.hummingbirdIcons} /></span><b>Browser</b></button>
+    <button type="button" onclick={() => controller.openApp('settings')}><span class="os-quick-icon" aria-hidden="true"><AppIcon app={controller.appFor('settings')} hummingbird={controller.prefs.hummingbirdIcons} /></span><b>Settings</b></button>
   </div>
 
   <div class="os-quick-section">

@@ -51,6 +51,10 @@ export function beginAppDrag(event: PointerEvent, app: AppRecord, controller: De
   let ghost: HTMLDivElement | null = null;
   let dragged = false;
 
+  function setDragging(active: boolean): void {
+    document.querySelector<HTMLElement>('.os-root')?.classList.toggle('os-app-dragging', active);
+  }
+
   function setTaskbarTarget(active: boolean): void {
     document.querySelector<HTMLElement>('.os-taskbar')?.classList.toggle('os-app-drop-target', active && options.source === 'launcher');
   }
@@ -60,6 +64,7 @@ export function beginAppDrag(event: PointerEvent, app: AppRecord, controller: De
     if (!dragged && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
     if (!dragged) {
       dragged = true;
+      setDragging(true);
       const icon = appIconSource(app, controller.prefs.hummingbirdIcons) || appIconFallbackSource(app);
       ghost = document.createElement('div');
       ghost.className = 'os-app-drag-ghost';
@@ -85,6 +90,7 @@ export function beginAppDrag(event: PointerEvent, app: AppRecord, controller: De
     window.removeEventListener('pointermove', move, true);
     window.removeEventListener('pointerup', finishUp, true);
     window.removeEventListener('pointercancel', finishCancel, true);
+    setDragging(false);
     if (!dragged) return;
     dragEndedAt = performance.now();
     setTaskbarTarget(false);

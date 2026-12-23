@@ -806,7 +806,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-20261223-1', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-20261223-3', location.href).href;
   const localBirdUrl = new URL('./img/loading.png', location.href).href;
   const HUMING_COLORS = {
     slate: {
@@ -1715,6 +1715,21 @@
     return handle;
   }
   window.HummingWebOpenTab = openTabHandle;
+  window.HummingWebOpenThroughProxy = value => {
+    const text = String(value == null ? '' : value).trim();
+    if (!text) return null;
+    updateStoredProxySettings({ lightweight: false });
+    const lightweightToggle = document.getElementById('proxyLightweight');
+    if (lightweightToggle) lightweightToggle.checked = false;
+    try {
+      const engineWindow = proxyEngineFrame.contentWindow;
+      if (engineWindow && typeof engineWindow.HummingProxySetLightweight === 'function') engineWindow.HummingProxySetLightweight(false);
+    } catch {}
+    reconnectProxyEngine();
+    engineReconnectUrl = '';
+    pendingProxyNavigation = null;
+    return openTabHandle(text);
+  };
 
   const hummingBtn = document.getElementById('hummingBtn');
   const hummingPanel = document.getElementById('hummingPanel');

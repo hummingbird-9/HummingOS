@@ -1,11 +1,11 @@
 {
-  "version": "hummingos-da8da3480722",
-  "generatedAt": "2026-12-23T01:21:07.396Z",
+  "version": "hummingos-eccb9058e4fd",
+  "generatedAt": "2026-12-23T03:04:06.938Z",
   "files": [
     {
       "path": "app.js",
-      "bytes": 25164,
-      "sha256": "daa6aeaeebbe5555695bbbfbb64bc59ebc6311334863ec22779efbfbbb7501d7",
+      "bytes": 25168,
+      "sha256": "f3ce95baf97fe0213dcc5e72103c563d3a0bca914b0656b3a44e59f00e9c9eb7",
       "required": true
     },
     {
@@ -87,12 +87,6 @@
       "required": true
     },
     {
-      "path": "assets/apps/Games/img/icon.svg",
-      "bytes": 786,
-      "sha256": "8651d68b126523287867a2748242872005f2514cbfa1ac969a30d56255ba95d0",
-      "required": true
-    },
-    {
       "path": "assets/apps/HummingWeb/engine/app-runtime-v14.js",
       "bytes": 197925,
       "sha256": "e64f23a1c4919e7835bdaf3b47680d13a4fc9043029fe3142e3a0107596f4d15",
@@ -101,7 +95,7 @@
     {
       "path": "assets/apps/HummingWeb/engine/hummingos.html",
       "bytes": 38778,
-      "sha256": "cd1c928996624504a926674fb2c5ca27449a28a1ef9ffab55744a768c8beb40f",
+      "sha256": "86b1c628edf9649f3012fd317e39239601c72c7ab55d7a67ea43a70b5e7cb98b",
       "required": true
     },
     {
@@ -148,8 +142,8 @@
     },
     {
       "path": "assets/apps/HummingWeb/index.html",
-      "bytes": 163382,
-      "sha256": "04d845678621c585ef6974b86b475902339af599dd039ddf3d5f6e427e912d68",
+      "bytes": 164061,
+      "sha256": "7f98b9f5b4d6c6545eff3fa4bebefc50f0741839a42b08bac82bd4f1cfdd1b95",
       "required": true
     },
     {
@@ -226,20 +220,20 @@
     },
     {
       "path": "desktop.css",
-      "bytes": 210537,
-      "sha256": "f438ffae58b548e043b32b039824c2494c42ee3b2722da859e9f38bcd244bbde",
+      "bytes": 216228,
+      "sha256": "c0b2b281be6766abbb7a175e9d7062a72ebf0ecbcf1478533e01ddb292b4bc0c",
       "required": true
     },
     {
       "path": "desktop.js",
-      "bytes": 674666,
-      "sha256": "6ed1f1c7ec43ce461978033db461a48020eaa636f66711b81cacab29bb4edd8d",
+      "bytes": 680358,
+      "sha256": "35b610b83997354205a7b3090c9132b7201c79df2761efbffcc50c27470e9a76",
       "required": true
     },
     {
       "path": "index.html",
-      "bytes": 709,
-      "sha256": "696d5b0f2d56e68dfe8dd06b0ae0f2e0e9f1fb25347627cb87cc1eeb1cd6a33c",
+      "bytes": 711,
+      "sha256": "39eb54770901e00cc2cfcefa52d38172a03a75cbc64b11c36a59c380c95d43c8",
       "required": true
     },
     {
