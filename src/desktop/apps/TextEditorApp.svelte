@@ -248,7 +248,7 @@
 <div class="editor-app">
   <div class="editor-toolbar">
     <div class="editor-file">
-      <span class="editor-file-icon"><img src={fileTypeImage(fileName || 'Untitled.txt')} alt="" draggable="false" /></span>
+      <span class="editor-file-icon"><img src={fileTypeImage(fileName || 'Untitled.txt')} alt={fileName || 'File'} draggable="false" /></span>
       <span class="editor-file-copy">
         <b>{fileName}{#if dirty}<em>•</em>{/if}</b>
         <small>{filePath || 'Not saved yet'}</small>

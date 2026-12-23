@@ -1,42 +1,12 @@
 {
-  "version": "hummingos-e256482a6ee1",
-  "generatedAt": "2026-12-23T04:32:07.792Z",
+  "version": "hummingos-f3c61d0fc3d2",
+  "generatedAt": "2026-12-23T04:49:55.341Z",
   "files": [
     {
       "path": "app.js",
-      "bytes": 25172,
-      "sha256": "bd7a855480c96185333e540714e188894b73431b32221841e39a33b336620b16",
+      "bytes": 24922,
+      "sha256": "71482f334f9c393f433134eb392aea6e00c037ca8f4738451c230052d33888ae",
       "required": true
-    },
-    {
-      "path": "assets/apps/About/index.html",
-      "bytes": 1575,
-      "sha256": "7d1e0c00a9bd33c46820582d3dd09bbb00b2628c820bb71cdc5dc797742ffbd7",
-      "required": true
-    },
-    {
-      "path": "assets/apps/AppWriter/index.html",
-      "bytes": 39241,
-      "sha256": "65f084d46699e647e2636414a8d19a927d246846ca65cf190e03a3af06649d8a",
-      "required": true
-    },
-    {
-      "path": "assets/apps/Calculator/index.html",
-      "bytes": 1940,
-      "sha256": "585a4c0835adb89f1e400b2cfb1f95f2cb2af3fc715269675e9bb67447a236f1",
-      "required": true
-    },
-    {
-      "path": "assets/apps/Console/img/crash-icon-humming.png",
-      "bytes": 17183,
-      "sha256": "161e4e60f4ddbfe2186041d9ec9e3813d769dd1a9f077c6affbfc4d654072358",
-      "required": false
-    },
-    {
-      "path": "assets/apps/Console/img/crash-icon.png",
-      "bytes": 34358,
-      "sha256": "09ae3bdde1685085610ac1de19a21f5d00dc511037181fc59579f1fb15133908",
-      "required": false
     },
     {
       "path": "assets/apps/Console/img/icon-humming.png",
@@ -51,24 +21,6 @@
       "required": true
     },
     {
-      "path": "assets/apps/Console/index.html",
-      "bytes": 6587,
-      "sha256": "88c2ca99ae78dd1d9bd6098a46c92964d3c1023d4ea7fe098cebffbe75ae822a",
-      "required": true
-    },
-    {
-      "path": "assets/apps/Files/img/crash-icon-humming.png",
-      "bytes": 29253,
-      "sha256": "ce5d1d1316f7cb1d36745d5d433c9e9a4e237f6798e2dfbd05111148ed41228b",
-      "required": false
-    },
-    {
-      "path": "assets/apps/Files/img/crash-icon.png",
-      "bytes": 12079,
-      "sha256": "8ed5f213482d656704c0198c28576d0876939dca549b76306d6b0a74edff77bc",
-      "required": false
-    },
-    {
       "path": "assets/apps/Files/img/icon-humming.png",
       "bytes": 36489,
       "sha256": "d1e904341ffc2a86d7f3fa90bc02fdd8da0b3dc6d20f205f4030d2482bd3c65d",
@@ -78,12 +30,6 @@
       "path": "assets/apps/Files/img/icon.png",
       "bytes": 29415,
       "sha256": "7db7c9fd2eb6adf353c17d4d53cc47ce418abce56618a37ba2b881d15fcb7440",
-      "required": true
-    },
-    {
-      "path": "assets/apps/Files/index.html",
-      "bytes": 3916,
-      "sha256": "e56fb69e36b91cdc54eef95130441c75e7164ff30b1dc3c72181fb6adb9fd3c0",
       "required": true
     },
     {
@@ -105,18 +51,6 @@
       "required": true
     },
     {
-      "path": "assets/apps/HummingWeb/img/crash-icon-humming.png",
-      "bytes": 102434,
-      "sha256": "59e8255697531b7a61f786ac38ad6c7c7acc9d1030ae6fdf6eb3e9917f7b4155",
-      "required": false
-    },
-    {
-      "path": "assets/apps/HummingWeb/img/crash-icon.png",
-      "bytes": 102434,
-      "sha256": "59e8255697531b7a61f786ac38ad6c7c7acc9d1030ae6fdf6eb3e9917f7b4155",
-      "required": false
-    },
-    {
       "path": "assets/apps/HummingWeb/img/icon-humming.png",
       "bytes": 114493,
       "sha256": "dfe994cde6dc0d1fd60993e93e5994950765bfffced60dccbae13bbd45ba9829",
@@ -135,28 +69,10 @@
       "required": false
     },
     {
-      "path": "assets/apps/HummingWeb/img/nofavicon.png",
-      "bytes": 418731,
-      "sha256": "1b87cd7e7635a195e54e1bc2af665a3ee4938a88bca04e7274ef5009f963c3d2",
-      "required": false
-    },
-    {
       "path": "assets/apps/HummingWeb/index.html",
       "bytes": 164622,
       "sha256": "fe0ce03445ca1aa43382f461d710a687e7999550d40ae00252b93465089037c6",
       "required": true
-    },
-    {
-      "path": "assets/apps/Settings/img/crash-icon-humming.png",
-      "bytes": 18585,
-      "sha256": "b6fc18a568ee5d177a75c3aa8b0c2683c9afdf2d1501bacfa52a57ab4b6ae85b",
-      "required": false
-    },
-    {
-      "path": "assets/apps/Settings/img/crash-icon.png",
-      "bytes": 35941,
-      "sha256": "006c99dd0eb3fb18c24b0ca8860ec73b2e7311d5e94861491f837463827a2f9d",
-      "required": false
     },
     {
       "path": "assets/apps/Settings/img/icon-humming.png",
@@ -168,36 +84,6 @@
       "path": "assets/apps/Settings/img/icon.png",
       "bytes": 21361,
       "sha256": "1f8b2f2c47f8f5b2b4253ecf174524251b37c7fecabed0cdab710efe870489af",
-      "required": true
-    },
-    {
-      "path": "assets/apps/Settings/index.html",
-      "bytes": 6428,
-      "sha256": "2eb7f2afe7f8db986463c0247c6f20420b6c52748edbb596492f3edbd317a49b",
-      "required": true
-    },
-    {
-      "path": "assets/apps/x86Terminal/img/crash-icon-humming.png",
-      "bytes": 10582,
-      "sha256": "2bc4aa6f0c657c03d07c788f50ffe7b5d3d17a456c1c5391eecabde13c967fe2",
-      "required": false
-    },
-    {
-      "path": "assets/apps/x86Terminal/img/crash-icon.png",
-      "bytes": 6639,
-      "sha256": "042aff2c5e9528a78b5b2626ec43721d78896876276ec4336e0667387385b0bc",
-      "required": false
-    },
-    {
-      "path": "assets/apps/x86Terminal/img/icon-humming.png",
-      "bytes": 21609,
-      "sha256": "e6ddf7b39032ed32f4fbfe009f649a9cc2c4caa504d4e39e76bcc398efadc123",
-      "required": false
-    },
-    {
-      "path": "assets/apps/x86Terminal/img/icon.png",
-      "bytes": 12110,
-      "sha256": "de3cfeb85ec9db38373060be69d9b9a90ccee0ff31c955c855517fc0a1a761de",
       "required": true
     },
     {
@@ -220,20 +106,20 @@
     },
     {
       "path": "desktop.css",
-      "bytes": 218225,
-      "sha256": "87ad9e279d67f1f3c1a1129ff80f7f8640cb1dad901ec1cbed418e40363d5cba",
+      "bytes": 218996,
+      "sha256": "e81957c75623826e7b99e0fbd2266c7d0986090d3ba4b3264e1ca3adfefd07cb",
       "required": true
     },
     {
       "path": "desktop.js",
-      "bytes": 681402,
-      "sha256": "757719ca700f2ca98efe57d64a758e7ebfaf4ff40444e4077c2d290c703fdc9a",
+      "bytes": 691522,
+      "sha256": "d633a4adad092e4a6755676091e9554e9cba2af7496af0f3c647a3aa0dbaacb1",
       "required": true
     },
     {
       "path": "index.html",
       "bytes": 713,
-      "sha256": "93efc5000c82680147be52b948cac0775139df7b3f57246b36f0f9722a169c27",
+      "sha256": "04533e5409668c05e698b7b6b8d5c653b1a661397af968d40c986e76eed14ae3",
       "required": true
     },
     {

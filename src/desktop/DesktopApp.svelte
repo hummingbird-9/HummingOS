@@ -4,7 +4,6 @@
   import type { DesktopController, WindowRecord } from './controller.svelte';
   import { wallpaperImageCss, wallpaperInfo } from './controller.svelte';
   import { browserCommandsFor } from './browser-bus';
-  import TopBar from './components/TopBar.svelte';
   import IslandTopBar from './components/IslandTopBar.svelte';
   import DesktopIcons from './components/DesktopIcons.svelte';
   import WindowFrame from './components/WindowFrame.svelte';
@@ -480,7 +479,6 @@
   {#if canonicalWallpaper === 'flurry'}
     <FlurryBackground active={!controller.prefs.reduceMotion && controller.prefs.animations} />
   {/if}
-  <TopBar {controller} />
   {#if controller.prefs.taskbarMode === 'floating' && controller.prefs.islandTopBar}
     <IslandTopBar {controller} />
   {/if}

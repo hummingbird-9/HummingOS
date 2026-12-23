@@ -40,7 +40,7 @@ const core = [
 ];
 for (const [relative, required] of core) add(relative, required);
 
-const appFolders = ['Files', 'Editor', 'Calculator', 'Console', 'Settings', 'About', 'Studio', 'AppWriter', 'x86Terminal'];
+const appFolders = ['Files', 'Editor', 'Calculator', 'Console', 'Settings', 'About', 'Studio'];
 for (const folder of appFolders) {
   for (const relative of walk(path.join(root, 'assets/apps', folder))) {
     const name = relative.split('/').pop() || '';
@@ -49,12 +49,12 @@ for (const folder of appFolders) {
   }
 }
 
+add('assets/apps/Games/img/icon.png', true);
+add('assets/apps/Games/img/icon-humming.png', false);
+
 add('assets/apps/HummingWeb/index.html', true);
 add('assets/apps/HummingWeb/img/icon.png', true);
 add('assets/apps/HummingWeb/img/icon-humming.png', false);
-add('assets/apps/HummingWeb/img/crash-icon.png', false);
-add('assets/apps/HummingWeb/img/crash-icon-humming.png', false);
-add('assets/apps/HummingWeb/img/nofavicon.png', false);
 add('assets/apps/HummingWeb/img/loading.png', false);
 add('assets/apps/HummingWeb/engine/hummingos.html', true);
 add('assets/apps/HummingWeb/engine/style.css', true);

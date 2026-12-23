@@ -162,7 +162,7 @@
         {#if shortcutApp}
           <AppIcon app={shortcutApp} hummingbird={controller.prefs.hummingbirdIcons} />
         {:else}
-          <img class="os-desktop-file-image" src={fileTypeImage(item.name)} alt="" draggable="false" />
+          <img class="os-desktop-file-image" src={fileTypeImage(item.name)} alt={item.name} draggable="false" />
         {/if}
       </span>
       <small>{item.name}</small>

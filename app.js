@@ -59,12 +59,12 @@ function launchDocument() {
   <title>HummingOS</title>
   <link rel="icon" href="./assets/humming.png?v=20261222-favicon-pixel-bird">
   <link rel="stylesheet" href="./styles.css?v=20261218-remove-notes-cleanup">
-  <link rel="stylesheet" href="./desktop.css?v=20261223-taskbar-12">
+  <link rel="stylesheet" href="./desktop.css?v=20261223-taskbar-13">
   <script>window.__HUMMINGOS_LAUNCHED__=true;window.__HUMMINGOS_BASE__=${baseScript};<\/script>
 </head>
 <body>
   <main id="app" aria-live="polite"><div class="initial-loading" role="status">Loading HummingOS…</div></main>
-  <script type="module" src="./app.js?v=20261223-taskbar-12"><\/script>
+  <script type="module" src="./app.js?v=20261223-taskbar-13"><\/script>
 </body>
 </html>`;
 }
@@ -81,7 +81,7 @@ function fillLaunchDocument(doc) {
   icon.rel = 'icon';
   icon.href = APP_BASE + 'assets/humming.png?v=20261222-favicon-pixel-bird';
   doc.head.appendChild(icon);
-  for (const href of [APP_BASE + 'styles.css?v=20261218-remove-notes-cleanup', APP_BASE + 'desktop.css?v=20261223-taskbar-12']) {
+  for (const href of [APP_BASE + 'styles.css?v=20261218-remove-notes-cleanup', APP_BASE + 'desktop.css?v=20261223-taskbar-13']) {
     const link = doc.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -102,7 +102,7 @@ function fillLaunchDocument(doc) {
   doc.body.replaceChildren(main);
   const module = doc.createElement('script');
   module.type = 'module';
-  module.src = APP_BASE + 'app.js?v=20261223-taskbar-12';
+  module.src = APP_BASE + 'app.js?v=20261223-taskbar-13';
   doc.body.appendChild(module);
 }
 function launchHummingOS(mode) {
@@ -134,22 +134,17 @@ function showLaunchScreen() {
   $('[data-launch]').onclick = () => launchHummingOS(mode);
   $('[data-normal-launch]').onclick = showModes;
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-33";
+const BOOT_CACHE_VERSION = "hummingos-fallback-34";
 const FALLBACK_BOOT_FILES = [
   ["index.html", true, 713],
-  ["app.js", true, 25172],
+  ["app.js", true, 24922],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 681402],
-  ["desktop.css", true, 218225],
+  ["desktop.js", true, 691522],
+  ["desktop.css", true, 218996],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
   ["assets/humming.png", true, 9269],
   ["assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png", true, 6657988],
-  ["assets/apps/Files/index.html", true, 3916],
-  ["assets/apps/Calculator/index.html", true, 1940],
-  ["assets/apps/Console/index.html", true, 6587],
-  ["assets/apps/Settings/index.html", true, 6428],
-  ["assets/apps/About/index.html", true, 1575],
   ["assets/apps/HummingWeb/index.html", true, 164622],
   ["assets/apps/HummingWeb/engine/hummingos.html", true, 37789],
   ["assets/apps/HummingWeb/engine/style.css", true, 20777],

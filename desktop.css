@@ -2047,6 +2047,16 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 /* Settings helper text for compact rows. */
 .settings-page .setting-check span small{display:block;margin-top:2px;color:var(--desk-muted);font-size:8px;line-height:1.35}
 
+/* Maximized windows stay clear of the top bar and the docked Home taskbar. */
+.os-root[data-island-topbar="true"] .os-window.maximized{top:32px!important;height:calc(100% - 32px)!important}
+.os-root[data-taskbar-mode="docked"] .os-window.maximized{height:calc(100% - 46px)!important}
+@media(max-width:620px){
+  .os-root[data-island-topbar="true"] .os-window.maximized{top:30px!important;height:calc(100% - 30px)!important}
+  .os-root[data-taskbar-mode="docked"] .os-window.maximized{height:calc(100% - 46px)!important}
+}
+.os-root .os-app-icon,.os-root .os-pinned-icon,.os-root .os-task-icon,.os-root .os-window-app-icon{overflow:hidden}
+.os-root .os-app-icon img,.os-root .os-pinned-icon img,.os-root .os-task-icon img,.os-root .os-window-app-icon img{overflow:hidden}
+
 /* Quick settings uses the real app icons. */
 .os-root .os-quick-grid button>span.os-quick-icon{grid-row:span 2;display:grid;place-items:center;min-width:27px;width:27px;height:27px;color:var(--desk-text)!important;font-size:0}
 .os-root .os-quick-grid button>span.os-quick-icon .os-app-icon{width:26px;height:26px}

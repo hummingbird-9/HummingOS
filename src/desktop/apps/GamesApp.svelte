@@ -22,6 +22,29 @@
 
   let { controller, win }: { controller: DesktopController; win: WindowRecord } = $props();
 
+  type GamesBackground =
+    | { type: 'default' }
+    | { type: 'preset'; id: string }
+    | { type: 'color'; color: string }
+    | { type: 'image'; image: string };
+
+  interface GamesBackgroundPreset {
+    id: string;
+    label: string;
+    tone: 'dark' | 'light';
+    css: string;
+  }
+
+  const GAMES_BACKGROUND_KEY = 'hummingos.games.background.v1';
+  const GAMES_BACKGROUNDS: GamesBackgroundPreset[] = [
+    { id: 'liquid', label: 'Liquid glass', tone: 'dark', css: 'linear-gradient(125deg,#071923 0%,#123b52 24%,#21566b 44%,#3d2c6d 68%,#0f766e 100%)' },
+    { id: 'midnight', label: 'Midnight', tone: 'dark', css: 'radial-gradient(circle at 20% 10%,#1d3b5c 0%,#0a1220 65%)' },
+    { id: 'ocean', label: 'Ocean', tone: 'dark', css: 'linear-gradient(140deg,#082f49 0%,#0c4a6e 45%,#0d9488 100%)' },
+    { id: 'forest', label: 'Forest', tone: 'dark', css: 'linear-gradient(140deg,#0b2b25 0%,#14532d 50%,#3f6212 100%)' },
+    { id: 'sunset', label: 'Sunset', tone: 'dark', css: 'linear-gradient(140deg,#3b1c32 0%,#7c2d4a 45%,#d97706 100%)' },
+    { id: 'light', label: 'Light glass', tone: 'light', css: 'linear-gradient(140deg,#dceaf4 0%,#f7fbff 50%,#c9dfee 100%)' }
+  ];
+
   let games = $state<GameEntry[]>([]);
   let loading = $state(true);
   let loadError = $state('');
@@ -38,7 +61,7 @@
   let activeFolder = $state('');
   let activeHtml = $state('index.html');
   let frameKey = $state(0);
-  let brokenCovers = $state<Record<string, boolean>>({});
+  let background = $state<GamesBackground>({ type: 'default' });
   let view = $state<'grid' | 'viewer'>('grid');
   let gamesBody: HTMLDivElement | undefined = $state();
   let sentinel: HTMLDivElement | undefined = $state();
@@ -59,6 +82,88 @@
       : [...list].sort((a, b) => b.title.localeCompare(a.title, undefined, { sensitivity: 'base', numeric: true }));
   });
   const visible = $derived(filtered.slice(0, limit));
+  const activeBackgroundPresetId = $derived.by(() => background.type === 'preset' ? background.id : '');
+  const backgroundPreset = $derived(activeBackgroundPresetId ? GAMES_BACKGROUNDS.find(item => item.id === activeBackgroundPresetId) || null : null);
+  const backgroundTone = $derived.by(() => {
+    if (background.type === 'default') return 'default';
+    if (background.type === 'color') return isLightBackground(background.color) ? 'light' : 'dark';
+    if (background.type === 'preset') return backgroundPreset?.tone || 'dark';
+    return 'dark';
+  });
+  const backgroundStyle = $derived.by(() => {
+    if (view !== 'grid') return '';
+    if (background.type === 'preset' && backgroundPreset) return `background:${backgroundPreset.css};`;
+    if (background.type === 'color') return `background:${background.color};`;
+    if (background.type === 'image') return `background:#08111c url("${background.image}") center / cover no-repeat;`;
+    return '';
+  });
+
+  function isLightBackground(value: string): boolean {
+    const match = /^#([0-9a-f]{6})$/i.exec(value);
+    if (!match) return false;
+    const num = parseInt(match[1], 16);
+    const red = ((num >> 16) & 255) / 255;
+    const green = ((num >> 8) & 255) / 255;
+    const blue = (num & 255) / 255;
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.6;
+  }
+
+  function readBackground(): GamesBackground {
+    try {
+      const raw = localStorage.getItem(GAMES_BACKGROUND_KEY);
+      if (!raw) return { type: 'default' };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return { type: 'default' };
+      if (parsed.type === 'preset' && GAMES_BACKGROUNDS.some(item => item.id === parsed.id)) return { type: 'preset', id: parsed.id };
+      if (parsed.type === 'color' && /^#[0-9a-f]{6}$/i.test(parsed.color)) return { type: 'color', color: parsed.color };
+      if (parsed.type === 'image' && typeof parsed.image === 'string' && parsed.image.startsWith('data:image/')) return { type: 'image', image: parsed.image };
+    } catch {}
+    return { type: 'default' };
+  }
+
+  function saveBackground(next: GamesBackground = background): boolean {
+    try {
+      localStorage.setItem(GAMES_BACKGROUND_KEY, JSON.stringify(next));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function setBackground(next: GamesBackground, persist = true): void {
+    background = next;
+    if (persist && !saveBackground(next)) toast('Could not save that background. Try a smaller image.', 'error');
+  }
+
+  function readBackgroundImage(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || new Error('Could not read the image.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function chooseBackgroundImage(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast('Choose an image file.', 'error');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      toast('Choose an image smaller than 4 MB.', 'error');
+      return;
+    }
+    try {
+      const image = await readBackgroundImage(file);
+      if (image) setBackground({ type: 'image', image });
+    } catch {
+      toast('Could not read that image.', 'error');
+    }
+  }
 
   function showMore(): void {
     if (limit < filtered.length) limit = Math.min(filtered.length, limit + 60);
@@ -179,6 +284,7 @@
   let onOffline = () => { online = false; };
 
   onMount(() => {
+    background = readBackground();
     downloads = readDownloads();
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
@@ -197,8 +303,16 @@
 
 <svelte:head>
   <style>
-    .games-app{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--desk-panel, #f6f8fa);color:var(--desk-text, #1d2731);font:12px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif}
+    .games-app{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;background:var(--desk-panel, #f6f8fa);background-size:cover;background-position:center;color:var(--desk-text, #1d2731);font:12px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif}
     .games-app *{box-sizing:border-box}
+    .games-app.games-bg-active .games-header{background:rgba(10,18,28,.44);border-bottom-color:rgba(255,255,255,.14);backdrop-filter:blur(18px) saturate(1.18);-webkit-backdrop-filter:blur(18px) saturate(1.18)}
+    .games-app.games-bg-active.games-bg-light .games-header{background:rgba(255,255,255,.58);border-bottom-color:rgba(20,40,55,.12)}
+    .games-app.games-bg-active .games-banner{background:rgba(10,18,28,.34);border-bottom-color:rgba(255,255,255,.1)}
+    .games-app.games-bg-active.games-bg-light .games-banner{background:rgba(255,255,255,.5);border-bottom-color:rgba(20,40,55,.1)}
+    .games-app.games-bg-dark{color:#f2f7fb}
+    .games-app.games-bg-dark .games-title small{opacity:.78}
+    .games-app.games-bg-animated{background-size:220% 220%!important;animation:games-bg-pan 24s ease-in-out infinite alternate}
+    @keyframes games-bg-pan{from{background-position:0% 50%}to{background-position:100% 50%}}
     .games-app button,.games-app input,.games-app select{font:inherit}
     .games-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid color-mix(in srgb, currentColor 16%, transparent);flex:0 0 auto}
     .games-title{display:flex;flex-direction:column;gap:1px;margin-right:auto;min-width:120px}
@@ -219,17 +333,21 @@
     .games-banner{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:10px;border-bottom:1px solid color-mix(in srgb, currentColor 10%, transparent);background:color-mix(in srgb, #2e9e5b 9%, transparent);flex:0 0 auto}
     .games-banner.offline{background:color-mix(in srgb, #d98b00 16%, transparent)}
     .games-banner button{margin-left:auto}
-    .games-body{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 14px 18px}
-    .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
-    .games-card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid color-mix(in srgb, currentColor 13%, transparent);border-radius:10px;background:color-mix(in srgb, currentColor 4%, transparent);overflow:hidden;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-    .games-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb, #2e9e5b 50%, transparent);box-shadow:0 6px 18px color-mix(in srgb, currentColor 14%, transparent)}
-    .games-cover{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;background:color-mix(in srgb, currentColor 9%, transparent);cursor:pointer;overflow:hidden}
+    .games-body{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 16px 20px;background:transparent}
+    .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:14px}
+    .games-card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid color-mix(in srgb, currentColor 13%, transparent);border-radius:12px;background:color-mix(in srgb, currentColor 4%, transparent);overflow:hidden;backdrop-filter:blur(10px) saturate(1.12);-webkit-backdrop-filter:blur(10px) saturate(1.12);box-shadow:0 4px 14px color-mix(in srgb, currentColor 8%, transparent);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    .games-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb, #58c985 58%, transparent);box-shadow:0 12px 28px color-mix(in srgb, currentColor 18%, transparent)}
+    .games-app.games-bg-active .games-card{background:rgba(13,22,33,.55);border-color:rgba(255,255,255,.17);box-shadow:0 10px 26px rgba(0,0,0,.22)}
+    .games-app.games-bg-active.games-bg-light .games-card{background:rgba(255,255,255,.62);border-color:rgba(20,40,55,.12);box-shadow:0 10px 26px rgba(20,40,55,.12)}
+    .games-app.games-bg-active .games-card:hover{border-color:rgba(126,226,160,.72);box-shadow:0 14px 32px rgba(0,0,0,.3)}
+    .games-app.games-bg-active.games-bg-light .games-card:hover{border-color:rgba(46,158,91,.55);box-shadow:0 14px 32px rgba(20,40,55,.16)}
+    .games-cover{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:color-mix(in srgb, currentColor 9%, transparent);cursor:pointer;overflow:hidden}
     .games-cover img{width:100%;height:100%;object-fit:cover;display:block}
     .games-offline-badge{position:absolute;top:6px;right:6px;padding:2px 6px;border-radius:999px;background:#2e9e5b;color:#fff;font-size:9px;font-weight:700;letter-spacing:.02em}
-    .games-card-info{display:flex;flex-direction:column;gap:6px;padding:8px}
-    .games-card-title{font-size:11px;font-weight:650;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:28px;cursor:pointer}
+    .games-card-info{display:flex;flex-direction:column;gap:7px;padding:10px}
+    .games-card-title{font-size:12px;font-weight:650;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:30px;cursor:pointer}
     .games-card-actions{display:flex;gap:5px}
-    .games-card-actions button{flex:1;height:26px;padding:0 6px;border:1px solid color-mix(in srgb, currentColor 16%, transparent);border-radius:6px;background:color-mix(in srgb, currentColor 6%, transparent);color:inherit;font-size:10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .games-card-actions button{flex:1;height:28px;padding:0 6px;border:1px solid color-mix(in srgb, currentColor 16%, transparent);border-radius:7px;background:color-mix(in srgb, currentColor 6%, transparent);color:inherit;font-size:10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .games-card-actions button:hover:not(:disabled){background:color-mix(in srgb, #2e9e5b 16%, transparent)}
     .games-card-actions button:disabled{opacity:.6;cursor:default}
     .games-card-actions .play{background:#2e9e5b;border-color:#2e9e5b;color:#fff;font-weight:600}
@@ -251,11 +369,30 @@
     .games-viewer-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
     .games-offline-note{display:flex;align-items:center;gap:7px;padding:10px 12px;border:1px dashed color-mix(in srgb, currentColor 20%, transparent);border-radius:8px;margin-bottom:10px;font-size:10px;opacity:.85}
     .games-offline-note b{font-weight:650}
-    @media (prefers-reduced-motion: reduce){.games-card{transition:none}.games-card:hover{transform:none}}
+    .games-bg-picker{position:relative;flex:0 0 auto}
+    .games-bg-picker summary{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid color-mix(in srgb, currentColor 18%, transparent);border-radius:8px;background:color-mix(in srgb, currentColor 6%, transparent);color:inherit;font-size:11px;cursor:pointer;list-style:none;user-select:none;white-space:nowrap}
+    .games-bg-picker summary::-webkit-details-marker{display:none}
+    .games-bg-picker summary::before{content:'';width:11px;height:11px;border-radius:50%;background:conic-gradient(#2e9e5b,#3b82f6,#a855f7,#f59e0b,#2e9e5b);box-shadow:0 0 0 1px color-mix(in srgb, currentColor 22%, transparent)}
+    .games-bg-picker summary:hover{background:color-mix(in srgb, #2e9e5b 16%, transparent);border-color:color-mix(in srgb, #2e9e5b 45%, transparent)}
+    .games-bg-panel{position:absolute;z-index:40;top:calc(100% + 6px);right:0;width:252px;max-width:calc(100vw - 32px);padding:11px;border:1px solid color-mix(in srgb, currentColor 18%, transparent);border-radius:12px;background:var(--desk-panel, #f6f8fa);color:var(--desk-text, #1d2731);box-shadow:0 16px 40px rgba(0,0,0,.35);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
+    .games-bg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:10px}
+    .games-bg-head button{height:22px;padding:0 8px;border:1px solid color-mix(in srgb, currentColor 18%, transparent);border-radius:6px;background:color-mix(in srgb, currentColor 6%, transparent);color:inherit;font-size:9px;cursor:pointer}
+    .games-bg-head button:disabled{opacity:.45;cursor:default}
+    .games-bg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+    .games-bg-grid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border:1px solid color-mix(in srgb, currentColor 15%, transparent);border-radius:8px;background:transparent;color:inherit;font-size:8px;line-height:1.1;cursor:pointer}
+    .games-bg-grid button.active{border-color:#2e9e5b;box-shadow:0 0 0 1px #2e9e5b;background:color-mix(in srgb, #2e9e5b 12%, transparent)}
+    .games-bg-grid button i{display:block;width:100%;height:30px;border-radius:6px;border:1px solid rgba(0,0,0,.18)}
+    .games-bg-grid .games-bg-default{background:linear-gradient(135deg,#f6f8fa,#dfe7ee)}
+    .games-bg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:9px}
+    .games-bg-row input[type="color"]{width:42px;height:26px;padding:1px;border:1px solid color-mix(in srgb, currentColor 18%, transparent);border-radius:6px;background:transparent;cursor:pointer}
+    .games-bg-upload input{max-width:126px;font-size:8px;color:inherit}
+    .games-bg-clear{width:100%;height:24px;margin-top:7px;border:1px solid color-mix(in srgb, currentColor 18%, transparent);border-radius:6px;background:color-mix(in srgb, currentColor 6%, transparent);color:inherit;font-size:9px;cursor:pointer}
+    .games-bg-panel small{display:block;margin-top:8px;font-size:8px;opacity:.6;line-height:1.3}
+    @media (prefers-reduced-motion: reduce){.games-card{transition:none}.games-card:hover{transform:none}.games-app.games-bg-animated{animation:none}}
   </style>
 </svelte:head>
 
-<div class="games-app" role="application" aria-label="Games">
+<div class="games-app" class:games-bg-active={view === 'grid' && backgroundTone !== 'default'} class:games-bg-dark={view === 'grid' && backgroundTone === 'dark'} class:games-bg-light={view === 'grid' && backgroundTone === 'light'} class:games-bg-animated={view === 'grid' && activeBackgroundPresetId === 'liquid'} style={backgroundStyle} role="application" aria-label="Games">
   {#if view === 'viewer' && activeGame}
     <div class="games-viewer">
       <div class="games-viewer-bar">
@@ -322,6 +459,22 @@
           <button type="button" class:active={filterMode === 'all'} onclick={() => { filterMode = 'all'; limit = 60; }}>All</button>
           <button type="button" class:active={filterMode === 'offline'} onclick={() => { filterMode = 'offline'; limit = 60; }}>Offline{downloadedCount ? ` (${downloadedCount})` : ''}</button>
         </div>
+        <details class="games-bg-picker">
+          <summary title="Change collection background">Background</summary>
+          <div class="games-bg-panel">
+            <div class="games-bg-head"><b>Collection background</b><button type="button" disabled={background.type === 'default'} onclick={() => setBackground({ type: 'default' })}>Reset</button></div>
+            <div class="games-bg-grid">
+              <button type="button" class:active={background.type === 'default'} onclick={() => setBackground({ type: 'default' })}><i class="games-bg-default"></i><span>Default</span></button>
+              {#each GAMES_BACKGROUNDS as preset (preset.id)}
+                <button type="button" class:active={activeBackgroundPresetId === preset.id} onclick={() => setBackground({ type: 'preset', id: preset.id })}><i style={`background:${preset.css}`}></i><span>{preset.label}</span></button>
+              {/each}
+            </div>
+            <label class="games-bg-row"><span>Custom color</span><input type="color" value={background.type === 'color' ? background.color : '#16324a'} oninput={(event) => setBackground({ type: 'color', color: (event.currentTarget as HTMLInputElement).value }, false)} onchange={() => { if (!saveBackground()) toast('Could not save that background.', 'error'); }} /></label>
+            <label class="games-bg-row games-bg-upload"><span>Custom image</span><input type="file" accept="image/*" onchange={chooseBackgroundImage} /></label>
+            {#if background.type === 'image'}<button type="button" class="games-bg-clear" onclick={() => setBackground({ type: 'default' })}>Remove image</button>{/if}
+            <small>Saved in this browser. Images up to 4 MB.</small>
+          </div>
+        </details>
         <button type="button" class="games-btn" title="Refresh game list" onclick={() => void refreshCatalog(true)} disabled={loading}>Refresh</button>
       </div>
     </div>
@@ -361,8 +514,8 @@
             {@const cover = coverFor(game)}
             <article class="games-card">
               <div class="games-cover" role="button" tabindex="0" aria-label={`Play ${game.title}`} onclick={() => openGame(game)} onkeydown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGame(game); } }}>
-                {#if cover && !brokenCovers[game.folder]}
-                  <img src={cover} alt="" loading="lazy" decoding="async" onerror={() => { brokenCovers = { ...brokenCovers, [game.folder]: true }; }} />
+                {#if cover}
+                  <img src={cover} alt={game.title} loading="lazy" decoding="async" />
                 {/if}
                 {#if download}<span class="games-offline-badge">Offline</span>{/if}
               </div>

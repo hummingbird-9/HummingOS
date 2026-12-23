@@ -618,7 +618,7 @@
           {#each group.items as app (app.id)}
             <button type="button" class="aw-app-row {project?.savedId === app.id ? 'active' : ''}" onclick={() => void openAppEntry(app)} title={app.description}>
               {#if app.icon}
-                <span class="aw-app-icon"><img src={app.icon} alt="" /></span>
+                <span class="aw-app-icon"><img src={app.icon} alt={app.name} /></span>
               {/if}
               <span class="aw-app-copy">
                 <span class="aw-app-name">{app.name}</span>
@@ -792,7 +792,7 @@
               </div>
               <div class="aw-field"><span>Icon</span>
                 <div class="aw-icon-row">
-                  {#if project.icon}<span class="aw-icon-preview"><img src={project.icon} alt="" /></span>{/if}
+                  {#if project.icon}<span class="aw-icon-preview"><img src={project.icon} alt={project.name || 'App icon'} /></span>{/if}
                   <button type="button" class="aw-btn" onclick={pickIcon}>Upload icon</button>
                   {#if project.icon}<button type="button" class="aw-btn" onclick={clearIcon}>Remove</button>{/if}
                 </div>

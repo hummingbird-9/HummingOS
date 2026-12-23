@@ -4,27 +4,18 @@
 
   let { app, hummingbird = false }: { app: AppRecord | null | undefined; hummingbird?: boolean } = $props();
   let hummingbirdFailed = $state(false);
-  let imageMissing = $state(false);
-  const source = $derived((hummingbird && !hummingbirdFailed ? appIconSource(app, true) : '') || appIconSource(app, false) || appIconFallbackSource(app));
+  const normalSource = $derived(appIconSource(app, false) || appIconFallbackSource(app));
+  const source = $derived(hummingbird && !hummingbirdFailed ? appIconSource(app, true) || normalSource : normalSource);
 
   $effect(() => {
     if (!hummingbird) hummingbirdFailed = false;
   });
 
-  $effect(() => {
-    void source;
-    imageMissing = false;
-  });
-
   function onImageError(): void {
-    if (hummingbird && !hummingbirdFailed) {
-      hummingbirdFailed = true;
-      return;
-    }
-    imageMissing = true;
+    if (hummingbird && !hummingbirdFailed) hummingbirdFailed = true;
   }
 </script>
 
-{#if source && !imageMissing}
-  <img class="os-app-icon-img" src={source} alt="" draggable="false" onerror={onImageError} />
+{#if source}
+  <img class="os-app-icon-img" src={source} alt={app?.name || 'App icon'} draggable="false" onerror={onImageError} />
 {/if}

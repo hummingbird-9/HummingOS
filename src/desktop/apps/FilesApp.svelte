@@ -604,28 +604,28 @@
       <b>Places</b>
       {#each PLACE_ITEMS as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt={item.label} draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
       <button type="button" class={activeSidebarId === 'trash' ? 'active' : ''} data-files-place="trash" onclick={() => void openSidebar({ id: 'trash', label: 'Wastebin', icon: 'trash', image: filesIconImage('trash'), special: 'trash' })}>
-        <span class="files-nav-icon"><img src={filesIconImage('trash')} alt="" draggable="false" /></span><span>Wastebin{trashItems.length ? ' (' + trashItems.length + ')' : ''}</span>
+        <span class="files-nav-icon"><img src={filesIconImage('trash')} alt="Wastebin" draggable="false" /></span><span>Wastebin{trashItems.length ? ' (' + trashItems.length + ')' : ''}</span>
       </button>
       <b>Remote</b>
       {#each REMOTE_ITEMS as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt={item.label} draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
       <b>Recent</b>
       {#each RECENT_ITEMS as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt={item.label} draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
       <b>Devices</b>
       {#each deviceItems as item (item.id)}
         <button type="button" class={activeSidebarId === item.id ? 'active' : ''} data-files-place={item.id} onclick={() => void openSidebar(item)}>
-          <span class="files-nav-icon"><img src={item.image} alt="" draggable="false" /></span><span>{item.label}</span>
+          <span class="files-nav-icon"><img src={item.image} alt={item.label} draggable="false" /></span><span>{item.label}</span>
         </button>
       {/each}
       <div class="files-sidebar-foot">
@@ -638,7 +638,7 @@
       <div class="files-stage">
         {#if specialView === 'network'}
           <div class="files-network" data-files-network>
-            <img class="files-network-icon" src={filesIconImage('network')} alt="" draggable="false" />
+            <img class="files-network-icon" src={filesIconImage('network')} alt="Network" draggable="false" />
             <h3>{network.online ? 'Network is online' : 'Network is offline'}</h3>
             <dl>
               <div><dt>Protocol</dt><dd>{network.protocol}</dd></div>
@@ -653,18 +653,18 @@
             {#if recentLocations.length}
               {#each recentLocations as location (location)}
                 <button type="button" data-files-recent-location={location} onclick={() => void navigate(location)}>
-                  <img class="files-recent-icon" src={filesIconImage('recent-locations')} alt="" draggable="false" />
+                  <img class="files-recent-icon" src={filesIconImage('recent-locations')} alt="Recent locations" draggable="false" />
                   <span><b>{locationLabel(location, '')}</b><small>{location}</small></span>
                 </button>
               {/each}
             {:else}
-              <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('recent-locations')} alt="" draggable="false" /><b>No recent locations yet</b></div>
+              <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('recent-locations')} alt="Recent locations" draggable="false" /><b>No recent locations yet</b></div>
             {/if}
           </div>
         {:else if loading}
           <div class="files-empty"><span class="files-spinner"></span><b>Loading folders and files…</b></div>
         {:else if error}
-          <div class="files-empty"><img class="files-empty-folder" src={fileTypeImage('unknown.bin')} alt="" draggable="false" /><b>Could not list this folder.</b><small>{error}</small></div>
+          <div class="files-empty"><img class="files-empty-folder" src={fileTypeImage('unknown.bin')} alt="File" draggable="false" /><b>Could not list this folder.</b><small>{error}</small></div>
         {:else if specialView === 'trash'}
           {#if trashItems.length}
             <div class="files-grid">
@@ -677,13 +677,13 @@
                   onclick={() => void handleTrashClick(item)}
                   title={item.originalPath}
                 >
-                  <span class="files-tile-icon"><img class="files-file-icon" src={fileTypeImage(item.name)} alt="" draggable="false" /></span>
+                  <span class="files-tile-icon"><img class="files-file-icon" src={fileTypeImage(item.name)} alt={item.name} draggable="false" /></span>
                   <span class="files-tile-name">{item.name}</span>
                 </button>
               {/each}
             </div>
           {:else}
-            <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('trash')} alt="" draggable="false" /><b>Wastebin is empty</b></div>
+            <div class="files-empty"><img class="files-empty-folder" src={filesIconImage('trash')} alt="Wastebin" draggable="false" /><b>Wastebin is empty</b></div>
           {/if}
         {:else if filteredEntries.length}
           <div class="files-grid">
@@ -700,11 +700,11 @@
               >
                 <span class="files-tile-icon">
                   {#if entry.kind === 'dir'}
-                    <img class="files-folder-icon" src={folderImage(entry.path)} alt="" draggable="false" />
+                    <img class="files-folder-icon" src={folderImage(entry.path)} alt={entry.name} draggable="false" />
                   {:else if entryIsImage(entry) && previewUrls[entry.key] && !imageFailed[entry.key]}
-                    <img class="files-thumb" src={previewUrls[entry.key]} alt="" draggable="false" onerror={() => markImageFailed(entry.key)} />
+                    <img class="files-thumb" src={previewUrls[entry.key]} alt={entry.name} draggable="false" onerror={() => markImageFailed(entry.key)} />
                   {:else}
-                    <img class="files-file-icon" src={fileTypeImage(entry.name)} alt="" draggable="false" />
+                    <img class="files-file-icon" src={fileTypeImage(entry.name)} alt={entry.name} draggable="false" />
                   {/if}
                 </span>
                 <span class="files-tile-name">{entry.name}</span>
@@ -713,7 +713,7 @@
           </div>
         {:else}
           <div class="files-empty">
-            <img class="files-empty-folder" src={folderImage(path)} alt="" draggable="false" />
+            <img class="files-empty-folder" src={folderImage(path)} alt="Folder" draggable="false" />
             <b>{filter.trim() ? 'No files match this search' : 'This folder is empty'}</b>
           </div>
         {/if}
@@ -723,11 +723,11 @@
           {#if selectedEntry}
             <div class="files-detail-preview">
               {#if selectedEntry.kind === 'dir'}
-                <img class="files-detail-folder" src={folderImage(selectedEntry.path)} alt="" draggable="false" />
+                <img class="files-detail-folder" src={folderImage(selectedEntry.path)} alt={selectedEntry.name} draggable="false" />
               {:else if entryIsImage(selectedEntry) && selectedUrl}
                 <img class="files-detail-image" src={selectedUrl} alt={selectedEntry.name} onerror={() => markImageFailed(selectedEntry.key)} />
               {:else}
-                <img class="files-detail-file" src={fileTypeImage(selectedEntry.name)} alt="" draggable="false" />
+                <img class="files-detail-file" src={fileTypeImage(selectedEntry.name)} alt={selectedEntry.name} draggable="false" />
                 {#if entryIsImage(selectedEntry) && imageFailed[selectedEntry.key]}
                   <small class="files-detail-note">Image preview is not available.</small>
                 {/if}
@@ -752,7 +752,7 @@
             </div>
           {:else if selectedTrash}
             <div class="files-detail-preview">
-              <img class="files-detail-file" src={fileTypeImage(selectedTrash.name)} alt="" draggable="false" />
+              <img class="files-detail-file" src={fileTypeImage(selectedTrash.name)} alt={selectedTrash.name} draggable="false" />
             </div>
             <b class="files-detail-name">{selectedTrash.name}</b>
             <small class="files-detail-path">{selectedTrash.originalPath}</small>
