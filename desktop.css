@@ -1887,3 +1887,14 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-app-drag-ghost{position:fixed;z-index:2147483647;left:-100px;top:-100px;width:46px;height:46px;display:grid;place-items:center;margin:-23px 0 0 -23px;border:1px solid rgba(255,255,255,.45);border-radius:6px;background:rgba(16,25,26,.72);box-shadow:0 10px 26px rgba(0,0,0,.42);pointer-events:none;opacity:.92}
 .os-app-drag-ghost img{display:block;width:36px;height:36px;object-fit:contain;pointer-events:none}
 .os-taskbar.os-app-drop-target{outline:2px solid var(--accent)!important;outline-offset:-2px!important}
+
+.os-root .os-app-icon-img{border-radius:var(--app-icon-radius,22%)!important}
+.os-root .os-desktop-file-image{border-radius:var(--app-icon-radius,22%)!important}
+.os-root .os-desktop-icon>span.os-app-icon,.os-root .os-launch-item>.os-app-icon,.os-root .settings-app-icon{border-radius:var(--app-icon-radius,22%)!important}
+.settings-page [hidden],.settings-sidebar [hidden]{display:none!important}
+.settings-search{position:relative;display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:0 8px;border:1px solid var(--desk-line);border-radius:8px;background:rgba(128,128,128,.12)}
+.settings-search svg{flex:0 0 auto;width:12px;height:12px;color:var(--desk-muted)}
+.settings-search input{width:100%;min-width:0;height:28px;padding:0;border:0;outline:0;background:transparent;color:var(--desk-text);font:inherit;font-size:9px}
+.settings-search input::placeholder{color:var(--desk-muted)}
+.settings-search:focus-within{border-color:#2f7fb8;box-shadow:0 0 0 2px rgba(47,127,184,.2)}
+.settings-search-empty{margin:0 0 12px;padding:8px;color:var(--desk-muted);font-size:9px}

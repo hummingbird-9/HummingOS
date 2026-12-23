@@ -32,7 +32,52 @@
   let customAccent = $state('#2f7fb8');
   let page: HTMLDivElement;
   let activeSection = $state('account');
+  let searchQuery = $state('');
+  let searchEmpty = $state(false);
   const sectionIds = ['account', 'appearance', 'background', 'taskbar', 'desktop', 'browser', 'applications', 'files', 'network', 'about'];
+  const sectionLabels: Record<string, string> = {
+    account: 'Account',
+    appearance: 'Appearance',
+    background: 'Desktop background',
+    taskbar: 'Home taskbar',
+    desktop: 'Desktop',
+    browser: 'Launch tab',
+    applications: 'Applications',
+    files: 'Files & disk',
+    network: 'Network',
+    about: 'About'
+  };
+
+  function applySearch(raw: string): void {
+    if (!page) return;
+    const term = raw.trim().toLowerCase();
+    let anyVisible = false;
+    for (const section of Array.from(page.querySelectorAll<HTMLElement>(':scope > section'))) {
+      const heading = section.querySelector('h2');
+      const headingMatch = Boolean(term && (heading?.textContent || '').toLowerCase().includes(term));
+      let visible = !term || headingMatch;
+      for (const child of Array.from(section.children)) {
+        if (child === heading) {
+          (child as HTMLElement).hidden = false;
+          continue;
+        }
+        if (!(child instanceof HTMLElement)) continue;
+        const show = !term || headingMatch || (child.textContent || '').toLowerCase().includes(term);
+        child.hidden = !show;
+        if (show) visible = true;
+      }
+      section.hidden = !visible;
+      if (visible) anyVisible = true;
+      const id = section.id.replace(/^settings-/, '');
+      const button = document.querySelector<HTMLElement>(`[data-settings-jump="${id}"]`);
+      if (button) button.hidden = Boolean(term) && !visible;
+    }
+    searchEmpty = Boolean(term) && !anyVisible;
+  }
+
+  $effect(() => {
+    applySearch(searchQuery);
+  });
 
   function jumpTo(id: string): void {
     activeSection = id;
@@ -266,16 +311,25 @@
   function setAppCornerRadius(value: number): void {
     controller.prefs.appCornerRadius = Math.max(0, Math.min(16, Math.round(Number(value) || 0)));
   }
+
+  function setAppIconRadius(value: number): void {
+    controller.prefs.appIconRadius = Math.max(0, Math.min(50, Math.round(Number(value) || 0)));
+  }
 </script>
 
 <div class="settings-app">
   <aside class="settings-sidebar">
     <b>Settings</b>
+    <label class="settings-search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="settings-search" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false" bind:value={searchQuery} />
+    </label>
     {#each sectionIds as id}
-      <button type="button" class:active={activeSection === id} data-settings-jump={id} onclick={() => jumpTo(id)}>{id === 'account' ? 'Account' : id === 'appearance' ? 'Appearance' : id === 'background' ? 'Desktop background' : id === 'taskbar' ? 'Home taskbar' : id === 'desktop' ? 'Desktop' : id === 'browser' ? 'Browser opening' : id === 'applications' ? 'Applications' : id === 'files' ? 'Files & disk' : id === 'network' ? 'Network' : 'About'}</button>
+      <button type="button" class:active={activeSection === id} data-settings-jump={id} onclick={() => jumpTo(id)}>{sectionLabels[id] || id}</button>
     {/each}
   </aside>
   <div class="settings-page" bind:this={page} onscroll={syncActive}>
+    <p class="settings-search-empty" id="settings-search-empty" hidden={!searchEmpty}>No settings match your search.</p>
     <section class="settings-account" id="settings-account">
       <h2>Account</h2>
       <div class="settings-account-row">
@@ -353,6 +407,11 @@
         <span><b>App corner roundness</b></span>
         <input id="app-corner-radius" type="range" min="0" max="16" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="app-corner-radius-value">{controller.prefs.appCornerRadius}px</output>
+      </label>
+      <label class="setting-range">
+        <span><b>App icon roundness</b></span>
+        <input id="app-icon-radius" type="range" min="0" max="50" step="1" value={controller.prefs.appIconRadius} oninput={event => setAppIconRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <output id="app-icon-radius-value">{controller.prefs.appIconRadius}%</output>
       </label>
       <label class="setting-check">
         <span><b>Animations</b></span>
@@ -433,19 +492,16 @@
     </section>
 
     <section id="settings-browser">
-      <h2>Browser opening</h2>
+      <h2>Launch tab</h2>
       <label class="field">
-        <b>Open Browser in</b>
-        <select id="browser-open-mode" value={controller.prefs.browserOpenMode} onchange={event => { controller.prefs.browserOpenMode = (event.currentTarget as HTMLSelectElement).value as 'normal' | 'about:blank' | 'blob'; controller.savePrefs(); }}>
+        <b>Open HummingOS in</b>
+        <select id="hummingos-launch-mode" value={controller.prefs.browserOpenMode} onchange={event => { controller.prefs.browserOpenMode = (event.currentTarget as HTMLSelectElement).value as 'normal' | 'about:blank' | 'blob'; controller.savePrefs(); }}>
           <option value="normal">Normal page</option>
           <option value="about:blank">about:blank</option>
           <option value="blob">blob:</option>
         </select>
       </label>
-      <label class="setting-check">
-        <span><b>Automatically use this opening mode</b></span>
-        <input id="browser-auto-open" type="checkbox" checked={controller.prefs.browserAutoOpenMode} onchange={event => { controller.prefs.browserAutoOpenMode = (event.currentTarget as HTMLInputElement).checked; controller.savePrefs(); }} />
-      </label>
+      <p>When you revisit the HummingOS page, it shows a launch button for this mode. The button opens HummingOS in a new browser tab with a blob or about:blank address. Each launch gets a new blob address.</p>
     </section>
 
     <section id="settings-applications">

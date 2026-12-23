@@ -32,6 +32,7 @@ export interface Prefs {
   hummingbirdIcons: boolean;
   monochromeIcons: boolean;
   appCornerRadius: number;
+  appIconRadius: number;
   desktopAppIds: string[];
   pinnedAppIds: string[];
   clock24Hour: boolean;
@@ -222,10 +223,10 @@ function defaultPrefs(): Prefs {
     browserOpenMode: 'normal',
     browserAutoOpenMode: false,
     taskbarAutoHide: false,
-    taskbarTransparency: 12,
+    taskbarTransparency: 36,
     taskbarMode: 'docked',
     taskbarLiquidGlass: false,
-    taskbarShowSeconds: false,
+    taskbarShowSeconds: true,
     taskbarIconSize: 'normal',
     accentColor: '#2f7fb8',
     fontScale: 100,
@@ -233,6 +234,7 @@ function defaultPrefs(): Prefs {
     hummingbirdIcons: false,
     monochromeIcons: false,
     appCornerRadius: 3,
+    appIconRadius: 22,
     desktopAppIds: DESKTOP_ICON_APPS.slice(),
     pinnedAppIds: PINNED_APPS.slice(),
     clock24Hour: false,
@@ -261,10 +263,13 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
   if (!raw || typeof raw !== 'object') return base;
   const themes: ThemeName[] = ['light', 'night', 'graphite', 'forest'];
   const transparency = Number(raw.taskbarTransparency);
+  const taskbarDefaultsRevision = Number(raw.taskbarDefaultsRevision) || 0;
   const radiusValue = Number(raw.appCornerRadius);
   const appCornerRadius = Number.isFinite(radiusValue)
     ? (raw.appCornerRevision !== 2 && Math.round(radiusValue) === 6 ? 3 : Math.max(0, Math.min(16, Math.round(radiusValue))))
     : 3;
+  const iconRadiusValue = Number(raw.appIconRadius);
+  const appIconRadius = Number.isFinite(iconRadiusValue) ? Math.max(0, Math.min(50, Math.round(iconRadiusValue))) : base.appIconRadius;
   return {
     theme: themes.includes(raw.theme) ? raw.theme : base.theme,
     wallpaper: typeof raw.wallpaper === 'string' && raw.wallpaper ? raw.wallpaper : base.wallpaper,
@@ -272,10 +277,10 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     browserOpenMode: ['normal', 'about:blank', 'blob'].includes(raw.browserOpenMode) ? raw.browserOpenMode : 'normal',
     browserAutoOpenMode: raw.browserAutoOpenMode === true,
     taskbarAutoHide: raw.taskbarAutoHide === true,
-    taskbarTransparency: Number.isFinite(transparency) ? Math.max(0, Math.min(90, transparency)) : base.taskbarTransparency,
+    taskbarTransparency: Number.isFinite(transparency) ? (taskbarDefaultsRevision < 2 && transparency === 12 ? 36 : Math.max(0, Math.min(90, transparency))) : base.taskbarTransparency,
     taskbarMode: raw.taskbarMode === 'floating' ? 'floating' : 'docked',
     taskbarLiquidGlass: raw.taskbarLiquidGlass === true,
-    taskbarShowSeconds: raw.taskbarShowSeconds === true,
+    taskbarShowSeconds: taskbarDefaultsRevision < 2 ? true : raw.taskbarShowSeconds === true,
     taskbarIconSize: ['small', 'normal', 'large'].includes(raw.taskbarIconSize) ? raw.taskbarIconSize : 'normal',
     accentColor: typeof raw.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.accentColor) ? raw.accentColor : base.accentColor,
     fontScale: [90, 100, 110, 120].includes(Number(raw.fontScale)) ? Number(raw.fontScale) : 100,
@@ -283,6 +288,7 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     hummingbirdIcons: raw.hummingbirdIcons === true,
     monochromeIcons: raw.monochromeIcons === true,
     appCornerRadius,
+    appIconRadius,
     desktopAppIds: normalizeIdList(raw.desktopAppIds, DESKTOP_ICON_APPS),
     pinnedAppIds: normalizeIdList(raw.pinnedAppIds, PINNED_APPS),
     clock24Hour: raw.clock24Hour === true,
@@ -394,6 +400,7 @@ export class DesktopController {
     this.accountService = new AccountService(this.storage);
     const initial = normalizePrefs(options.initialState?.prefs);
     this.prefs = initial;
+    try { localStorage.setItem('hummingos.launchMode', initial.browserOpenMode); } catch {}
     this.activeAccountId = initial.activeAccountId;
     this.iconPositions = initial.desktopIcons ? { ...initial.desktopIcons } : {};
     this.files = Array.isArray(options.initialFiles) ? options.initialFiles.map(file => ({ ...file })) : [];
@@ -687,6 +694,7 @@ export class DesktopController {
       browserAutoOpenMode: this.prefs.browserAutoOpenMode,
       taskbarAutoHide: this.prefs.taskbarAutoHide,
       taskbarTransparency: this.prefs.taskbarTransparency,
+      taskbarDefaultsRevision: 2,
       taskbarMode: this.prefs.taskbarMode,
       taskbarLiquidGlass: this.prefs.taskbarLiquidGlass,
       taskbarShowSeconds: this.prefs.taskbarShowSeconds,
@@ -698,6 +706,7 @@ export class DesktopController {
       monochromeIcons: this.prefs.monochromeIcons,
       appCornerRadius: this.prefs.appCornerRadius,
       appCornerRevision: 2,
+      appIconRadius: this.prefs.appIconRadius,
       desktopAppIds: [...this.prefs.desktopAppIds],
       pinnedAppIds: [...this.prefs.pinnedAppIds],
       clock24Hour: this.prefs.clock24Hour,
@@ -715,6 +724,7 @@ export class DesktopController {
     } else {
       try { localStorage.setItem('hummingos.desktop.prefs.v1', JSON.stringify(snapshot)); } catch {}
     }
+    try { localStorage.setItem('hummingos.launchMode', this.prefs.browserOpenMode); } catch {}
   }
 
   savePrefs(): void {

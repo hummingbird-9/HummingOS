@@ -1,6 +1,8 @@
 
 
 const app = document.querySelector('#app');
+const LAUNCH_MODE_KEY = 'hummingos.launchMode';
+const APP_BASE = (() => { try { return new URL('./', window.__HUMMINGOS_BASE__ || document.baseURI || location.href).href; } catch { return './'; } })();
 const state = { mode: 'gex', distro: 'debian', desktop: 'hummingos', rootfs: null, vmImage: null };
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
@@ -35,13 +37,110 @@ function showAbout() {
   $('[data-close]').onclick = () => $('#setup-modal').replaceChildren();
   $('[data-dismiss]').onclick = event => { if (event.target === event.currentTarget) $('#setup-modal').replaceChildren(); };
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-16";
+function requestedLaunchMode() {
+  try {
+    const value = localStorage.getItem(LAUNCH_MODE_KEY);
+    return value === 'blob' || value === 'about:blank' ? value : 'normal';
+  } catch { return 'normal'; }
+}
+function inLaunchedTab() {
+  return window.__HUMMINGOS_LAUNCHED__ === true || location.protocol === 'blob:' || (location.protocol === 'about:' && location.href === 'about:blank');
+}
+function launchDocument() {
+  const base = APP_BASE.replace(/"/g, '&quot;');
+  const baseScript = JSON.stringify(APP_BASE).replace(/</g, '\\u003c');
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dee1e6">
+  <base href="${base}">
+  <title>HummingOS</title>
+  <link rel="icon" href="./assets/humming.png?v=20261222-favicon-pixel-bird">
+  <link rel="stylesheet" href="./styles.css?v=20261218-remove-notes-cleanup">
+  <link rel="stylesheet" href="./desktop.css?v=20261222-launch-tab-1">
+  <script>window.__HUMMINGOS_LAUNCHED__=true;window.__HUMMINGOS_BASE__=${baseScript};<\/script>
+</head>
+<body>
+  <main id="app" aria-live="polite"><div class="initial-loading" role="status">Loading HummingOS…</div></main>
+  <script type="module" src="./app.js?v=20261222-launch-tab-1"><\/script>
+</body>
+</html>`;
+}
+function fillLaunchDocument(doc) {
+  doc.title = 'HummingOS';
+  const base = doc.createElement('base');
+  base.href = APP_BASE;
+  doc.head.appendChild(base);
+  const viewport = doc.createElement('meta');
+  viewport.name = 'viewport';
+  viewport.content = 'width=device-width, initial-scale=1';
+  doc.head.appendChild(viewport);
+  const icon = doc.createElement('link');
+  icon.rel = 'icon';
+  icon.href = APP_BASE + 'assets/humming.png?v=20261222-favicon-pixel-bird';
+  doc.head.appendChild(icon);
+  for (const href of [APP_BASE + 'styles.css?v=20261218-remove-notes-cleanup', APP_BASE + 'desktop.css?v=20261222-launch-tab-1']) {
+    const link = doc.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    doc.head.appendChild(link);
+  }
+  const flag = doc.createElement('script');
+  const baseScript = JSON.stringify(APP_BASE).replace(/</g, '\\u003c');
+  flag.textContent = 'window.__HUMMINGOS_LAUNCHED__=true;window.__HUMMINGOS_BASE__=' + baseScript + ';';
+  doc.head.appendChild(flag);
+  const main = doc.createElement('main');
+  main.id = 'app';
+  main.setAttribute('aria-live', 'polite');
+  const loading = doc.createElement('div');
+  loading.className = 'initial-loading';
+  loading.setAttribute('role', 'status');
+  loading.textContent = 'Loading HummingOS…';
+  main.appendChild(loading);
+  doc.body.replaceChildren(main);
+  const module = doc.createElement('script');
+  module.type = 'module';
+  module.src = APP_BASE + 'app.js?v=20261222-launch-tab-1';
+  doc.body.appendChild(module);
+}
+function launchHummingOS(mode) {
+  const note = $('#launch-note');
+  let tab = null;
+  try {
+    if (mode === 'blob') {
+      const url = URL.createObjectURL(new Blob([launchDocument()], { type: 'text/html' }));
+      tab = window.open(url, '_blank');
+    } else {
+      tab = window.open('about:blank', '_blank');
+      if (tab) fillLaunchDocument(tab.document);
+    }
+  } catch (error) {
+    if (note) { note.textContent = 'Could not open the new tab: ' + (error && error.message ? error.message : String(error)); note.hidden = false; }
+    return;
+  }
+  if (note) {
+    note.textContent = tab ? 'Opened in a new tab.' : 'The browser blocked the new tab. Allow pop-ups for this page and try again.';
+    note.hidden = false;
+  }
+  if (tab) { try { tab.focus(); } catch {} }
+}
+function showLaunchScreen() {
+  const mode = requestedLaunchMode();
+  const blobMode = mode === 'blob';
+  const label = blobMode ? 'blob' : 'about:blank';
+  layout(`<p class="setup-kicker">HummingOS</p><h1>Launch ${label}</h1><p class="setup-lede">HummingOS is set to open in a new browser tab as <code>${blobMode ? 'blob:' : 'about:blank'}</code>. Press the button to open a new tab. Each launch makes a new ${blobMode ? 'blob address' : 'about:blank tab'}.</p><div class="setup-actions"><span>This page stays open in the current tab.</span><button class="setup-primary" data-launch>Launch ${label}</button></div><p class="setup-lede" id="launch-note" hidden></p><div class="setup-actions"><span></span><button class="setup-back" data-normal-launch>Open on this page instead</button></div>`);
+  $('[data-launch]').onclick = () => launchHummingOS(mode);
+  $('[data-normal-launch]').onclick = showModes;
+}
+const BOOT_CACHE_VERSION = "hummingos-fallback-17";
 const FALLBACK_BOOT_FILES = [
   ["index.html", true, 717],
-  ["app.js", true, 20394],
+  ["app.js", true, 25180],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 622251],
-  ["desktop.css", true, 200310],
+  ["desktop.js", true, 624864],
+  ["desktop.css", true, 201387],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
   ["assets/humming.png", true, 5342],
@@ -147,7 +246,7 @@ async function startJavaScriptDesktop() {
     setStageProgress('download',0,'Starting file downloads…',0,bootFiles.length,0);
     const downloaded=await storage.downloadResources(bootFiles,{
       version:bootVersion,
-      baseURL:new URL('./',location.href).href,
+      baseURL:APP_BASE,
       onProgress:(percent,phase,index,total,bytes)=>setStageProgress('download',percent,phase,index,total,bytes)
     });
     if(stopped)return;
@@ -182,7 +281,7 @@ async function startJavaScriptDesktop() {
     } catch (desktopError) {
       writeLog('warn','Svelte desktop failed to start',desktopError?.message||String(desktopError));
       writeLog('code','import("./desktop-legacy.js")');
-      const legacy=await import(new URL('./desktop-legacy.js',location.href).href);
+      const legacy=await import(new URL('./desktop-legacy.js',APP_BASE).href);
       legacy.startDesktop({onExit:showModes,storage,initialState,initialFiles,bootLog,mode:state.mode||'javascript'});
     }
   } catch(error) {
@@ -236,4 +335,5 @@ function showV64() {
   app.querySelectorAll('[data-back]').forEach(button => button.onclick = showModes);
   $('#v64-image').onchange = event => { const file = event.target.files[0]; if (!file) return; if (!/\.(iso|img|raw|qcow2|vdi|vmdk|vhd|vhdx|ova)$/i.test(file.name) || !file.size) { toast('Choose a supported, non-empty VM image.'); return; } state.vmImage = file; $('#v64-status').textContent = `${file.name} · ${size(file.size)}`; };
 }
-showModes();
+if (inLaunchedTab() || requestedLaunchMode() === 'normal') showModes();
+else showLaunchScreen();

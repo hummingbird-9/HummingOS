@@ -358,7 +358,7 @@
   data-taskbar-icons={controller.prefs.taskbarIconSize}
   data-desktop-icons={String(controller.prefs.showDesktopIcons)}
   data-monochrome-icons={String(controller.prefs.monochromeIcons)}
-  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(16, Number(controller.prefs.appCornerRadius) || 0))}px;--wallpaper-image:${wallpaperImageCss(controller.prefs.wallpaper)}`}
+  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(16, Number(controller.prefs.appCornerRadius) || 0))}px;--app-icon-radius:${Math.max(0, Math.min(50, Math.round(Number(controller.prefs.appIconRadius) || 0)))}%;--wallpaper-image:${wallpaperImageCss(controller.prefs.wallpaper)}`}
   onpointerdowncapture={closePanelsFromPointer}
   onpointermove={onPointerMove}
   onpointerleave={() => { taskbarRevealed = false; }}
