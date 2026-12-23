@@ -106,6 +106,12 @@
     return Math.min(100, Math.round((estimate.usage / estimate.quota) * 1000) / 10);
   });
 
+  function clampDiskSize(value: unknown): number {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed) || parsed <= 0) return 10;
+    return Math.min(10, Math.max(1, parsed));
+  }
+
   function formatBytes(bytes: number | undefined): string {
     const value = Number(bytes) || 0;
     if (value < 1024) return value + ' B';
@@ -163,10 +169,7 @@
     try {
       persisted = (await navigator.storage?.persisted?.()) ?? null;
     } catch {}
-    if (!diskNote) {
-      const quotaGb = Math.max(10, Math.round(((estimate?.quota || 0) / 1073741824) * 10) / 10);
-      diskSizeGb = controller.prefs.virtualDiskGb || quotaGb;
-    }
+    if (!diskNote) diskSizeGb = clampDiskSize(controller.prefs.virtualDiskGb);
   }
 
   async function applyDiskSize(): Promise<void> {
@@ -174,7 +177,7 @@
     // and reserve a virtual disk size for the file system layer.
     diskBusy = true;
     diskNote = '';
-    const wanted = Math.max(1, Math.min(1024, Number(diskSizeGb) || 10));
+    const wanted = clampDiskSize(diskSizeGb);
     diskSizeGb = wanted;
     try {
       if (navigator.storage?.persist) {
@@ -186,8 +189,6 @@
       controller.prefs.virtualDiskGb = wanted;
       controller.savePrefs();
       estimate = (await controller.storage?.storageEstimate?.()) || estimate;
-      const browserQuotaGb = (estimate?.quota || 0) / 1073741824;
-      diskNote = `Disk size set to ${wanted} GB in HummingOS. This browser allows about ${browserQuotaGb.toFixed(1)} GB of storage for this site, so the real limit is ${Math.min(wanted, browserQuotaGb).toFixed(1)} GB.`;
     } catch (error) {
       diskNote = error instanceof Error ? error.message : String(error);
     } finally {
@@ -223,10 +224,19 @@
     void refreshEstimate();
     (async () => {
       try {
-        const storage = controller.storage as unknown as { getSystemMetadata?: (key: string, fallback?: unknown) => Promise<unknown> } | null;
+        const storage = controller.storage as unknown as {
+          getSystemMetadata?: (key: string, fallback?: unknown) => Promise<unknown>;
+          setSystemMetadata?: (key: string, value: unknown) => Promise<unknown>;
+        } | null;
         const saved = Number(await storage?.getSystemMetadata?.('virtualDiskGb', 0));
-        if (saved > 0) diskSizeGb = saved;
-        else diskSizeGb = controller.prefs.virtualDiskGb || diskSizeGb;
+        diskSizeGb = clampDiskSize(saved > 0 ? saved : controller.prefs.virtualDiskGb);
+        if (saved > 10) {
+          try { await storage?.setSystemMetadata?.('virtualDiskGb', diskSizeGb); } catch {}
+        }
+        if (controller.prefs.virtualDiskGb !== diskSizeGb) {
+          controller.prefs.virtualDiskGb = diskSizeGb;
+          controller.savePrefs();
+        }
         customAccent = controller.prefs.accentColor || '#2f7fb8';
       } catch {}
     })();
@@ -596,7 +606,7 @@
       <h2>Files &amp; disk</h2>
       <label class="setting-range">
         <span><b>Disk size</b></span>
-        <input id="disk-size" type="number" min="1" max="1024" step="1" value={diskSizeGb} oninput={event => { diskSizeGb = Number((event.currentTarget as HTMLInputElement).value) || 10; }} />
+        <input id="disk-size" type="number" min="1" max="10" step="1" value={diskSizeGb} oninput={event => { diskSizeGb = clampDiskSize((event.currentTarget as HTMLInputElement).value); }} />
         <output>GB</output>
       </label>
       <div class="settings-action-row">
