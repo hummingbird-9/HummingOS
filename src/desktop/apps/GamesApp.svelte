@@ -40,6 +40,8 @@
   let frameKey = $state(0);
   let brokenCovers = $state<Record<string, boolean>>({});
   let view = $state<'grid' | 'viewer'>('grid');
+  let gamesBody: HTMLDivElement | undefined = $state();
+  let sentinel: HTMLDivElement | undefined = $state();
 
   const activeGame = $derived(games.find(game => game.folder === activeFolder) || null);
   const activeDownload = $derived(activeFolder ? downloads[activeFolder] : undefined);
@@ -57,6 +59,21 @@
       : [...list].sort((a, b) => b.title.localeCompare(a.title, undefined, { sensitivity: 'base', numeric: true }));
   });
   const visible = $derived(filtered.slice(0, limit));
+
+  function showMore(): void {
+    if (limit < filtered.length) limit = Math.min(filtered.length, limit + 60);
+  }
+
+  $effect(() => {
+    const root = gamesBody;
+    const target = sentinel;
+    if (!root || !target || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) showMore();
+    }, { root, rootMargin: '0px 0px 220px 0px', threshold: 0.01 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  });
 
   function toast(message: string, tone: 'info' | 'error' = 'info'): void {
     controller.showToast(message, tone);
@@ -221,7 +238,7 @@
     .games-progress i{display:block;height:100%;background:#2e9e5b;transition:width .2s ease}
     .games-error{color:#b3261e;font-size:9px;line-height:1.25;word-break:break-word}
     .games-empty,.games-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:180px;padding:20px;text-align:center;opacity:.8;font-size:12px}
-    .games-more{display:flex;justify-content:center;padding:16px 0 2px}
+    .games-sentinel{width:100%;height:1px}
     .games-viewer{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
     .games-viewer-bar{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid color-mix(in srgb, currentColor 15%, transparent);flex:0 0 auto;flex-wrap:wrap}
     .games-viewer-bar b{font-size:12px;font-weight:650;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
@@ -237,7 +254,7 @@
   <div class="games-header">
     <div class="games-title">
       <b>Games</b>
-      <small>{games.length ? `${games.length} games from the Cloudflare game CDN` : 'Cloudflare game CDN'}</small>
+      <small>{games.length ? `${games.length} games found` : 'Loading games…'}</small>
     </div>
     <div class="games-controls">
       <label class="games-search">
@@ -313,7 +330,7 @@
       </div>
     </div>
   {:else}
-    <div class="games-body">
+    <div class="games-body" bind:this={gamesBody}>
       {#if downloadedCount === 0 && online}
         <div class="games-offline-note">
           <b>Offline play:</b>
@@ -370,13 +387,7 @@
             </article>
           {/each}
         </div>
-        {#if filtered.length > visible.length}
-          <div class="games-more">
-            <button type="button" class="games-btn" onclick={() => { limit += 60; }}>Show more ({filtered.length - visible.length} left)</button>
-          </div>
-        {:else if filtered.length > 60}
-          <div class="games-more"><small>Showing all {filtered.length} games</small></div>
-        {/if}
+        <div class="games-sentinel" bind:this={sentinel} aria-hidden="true"></div>
       {/if}
     </div>
   {/if}
