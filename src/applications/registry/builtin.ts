@@ -98,20 +98,20 @@ export const BUILTIN_APPS: AppRecord[] = [
     favorite: true
   },
   {
-    id: 'about',
-    name: 'About HummingOS',
-    description: 'Version and credits',
-    icon: './assets/apps/About/img/icon.png',
-    mark: 'ⓘ',
-    category: 'Help',
+    id: 'games',
+    name: 'Games',
+    description: 'Play games from hummingbird-9.github.io',
+    icon: './assets/apps/Games/img/icon.svg',
+    mark: '▶',
+    category: 'Multimedia',
     runtime: 'builtin',
-    component: 'about',
-    window: { width: 550, height: 420, minWidth: 320, minHeight: 300 },
+    component: 'games',
+    window: { width: 1120, height: 720, minWidth: 460, minHeight: 320 },
     version: '1.0.0',
     permissions: [],
     grantedPermissions: [],
     source: 'builtin',
-    favorite: false
+    favorite: true
   },
   {
     id: 'appstudio',
@@ -133,4 +133,4 @@ export const BUILTIN_APPS: AppRecord[] = [
 
 export const BUILTIN_IDS = new Set(BUILTIN_APPS.map(app => app.id));
 export const DESKTOP_ICON_APPS = ['browser', 'files', 'editor', 'console'];
-export const PINNED_APPS = ['browser', 'files', 'console', 'settings'];
+export const PINNED_APPS = ['browser', 'files', 'console', 'games', 'settings'];

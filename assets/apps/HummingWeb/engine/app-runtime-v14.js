@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const appRoot=document.getElementById('hummingProxyApp');
 const directIntegrated=Boolean(appRoot);
-const defaults = {engine:'google',transport:'libcurl',relayMode:'workers',relayFallback:true,adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false};
+const defaults = {engine:'google',transport:'libcurl',relayMode:'workers',relayFallback:true,adblock:true,tor:false,bookmarksVisible:true,scramjetVersion:'2-stable',autoFallback:true,newTabBackground:'',newTabUseSiteColors:true,newTabStyle:'gradient',newTabPreset:'',newTabColorA:'#26384d',newTabColorB:'#0b121d',newTabAccent:'#8ab4f8',newTabDim:16,tabLayout:'top',pathSearch:false,proxyOnly:false,historyEnabled:false,lightweight:false};
 const read = (key, fallback) => {try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}};
 const settings = {...defaults,...read('hummingproxy-settings',{})};
 // Remove legacy appearance overrides: the parent website now owns the shared theme.
@@ -15,6 +15,7 @@ if (settings.scramjetVersion==='static') settings.scramjetVersion='2-stable';
 if (!['libcurl','epoxy'].includes(settings.transport)) settings.transport='libcurl';
 if (!['auto','workers','anura','mercury'].includes(settings.relayMode)) settings.relayMode='workers';
 if (typeof settings.relayFallback !== 'boolean') settings.relayFallback=true;
+if (typeof settings.lightweight !== 'boolean') settings.lightweight=false;
 if (typeof settings.newTabUseSiteColors !== 'boolean') settings.newTabUseSiteColors=true;
 if (!['gradient','solid','image'].includes(settings.newTabStyle)) settings.newTabStyle='gradient';
 if (!['midnight','ocean','forest','sunset','slate','violet'].includes(settings.newTabPreset)) settings.newTabPreset='';
@@ -122,6 +123,7 @@ if(isPagesHost&&!read('hummingproxy-pages-scramjet21-stable-default-v1',false)){
   persist();
 }
 const proxyOnlyMode = () => settings.proxyOnly===true || searchPresentation;
+const lightweightMode = () => settings.lightweight===true;
 (appRoot||document.documentElement).classList.toggle('proxy-only',proxyOnlyMode());
 const saveData = () => {try {localStorage.setItem('hummingproxy-bookmarks',JSON.stringify(bookmarks));if(!hummingOSHostMode)localStorage.setItem('hummingproxy-tabs',JSON.stringify(tabs.map(t=>({id:t.id,url:t.url,title:t.title,icon:t.icon,history:settings.historyEnabled?t.history.slice(-25):[],index:settings.historyEnabled?t.index:-1}))));} catch {}};
 let bookmarks=read('hummingproxy-bookmarks',[]).filter(x=>x && typeof x.url==='string').slice(0,60);
@@ -2215,6 +2217,66 @@ async function navigate(input,push=true,relayRetry=0,options={}){
       return;
     }
   }catch{}
+  if(lightweightMode()){
+    if(proxyOnlyMode()){$('home').classList.add('hidden');$('home').style.setProperty('display','none','important');$('browser').classList.remove('hidden');}
+    let tab=currentTab();if(!tab||(isHomeVisible()&&!proxyOnlyMode())){tab=makeTab();current=tab.id;}
+    const requestNow=performance.now();
+    if(!force&&tab.busy&&tab.url===url){
+      const busyFor=requestNow-(tab.navigationStartedAt||requestNow);
+      if(busyFor<30000)return;
+      tab.busy=false;clearTimeout(tab.firstDocumentFallback);
+    }
+    clearTimeout(tab.firstDocumentFallback);
+    hideRecovery();loading(true,'Lightweight mode · loading directly…');setLoadPhase(35,'Direct connection · no proxy');
+    rememberTabScroll(tab);
+    const scrollTarget=(options&&options.restoreScroll&&tab.scrollMemory&&tab.scrollMemory[url])?{x:tab.scrollMemory[url].x,y:tab.scrollMemory[url].y}:null;
+    if(tab.frame&&tab.frame.direct!==true){dropFrame(tab);tab.frame=null;}
+    let iframe=tab.frame?.frame||null;
+    if(!iframe){
+      iframe=document.createElement('iframe');
+      iframe.className='direct-browser-frame';
+      iframe.title='HummingWeb: '+shortTitle(url);
+      iframe.setAttribute('allow','fullscreen; autoplay; clipboard-read; clipboard-write');
+      tab.frame={frame:iframe,direct:true,go:async target=>{iframe.src=target;}};
+    }
+    iframe.dataset.hummingProxyTabId=String(tab.id);
+    tabs.forEach(t=>{if(t.frame){t.frame.frame.classList.toggle('hidden',t.id!==tab.id);t.frame.frame.style.pointerEvents=t.id===tab.id?'auto':'none';}});
+    tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.hostHistoryMode=historyMode;tab.busy=true;tab.pendingScrollRestore=scrollTarget;tab.navigationStartedAt=performance.now();tab.requestSentAt=performance.now();tab.documentReady=false;
+    iframe.classList.add('frame-pending');
+    const navigationId=tab.navigationId=(tab.navigationId||0)+1;
+    if(push){recordTabHistory(tab,url);tab.relayRecoveries=0;}
+    if(settings.pathSearch){history.replaceState(null,'',searchRoutePath()+'?q='+encodeURIComponent(input.trim()));}
+    $('home').classList.add('hidden');$('home').style.setProperty('display','none','important');$('browser').classList.remove('hidden');$('emptyTab').classList.add('hidden');updateUI();saveData();
+    logDiagnostic('navigate direct',url);setLoadPhase(68,'Loading '+new URL(url).hostname+' directly…');
+    const finish=(failed=false)=>{
+      if(tab.navigationId!==navigationId)return;
+      tab.busy=false;tab.documentReady=!failed;clearTimeout(tab.firstDocumentFallback);
+      iframe.classList.remove('frame-pending');
+      if(current===tab.id){
+        if(failed){
+          clearTimeout(loadTimeout);loading(false);
+          status('Lightweight mode could not load this page directly.');
+          showRecovery('Lightweight mode loads pages directly without the proxy. Some sites block direct embedding in iframes. Turn off Lightweight mode to use the proxy.');
+        }else{
+          setLoadPhase(100,'Page loaded directly');
+          status('Lightweight mode · loaded directly without proxy');
+          clearTimeout(loadTimeout);loadTimeout=setTimeout(()=>loading(false),180);
+        }
+      }
+      updateUI();saveData();
+    };
+    iframe.addEventListener('load',()=>finish(false),{once:true});
+    iframe.addEventListener('error',()=>finish(true),{once:true});
+    tab.firstDocumentFallback=setTimeout(()=>{
+      if(tab.navigationId!==navigationId||tab.documentReady)return;
+      iframe.classList.remove('frame-pending');
+      if(current===tab.id){loading(false);status('Lightweight mode · the page is taking a long time.');}
+    },10000);
+    iframe.src=url;
+    if(!iframe.isConnected)$('frameHost').append(iframe);
+    trimFrames();
+    return;
+  }
   if(!ready){
     pendingSearch={input:url,push};$('address').value=input;
     $('home').classList.add('hidden');$('home').style.setProperty('display','none','important');$('browser').classList.remove('hidden');$('emptyTab').classList.add('hidden');
@@ -2248,6 +2310,7 @@ async function navigate(input,push=true,relayRetry=0,options={}){
     }
     rememberTabScroll(tab);
     const scrollTarget=(options&&options.restoreScroll&&tab.scrollMemory&&tab.scrollMemory[url])?{x:tab.scrollMemory[url].x,y:tab.scrollMemory[url].y}:null;
+    if(tab.frame?.direct){dropFrame(tab);tab.frame=null;}
     await switchTransport();setLoadPhase(43,'Preparing browser frame…');await ensureFrame(tab);
     tab.url=url;tab.title=shortTitle(url);tab.icon='';tab.hostHistoryMode=historyMode;tab.busy=true;tab.pendingScrollRestore=scrollTarget;tab.navigationStartedAt=performance.now();tab.requestSentAt=0;tab.documentReady=false;clearTimeout(tab.firstDocumentFallback);tab.frame.frame.classList.add('frame-pending');
     const navigationId=tab.navigationId=(tab.navigationId||0)+1;
@@ -2350,6 +2413,7 @@ async function getOrCreateProxiedAutocompleteWindow(){
 }
 window.HummingProxySuggest = async value => {
   const query=String(value||'').trim();
+  if(lightweightMode())return [];
   if(query.length<2||settings.engine!=='google')return [];
   const page=await getOrCreateProxiedAutocompleteWindow();
   if(!page){
@@ -2744,6 +2808,11 @@ window.HummingProxySetRelayFallback = value => {
   staticWispLoadPromise=null;
   return settings.relayFallback;
 };
+window.HummingProxySetLightweight = value => {
+  settings.lightweight=value===true;
+  persist();
+  return settings.lightweight;
+};
 if(window.__HummingProxyPendingSearch){
   const queued=String(window.__HummingProxyPendingSearch);
   window.__HummingProxyPendingSearch='';
@@ -2808,6 +2877,14 @@ async function init(){
   if(!tabs.length){current=makeTab().id;updateUI();}
   $('go').disabled=false;
   if(window.top!==window){logDiagnostic('embedded mode','iframe storage may be restricted');$('embeddedNotice').classList.remove('hidden');}
+  if(lightweightMode()){
+    ready=true;setupFailed='';activeTransport='lightweight';
+    status('Lightweight mode · direct internet, no proxy');
+    $('go').disabled=false;
+    updateUI();
+    if(!currentTab()?.url||proxyOnlyMode())home();else loading(false);
+    return;
+  }
   await refreshTor();
   try{
     if(!('serviceWorker'in navigator))throw Error('Service workers unavailable in this browser');

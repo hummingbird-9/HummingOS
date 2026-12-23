@@ -1058,8 +1058,8 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 .humming-browser-shortcut-icon.wikipedia{background:#f1f3f4;color:#5f6368}
 .humming-browser-shortcut-icon.youtube{background:#fce8e6;color:#d93025}
 .humming-browser-shortcut-icon.github{background:#e8eaed;color:#202124;font-size:16px}
-.humming-browser-customize-open{position:absolute!important;right:18px!important;bottom:18px!important;z-index:3!important;min-height:38px!important;padding:8px 13px!important;border:0!important;border-radius:22px!important;background:#d3e3fd!important;color:#041e49!important;box-shadow:0 1px 4px #0003!important;font-size:12px!important;cursor:pointer!important}
-.humming-browser-customize-open:hover{background:#c5d8f5!important}
+.humming-browser-customize-open{position:absolute!important;right:18px!important;bottom:18px!important;z-index:3!important;min-height:34px!important;padding:7px 13px!important;border:1px solid rgba(126,224,156,.42)!important;border-radius:22px!important;background:rgba(40,150,74,.28)!important;color:#effbf2!important;box-shadow:0 2px 12px rgba(0,0,0,.18)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;font-size:11px!important;cursor:pointer!important}
+.humming-browser-customize-open:hover{background:rgba(46,166,84,.42)!important}
 .humming-browser-customize-panel,.humming-browser-settings{position:absolute!important;z-index:25!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(360px,calc(100% - 18px))!important;max-width:100%!important;height:100%!important;max-height:100%!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:0!important;border:0!important;border-left:1px solid #dadce0!important;border-radius:0!important;background:#fff!important;color:#202124!important;box-shadow:-6px 0 24px #20212426!important}
 .humming-browser-customize-panel[hidden],.humming-browser-settings[hidden]{display:none!important}
 .humming-browser-customize-panel>header,.humming-browser-settings>header{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:0!important;padding:20px 18px 16px!important;border-bottom:1px solid #dadce0!important}
@@ -1134,7 +1134,7 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 .humming-browser[data-browser-theme="dark"] .humming-browser-suggestions{background:#202124!important;border-color:#50555a!important;color:#e8eaed!important}
 .humming-browser[data-browser-theme="dark"] .humming-browser-suggestion{color:#e8eaed!important}
 .humming-browser[data-browser-theme="dark"] .humming-browser-suggestion:hover,.humming-browser[data-browser-theme="dark"] .humming-browser-suggestion[aria-selected=true]{background:#35383b!important}
-.humming-browser[data-browser-theme="dark"] .humming-browser-customize-open{background:#8ab4f8!important;color:#041e49!important}
+.humming-browser[data-browser-theme="dark"] .humming-browser-customize-open{background:rgba(40,150,74,.26)!important;color:#effbf2!important;border-color:rgba(126,224,156,.4)!important}
 .humming-browser[data-browser-theme="blue"]{--browser-strip:#d7e5f5;--browser-line:#c2d1e0;--browser-page:#f8fbff;background:#f8fbff!important;color:#202124!important}
 .humming-browser[data-browser-theme="blue"] .humming-browser-windowbar,.humming-browser[data-browser-theme="blue"] .humming-browser-tabbar{background:#d7e5f5!important}
 .humming-browser[data-browser-theme="blue"] .humming-browser-tab-pill{background:#c4d8ec!important}
@@ -1899,3 +1899,94 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .settings-search input::placeholder{color:var(--desk-muted)}
 .settings-search:focus-within{border-color:#2f7fb8;box-shadow:0 0 0 2px rgba(47,127,184,.2)}
 .settings-search-empty{margin:0 0 12px;padding:8px;color:var(--desk-muted);font-size:9px}
+
+
+/* ===== 2026-12-23 desktop refinements ===== */
+.os-root{--app-icon-size:38px}
+.os-root button:focus,.os-root button:focus-visible,.os-root [role="button"]:focus,.os-root [role="button"]:focus-visible{outline:0!important}
+.os-root .os-desktop-icon:focus,.os-root .os-desktop-icon:focus-visible{border-color:transparent!important;background:transparent!important;outline:0!important}
+.os-root .os-launch-item:focus,.os-root .os-launch-item:focus-visible{border-color:transparent!important;background:transparent!important;outline:0!important}
+.os-root .os-launch-categories button:focus,.os-root .os-launch-categories button:focus-visible,.os-root .os-taskbar button:focus,.os-root .os-taskbar button:focus-visible,.os-root .os-pinned-apps button:focus,.os-root .os-pinned-apps button:focus-visible{outline:0!important;box-shadow:none!important}
+.os-root .os-taskbar button:not(:hover):focus-visible{background:transparent!important}
+
+/* Desktop icons scale from the App icon size slider; taskbar icons are compact. */
+.os-root .os-desktop-icon{width:calc(var(--app-icon-size,38px) + 32px)!important;height:calc(var(--app-icon-size,38px) + 38px)!important;min-height:0!important;gap:4px!important;padding:4px 2px!important}
+.os-root .os-desktop-icon .os-app-icon{width:calc(var(--app-icon-size,38px) + 2px)!important;height:calc(var(--app-icon-size,38px) + 2px)!important}
+.os-root .os-desktop-icon .os-app-icon img,.os-root .os-desktop-icon .os-desktop-vfs-icon img{width:var(--app-icon-size,38px)!important;height:var(--app-icon-size,38px)!important}
+.os-root .os-desktop-icon small{font-size:9px!important;line-height:1.15!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.os-root .os-taskbar{height:46px!important;min-height:46px!important}
+.os-root .os-taskbar button{height:36px!important}
+.os-root .os-start-button{width:36px!important;min-width:36px!important;padding:4px!important}
+.os-root .os-start-button img{width:24px!important;height:24px!important}
+.os-root .os-pinned-apps button{width:36px!important;min-width:36px!important;height:36px!important;padding:4px!important}
+.os-root .os-pinned-icon img{width:24px!important;height:24px!important}
+.os-root .os-running-item{min-width:40px!important;padding:0 8px!important;gap:6px!important}
+.os-root .os-running-item .os-task-icon img{width:20px!important;height:20px!important}
+.os-root .os-window-app-icon{width:20px!important;height:20px!important}
+.os-root .os-window-app-icon img{width:18px!important;height:18px!important}
+.os-root[data-taskbar-icons="small"] .os-pinned-icon img,.os-root[data-taskbar-icons="small"] .os-task-icon img,.os-root[data-taskbar-icons="small"] .os-start-button img{width:18px!important;height:18px!important}
+.os-root[data-taskbar-icons="large"] .os-pinned-icon img,.os-root[data-taskbar-icons="large"] .os-task-icon img,.os-root[data-taskbar-icons="large"] .os-start-button img{width:28px!important;height:28px!important}
+
+/* Taskbar transparency uses the slider alpha value; liquid glass keeps its own material. */
+.os-root[data-taskbar-liquid="false"][data-theme="light"] .os-taskbar{background:rgb(235 240 244 / var(--taskbar-alpha,0.55))!important;backdrop-filter:blur(18px) saturate(1.12)!important;-webkit-backdrop-filter:blur(18px) saturate(1.12)!important}
+.os-root[data-taskbar-liquid="false"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar{background:rgb(26 31 38 / var(--taskbar-alpha,0.55))!important;backdrop-filter:blur(18px) saturate(1.12)!important;-webkit-backdrop-filter:blur(18px) saturate(1.12)!important}
+
+/* iOS-style tinted monochrome icons. */
+.os-root[data-monochrome-tint="true"] .os-app-icon-img{filter:grayscale(1) contrast(1.08) brightness(.9) sepia(1) saturate(6) hue-rotate(calc(var(--mono-icon-hue,140deg) - 40deg))!important}
+.os-root .os-app-icon-img,.os-root .os-desktop-file-image{transition:border-radius .18s ease,filter .2s ease}
+
+/* Start menu footer bird replaces the Applications label. */
+.os-launch-brand{display:grid!important;place-items:center!important;width:34px!important;height:30px!important;min-width:34px!important;padding:2px!important;border:0!important;border-radius:7px!important;background:transparent!important;cursor:pointer!important;transition:background .15s ease,transform .15s ease}
+.os-launch-brand img{display:block!important;width:25px!important;height:25px!important;object-fit:contain}
+.os-launch-brand:hover{background:rgba(46,150,90,.16)!important;transform:translateY(-1px)}
+.os-launch-brand:active{transform:scale(.94)}
+
+/* App icon right-click menu. */
+.os-context-title{padding:7px 10px 5px;color:var(--desk-muted);font-size:9px;font-weight:650;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.os-context-menu button:disabled{opacity:.42;cursor:default}
+.os-context-menu button:disabled:hover{background:transparent!important}
+.os-context-menu button.os-context-danger{color:#c94a4a!important}
+.os-root[data-theme="light"] .os-context-menu button.os-context-danger{color:#a52a2a!important}
+.os-context-menu button.os-context-danger:hover{background:rgba(201,74,74,.14)!important}
+
+/* Settings controls are compact and match the rest of the desktop UI. */
+.settings-app button{font-size:9px!important}
+.settings-sidebar button{padding:5px 7px!important;font-size:9px!important}
+.settings-page .theme-grid{gap:5px!important}
+.settings-page .theme-grid button,.settings-page .wall-grid button{padding:4px 6px!important;min-height:0!important;border-radius:4px!important;font-size:8px!important;line-height:1.15!important}
+.settings-page .theme-grid button .swatch{width:17px!important;height:15px!important;flex:0 0 17px!important}
+.settings-page .theme-grid button{min-height:24px!important}
+.settings-page .wall-grid{gap:5px!important}
+.settings-page .wall-grid button{gap:2px!important;padding:2px 3px!important;font-size:7px!important}
+.settings-page .wall-swatch{height:17px!important;border-radius:3px!important}
+.settings-page .wall-grid button b{font-size:7px!important;font-weight:600!important;line-height:1!important}
+.settings-page .wall-grid button.selected{padding:1px 2px!important}
+.settings-startup,.settings-signin,.settings-picture-button,.settings-app-actions button,.settings-link{padding:4px 8px!important;min-height:22px!important;height:auto!important;border-radius:4px!important;font-size:8px!important;line-height:1.15!important}
+.settings-page .settings-app-actions{gap:5px!important}
+.settings-page .settings-app-actions button{width:auto!important}
+.settings-page .settings-action-row{gap:6px!important}
+.settings-page select,.settings-page input[type="text"],.settings-page input[type="search"],.settings-page input[type="number"]{height:26px!important;padding:3px 7px!important;font-size:9px!important;border-radius:4px!important}
+.settings-page input[type="color"]{width:38px!important;height:24px!important;padding:1px!important;border-radius:4px!important}
+.settings-page .setting-check,.settings-page .setting-range{padding:4px 0!important}
+.settings-page .settings-app-card{padding:8px!important}
+.settings-page .settings-app-actions button{height:22px!important}
+.settings-search input{height:26px!important}
+.settings-search{margin-bottom:6px!important}
+
+/* About HummingOS is a dialog opened from the Start menu bird, not an app. */
+.os-about-dialog{width:min(520px,100%)!important;max-height:calc(100% - 24px)!important;overflow:auto!important;padding:0!important}
+.os-about-dialog .about-app{height:auto!important;min-height:300px;padding:22px 20px 10px!important}
+.os-about-dialog .os-dialog-actions{padding:0 20px 16px!important}
+.os-about-dialog .about-credit a{color:#6fd18b}
+
+/* Refined motion across windows, menus and icons. */
+@keyframes os-window-refined{from{opacity:0;transform:translateY(8px) scale(.986)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes os-panel-refined{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.os-root .os-window{animation:os-window-refined .2s cubic-bezier(.2,.8,.2,1) both;transition:box-shadow .2s ease,border-color .2s ease}
+.os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu{animation:os-panel-refined .18s cubic-bezier(.2,.8,.2,1) both}
+.os-root button{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease,opacity .15s ease,box-shadow .15s ease}
+.os-root .os-desktop-icon:active{transform:scale(.96)}
+.os-root .os-launch-item:active{transform:scale(.985)}
+.os-root .os-context-menu button:active{transform:scale(.985)}
+.os-root .os-pinned-apps button:active,.os-root .os-tray button:active{transform:scale(.94)}
+.os-root[data-reduce-motion="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

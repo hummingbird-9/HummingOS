@@ -3,8 +3,8 @@ export interface IconPoint {
   y: number;
 }
 
-export const ICON_WIDTH = 64;
-export const ICON_HEIGHT = 70;
+export const ICON_WIDTH = 70;
+export const ICON_HEIGHT = 76;
 export const ICON_MARGIN = 14;
 export const ICON_GAP = 8;
 

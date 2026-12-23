@@ -43,31 +43,43 @@
 
   function placeFloatingCursor(x: number, y: number): void {
     if (!cursorEl || !appEl) return;
-    cursorEl.style.left = Math.max(0, Math.min(appEl.clientWidth - 9, x)) + 'px';
-    cursorEl.style.top = Math.max(0, Math.min(appEl.clientHeight - 18, y)) + 'px';
+    const width = 7;
+    const height = 2;
+    cursorEl.style.left = Math.max(0, Math.min(Math.max(0, appEl.clientWidth - width - 1), x)) + 'px';
+    cursorEl.style.top = Math.max(0, Math.min(Math.max(0, appEl.clientHeight - height), y)) + 'px';
     cursorVisible = true;
   }
 
   function placeCursorAtPrompt(): void {
     const input = inputEl;
-    if (!input?.isConnected || !appEl) return;
+    if (!input?.isConnected || !appEl) {
+      cursorVisible = false;
+      return;
+    }
+    if (document.activeElement !== input) {
+      cursorVisible = false;
+      return;
+    }
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) return;
-    context.font = getComputedStyle(input).font;
+    const style = getComputedStyle(input);
+    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const inputRect = input.getBoundingClientRect();
     const appRect = appEl.getBoundingClientRect();
     const caret = input.selectionStart ?? input.value.length;
     const textBeforeCaret = input.value.slice(0, caret);
+    const paddingLeft = parseFloat(style.paddingLeft) || 0;
+    const fontSize = parseFloat(style.fontSize) || 13;
     placeFloatingCursor(
-      inputRect.left - appRect.left + context.measureText(textBeforeCaret).width - input.scrollLeft,
-      inputRect.top - appRect.top + 1
+      inputRect.left - appRect.left + paddingLeft + context.measureText(textBeforeCaret).width - input.scrollLeft,
+      inputRect.top - appRect.top + inputRect.height - Math.max(3, Math.round(fontSize * 0.28))
     );
   }
 
   function focusPrompt(): void {
     const input = inputEl;
-    if (!input || input.disabled) return;
+    if (!input || input.disabled || nanoRun) return;
     input.focus({ preventScroll: true });
     const end = input.value.length;
     try { input.setSelectionRange(end, end); } catch {}
@@ -93,7 +105,21 @@
     }
     const promptPath = shell.promptPath();
     busy = true;
-    const result = await shell.submit(source);
+    let result;
+    try {
+      result = await shell.submit(source);
+    } catch (error) {
+      if (destroyed) return;
+      busy = false;
+      commandSerial += 1;
+      appendEntries([{ id: -commandSerial, kind: 'error', text: error instanceof Error ? error.message : String(error) }]);
+      cwdLabel = shell.promptPath();
+      inputValue = '';
+      await tick();
+      scrollToBottom();
+      focusPrompt();
+      return;
+    }
     if (destroyed) return;
     if (result.run?.kind === 'nano') {
       commandSerial += 1;
@@ -167,6 +193,7 @@
   }
 
   async function handleInputKeyDown(event: KeyboardEvent): Promise<void> {
+    requestAnimationFrame(() => { if (!destroyed) placeCursorAtPrompt(); });
     if (event.key === 'ArrowUp') {
       const value = shell.historyUp();
       if (value !== null) {
@@ -224,6 +251,7 @@
     const input = inputEl;
     if (!input || input.disabled) return;
     if (event.target === input) {
+      input.focus({ preventScroll: true });
       requestAnimationFrame(() => placeCursorAtPrompt());
       return;
     }
@@ -233,6 +261,12 @@
 
   function handlePointerDown(event: PointerEvent): void {
     if (menuOpen && menuEl && !menuEl.contains(event.target as Node)) closeMenu();
+    if (event.button !== 0 || nanoRun) return;
+    const target = event.target as HTMLElement | null;
+    if (!target || menuEl?.contains(target)) return;
+    if (target === inputEl) {
+      requestAnimationFrame(() => { if (!destroyed) placeCursorAtPrompt(); });
+    }
   }
 
   function handleInput(): void {
@@ -245,6 +279,32 @@
 
   function handleFocusIn(event: FocusEvent): void {
     if (event.target === inputEl) placeCursorAtPrompt();
+  }
+
+  function handleFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && appEl?.contains(next)) return;
+    cursorVisible = false;
+  }
+
+  function handleSelectionChange(): void {
+    if (document.activeElement === inputEl) requestAnimationFrame(() => { if (!destroyed) placeCursorAtPrompt(); });
+  }
+
+  function handleOutputScroll(): void {
+    if (document.activeElement === inputEl) requestAnimationFrame(() => { if (!destroyed) placeCursorAtPrompt(); });
+  }
+
+  function handleWindowFocus(): void {
+    if (destroyed || nanoRun) return;
+    const input = inputEl;
+    if (!input || input.disabled) return;
+    if (document.activeElement === input || document.activeElement === document.body) focusPrompt();
+    else requestAnimationFrame(() => { if (!destroyed) placeCursorAtPrompt(); });
+  }
+
+  function handleWindowBlur(): void {
+    cursorVisible = false;
   }
 
   function showContextMenu(event: MouseEvent): void {
@@ -342,17 +402,50 @@
 
   onMount(() => {
     const onResize = () => { if (inputEl === document.activeElement) placeCursorAtPrompt(); };
+    const onInputScroll = () => { if (inputEl === document.activeElement) placeCursorAtPrompt(); };
     window.addEventListener('resize', onResize);
+    window.addEventListener('focus', handleWindowFocus);
+    window.addEventListener('blur', handleWindowBlur);
+    document.addEventListener('selectionchange', handleSelectionChange);
+    inputEl?.addEventListener('scroll', onInputScroll, { passive: true });
     scrollToBottom();
     focusPrompt();
     return () => {
       destroyed = true;
       if (nanoHandle) { nanoHandle.kill(); nanoHandle = null; }
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('focus', handleWindowFocus);
+      window.removeEventListener('blur', handleWindowBlur);
+      document.removeEventListener('selectionchange', handleSelectionChange);
+      inputEl?.removeEventListener('scroll', onInputScroll);
     };
   });
 </script>
 
+<svelte:head>
+  <style>
+    .os-root .os-window .console-app .terminal-floating-cursor {
+      display: none;
+      width: 7px !important;
+      height: 2px !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 1px !important;
+      background: currentColor !important;
+      color: inherit !important;
+      opacity: 1;
+      pointer-events: none !important;
+      animation: terminal-cursor-blink 1.2s step-end infinite !important;
+    }
+    .os-root .os-window .console-app .terminal-floating-cursor.is-visible {
+      display: block !important;
+    }
+    .os-root .os-window .console-app .console-form input {
+      caret-color: transparent !important;
+    }
+  </style>
+</svelte:head>
 <div
   class="console-app"
   role="application"
@@ -365,9 +458,10 @@
   oninput={handleInput}
   onkeyup={handleKeyUp}
   onfocusin={handleFocusIn}
+  onfocusout={handleFocusOut}
 >
   {#if !nanoRun}
-  <div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback" bind:this={outputEl}>
+  <div class="console-output" id="console-output" role="log" aria-label="Terminal scrollback" bind:this={outputEl} onscroll={handleOutputScroll}>
     {#if showBanner}<p class="terminal-banner">HummingOS terminal</p>{/if}
     {#if showBoot}
       {#each bootEntries as boot}
@@ -402,6 +496,7 @@
         disabled={busy}
         class={busy ? 'terminal-submitted-input' : undefined}
         onkeydown={handleInputKeyDown}
+        onselect={handleInput}
       />
     </form>
   </div>

@@ -309,11 +309,15 @@
   }
 
   function setAppCornerRadius(value: number): void {
-    controller.prefs.appCornerRadius = Math.max(0, Math.min(16, Math.round(Number(value) || 0)));
+    controller.prefs.appCornerRadius = Math.max(0, Math.min(24, Math.round(Number(value) || 0)));
   }
 
   function setAppIconRadius(value: number): void {
     controller.prefs.appIconRadius = Math.max(0, Math.min(50, Math.round(Number(value) || 0)));
+  }
+
+  function setAppIconSize(value: number): void {
+    controller.prefs.appIconSize = Math.max(24, Math.min(64, Math.round(Number(value) || 0)));
   }
 </script>
 
@@ -403,9 +407,25 @@
         <span><b>Monochrome app icons</b></span>
         <input id="monochrome-icons" type="checkbox" checked={controller.prefs.monochromeIcons} onchange={event => controller.setPref('monochromeIcons', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
+      <label class="setting-check">
+        <span><b>Colorize monochrome icons</b></span>
+        <input id="monochrome-icon-tint" type="checkbox" checked={controller.prefs.monochromeIconTint} onchange={event => controller.setPref('monochromeIconTint', (event.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      {#if controller.prefs.monochromeIconTint}
+        <label class="setting-range">
+          <span><b>Monochrome icon color</b></span>
+          <input id="monochrome-icon-color" type="color" value={controller.prefs.monochromeIconColor} oninput={event => controller.setPref('monochromeIconColor', (event.currentTarget as HTMLInputElement).value)} />
+          <output>{controller.prefs.monochromeIconColor}</output>
+        </label>
+      {/if}
+      <label class="setting-range">
+        <span><b>App icon size</b></span>
+        <input id="app-icon-size" type="range" min="24" max="64" step="1" value={controller.prefs.appIconSize} oninput={event => setAppIconSize(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <output id="app-icon-size-value">{controller.prefs.appIconSize}px</output>
+      </label>
       <label class="setting-range">
         <span><b>App corner roundness</b></span>
-        <input id="app-corner-radius" type="range" min="0" max="16" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <input id="app-corner-radius" type="range" min="0" max="24" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="app-corner-radius-value">{controller.prefs.appCornerRadius}px</output>
       </label>
       <label class="setting-range">
@@ -584,6 +604,7 @@
         <div><dt>Proxy</dt><dd>{controller.networkInfo.proxy}</dd></div>
         <div><dt>WebSocket</dt><dd>{controller.networkInfo.webSocket}</dd></div>
       </dl>
+      <p>Lightweight mode is in HummingWeb → Customize HummingProxy → Browsing mode. It loads sites directly with your internet connection and no proxy.</p>
     </section>
 
     <section id="settings-about">

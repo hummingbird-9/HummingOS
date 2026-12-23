@@ -104,7 +104,7 @@
     </div>
   </div>
   <div class="os-launch-footer">
-    <span>Applications</span>
+    <button type="button" class="os-launch-brand" aria-label="About HummingOS" title="About HummingOS" onclick={() => { controller.toggleLauncher(false); controller.openAbout(); }}><img src="./assets/humming.png" alt="" /></button>
     <div class="os-launch-footer-actions">
       {#if controller.activeAccount}
         <button type="button" data-action="logout" class="os-logout-button" title="Lock the desktop" onclick={() => controller.logout()}>Lock</button>

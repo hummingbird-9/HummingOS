@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { DesktopController } from '../controller.svelte';
   import { permissionInfo } from '../../applications/hmng/manifest';
+  import AboutApp from '../apps/AboutApp.svelte';
 
   let { controller }: { controller: DesktopController } = $props();
 
@@ -67,6 +68,17 @@
       <div class="os-dialog-actions">
         <button type="button" class="os-dialog-cancel" onclick={() => controller.cancelInstallPrompt()}>Cancel</button>
         <button type="button" class="os-dialog-primary" onclick={() => controller.confirmInstallPrompt()}>{prompt.updating ? 'Update' : 'Install'}</button>
+      </div>
+    </section>
+  </div>
+{/if}
+
+{#if controller.aboutOpen}
+  <div class="os-dialog-scrim" role="presentation" onclick={(event) => { if (event.target === event.currentTarget) controller.closeAbout(); }}>
+    <section class="os-dialog os-about-dialog" role="dialog" aria-modal="true" aria-label="About HummingOS">
+      <AboutApp {controller} />
+      <div class="os-dialog-actions">
+        <button type="button" class="os-dialog-primary" onclick={() => controller.closeAbout()}>Close</button>
       </div>
     </section>
   </div>

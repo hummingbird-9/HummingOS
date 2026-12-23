@@ -4,7 +4,7 @@ export type AppCategory = 'Development' | 'Graphics' | 'Help' | 'Internet' | 'Mu
 export const APP_CATEGORIES: AppCategory[] = ['Development', 'Graphics', 'Help', 'Internet', 'Multimedia', 'Office', 'System', 'Utilities'];
 
 export type AppRuntime = 'builtin' | 'html' | 'hmng';
-export type BuiltinComponent = 'browser' | 'files' | 'editor' | 'calculator' | 'console' | 'settings' | 'about' | 'studio';
+export type BuiltinComponent = 'browser' | 'files' | 'editor' | 'calculator' | 'console' | 'settings' | 'games' | 'studio';
 
 export interface AppWindowOptions {
   width: number;

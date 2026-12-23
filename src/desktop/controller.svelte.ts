@@ -33,6 +33,9 @@ export interface Prefs {
   monochromeIcons: boolean;
   appCornerRadius: number;
   appIconRadius: number;
+  appIconSize: number;
+  monochromeIconTint: boolean;
+  monochromeIconColor: string;
   desktopAppIds: string[];
   pinnedAppIds: string[];
   clock24Hour: boolean;
@@ -223,7 +226,7 @@ function defaultPrefs(): Prefs {
     browserOpenMode: 'normal',
     browserAutoOpenMode: false,
     taskbarAutoHide: false,
-    taskbarTransparency: 36,
+    taskbarTransparency: 45,
     taskbarMode: 'docked',
     taskbarLiquidGlass: false,
     taskbarShowSeconds: true,
@@ -233,8 +236,11 @@ function defaultPrefs(): Prefs {
     zoomLevel: 100,
     hummingbirdIcons: false,
     monochromeIcons: false,
-    appCornerRadius: 5,
+    monochromeIconTint: false,
+    monochromeIconColor: '#2f9f62',
+    appCornerRadius: 9,
     appIconRadius: 12,
+    appIconSize: 38,
     desktopAppIds: DESKTOP_ICON_APPS.slice(),
     pinnedAppIds: PINNED_APPS.slice(),
     clock24Hour: false,
@@ -266,12 +272,14 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
   const taskbarDefaultsRevision = Number(raw.taskbarDefaultsRevision) || 0;
   const radiusValue = Number(raw.appCornerRadius);
   const appCornerRadius = Number.isFinite(radiusValue)
-    ? (raw.appCornerRevision !== 3 && (Math.round(radiusValue) === 3 || Math.round(radiusValue) === 6) ? 5 : Math.max(0, Math.min(16, Math.round(radiusValue))))
+    ? (raw.appCornerRevision !== 4 && [3, 5, 6].includes(Math.round(radiusValue)) ? 9 : Math.max(0, Math.min(24, Math.round(radiusValue))))
     : base.appCornerRadius;
   const iconRadiusValue = Number(raw.appIconRadius);
   const appIconRadius = Number.isFinite(iconRadiusValue)
     ? (raw.appIconRevision !== 2 && Math.round(iconRadiusValue) === 22 ? 12 : Math.max(0, Math.min(50, Math.round(iconRadiusValue))))
     : base.appIconRadius;
+  const iconSizeValue = Number(raw.appIconSize);
+  const appIconSize = Number.isFinite(iconSizeValue) ? Math.max(24, Math.min(64, Math.round(iconSizeValue))) : base.appIconSize;
   return {
     theme: themes.includes(raw.theme) ? raw.theme : base.theme,
     wallpaper: typeof raw.wallpaper === 'string' && raw.wallpaper ? raw.wallpaper : base.wallpaper,
@@ -279,7 +287,7 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     browserOpenMode: ['normal', 'about:blank', 'blob'].includes(raw.browserOpenMode) ? raw.browserOpenMode : 'normal',
     browserAutoOpenMode: raw.browserAutoOpenMode === true,
     taskbarAutoHide: raw.taskbarAutoHide === true,
-    taskbarTransparency: Number.isFinite(transparency) ? (taskbarDefaultsRevision < 2 && transparency === 12 ? 36 : Math.max(0, Math.min(90, transparency))) : base.taskbarTransparency,
+    taskbarTransparency: Number.isFinite(transparency) ? (taskbarDefaultsRevision < 3 && (transparency === 12 || transparency === 36) ? 45 : Math.max(0, Math.min(90, transparency))) : base.taskbarTransparency,
     taskbarMode: raw.taskbarMode === 'floating' ? 'floating' : 'docked',
     taskbarLiquidGlass: raw.taskbarLiquidGlass === true,
     taskbarShowSeconds: taskbarDefaultsRevision < 2 ? true : raw.taskbarShowSeconds === true,
@@ -289,8 +297,11 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     zoomLevel: ZOOM_LEVELS.includes(Number(raw.zoomLevel)) ? Number(raw.zoomLevel) : 100,
     hummingbirdIcons: raw.hummingbirdIcons === true,
     monochromeIcons: raw.monochromeIcons === true,
+    monochromeIconTint: raw.monochromeIconTint === true,
+    monochromeIconColor: typeof raw.monochromeIconColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.monochromeIconColor) ? raw.monochromeIconColor : base.monochromeIconColor,
     appCornerRadius,
     appIconRadius,
+    appIconSize,
     desktopAppIds: normalizeIdList(raw.desktopAppIds, DESKTOP_ICON_APPS),
     pinnedAppIds: normalizeIdList(raw.pinnedAppIds, PINNED_APPS),
     clock24Hour: raw.clock24Hour === true,
@@ -365,7 +376,8 @@ export class DesktopController {
   launcherQuery = $state('');
   quickOpen = $state(false);
   dateOpen = $state(false);
-  contextMenu = $state<{ open: boolean; x: number; y: number }>({ open: false, x: 0, y: 0 });
+  contextMenu = $state<{ open: boolean; x: number; y: number; appId?: string; source?: 'desktop' | 'taskbar'; windowId?: string }>({ open: false, x: 0, y: 0 });
+  aboutOpen = $state(false);
   lock = $state<LockState>({ visible: false, reason: 'signin', ask: false, error: '', hint: '', attempts: 0, busy: false });
   installPrompt = $state<InstallPromptState | null>(null);
   confirmPrompt = $state<ConfirmPromptState | null>(null);
@@ -696,7 +708,7 @@ export class DesktopController {
       browserAutoOpenMode: this.prefs.browserAutoOpenMode,
       taskbarAutoHide: this.prefs.taskbarAutoHide,
       taskbarTransparency: this.prefs.taskbarTransparency,
-      taskbarDefaultsRevision: 2,
+      taskbarDefaultsRevision: 3,
       taskbarMode: this.prefs.taskbarMode,
       taskbarLiquidGlass: this.prefs.taskbarLiquidGlass,
       taskbarShowSeconds: this.prefs.taskbarShowSeconds,
@@ -706,10 +718,13 @@ export class DesktopController {
       zoomLevel: this.prefs.zoomLevel,
       hummingbirdIcons: this.prefs.hummingbirdIcons,
       monochromeIcons: this.prefs.monochromeIcons,
+      monochromeIconTint: this.prefs.monochromeIconTint,
+      monochromeIconColor: this.prefs.monochromeIconColor,
       appCornerRadius: this.prefs.appCornerRadius,
-      appCornerRevision: 3,
+      appCornerRevision: 4,
       appIconRadius: this.prefs.appIconRadius,
       appIconRevision: 2,
+      appIconSize: this.prefs.appIconSize,
       desktopAppIds: [...this.prefs.desktopAppIds],
       pinnedAppIds: [...this.prefs.pinnedAppIds],
       clock24Hour: this.prefs.clock24Hour,
@@ -880,6 +895,28 @@ export class DesktopController {
     this.contextMenu.open = false;
   }
 
+  openAbout(): void {
+    if (this.lock.visible) return;
+    this.closePanels();
+    this.aboutOpen = true;
+  }
+
+  closeAbout(): void {
+    this.aboutOpen = false;
+  }
+
+  openIconContextMenu(appId: string, source: 'desktop' | 'taskbar', x: number, y: number, windowId = ''): void {
+    if (this.lock.visible) return;
+    if (this.startupSignInRequired) {
+      this.showToast('Sign in to use HummingOS');
+      return;
+    }
+    this.launcherOpen = false;
+    this.quickOpen = false;
+    this.dateOpen = false;
+    this.contextMenu = { open: true, x, y, appId, source, windowId: windowId || undefined };
+  }
+
   toggleLauncher(force?: boolean): void {
     if (this.lock.visible) return;
     if (this.startupSignInRequired) {
@@ -929,6 +966,75 @@ export class DesktopController {
     }
     this.closePanels();
     this.contextMenu = { open: true, x, y };
+  }
+
+  openAppFullscreen(appId: string): void {
+    this.openApp(appId);
+    const win = this.windows.find(item => item.appId === appId);
+    if (win) this.maximizeWindow(win.id);
+  }
+
+  unpinApp(appId: string): void {
+    const next = this.prefs.pinnedAppIds.filter(id => id !== appId);
+    if (next.length === this.prefs.pinnedAppIds.length) return;
+    this.prefs.pinnedAppIds = next;
+    this.savePrefs();
+  }
+
+  removeDesktopApp(appId: string): void {
+    const next = this.prefs.desktopAppIds.filter(id => id !== appId);
+    if (next.length === this.prefs.desktopAppIds.length) return;
+    this.prefs.desktopAppIds = next;
+    if (this.iconPositions[appId]) {
+      const { [appId]: _removed, ...rest } = this.iconPositions;
+      this.iconPositions = rest;
+    }
+    this.savePrefs();
+  }
+
+  moveAppToTrash(appId: string): void {
+    this.removeDesktopApp(appId);
+    this.unpinApp(appId);
+    this.closePanels();
+    const app = this.appFor(appId);
+    this.showToast((app?.name || 'App') + ' moved to trash');
+  }
+
+  moveAppIcon(appId: string, source: 'desktop' | 'taskbar', delta: number, windowId = ''): void {
+    this.closePanels();
+    if (source === 'desktop') {
+      const ids = [...this.prefs.desktopAppIds];
+      const index = ids.indexOf(appId);
+      const target = index + delta;
+      if (index < 0 || target < 0 || target >= ids.length) return;
+      [ids[index], ids[target]] = [ids[target], ids[index]];
+      this.prefs.desktopAppIds = ids;
+      const a = this.iconPositions[ids[index]];
+      const b = this.iconPositions[ids[target]];
+      if (a && b) {
+        this.iconPositions = { ...this.iconPositions, [ids[index]]: { x: b.x, y: b.y }, [ids[target]]: { x: a.x, y: a.y } };
+      }
+      this.savePrefs();
+      return;
+    }
+    const pinned = [...this.prefs.pinnedAppIds];
+    const pinIndex = pinned.indexOf(appId);
+    if (pinIndex >= 0) {
+      const target = pinIndex + delta;
+      if (target < 0 || target >= pinned.length) return;
+      [pinned[pinIndex], pinned[target]] = [pinned[target], pinned[pinIndex]];
+      this.prefs.pinnedAppIds = pinned;
+      this.savePrefs();
+      return;
+    }
+    const win = this.windows.find(item => item.id === windowId) || this.windows.find(item => item.appId === appId);
+    if (!win) return;
+    const order = [...this.windows];
+    const index = order.findIndex(item => item.id === win.id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= order.length) return;
+    [order[index], order[target]] = [order[target], order[index]];
+    this.windows = order;
   }
 
   openApp(appId: string): void {

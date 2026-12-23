@@ -7,8 +7,8 @@
   <meta name="app-base" content="./">
   <meta name="app-host" content="github-pages">
   <title>HummingProxy · HummingOS</title>
-  <link rel="stylesheet" href="style.css?v=hummingweb-fixes-20261220-25">
-  <script src="./app-runtime-v14.js?v=hummingweb-fixes-20261220-34" defer></script>
+  <link rel="stylesheet" href="style.css?v=hummingweb-20261223-1">
+  <script src="./app-runtime-v14.js?v=hummingweb-20261223-1" defer></script>
 <style>.hummingproxy-shell-root{position:relative;min-height:100vh;width:100%;background:#000}html,body{min-height:100%;}body{margin:0}
 :root,:root[data-theme]{
   --color-bg:#000;--color-surface:#0c0c0c;--color-surface-2:#151515;--color-surface-3:#1e1e1e;
@@ -99,11 +99,23 @@ main{width:100%!important;min-height:0!important;flex:1 1 auto!important;display
 .settings-panel .toggle{border-color:var(--color-border)!important}
 .settings-panel input[type="checkbox"],.settings-panel input[type="range"]{accent-color:var(--color-text)!important}
 .settings-panel details,.settings-panel .storage-reset{border-color:var(--color-border)!important}
-.loader{background:#000!important;color:#eee!important;backdrop-filter:none!important}
-.loader .loading-bird,.loader progress{display:none!important}
-.loader p{font:12px ui-monospace,monospace!important;color:#ddd!important}
-.loader button{height:28px!important;padding:0 10px!important;border:1px solid #444!important;border-radius:5px!important;background:#111!important;color:#eee!important;box-shadow:none!important}
-.loader button:hover{background:#222!important;transform:none!important}
+.loader{position:fixed!important;inset:0!important;z-index:80!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;overflow:hidden!important;isolation:isolate;background:#000!important;color:#eee!important;backdrop-filter:none!important;padding:25px!important}
+.loader.hidden{display:none!important}
+.loader::before{content:"";position:absolute;inset:-60%;z-index:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 7%,var(--hw-loader-accent,#90e4c1) 8%,transparent 9% 16%,#ff6ec7 17%,transparent 18% 30%,#ffd166 31%,transparent 32% 45%,#5ee7ff 46%,transparent 47% 61%,#b388ff 62%,transparent 63% 78%,#7cff8a 79%,transparent 80% 94%,#ff8a5c 95%,transparent 96%);opacity:.24;animation:hwLoaderRays 5.5s linear infinite}
+.loader::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(circle,var(--hw-loader-accent,#90e4c1) 0 2px,transparent 3px),radial-gradient(circle,var(--hw-loader-muted,#5f6368) 0 1.5px,transparent 2.5px),radial-gradient(circle,#ffffffb3 0 1.5px,transparent 2.5px);background-size:110px 110px,67px 67px,173px 173px;background-position:0 0,23px 41px,60px 17px;opacity:.55;animation:hwLoaderStars 7s linear infinite,hwLoaderTwinkle 2.1s ease-in-out infinite alternate}
+.loader .loading-bird{position:absolute!important;top:0!important;left:0!important;z-index:3!important;display:flex!important;width:96px!important;height:96px!important;align-items:center!important;justify-content:center!important;pointer-events:none!important;will-change:transform!important;filter:drop-shadow(0 0 10px var(--hw-loader-glow,#90e4c155)) drop-shadow(0 0 26px var(--hw-loader-accent,#90e4c1))!important}
+.loader .loading-bird img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;animation:hwLoaderBirdSpin 1.1s linear infinite!important;transform-origin:center!important}
+.loader .loading-bird.is-bouncing img{filter:brightness(1.65) saturate(1.6)!important}
+.loader>p,.loader>small,.loader>button,.loader>.load-progress{position:relative!important;z-index:5!important}
+.loader p{margin:1em 0!important;font:400 clamp(17px,3vw,24px)/1.4 "Segoe UI",Arial,sans-serif!important;color:#ddd!important;text-shadow:0 2px 12px #000c}
+.loader small{color:#b4d6bf!important}
+.loader button{height:38px!important;margin-top:18px!important;padding:0 18px!important;border:1px solid var(--hw-loader-button-border,#4e7559)!important;border-radius:8px!important;background:var(--hw-loader-button-bg,#214d2b)!important;color:var(--hw-loader-button-text,#f1fff4)!important;box-shadow:none!important;font-size:14px!important;cursor:pointer!important}
+.loader button:hover{filter:brightness(1.12);transform:none!important}
+@keyframes hwLoaderRays{to{transform:rotate(360deg)}}
+@keyframes hwLoaderStars{to{background-position:110px 110px,90px 108px,233px 190px}}
+@keyframes hwLoaderTwinkle{from{opacity:.35}to{opacity:.75}}
+@keyframes hwLoaderBirdSpin{from{transform:rotate(0deg) scale(1) hue-rotate(0deg)}50%{transform:rotate(180deg) scale(1.12) hue-rotate(180deg)}to{transform:rotate(360deg) scale(1) hue-rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loader::before,.loader::after{animation:none!important}.loader .loading-bird img{animation:none!important}}
 footer{display:none!important}
 @keyframes galaxy-tab-expand{from{width:50px;max-width:50px;opacity:.65}to{width:190px;max-width:190px;opacity:1}}
 @media(max-width:700px){
@@ -251,7 +263,7 @@ footer{display:none!important}
       <div class="recovery-actions"><button id="recoveryRetry" type="button">Retry / reload</button><button id="repairProxy" type="button" class="hidden">Repair proxy</button></div>
     </aside>
     <div class="loader hidden" id="loader" role="status" aria-live="polite">
-      <div class="loading-bird" aria-hidden="true"><img src="https://uploads.onecompiler.io/447kr4gf2/44f9wbztv/humming%5Bbird%5DTech%20logo%20%285%29.png" alt=""></div>
+      <div class="loading-bird" aria-hidden="true"><img src="../img/loading.png" alt=""></div>
       <p>our hummingbird army is looking for relevant sites</p>
       <progress id="loadProgress" class="load-progress" max="100" value="0" aria-label="Page loading progress"></progress>
       <small id="loadDetail">Connecting…</small>
@@ -260,5 +272,93 @@ footer{display:none!important}
     <footer>Do captchas slowly. The scramjets launching the humminigbirds are so fast, you might get stuck in a loop.</footer>
   </div>
   </div>
+<script>
+(() => {
+  const loader = document.getElementById('loader');
+  const bird = loader?.querySelector('.loading-bird');
+  if (!loader || !bird) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let raf = 0;
+  let x = 0;
+  let y = 0;
+  let vx = 0;
+  let vy = 0;
+  let initialized = false;
+  let last = 0;
+  let bounceTimer = 0;
+  function bounds() {
+    const size = bird.offsetWidth || 96;
+    return {
+      maxX: Math.max(0, loader.clientWidth - size),
+      maxY: Math.max(0, loader.clientHeight - size)
+    };
+  }
+  function place() {
+    const b = bounds();
+    x = Math.round(b.maxX * 0.14);
+    y = Math.round(b.maxY * 0.16);
+    const speed = 170 + Math.random() * 95;
+    const angle = 0.32 + Math.random() * 0.72;
+    vx = Math.cos(angle) * speed * (Math.random() < 0.5 ? -1 : 1);
+    vy = Math.sin(angle) * speed;
+    initialized = true;
+  }
+  function tick(now) {
+    raf = 0;
+    if (loader.classList.contains('hidden')) return;
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    last = now;
+    const b = bounds();
+    if (reduced.matches) {
+      bird.style.transform = `translate3d(${Math.round(b.maxX / 2)}px,${Math.round(b.maxY * 0.1)}px,0)`;
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    x += vx * dt;
+    y += vy * dt;
+    let bounced = false;
+    if (x <= 0) { x = 0; vx = Math.abs(vx); bounced = true; }
+    else if (x >= b.maxX) { x = b.maxX; vx = -Math.abs(vx); bounced = true; }
+    if (y <= 0) { y = 0; vy = Math.abs(vy); bounced = true; }
+    else if (y >= b.maxY) { y = b.maxY; vy = -Math.abs(vy); bounced = true; }
+    if (bounced) {
+      const speed = Math.min(460, Math.hypot(vx, vy) * 1.03 + 9);
+      const angle = Math.atan2(vy || 1, vx || 1);
+      vx = Math.cos(angle) * speed;
+      vy = Math.sin(angle) * speed;
+      bird.classList.add('is-bouncing');
+      clearTimeout(bounceTimer);
+      bounceTimer = setTimeout(() => bird.classList.remove('is-bouncing'), 280);
+    }
+    const tilt = Math.max(-16, Math.min(16, vx / 26));
+    bird.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${tilt.toFixed(1)}deg)`;
+    raf = requestAnimationFrame(tick);
+  }
+  function start() {
+    if (raf || loader.classList.contains('hidden')) return;
+    const b = bounds();
+    if (!initialized) place();
+    x = Math.min(Math.max(0, x), b.maxX);
+    y = Math.min(Math.max(0, y), b.maxY);
+    last = 0;
+    raf = requestAnimationFrame(tick);
+  }
+  function stop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+  new MutationObserver(() => {
+    if (loader.classList.contains('hidden')) stop();
+    else start();
+  }).observe(loader, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', () => {
+    const b = bounds();
+    x = Math.min(Math.max(0, x), b.maxX);
+    y = Math.min(Math.max(0, y), b.maxY);
+    if (!loader.classList.contains('hidden')) start();
+  });
+  if (!loader.classList.contains('hidden')) start();
+})();
+</script>
 </body>
 </html>

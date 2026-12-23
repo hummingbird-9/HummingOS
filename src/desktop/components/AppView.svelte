@@ -7,7 +7,7 @@
   import CalculatorApp from '../apps/CalculatorApp.svelte';
   import ConsoleApp from '../apps/console/ConsoleApp.svelte';
   import SettingsApp from '../apps/SettingsApp.svelte';
-  import AboutApp from '../apps/AboutApp.svelte';
+  import GamesApp from '../apps/GamesApp.svelte';
   import StudioApp from '../apps/StudioApp.svelte';
   import ExternalApp from './ExternalApp.svelte';
   import type { ConsoleApi } from '../apps/console/types';
@@ -73,8 +73,8 @@
     {/key}
   {:else if app.component === 'settings'}
     <SettingsApp {controller} />
-  {:else if app.component === 'about'}
-    <AboutApp {controller} />
+  {:else if app.component === 'games'}
+    <GamesApp {controller} {win} />
   {:else if app.component === 'studio'}
     <StudioApp {controller} {win} />
   {/if}

@@ -88,6 +88,19 @@
     controller.openApp(id);
   }
 
+  function onContext(event: MouseEvent, id: string): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const area = document.querySelector<HTMLElement>('#os-workspace')?.getBoundingClientRect();
+    const scale = controller.uiScale || 1;
+    controller.openIconContextMenu(
+      id,
+      'desktop',
+      area ? (event.clientX - area.left) / scale : event.clientX,
+      area ? (event.clientY - area.top) / scale : event.clientY
+    );
+  }
+
   function clampAll(): void {
     const next: Record<string, IconPoint> = {};
     for (const id of ids) {
@@ -121,6 +134,7 @@
       onpointercancel={onPointerUp}
       ondragstart={event => event.preventDefault()}
       onclick={event => onClick(event, app.id)}
+      oncontextmenu={event => onContext(event, app.id)}
       aria-label={app.name}
     >
       <span class="os-app-icon" data-app-icon={app.id}><AppIcon app={app} hummingbird={controller.prefs.hummingbirdIcons} /></span>

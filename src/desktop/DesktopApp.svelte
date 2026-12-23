@@ -81,6 +81,35 @@
     else if (!(event.target as HTMLElement | null)?.closest('.os-taskbar')) taskbarRevealed = false;
   }
 
+  function hexToHue(value: string): number {
+    const match = /^#([0-9a-f]{6})$/i.exec(String(value || ''));
+    if (!match) return 140;
+    const num = parseInt(match[1], 16);
+    const r = ((num >> 16) & 255) / 255;
+    const g = ((num >> 8) & 255) / 255;
+    const b = (num & 255) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+    if (!delta) return 140;
+    let hue = 0;
+    if (max === r) hue = ((g - b) / delta) % 6;
+    else if (max === g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+    return Math.round((hue * 60 + 360) % 360);
+  }
+
+  function isReservedShortcut(event: KeyboardEvent): boolean {
+    const key = String(event.key || '').toLowerCase();
+    const modified = event.ctrlKey || event.metaKey;
+    if (modified && ['t', 'w', 'n', 'l', 'r', 'd', 'h', 'tab', 'u', 'p', 'o', '+', '-', '0', '=', '_'].includes(key)) return true;
+    if (modified && /^[1-9]$/.test(key)) return true;
+    if (modified && event.shiftKey && ['i', 'j', 'c'].includes(key)) return true;
+    if (event.key === 'F5' || event.key === 'F12') return true;
+    if (event.altKey && ['ArrowLeft', 'ArrowRight', 'F4'].includes(event.key)) return true;
+    return false;
+  }
+
   function isHomeKey(event: KeyboardEvent): boolean {
     const key = String(event.key || '').toLowerCase();
     return ['meta', 'os', 'super', 'hyper'].includes(key) || ['MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'Super_L', 'Super_R', 'Hyper_L', 'Hyper_R'].includes(event.code);
@@ -132,6 +161,12 @@
       event.stopPropagation();
       event.stopImmediatePropagation();
       openTerminalShortcut();
+      return;
+    }
+    if (isReservedShortcut(event)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      shortcuts(event);
     }
   }
 
@@ -245,6 +280,40 @@
     if (opened) waitForBrowser(opened.id, reopen);
   }
 
+  function openBrowserAddress(): void {
+    const existing = controller.windows.find(win => win.appId === 'browser');
+    if (existing) {
+      controller.focusWindow(existing.id);
+      const commands = browserCommandsFor(existing.id);
+      if (commands) {
+        commands.focusAddress();
+        return;
+      }
+    }
+    controller.openApp('browser');
+    const opened = controller.windows.find(win => win.appId === 'browser');
+    if (!opened) return;
+    let tries = 0;
+    if (browserWaitTimer) clearInterval(browserWaitTimer);
+    browserWaitTimer = setInterval(() => {
+      tries += 1;
+      const commands = browserCommandsFor(opened.id);
+      if (commands) {
+        if (browserWaitTimer) clearInterval(browserWaitTimer);
+        browserWaitTimer = null;
+        commands.focusAddress();
+      } else if (tries > 100) {
+        if (browserWaitTimer) clearInterval(browserWaitTimer);
+        browserWaitTimer = null;
+      }
+    }, 100);
+  }
+
+  function refreshDesktop(): void {
+    void controller.refreshDesktopItems();
+    controller.showToast('Desktop refreshed');
+  }
+
   function shortcuts(event: KeyboardEvent): void {
     if (isHomeKey(event)) {
       event.preventDefault();
@@ -266,6 +335,7 @@
     const inNano = Boolean((event.target as HTMLElement | null)?.closest?.('.console-nano-shell'));
     if (inNano) return;
     if (event.key === 'Escape') {
+      if (controller.aboutOpen) controller.closeAbout();
       controller.closePanels();
       return;
     }
@@ -278,20 +348,50 @@
       openBrowserNewTab(event.shiftKey);
       return;
     }
-    const reserved = new Set(['n', 'w', 'l', 'r', 'tab', 'd', 'h']);
-    const devtools = event.shiftKey && ['i', 'j', 'c'].includes(key);
-    if (modified && (reserved.has(key) || devtools)) {
+    if (modified && !event.altKey && key === 'n') {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
+      if (win?.appId === 'browser') sendBrowserShortcut(win, event);
+      else openBrowserNewTab(false);
+      return;
+    }
+    const devtools = event.shiftKey && ['i', 'j', 'c'].includes(key);
+    if (modified && (isReservedShortcut(event) || devtools)) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      if (key === 'w') {
+        if (win?.appId === 'browser') sendBrowserShortcut(win, event);
+        else if (win) controller.closeWindow(win.id);
+        return;
+      }
+      if (key === 'l') {
+        if (win?.appId === 'browser') sendBrowserShortcut(win, event);
+        else openBrowserAddress();
+        return;
+      }
+      if (key === 'r') {
+        if (win?.appId === 'browser') sendBrowserShortcut(win, event);
+        else refreshDesktop();
+        return;
+      }
+      if (devtools) return;
       if (win?.appId === 'browser') sendBrowserShortcut(win, event);
       return;
     }
-    if (event.key === 'F5' || event.key === 'F12') {
+    if (event.key === 'F5') {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
       if (win?.appId === 'browser') sendBrowserShortcut(win, event);
+      else refreshDesktop();
+      return;
+    }
+    if (event.key === 'F12') {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
       return;
     }
     if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
@@ -322,6 +422,13 @@
   }
 
   onMount(() => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const swUrl = new URL('./sw.js', document.baseURI).href;
+        const swScope = new URL('./', document.baseURI).href;
+        navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {});
+      }
+    } catch {}
     document.addEventListener('keydown', shortcuts, true);
     document.addEventListener('keyup', homeKeyRelease, true);
     window.addEventListener('pointerdown', activity, true);
@@ -358,7 +465,8 @@
   data-taskbar-icons={controller.prefs.taskbarIconSize}
   data-desktop-icons={String(controller.prefs.showDesktopIcons)}
   data-monochrome-icons={String(controller.prefs.monochromeIcons)}
-  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(16, Number(controller.prefs.appCornerRadius) || 0))}px;--app-icon-radius:${Math.max(0, Math.min(50, Math.round(Number(controller.prefs.appIconRadius) || 0)))}%;--wallpaper-image:${wallpaperImageCss(controller.prefs.wallpaper)}`}
+  data-monochrome-tint={String(controller.prefs.monochromeIcons && controller.prefs.monochromeIconTint)}
+  style={`--taskbar-alpha:${Math.max(0.1, 1 - controller.prefs.taskbarTransparency / 100)};--accent:${controller.prefs.accentColor};--ui-scale:${controller.uiScale};--font-scale:${controller.prefs.fontScale / 100};--app-corner-radius:${Math.max(0, Math.min(24, Number(controller.prefs.appCornerRadius) || 0))}px;--app-icon-radius:${Math.max(0, Math.min(50, Math.round(Number(controller.prefs.appIconRadius) || 0)))}%;--app-icon-size:${Math.max(24, Math.min(64, Math.round(Number(controller.prefs.appIconSize) || 38)))}px;--mono-icon-hue:${hexToHue(controller.prefs.monochromeIconColor)}deg;--wallpaper-image:${wallpaperImageCss(controller.prefs.wallpaper)}`}
   onpointerdowncapture={closePanelsFromPointer}
   onpointermove={onPointerMove}
   onpointerleave={() => { taskbarRevealed = false; }}

@@ -44,6 +44,20 @@
     if (consumeAppDragClick()) return;
     controller.openApp(app.id);
   }
+
+  function openAppMenu(event: MouseEvent, appId: string, windowId = ''): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const area = document.querySelector<HTMLElement>('#os-workspace')?.getBoundingClientRect();
+    const scale = controller.uiScale || 1;
+    controller.openIconContextMenu(
+      appId,
+      'taskbar',
+      area ? (event.clientX - area.left) / scale : event.clientX,
+      area ? (event.clientY - area.top) / scale : event.clientY,
+      windowId
+    );
+  }
 </script>
 
 <nav class="os-taskbar" data-mode={controller.prefs.taskbarMode} data-liquid={String(controller.prefs.taskbarLiquidGlass)} aria-label="Home taskbar">
@@ -51,7 +65,7 @@
   <span class="os-task-separator"></span>
   <div class="os-pinned-apps">
     {#each controller.pinnedApps as app (app.id)}
-      <button type="button" data-open-app={app.id} title={app.name} aria-label={app.name} onpointerdown={event => startPinDrag(event, app)} onclick={() => openPinned(app)}>
+      <button type="button" data-open-app={app.id} title={app.name} aria-label={app.name} onpointerdown={event => startPinDrag(event, app)} onclick={() => openPinned(app)} oncontextmenu={event => openAppMenu(event, app.id)}>
         <span class="os-pinned-icon" data-app-icon={app.id}><AppIcon app={app} hummingbird={controller.prefs.hummingbirdIcons} /></span>
       </button>
     {/each}
@@ -60,7 +74,7 @@
   <div class="os-running-apps" id="os-running-apps">
     {#each controller.windows as win (win.id)}
       {@const app = controller.appFor(win.appId)}
-      <button type="button" class="os-running-item" class:active={win.id === controller.focusedId} class:minimized={win.minimized} data-task-window={win.id} title={win.title} onclick={() => controller.toggleTaskbarWindow(win.id)}>
+      <button type="button" class="os-running-item" class:active={win.id === controller.focusedId} class:minimized={win.minimized} data-task-window={win.id} title={win.title} onclick={() => controller.toggleTaskbarWindow(win.id)} oncontextmenu={event => openAppMenu(event, win.appId, win.id)}>
         {#if app}<span class="os-task-icon" data-app-icon={win.appId}><AppIcon app={app} hummingbird={controller.prefs.hummingbirdIcons} /></span>{/if}
         <small>{win.title}</small>
       </button>

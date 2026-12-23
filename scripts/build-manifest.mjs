@@ -40,7 +40,7 @@ const core = [
 ];
 for (const [relative, required] of core) add(relative, required);
 
-const appFolders = ['Files', 'Editor', 'Calculator', 'Console', 'Settings', 'About', 'Studio', 'AppWriter', 'x86Terminal'];
+const appFolders = ['Files', 'Editor', 'Calculator', 'Console', 'Settings', 'Games', 'About', 'Studio', 'AppWriter', 'x86Terminal'];
 for (const folder of appFolders) {
   for (const relative of walk(path.join(root, 'assets/apps', folder))) {
     const name = relative.split('/').pop() || '';
