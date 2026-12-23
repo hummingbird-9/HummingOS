@@ -244,7 +244,7 @@ function defaultPrefs(): Prefs {
     monochromeIcons: false,
     monochromeIconTint: false,
     monochromeIconColor: '#2f9f62',
-    appCornerRadius: 9,
+    appCornerRadius: 3,
     appIconRadius: 12,
     appIconSize: 38,
     desktopAppIds: DESKTOP_ICON_APPS.slice(),
@@ -277,8 +277,10 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
   const transparency = Number(raw.taskbarTransparency);
   const taskbarDefaultsRevision = Number(raw.taskbarDefaultsRevision) || 0;
   const radiusValue = Number(raw.appCornerRadius);
+  const cornerRevision = Number(raw.appCornerRevision) || 0;
+  const roundedRadius = Math.round(radiusValue);
   const appCornerRadius = Number.isFinite(radiusValue)
-    ? (raw.appCornerRevision !== 4 && [3, 5, 6].includes(Math.round(radiusValue)) ? 9 : Math.max(0, Math.min(24, Math.round(radiusValue))))
+    ? (cornerRevision < 5 && (roundedRadius === 9 || (cornerRevision < 4 && [3, 5, 6].includes(roundedRadius))) ? base.appCornerRadius : Math.max(0, Math.min(24, roundedRadius)))
     : base.appCornerRadius;
   const iconRadiusValue = Number(raw.appIconRadius);
   const appIconRadius = Number.isFinite(iconRadiusValue)
@@ -733,7 +735,7 @@ export class DesktopController {
       monochromeIconTint: this.prefs.monochromeIconTint,
       monochromeIconColor: this.prefs.monochromeIconColor,
       appCornerRadius: this.prefs.appCornerRadius,
-      appCornerRevision: 4,
+      appCornerRevision: 5,
       appIconRadius: this.prefs.appIconRadius,
       appIconRevision: 2,
       appIconSize: this.prefs.appIconSize,

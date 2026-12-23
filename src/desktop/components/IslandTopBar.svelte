@@ -6,7 +6,7 @@
   const themeLabel = $derived(THEMES.find(theme => theme.id === controller.prefs.theme)?.label || controller.prefs.theme);
 </script>
 
-<header class="os-island-topbar" role="toolbar" aria-label="Island top bar">
+<header class="os-island-topbar" role="toolbar" aria-label="Top bar">
   <button type="button" class="os-island-brand" aria-label="About HummingOS" title="About HummingOS" data-about-toggle onclick={() => controller.openAbout()}>
     <img src="./assets/humming.png" alt="" />
     <span>HummingOS</span>

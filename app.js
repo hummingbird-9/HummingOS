@@ -59,12 +59,12 @@ function launchDocument() {
   <title>HummingOS</title>
   <link rel="icon" href="./assets/humming.png?v=20261222-favicon-pixel-bird">
   <link rel="stylesheet" href="./styles.css?v=20261218-remove-notes-cleanup">
-  <link rel="stylesheet" href="./desktop.css?v=20261223-taskbar-5">
+  <link rel="stylesheet" href="./desktop.css?v=20261223-taskbar-6">
   <script>window.__HUMMINGOS_LAUNCHED__=true;window.__HUMMINGOS_BASE__=${baseScript};<\/script>
 </head>
 <body>
   <main id="app" aria-live="polite"><div class="initial-loading" role="status">Loading HummingOS…</div></main>
-  <script type="module" src="./app.js?v=20261223-taskbar-5"><\/script>
+  <script type="module" src="./app.js?v=20261223-taskbar-6"><\/script>
 </body>
 </html>`;
 }
@@ -81,7 +81,7 @@ function fillLaunchDocument(doc) {
   icon.rel = 'icon';
   icon.href = APP_BASE + 'assets/humming.png?v=20261222-favicon-pixel-bird';
   doc.head.appendChild(icon);
-  for (const href of [APP_BASE + 'styles.css?v=20261218-remove-notes-cleanup', APP_BASE + 'desktop.css?v=20261223-taskbar-5']) {
+  for (const href of [APP_BASE + 'styles.css?v=20261218-remove-notes-cleanup', APP_BASE + 'desktop.css?v=20261223-taskbar-6']) {
     const link = doc.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -102,7 +102,7 @@ function fillLaunchDocument(doc) {
   doc.body.replaceChildren(main);
   const module = doc.createElement('script');
   module.type = 'module';
-  module.src = APP_BASE + 'app.js?v=20261223-taskbar-5';
+  module.src = APP_BASE + 'app.js?v=20261223-taskbar-6';
   doc.body.appendChild(module);
 }
 function launchHummingOS(mode) {
@@ -134,13 +134,13 @@ function showLaunchScreen() {
   $('[data-launch]').onclick = () => launchHummingOS(mode);
   $('[data-normal-launch]').onclick = showModes;
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-26";
+const BOOT_CACHE_VERSION = "hummingos-fallback-27";
 const FALLBACK_BOOT_FILES = [
   ["index.html", true, 711],
   ["app.js", true, 25168],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 680358],
-  ["desktop.css", true, 216228],
+  ["desktop.js", true, 680429],
+  ["desktop.css", true, 216603],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
   ["assets/humming.png", true, 9269],
@@ -150,8 +150,8 @@ const FALLBACK_BOOT_FILES = [
   ["assets/apps/Console/index.html", true, 6587],
   ["assets/apps/Settings/index.html", true, 6428],
   ["assets/apps/About/index.html", true, 1575],
-  ["assets/apps/HummingWeb/index.html", true, 164061],
-  ["assets/apps/HummingWeb/engine/hummingos.html", true, 38778],
+  ["assets/apps/HummingWeb/index.html", true, 164622],
+  ["assets/apps/HummingWeb/engine/hummingos.html", true, 37789],
   ["assets/apps/HummingWeb/engine/style.css", true, 20777],
   ["assets/apps/HummingWeb/engine/app-runtime-v14.js", true, 197925]
 ].map(([path, required, bytes]) => ({ path, bytes: Number(bytes) || 0, required: Boolean(required) }));

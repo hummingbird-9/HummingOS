@@ -806,7 +806,7 @@
   proxyEngineFrame.className = 'proxy-engine-frame is-idle';
   proxyEngineFrame.title = 'HummingProxy';
   proxyEngineFrame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
-  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-20261223-3', location.href).href;
+  proxyEngineFrame.src = new URL('./engine/hummingos.html?popup=1&hummingos-host=1&v=hummingweb-20261223-4', location.href).href;
   const localBirdUrl = new URL('./img/loading.png', location.href).href;
   const HUMING_COLORS = {
     slate: {
@@ -881,14 +881,15 @@
     #hummingProxyApp .shell{display:flex!important;width:100%!important;height:100%!important;min-height:0!important;align-items:stretch!important;justify-content:flex-start!important;padding:0!important;background:#fff!important}
     #hummingProxyApp main{display:flex!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;align-items:stretch!important;justify-content:flex-start!important}
     #hummingProxyApp .top-button-container,#hummingProxyApp .utility-controls-container,#hummingProxyApp footer,#hummingProxyApp #home,#hummingProxyApp .tabs-header,#hummingProxyApp .viewport-navbar,#hummingProxyApp .bookmark-bar,#hummingProxyApp #emptyTab,#hummingProxyApp #settings,#hummingProxyApp #diagnosticsPanel,#hummingProxyApp #recoveryHelp{display:none!important}
-    html.proxy-only #hummingProxyApp .loader{position:fixed!important;inset:0!important;z-index:90!important;display:flex!important;width:auto!important;height:auto!important;margin:0!important;padding:25px!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;overflow:hidden!important;background:var(--hw-loader-bg,#091d0b)!important;color:var(--hw-loader-text,#eee)!important;font-family:"Segoe UI",Arial,sans-serif!important;text-align:center!important;pointer-events:auto!important;backdrop-filter:none!important}
+    html.proxy-only #hummingProxyApp .loader{position:fixed!important;inset:0!important;z-index:90!important;display:flex!important;width:auto!important;height:auto!important;margin:0!important;padding:25px!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;overflow:hidden!important;background:rgba(0,0,0,.58)!important;color:#f3f4f6!important;font-family:"Segoe UI",Arial,sans-serif!important;text-align:center!important;pointer-events:auto!important;backdrop-filter:blur(16px) saturate(1.05)!important;-webkit-backdrop-filter:blur(16px) saturate(1.05)!important}
     html.proxy-only #hummingProxyApp .loader.hidden{display:none!important}
+    html.proxy-only #hummingProxyApp .loader::before,html.proxy-only #hummingProxyApp .loader::after{display:none!important;content:none!important;background:none!important;animation:none!important}
     html.proxy-only #hummingProxyApp .loader > .loading-bird{position:absolute!important;top:0!important;left:0!important;z-index:3!important;display:flex!important;width:96px!important;height:96px!important;align-items:center!important;justify-content:center!important;animation:none!important;will-change:transform!important;filter:drop-shadow(0 0 10px var(--hw-loader-glow,#90e4c155)) drop-shadow(0 0 26px var(--hw-loader-accent,#90e4c1))!important}
-    html.proxy-only #hummingProxyApp .loader > .loading-bird img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;animation:hwLoaderBirdSpin 1.1s linear infinite!important;transform-origin:center!important}
+    html.proxy-only #hummingProxyApp .loader > .loading-bird img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;animation:hwLoaderBirdSpin .85s linear infinite!important;transform-origin:center!important}
     html.proxy-only #hummingProxyApp .loader > p,html.proxy-only #hummingProxyApp .loader > small,html.proxy-only #hummingProxyApp .loader > button,html.proxy-only #hummingProxyApp .loader > .load-progress{position:relative!important;z-index:5!important}
-    html.proxy-only #hummingProxyApp .loader > p{display:block!important;margin:1em 0!important;color:var(--hw-loader-text,#eee)!important;font:400 clamp(17px,3vw,24px)/1.4 "Segoe UI",Arial,sans-serif!important}
-    html.proxy-only #hummingProxyApp .loader > small{display:block!important;color:var(--hw-loader-muted,#b4d6bf)!important;font-size:13px!important}
-    html.proxy-only #hummingProxyApp .loader > button{display:inline-block!important;margin-top:24px!important;padding:9px 16px!important;border:1px solid var(--hw-loader-button-border,#4e7559)!important;border-radius:8px!important;background:var(--hw-loader-button-bg,#214d2b)!important;color:var(--hw-loader-button-text,#f1fff4)!important;box-shadow:none!important;font-size:14px!important;cursor:pointer!important}
+    html.proxy-only #hummingProxyApp .loader > p{display:block!important;margin:1em 0!important;color:#f3f4f6!important;font:400 clamp(17px,3vw,24px)/1.4 "Segoe UI",Arial,sans-serif!important}
+    html.proxy-only #hummingProxyApp .loader > small{display:block!important;color:#d3d8df!important;font-size:13px!important}
+    html.proxy-only #hummingProxyApp .loader > button{display:inline-block!important;margin-top:24px!important;padding:9px 16px!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:8px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;box-shadow:none!important;font-size:14px!important;cursor:pointer!important}
     html.proxy-only #hummingProxyApp .loader > .load-progress{display:block!important;width:min(460px,88vw)!important;height:5px!important;margin:16px 0 10px!important;border:0!important;border-radius:8px!important;overflow:hidden!important;background:var(--hw-loader-track,#ffffff28)!important;appearance:none!important;-webkit-appearance:none!important;opacity:0!important;transition:opacity .18s ease!important}
     html.proxy-only #hummingProxyApp .loader > .load-progress.active{opacity:1!important}
     html.proxy-only #hummingProxyApp .loader > .load-progress::-webkit-progress-bar{background:var(--hw-loader-track,#ffffff28)!important;border-radius:8px!important}
@@ -1032,7 +1033,9 @@
   const recentlyClosedTabs = [];
   const SAVED_TABS_KEY = 'mockOpenTabs';
   let tabWidthLockTimer = null;
+  let tabsHovering = false;
   const TAB_EXPAND_DELAY = 120;
+  const TAB_EXPAND_HOVER_MULTIPLIER = 3;
 
   const chromeIcon = '<img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Globe_icon_2014-06-26_22-09.png" alt="" referrerpolicy="no-referrer">';
   const icon = (mark, color = '') => `<div class="shortcut-icon"${color ? ` style="color:${color}"` : ''}>${mark}</div>`;
@@ -1107,7 +1110,7 @@
       tabWidthLockTimer = null;
       tabs.forEach(tab => { delete tab.lockedWidth; });
       tabsContainer.querySelectorAll('.tab').forEach(element => { element.style.flex = ''; });
-    }, TAB_EXPAND_DELAY);
+    }, tabsHovering ? TAB_EXPAND_DELAY * TAB_EXPAND_HOVER_MULTIPLIER : TAB_EXPAND_DELAY);
   }
 
   function renderTabs() {
@@ -1545,6 +1548,14 @@
   }
 
   tabsContainer.addEventListener('mouseleave', hideTabPreview);
+  tabsContainer.addEventListener('pointerenter', () => {
+    tabsHovering = true;
+    if (tabWidthLockTimer) scheduleTabWidthUnlock();
+  });
+  tabsContainer.addEventListener('pointerleave', () => {
+    tabsHovering = false;
+    if (tabWidthLockTimer) scheduleTabWidthUnlock();
+  });
   document.addEventListener('pointermove', event => {
     if (previewTabId == null) return;
     const target = event.target;

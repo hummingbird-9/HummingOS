@@ -470,11 +470,11 @@
         <button type="button" class={controller.prefs.taskbarMode === 'floating' ? 'selected' : ''} data-taskbar-mode="floating" onclick={() => controller.setPref('taskbarMode', 'floating')}><i class="swatch floating"></i>Floating island</button>
       </div>
       <label class="setting-check">
-        <span><b>Island top bar</b><small>Show the clock, search and About bird at the top when the taskbar is a floating island.</small></span>
+        <span><b>Island top bar</b><small>Show the clock, search and About bird in a full-width macOS-style bar at the top when the taskbar is a floating island.</small></span>
         <input id="island-top-bar" type="checkbox" checked={controller.prefs.islandTopBar} onchange={event => controller.setPref('islandTopBar', (event.currentTarget as HTMLInputElement).checked)} />
       </label>
       <label class="setting-range">
-        <span><b>Top bar transparency</b><small>Used by the floating island top bar.</small></span>
+        <span><b>Top bar transparency</b><small>Used by the full-width top bar.</small></span>
         <input id="top-bar-transparency" type="range" min="0" max="90" step="1" value={controller.prefs.topBarTransparency} oninput={event => setTopBarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="top-bar-transparency-value">{controller.prefs.topBarTransparency}%</output>
       </label>
