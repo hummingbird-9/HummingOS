@@ -60,21 +60,21 @@ jobs:
 
           const file = 'app.js';
           let source = fs.readFileSync(file, 'utf8');
-          const version = source.match(/const BOOT_CACHE_VERSION = "hummingos-fallback-(\\d+)";/);
+          const version = source.match(/const BOOT_CACHE_VERSION = "hummingos-fallback-(\d+)";/);
           if (!version) throw new Error('Could not locate fallback cache version');
           source = source.replace(version[0], 'const BOOT_CACHE_VERSION = "hummingos-fallback-' + (Number(version[1]) + 1) + '";');
 
           const start = source.indexOf('const FALLBACK_BOOT_FILES = [');
           const end = source.indexOf('].map(', start);
           if (start < 0 || end < 0) throw new Error('Could not locate fallback boot file list');
-          const block = source.slice(start, end + 1).replace(/\\["([^"]+)",\\s*(true|false),\\s*\\d+\\]/g, (entry, path, required) => {
+          const block = source.slice(start, end + 1).replace(/\["([^"]+)",\s*(true|false),\s*\d+\]/g, (entry, path, required) => {
             if (!fs.existsSync(path)) return entry;
             return '["' + path + '", ' + required + ', ' + fs.statSync(path).size + ']';
           });
           source = source.slice(0, start) + block + source.slice(end + 1);
 
           for (let attempt = 0; attempt < 5; attempt++) {
-            const selfEntry = source.match(/\\["app\\.js", true, (\\d+)\\]/);
+            const selfEntry = source.match(/\["app\.js", true, (\d+)\]/);
             if (!selfEntry) throw new Error('Could not locate app.js fallback size');
             const actualSize = Buffer.byteLength(source);
             if (Number(selfEntry[1]) === actualSize) break;
