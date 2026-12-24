@@ -1305,14 +1305,14 @@ export class DesktopController {
     if (win) this.maximizeWindow(win.id);
   }
 
-  unpinApp(appId: string): void {
+  unpinApp(appId: string, createDesktopShortcut = true): void {
     const next = this.prefs.pinnedAppIds.filter(id => id !== appId);
     if (next.length === this.prefs.pinnedAppIds.length) return;
     this.prefs.pinnedAppIds = next;
     this.prefs.desktopHiddenAppIds = this.prefs.desktopHiddenAppIds.filter(id => id !== appId);
     this.savePrefs();
     const app = this.appFor(appId);
-    if (app) void this.ensureDesktopShortcut(app).then(() => this.refreshDesktopItems()).catch(() => {});
+    if (createDesktopShortcut && app) void this.ensureDesktopShortcut(app).then(() => this.refreshDesktopItems()).catch(() => {});
   }
 
   removeDesktopApp(appId: string): void {
