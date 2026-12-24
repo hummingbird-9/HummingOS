@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'hummingos-shell-v1';
+const SHELL_CACHE = 'hummingos-shell-v2';
 const GAMES_CACHE = 'hummingos-games-v1';
 const SHELL_FILES = [
   './',
@@ -31,6 +31,8 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     await self.clients.claim();
+    const oldShellCaches = (await caches.keys()).filter(name => name.startsWith('hummingos-shell-') && name !== SHELL_CACHE);
+    await Promise.all(oldShellCaches.map(name => caches.delete(name)));
   })());
 });
 

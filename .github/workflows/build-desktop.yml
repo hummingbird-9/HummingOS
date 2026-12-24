@@ -1,0 +1,99 @@
+name: Build HummingOS desktop assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/desktop/**"
+      - "src/applications/**"
+      - "src/sdk/**"
+      - "src/accounts/**"
+      - "src/app-studio/**"
+      - "desktop.css"
+      - "index.html"
+      - "app.js"
+      - "sw.js"
+      - "scripts/build-platform.mjs"
+      - "scripts/build-manifest.mjs"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/build-desktop.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hummingos-desktop-main-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build desktop bundle
+        run: pnpm build:desktop
+
+      - name: Refresh offline fallback metadata
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+
+          const file = 'app.js';
+          let source = fs.readFileSync(file, 'utf8');
+          const version = source.match(/const BOOT_CACHE_VERSION = "hummingos-fallback-(\\d+)";/);
+          if (!version) throw new Error('Could not locate fallback cache version');
+          source = source.replace(version[0], 'const BOOT_CACHE_VERSION = "hummingos-fallback-' + (Number(version[1]) + 1) + '";');
+
+          const start = source.indexOf('const FALLBACK_BOOT_FILES = [');
+          const end = source.indexOf('].map(', start);
+          if (start < 0 || end < 0) throw new Error('Could not locate fallback boot file list');
+          const block = source.slice(start, end + 1).replace(/\\["([^"]+)",\\s*(true|false),\\s*\\d+\\]/g, (entry, path, required) => {
+            if (!fs.existsSync(path)) return entry;
+            return '["' + path + '", ' + required + ', ' + fs.statSync(path).size + ']';
+          });
+          source = source.slice(0, start) + block + source.slice(end + 1);
+
+          for (let attempt = 0; attempt < 5; attempt++) {
+            const selfEntry = source.match(/\\["app\\.js", true, (\\d+)\\]/);
+            if (!selfEntry) throw new Error('Could not locate app.js fallback size');
+            const actualSize = Buffer.byteLength(source);
+            if (Number(selfEntry[1]) === actualSize) break;
+            source = source.replace(selfEntry[0], '["app.js", true, ' + actualSize + ']');
+          }
+          fs.writeFileSync(file, source);
+          NODE
+
+      - name: Regenerate boot manifest
+        run: pnpm build:manifest
+
+      - name: Commit generated runtime files to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js desktop.js assets/boot-manifest.json
+          if git diff --cached --quiet; then
+            echo "Generated desktop assets are already up to date."
+            exit 0
+          fi
+          git commit -m "Build updated HummingOS desktop assets"
+          git push origin HEAD:main

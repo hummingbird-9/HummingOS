@@ -11,11 +11,9 @@
   let contextOpen = $state(false);
 
   function openTaskbarMenu(event: MouseEvent): void {
-    if ((event.target as HTMLElement | null)?.closest('.os-taskbar-context-menu')) {
-      event.preventDefault();
-      return;
-    }
-    event.preventDefault();
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, input, select, textarea, a, .os-taskbar-context-menu')) return;
+    if (event.type === 'contextmenu') event.preventDefault();
     event.stopPropagation();
     contextOpen = !contextOpen;
   }
@@ -106,7 +104,7 @@
   }
 </script>
 
-<nav class="os-taskbar" data-mode={controller.prefs.taskbarMode} data-liquid={String(controller.prefs.taskbarLiquidGlass)} aria-label="Home taskbar" oncontextmenu={openTaskbarMenu}>
+<nav class="os-taskbar" data-mode={controller.prefs.taskbarMode} data-liquid={String(controller.prefs.taskbarLiquidGlass)} aria-label="Home taskbar" onclick={openTaskbarMenu} oncontextmenu={openTaskbarMenu}>
   <button class="os-start-button" type="button" aria-label="Applications" onclick={() => controller.toggleLauncher()}><img src="./assets/humming.png" alt="" /></button>
   <span class="os-task-separator"></span>
   <div class="os-pinned-apps">
