@@ -695,10 +695,18 @@ export class DesktopController {
         else sourceTargets.push({ appId: '_system', relative: 'desktop/apps/' + relative, content: source.content });
       } else if (repositoryPath.startsWith('src/desktop/')) {
         sourceTargets.push({ appId: '_system', relative: 'desktop/' + repositoryPath.slice('src/desktop/'.length), content: source.content });
+      } else if (repositoryPath.startsWith('src/app-studio/')) {
+        sourceTargets.push({ appId: 'appstudio', relative: 'app-studio/' + repositoryPath.slice('src/app-studio/'.length), content: source.content });
       } else if (repositoryPath.startsWith('src/applications/')) {
         sourceTargets.push({ appId: '_system', relative: 'applications/' + repositoryPath.slice('src/applications/'.length), content: source.content });
       } else if (repositoryPath.startsWith('src/sdk/')) {
         sourceTargets.push({ appId: '_system', relative: 'sdk/' + repositoryPath.slice('src/sdk/'.length), content: source.content });
+      } else if (repositoryPath.startsWith('src/accounts/')) {
+        sourceTargets.push({ appId: '_system', relative: 'accounts/' + repositoryPath.slice('src/accounts/'.length), content: source.content });
+      } else if (repositoryPath.startsWith('src/')) {
+        sourceTargets.push({ appId: '_system', relative: repositoryPath.slice('src/'.length), content: source.content });
+      } else {
+        sourceTargets.push({ appId: '_system', relative: 'repo/' + repositoryPath, content: source.content });
       }
     }
 
