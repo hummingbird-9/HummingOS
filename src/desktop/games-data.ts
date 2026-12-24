@@ -17,7 +17,11 @@ export interface GameFile {
   size?: number;
 }
 
-export const GAMES_CATALOG_URL = 'https://cdn.humming6ird-9.workers.dev/.cdn/catalog.json';
+export const GAMES_CATALOG_URLS = [
+  'https://raw.githubusercontent.com/hummingbird-9/games/main/.cdn/catalog.json',
+  'https://cdn.humming6ird-9.workers.dev/.cdn/catalog.json'
+];
+export const GAMES_CATALOG_URL = GAMES_CATALOG_URLS[0];
 export const GAMES_CDN_ROOT = 'https://cdn.humming6ird-9.workers.dev/';
 export const GAMES_PART_ROOTS = Array.from({ length: 12 }, (_, index) => `https://cdn-pt${index + 1}.humming6ird-9.workers.dev/`);
 export const GAMES_PROXY_ROOTS: Record<string, string> = {
@@ -37,11 +41,10 @@ function normalizedPart(value: unknown): number | null {
 }
 
 export function gameFilesRoot(game: GameEntry): string {
-  const rawPart = game.cdnPart;
-  const part = normalizedPart(rawPart);
-  const partReady = game.cdnPartReady === true || (game.cdnPartReady == null && rawPart != null);
-  if (partReady && part) return GAMES_PART_ROOTS[part - 1];
-  return GAMES_CDN_ROOT;
+  // Game folders are served by their assigned CDN part Worker. Part 5 stays on
+  // cdn-pt5, and dedicated proxy games are routed before this helper is used.
+  const part = normalizedPart(game.cdnPart);
+  return part ? GAMES_PART_ROOTS[part - 1] : GAMES_CDN_ROOT;
 }
 
 export function gameProxyRoot(game: GameEntry): string {
@@ -70,8 +73,10 @@ export function gameUrl(game: GameEntry, htmlFile?: string): string {
 
 export function gameCoverUrl(game: GameEntry): string {
   const coverPath = game.coverPath || 'cover.png';
-  const coverPart = normalizedPart(game.coverPart);
-  const root = game.coverPartReady === true && coverPart ? GAMES_PART_ROOTS[coverPart - 1] : GAMES_CDN_ROOT;
+  // Covers live in the same CDN part Worker as the game folder. Proxy-game covers
+  // stay on the legacy CDN because proxy folders are not uploaded to a part Worker.
+  const coverPart = game.proxyWorker ? null : normalizedPart(game.cdnPart ?? game.coverPart);
+  const root = coverPart ? GAMES_PART_ROOTS[coverPart - 1] : GAMES_CDN_ROOT;
   return root + encodeGamePath(game.folder + '/' + coverPath);
 }
 
@@ -124,18 +129,22 @@ export function writeCachedCatalog(games: GameEntry[]): void {
 
 export async function loadCatalog(): Promise<{ games: GameEntry[]; fromCache: boolean }> {
   const cached = readCachedCatalog();
-  try {
-    const response = await fetch(GAMES_CATALOG_URL, { cache: 'no-store', headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const data = await response.json();
-    const games = normalizeGameList(Array.isArray(data) ? data : data?.games);
-    if (!games.length) throw new Error('The game catalog is empty.');
-    writeCachedCatalog(games);
-    return { games, fromCache: false };
-  } catch (error) {
-    if (cached.length) return { games: cached, fromCache: true };
-    throw error;
+  let lastError: unknown = null;
+  for (const catalogUrl of GAMES_CATALOG_URLS) {
+    try {
+      const response = await fetch(catalogUrl, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      const games = normalizeGameList(Array.isArray(data) ? data : data?.games);
+      if (!games.length) throw new Error('The game catalog is empty.');
+      writeCachedCatalog(games);
+      return { games, fromCache: false };
+    } catch (error) {
+      lastError = error;
+    }
   }
+  if (cached.length) return { games: cached, fromCache: true };
+  throw lastError instanceof Error ? lastError : new Error('Could not load the game catalog.');
 }
 
 const BUNDLED_FILE_INDEX_URL = './assets/apps/Games/file-index.json';
@@ -164,11 +173,14 @@ async function bundledGameFileList(folder: string): Promise<GameFile[]> {
 export async function fetchGameFileList(game: GameEntry): Promise<GameFile[]> {
   const bundled = await bundledGameFileList(game.folder);
   if (bundled.length) return bundled;
-  const base = gameFilesRoot(game) + '.cdn/file-list/' + encodeURIComponent(game.folder);
+  // New part Workers serve game files, not .cdn/file-list metadata. Try the
+  // game's part Worker first (Part 5 serves file lists there), then the legacy
+  // control endpoint.
+  const roots = [...new Set([gameFilesRoot(game), GAMES_CDN_ROOT])];
   let lastError: unknown = null;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (const root of roots) {
     try {
-      const response = await fetch(base, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const response = await fetch(root + '.cdn/file-list/' + encodeURIComponent(game.folder), { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       if (!data || !Array.isArray(data.files)) throw new Error('Unexpected game file list.');
@@ -184,7 +196,6 @@ export async function fetchGameFileList(game: GameEntry): Promise<GameFile[]> {
       return files;
     } catch (error) {
       lastError = error;
-      await new Promise(resolve => setTimeout(resolve, 450 * (attempt + 1)));
     }
   }
   throw new Error(lastError instanceof Error ? lastError.message : 'Could not load the game file list from the game CDN.');
