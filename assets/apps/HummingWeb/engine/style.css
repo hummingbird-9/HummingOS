@@ -154,7 +154,7 @@ button:not(:disabled){color:var(--button-text)}
 .load-progress::-webkit-progress-bar{background:#ffffff28;border-radius:8px}
 .load-progress::-webkit-progress-value{background:var(--accent,#90e4c1);border-radius:8px;transition:width .2s ease}
 .load-progress::-moz-progress-bar{background:var(--accent,#90e4c1);border-radius:8px}
-/* Proxy-only layout: an unadorned iframe canvas with only Settings and Diagnostics accessible. */
+/* Proxy-only iframe layout. */
 html.proxy-only, html.proxy-only body { width:100%; min-height:100%; margin:0; padding:0; background:transparent!important; animation:none!important; }
 html.proxy-only body { display:block; color:inherit; text-align:left; }
 html.proxy-only .shell { display:flex; width:100%; min-height:100vh; align-items:stretch; justify-content:flex-start; }
@@ -178,7 +178,7 @@ html.proxy-only .load-progress { width:100%; height:4px; margin:0; border-radius
 .custom-search-setting small { display:block; color:#c1dac7; font-size:11px; line-height:1.5; }
 
 
-/* The browser tabs and page canvas use the full viewport. */
+/* Full-viewport tabs and canvas. */
 #browser.browser:not(.hidden){
   position:fixed;
   inset:0;

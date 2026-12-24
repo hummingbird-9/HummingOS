@@ -1,13 +1,9 @@
 /*
- * HummingOS SDK client reference (API version 1, SDK 1.0.0).
+ * HummingOS SDK reference (API version 1, SDK 1.0.0).
  *
- * HummingOS injects the generated client into each sandboxed application frame
- * before the application runs. The application talks to the desktop through
- * window.hummingos (also available as window.HummingOS). Every request is
- * checked by the host against the permissions granted to the application.
- *
- * This file is a readable reference copy for documentation and tooling.
- * The runtime uses buildClientSdkSource() from src/sdk/client-source.ts.
+ * Apps use window.hummingos; the host enforces permissions.
+ * Theme values follow the desktop theme.
+ * Runtime source: buildClientSdkSource() in src/sdk/client-source.ts.
  */
 (function () {
   'use strict';

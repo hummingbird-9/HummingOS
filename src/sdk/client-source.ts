@@ -310,22 +310,11 @@ const CLIENT_TEMPLATE = `(function () {
 
 export function buildReadableSdkReference(): string {
   return `/*
- * HummingOS SDK client reference (API version ${SDK_API_VERSION}, SDK ${SDK_CLIENT_VERSION}).
+ * HummingOS SDK reference (API version ${SDK_API_VERSION}, SDK ${SDK_CLIENT_VERSION}).
  *
- * HummingOS injects the generated client into each sandboxed application frame
- * before the application runs. The application talks to the desktop through
- * window.hummingos (also available as window.HummingOS). Every request is
- * checked by the host against the permissions granted to the application.
- *
- * Theme: document.documentElement has data-hummingos-theme="light" or "dark"
- * (also applied to body after load). CSS variables --hummingos-bg, --hummingos-surface,
- * --hummingos-text, --hummingos-muted, --hummingos-border, --hummingos-accent,
- * --hummingos-accent-contrast and --hummingos-shadow follow the desktop theme.
- * window.hummingos.theme.current() returns "light" or "dark", isDark() returns
- * a boolean, and onChange(callback) fires when the desktop theme changes.
- *
- * This file is a readable reference copy for documentation and tooling.
- * The runtime uses buildClientSdkSource() from src/sdk/client-source.ts.
+ * Apps use window.hummingos; the host enforces permissions.
+ * Theme values follow the desktop theme.
+ * Runtime source: buildClientSdkSource() in src/sdk/client-source.ts.
  */
 ${CLIENT_TEMPLATE.replace('__HUMMINGOS_CONFIG__', '(window.__HUMMINGOS_CONFIG__ || { token: "", app: { id: "", name: "", version: "" }, permissions: [] })')}
 `;
