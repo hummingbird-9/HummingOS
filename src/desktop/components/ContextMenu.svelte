@@ -80,6 +80,9 @@
     <div class="os-context-title">{app.name}</div>
     <button type="button" role="menuitem" onclick={openApp}>Open app</button>
     <button type="button" role="menuitem" onclick={openFullscreen}>Open app in fullscreen</button>
+    {#if menuState.source === 'desktop' && !isPinned}
+      <button type="button" role="menuitem" onclick={() => { controller.pinApp(menuState.appId!); controller.closePanels(); }}>Add to taskbar</button>
+    {/if}
     <div class="os-context-divider"></div>
     <button type="button" role="menuitem" disabled={!canMove(-1)} onclick={() => move(-1)}>Move left</button>
     <button type="button" role="menuitem" disabled={!canMove(1)} onclick={() => move(1)}>Move right</button>

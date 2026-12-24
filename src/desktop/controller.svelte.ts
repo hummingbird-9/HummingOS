@@ -702,6 +702,20 @@ export class DesktopController {
       }
     }
 
+    const systemSourceCount = sourceTargets.filter(source => source.appId === '_system').length;
+    await ensureDirectory('/apps/_system');
+    await writeFileIfMissing('/apps/_system/manifest.json', JSON.stringify({
+      id: '_system',
+      name: 'HummingOS System Source',
+      description: 'Shared desktop components, application registry, runtimes and SDK source',
+      sourceDirectory: '/apps/_system/source',
+      sourceFiles: systemSourceCount
+    }, null, 2) + '\n');
+    await writeFileIfMissing('/apps/_system/README.md',
+      'HummingOS shared source\n\n' +
+      'This folder contains the shared desktop shell, app registry, runtimes, components and SDK source. ' +
+      'Application-specific source is in the corresponding app folder.\n');
+
     for (const app of this.apps) {
       const directory = this.appFilesystemDirectory(app.id);
       await ensureDirectory(directory);
