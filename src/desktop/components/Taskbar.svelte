@@ -46,9 +46,8 @@
       onDrop: (zone, clientX, clientY) => {
         controller.reorderPinnedApps(controller.prefs.pinnedAppIds, true);
         if (zone === 'desktop') {
-          controller.unpinApp(app.id, false);
           controller.addDesktopApp(app.id, desktopDropPoint(controller, clientX, clientY));
-          controller.showToast(app.name + ' moved to Desktop');
+          controller.showToast(app.name + ' added to Desktop');
         }
       }
     });

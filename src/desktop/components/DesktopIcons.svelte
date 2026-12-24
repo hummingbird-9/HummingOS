@@ -44,6 +44,29 @@
     try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); } catch {}
   }
 
+  function desktopAppId(id: string): string | null {
+    const item = controller.desktopVfsItems.find(entry => entry.id === id);
+    if (item?.kind === 'app' && item.appId && controller.appFor(item.appId)) return item.appId;
+    return controller.appFor(id) ? id : null;
+  }
+
+  function isOverTaskbar(clientX: number, clientY: number): boolean {
+    const rect = document.querySelector<HTMLElement>('.os-taskbar')?.getBoundingClientRect();
+    return Boolean(rect && rect.width > 0 && rect.height > 0 &&
+      clientX >= rect.left - 8 && clientX <= rect.right + 8 &&
+      clientY >= rect.top - 10 && clientY <= rect.bottom + 8);
+  }
+
+  function setTaskbarDropTarget(active: boolean): void {
+    document.querySelector<HTMLElement>('.os-taskbar')?.classList.toggle('os-app-drop-target', active);
+  }
+
+  function suppressDraggedClick(id: string): void {
+    suppressClick = id;
+    if (suppressTimer) clearTimeout(suppressTimer);
+    suppressTimer = setTimeout(() => { suppressClick = null; }, 450);
+  }
+
   function onPointerMove(event: PointerEvent): void {
     if (!drag || event.pointerId !== drag.pointerId) return;
     const scale = controller.uiScale || 1;
@@ -54,6 +77,10 @@
       drag = { ...drag, moved: true };
     }
     event.preventDefault();
+    const appId = desktopAppId(drag.id);
+    const overTaskbar = Boolean(appId && isOverTaskbar(event.clientX, event.clientY));
+    setTaskbarDropTarget(overTaskbar);
+    if (overTaskbar) return;
     const point = clampIconPosition(drag.originX + dx, drag.originY + dy, ICON_WIDTH, ICON_HEIGHT);
     localPositions = { ...localPositions, [drag.id]: point };
   }
@@ -64,11 +91,20 @@
     drag = null;
     dragId = null;
     try { (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId); } catch {}
+    setTaskbarDropTarget(false);
     if (finished.moved) {
+      const appId = event.type === 'pointercancel' ? null : desktopAppId(finished.id);
+      if (appId && isOverTaskbar(event.clientX, event.clientY)) {
+        localPositions = { ...localPositions, [finished.id]: { x: finished.originX, y: finished.originY } };
+        const wasPinned = controller.prefs.pinnedAppIds.includes(appId);
+        controller.pinApp(appId);
+        const name = controller.appFor(appId)?.name || 'App';
+        controller.showToast(name + (wasPinned ? ' is already on taskbar' : ' added to taskbar'));
+        suppressDraggedClick(finished.id);
+        return;
+      }
       commit({ ...localPositions });
-      suppressClick = finished.id;
-      if (suppressTimer) clearTimeout(suppressTimer);
-      suppressTimer = setTimeout(() => { suppressClick = null; }, 450);
+      suppressDraggedClick(finished.id);
     }
   }
 
@@ -130,6 +166,7 @@
 
   onDestroy(() => {
     window.removeEventListener('resize', clampAll);
+    setTaskbarDropTarget(false);
     if (suppressTimer) clearTimeout(suppressTimer);
   });
 </script>

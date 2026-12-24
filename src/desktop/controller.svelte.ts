@@ -858,17 +858,17 @@ export class DesktopController {
   private async syncDesktopShortcuts(): Promise<void> {
     await this.ensureVirtualDirectory(DESKTOP_DIR);
     const hidden = new Set(this.prefs.desktopHiddenAppIds);
-    const pinned = new Set(this.prefs.pinnedAppIds);
 
+    // Taskbar pins do not hide or delete their matching Desktop launchers.
     for (const app of this.apps) {
-      if (hidden.has(app.id) || pinned.has(app.id)) continue;
+      if (hidden.has(app.id)) continue;
       await this.ensureDesktopShortcut(app, this.iconPositions[app.id]);
     }
 
     // Convert the previous preference-only desktop icons to real ~/Desktop launchers.
     for (const id of this.prefs.desktopAppIds.slice()) {
       const app = this.appFor(id);
-      if (!app || hidden.has(id) || pinned.has(id)) continue;
+      if (!app || hidden.has(id)) continue;
       await this.ensureDesktopShortcut(app, this.iconPositions[id]);
     }
 
@@ -1333,14 +1333,11 @@ export class DesktopController {
     if (win) this.maximizeWindow(win.id);
   }
 
-  unpinApp(appId: string, createDesktopShortcut = true): void {
+  unpinApp(appId: string): void {
     const next = this.prefs.pinnedAppIds.filter(id => id !== appId);
     if (next.length === this.prefs.pinnedAppIds.length) return;
     this.prefs.pinnedAppIds = next;
-    this.prefs.desktopHiddenAppIds = this.prefs.desktopHiddenAppIds.filter(id => id !== appId);
     this.savePrefs();
-    const app = this.appFor(appId);
-    if (createDesktopShortcut && app) void this.ensureDesktopShortcut(app).then(() => this.refreshDesktopItems()).catch(() => {});
   }
 
   removeDesktopApp(appId: string): void {
@@ -1583,10 +1580,9 @@ export class DesktopController {
 
   pinApp(appId: string): void {
     if (!this.appFor(appId) || this.prefs.pinnedAppIds.includes(appId)) return;
+    // Taskbar pins and Desktop shortcuts are independent placements of the same app.
     this.prefs.pinnedAppIds = [...this.prefs.pinnedAppIds, appId];
-    this.prefs.desktopHiddenAppIds = this.prefs.desktopHiddenAppIds.filter(id => id !== appId);
     this.savePrefs();
-    void this.removeDesktopShortcutsForApp(appId);
   }
 
   reorderPinnedApps(ids: string[], persist = true): void {
