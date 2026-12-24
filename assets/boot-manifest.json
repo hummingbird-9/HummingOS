@@ -1,11 +1,11 @@
 {
-  "version": "hummingos-df3b7e86e0b4",
-  "generatedAt": "2026-12-24T04:28:27.184Z",
+  "version": "hummingos-5a3f87fa4811",
+  "generatedAt": "2026-12-24T04:31:18.679Z",
   "files": [
     {
       "path": "app.js",
       "bytes": 24923,
-      "sha256": "9ba51cef9499c37b7c85034cfb6072e88f781bcee0d4e4da6aa60be679bad689",
+      "sha256": "82e7bcf119da0ae26b7b6c533f9eff1955c0aa194116d1f8b07e41bba75fcf95",
       "required": true
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "path": "assets/apps/HummingWeb/engine/style.css",
-      "bytes": 20777,
-      "sha256": "19dcf12bdffd579a1d1b9ccb8b621d13996ef10fca38b5fa3656465e38cf2aed",
+      "bytes": 20685,
+      "sha256": "3fb2adf507fa7824572c473d1a456782df91e716d57d1afabf5561f1ed544561",
       "required": true
     },
     {
@@ -70,8 +70,8 @@
     },
     {
       "path": "assets/apps/HummingWeb/index.html",
-      "bytes": 164622,
-      "sha256": "fe0ce03445ca1aa43382f461d710a687e7999550d40ae00252b93465089037c6",
+      "bytes": 164500,
+      "sha256": "d64399058ee95767b191ea954d412437ced78a9c78f0cf4059864a02597abee3",
       "required": true
     },
     {
@@ -106,14 +106,14 @@
     },
     {
       "path": "desktop.css",
-      "bytes": 231892,
-      "sha256": "8cb4640af7daf8be36db8040a896e39ba0addb9cfdf0e560c03e5e060041fd5c",
+      "bytes": 230166,
+      "sha256": "d2877b57ba719fa53d01cc096b23d7ce0dfedb9d79ecad96bb032801ace53785",
       "required": true
     },
     {
       "path": "desktop.js",
-      "bytes": 1960069,
-      "sha256": "520397a76432aed701d7b99c4774ca260618c0d5bb2fd576540d463d0de7231f",
+      "bytes": 1957452,
+      "sha256": "212e7659e4652a8dffdedfa5b5a9ac01b9ced7f98f61140d998e401191253284",
       "required": true
     },
     {
@@ -130,8 +130,8 @@
     },
     {
       "path": "styles.css",
-      "bytes": 19497,
-      "sha256": "f299d49d5d470a49333aba8d87d13906383f8a368e75adaccad9ae50a4bec33b",
+      "bytes": 19381,
+      "sha256": "739cf8adac4b9b1fd2646d0a4c9bb3765341e8e92cee32ad3296e6f8adcd8e74",
       "required": true
     }
   ]

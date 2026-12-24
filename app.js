@@ -134,20 +134,20 @@ function showLaunchScreen() {
   $('[data-launch]').onclick = () => launchHummingOS(mode);
   $('[data-normal-launch]').onclick = showModes;
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-40";
+const BOOT_CACHE_VERSION = "hummingos-fallback-41";
 const FALLBACK_BOOT_FILES = [
   ["index.html", true, 713],
   ["app.js", true, 24923],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 1960069],
-  ["desktop.css", true, 231892],
-  ["styles.css", true, 19497],
+  ["desktop.js", true, 1957452],
+  ["desktop.css", true, 230166],
+  ["styles.css", true, 19381],
   ["assets/humminglogo.png", true, 11218],
   ["assets/humming.png", true, 9269],
   ["assets/wallpapers/defaulthummingbirdwallpaperwowthisnameislong.png", true, 6657988],
-  ["assets/apps/HummingWeb/index.html", true, 164622],
+  ["assets/apps/HummingWeb/index.html", true, 164500],
   ["assets/apps/HummingWeb/engine/hummingos.html", true, 37789],
-  ["assets/apps/HummingWeb/engine/style.css", true, 20777],
+  ["assets/apps/HummingWeb/engine/style.css", true, 20685],
   ["assets/apps/HummingWeb/engine/app-runtime-v14.js", true, 197925]
 ].map(([path, required, bytes]) => ({ path, bytes: Number(bytes) || 0, required: Boolean(required) }));
 async function loadBootManifest() {

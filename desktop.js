@@ -13,7 +13,7 @@ function Pu() {
     reject: t
   };
 }
-var RM = 1 << 24, Kn = 2048, On = 4096, Fc = 8192, Tu = 16384, Mu = 32768, tc = 1 << 25, Bs = 65536, pg = 1 << 17, Li = 1 << 19, Jr = 1 << 28, NM = 1 << 20, tp = 1 << 21, jc = 1 << 22, Qr = 1 << 23, ug = 1 << 27, So = 1 << 26, oi = /* @__PURE__ */ Symbol("$state"), Ru = /* @__PURE__ */ Symbol("component"), Nu = /* @__PURE__ */ Symbol("legacy props"), mg = /* @__PURE__ */ Symbol("proxy path"), Ou = /* @__PURE__ */ Symbol("attributes"), nc = /* @__PURE__ */ Symbol("class"), rc = /* @__PURE__ */ Symbol("style"), oc = /* @__PURE__ */ Symbol("text"), sa = /* @__PURE__ */ Symbol("form reset"), ic = new class extends Error {
+var RM = 1 << 24, Kn = 2048, Cn = 4096, Fc = 8192, Tu = 16384, Mu = 32768, tc = 1 << 25, Bs = 65536, pg = 1 << 17, Li = 1 << 19, Jr = 1 << 28, NM = 1 << 20, tp = 1 << 21, jc = 1 << 22, Qr = 1 << 23, ug = 1 << 27, So = 1 << 26, oi = /* @__PURE__ */ Symbol("$state"), Ru = /* @__PURE__ */ Symbol("component"), Nu = /* @__PURE__ */ Symbol("legacy props"), mg = /* @__PURE__ */ Symbol("proxy path"), Cu = /* @__PURE__ */ Symbol("attributes"), nc = /* @__PURE__ */ Symbol("class"), rc = /* @__PURE__ */ Symbol("style"), oc = /* @__PURE__ */ Symbol("text"), sa = /* @__PURE__ */ Symbol("form reset"), ic = new class extends Error {
   name = "StaleReactionError";
   message = "The reaction that called `getAbortSignal()` was re-run or destroyed";
 }(), fg = !!globalThis.document?.contentType && /* @__PURE__ */ globalThis.document.contentType.includes("xml");
@@ -49,7 +49,7 @@ function un(e) {
     throw Ws(), _o;
   return ot = e;
 }
-function Ca() {
+function Oa() {
   return un(/* @__PURE__ */ Jn(ot));
 }
 function y(e) {
@@ -68,7 +68,7 @@ function Pn(e = 1) {
 function ps(e = !0) {
   for (var t = 0, n = ot; ; ) {
     if (er(n) === 8) {
-      var r = Co(n) ?? "";
+      var r = Oo(n) ?? "";
       if (r === "]") {
         if (t === 0) return n;
         t -= 1;
@@ -81,9 +81,9 @@ function ps(e = !0) {
 function Bc(e) {
   if (!e || er(e) !== 8)
     throw Ws(), _o;
-  return Co(e) ?? "";
+  return Oo(e) ?? "";
 }
-function Cu(e) {
+function Ou(e) {
   return e === this.v;
 }
 function wg(e, t) {
@@ -151,27 +151,27 @@ function Kr(e) {
 function Rg() {
   for (; ri.length > 0; ) Du();
 }
-var Ng = ~(Kn | On);
+var Ng = ~(Kn | Cn);
 function Kt(e, t) {
   e.f = e.f & Ng | t;
 }
 function Ha(e) {
-  (e.f & 512) !== 0 || e.edges === null ? Kt(e, 0) : Kt(e, On);
+  (e.f & 512) !== 0 || e.edges === null ? Kt(e, 0) : Kt(e, Cn);
 }
-function Og(e) {
+function Cg(e) {
   let t = e.p;
   for (; t !== null && t.c === null; ) t = t.p;
   return t?.c ?? null;
 }
-function Cg(e, t) {
-  return e === null && Wc({ name: t }), e.c ??= new Map(Og(e) || void 0);
+function Og(e, t) {
+  return e === null && Wc({ name: t }), e.c ??= new Map(Cg(e) || void 0);
 }
 var an = null;
 function Ti(e) {
   an = e;
 }
 function Hg(e, t) {
-  const n = Cg(an, "setContext");
+  const n = Og(an, "setContext");
   if (0)
     var r;
   return n.set(e, t), t;
@@ -279,7 +279,7 @@ function Sa(e) {
     dv: null,
     edges: null,
     effects: null,
-    equals: Cu,
+    equals: Ou,
     f: t,
     fn: e,
     reactions: null,
@@ -513,7 +513,7 @@ var Xr = class dc {
   revalidate_branch(t) {
     for (var n = t.first; n !== null; n = n.next) {
       var r = n.f;
-      (r & 24576) === 0 && !this.#u(n) && ((r & 131168) === 0 && n.fn !== null && this.schedule(n, On), this.revalidate_branch(n));
+      (r & 24576) === 0 && !this.#u(n) && ((r & 131168) === 0 && n.fn !== null && this.schedule(n, Cn), this.revalidate_branch(n));
     }
   }
   #h(t) {
@@ -579,7 +579,7 @@ var Xr = class dc {
     }
     if (Ve = null, o.length > 0) {
       var d = dc.ensure();
-      for (const S of o) (S.f & 6144) !== 0 && d.schedule(S, On);
+      for (const S of o) (S.f & 6144) !== 0 && d.schedule(S, Cn);
     }
     if (ca = null, da = null, this.merge_requests !== null && this.merge_requests.size > 0) {
       const S = Array.from(this.merge_requests, Un).filter((E) => E !== this && E.linked && !E.is_fork).sort((E, A) => E.id - A.id);
@@ -619,11 +619,11 @@ var Xr = class dc {
         for (const c of o) {
           var i = c.f;
           if ((i & 2) !== 0) {
-            (i & 6144) === 0 && Kt(c, On), n.add(c);
+            (i & 6144) === 0 && Kt(c, Cn), n.add(c);
             continue;
           }
           var a = c;
-          r.has(a) || (r.add(a), (i & 155648) === 0 && !this.is_skipped(a) && this.schedule(a, On));
+          r.has(a) || (r.add(a), (i & 155648) === 0 && !this.is_skipped(a) && this.schedule(a, Cn));
         }
     }
   }
@@ -689,8 +689,8 @@ var Xr = class dc {
   }
   #d(t) {
     for (var n = 0; n < t.length; n += 1) {
-      var r = t[n], o = r.f & (Kn | On);
-      o !== 0 && (this.#x(r, r.dv === null ? On : o), Kt(r, 0));
+      var r = t[n], o = r.f & (Kn | Cn);
+      o !== 0 && (this.#x(r, r.dv === null ? Cn : o), Kt(r, 0));
     }
   }
   capture(t, n, r, o = !1, i = null) {
@@ -814,7 +814,7 @@ var Xr = class dc {
           } else if ((d & 2) !== 0) {
             p && Kt(c, n);
             var f = c;
-            bo?.delete(f), f.mv !== rs && (f.mv = rs, this.mark(f, On, r));
+            bo?.delete(f), f.mv !== rs && (f.mv = rs, this.mark(f, Cn, r));
           } else if (p) {
             var m = c;
             (d & 16) !== 0 && qr !== null && (Kt(m, n), qr.add(m)), r !== null ? (Kt(m, n), r.push(m)) : this.schedule(m, n);
@@ -831,7 +831,7 @@ var Xr = class dc {
       this.#k(t, n);
       return;
     }
-    (t.f & 2097152) === 0 && (n = On), this.#x(t, n);
+    (t.f & 2097152) === 0 && (n = Cn), this.#x(t, n);
   }
   #k(t, n) {
     (t.f & 2048) === 0 && Kt(t, n), this.#r.push(t);
@@ -947,7 +947,7 @@ function Xg() {
     gs = /* @__PURE__ */ new Map();
     for (const [n, r] of t) {
       const o = Qg.get(n);
-      (n.f & 16384) === 0 && ((n.f & 10240) === 0 && ((n.f & 4096) === 0 && Kt(n, On), el(n) === !1) || ob(o));
+      (n.f & 16384) === 0 && ((n.f & 10240) === 0 && ((n.f & 4096) === 0 && Kt(n, Cn), el(n) === !1) || ob(o));
     }
   });
 }
@@ -986,7 +986,7 @@ function _a(e, t) {
     f: 0,
     v: e,
     reactions: null,
-    equals: Cu,
+    equals: Ou,
     rv: 0,
     wv: 0
   };
@@ -1137,13 +1137,13 @@ function Ue(e) {
       if (x === void 0)
         (!E || S?.writable) && (x = f(g, S), ho(x, Ue(b)), n.set(g, x));
       else {
-        var O = l(() => Ue(b));
-        ho(x, O);
+        var C = l(() => Ue(b));
+        ho(x, C);
       }
       if (S?.set && S.set.call(v, b), !E) {
         if (r && typeof g == "string") {
-          var M = n.get("length"), C = Number(g);
-          Number.isInteger(C) && C >= ea(M) && ho(M, C + 1);
+          var M = n.get("length"), O = Number(g);
+          Number.isInteger(O) && O >= ea(M) && ho(M, O + 1);
         }
         sp(o);
       }
@@ -1181,7 +1181,7 @@ function lb() {
   if (cp === void 0) {
     cp = window, sb = document;
     var e = Element.prototype, t = Node.prototype, n = Text.prototype;
-    Gu = kr(t, "firstChild").get, qu = kr(t, "nextSibling").get, ec(e) && (e[nc] = void 0, e[Ou] = null, e[rc] = void 0, e.__e = void 0), ec(n) && (n[oc] = void 0);
+    Gu = kr(t, "firstChild").get, qu = kr(t, "nextSibling").get, ec(e) && (e[nc] = void 0, e[Cu] = null, e[rc] = void 0, e.__e = void 0), ec(n) && (n[oc] = void 0);
   }
 }
 function cb(e) {
@@ -1207,19 +1207,19 @@ function k(e, t) {
   if (n === null) n = Xn(ot, Ea());
   else if (t && er(n) !== 3) {
     var r = Ea();
-    return Oo(n, r), un(r), r;
+    return Co(n, r), un(r), r;
   }
   return t && qs(n), un(n), n;
 }
 function bt(e, t = !1) {
   if (!$e) {
     var n = /* @__PURE__ */ Rr(e);
-    return pb(n) && Co(n) === "" ? /* @__PURE__ */ Jn(n) : n;
+    return pb(n) && Oo(n) === "" ? /* @__PURE__ */ Jn(n) : n;
   }
   if (t) {
     if (er(ot) !== 3) {
       var r = Ea();
-      return ot && Oo(ot, r), un(r), r;
+      return ot && Co(ot, r), un(r), r;
     }
     qs(ot);
   }
@@ -1238,7 +1238,7 @@ function h(e, t = 1, n = !1) {
   if (n) {
     if (er(r) !== 3) {
       var i = Ea();
-      return r === null ? o && ub(o, i) : Oo(r, i), un(i), i;
+      return r === null ? o && ub(o, i) : Co(r, i), un(i), i;
     }
     qs(r);
   }
@@ -1307,7 +1307,7 @@ function Qc(e) {
 function Xn(e, t) {
   return he ? (he.insert(e, t, null), t) : e.appendChild(t);
 }
-function Oo(e, t) {
+function Co(e, t) {
   if (he) {
     var n = he.getParent(e);
     he.insert(n, t, e);
@@ -1340,7 +1340,7 @@ function fb(e, t) {
   }
   e.nodeValue = t;
 }
-function Co(e) {
+function Oo(e) {
   return he ? he.getText(e) : e.nodeValue;
 }
 function ed(e, t, n, r) {
@@ -1444,7 +1444,7 @@ function Ab(e, t) {
   var n = t.last;
   n === null ? t.last = t.first = e : (n.next = e, e.prev = n, t.last = e);
 }
-function Cr(e, t) {
+function Or(e, t) {
   var n = Xe;
   n !== null && (n.f & 8192) !== 0 && (e |= Fc);
   var r = {
@@ -1486,7 +1486,7 @@ function Pb() {
   return at !== null && !Pr;
 }
 function Ks(e) {
-  const t = Cr(0, null);
+  const t = Or(0, null);
   return Kt(t, 0), t.teardown = e, t;
 }
 function Xt(e) {
@@ -1498,19 +1498,19 @@ function Xt(e) {
   } else return Ju(e);
 }
 function Ju(e) {
-  return Cr(4, e);
+  return Or(4, e);
 }
 var Tb = !1;
 function Mb(e) {
   Xr.ensure();
-  const t = Cr(64 | Li, e);
+  const t = Or(64 | Li, e);
   return () => {
     kn(t);
   };
 }
 function Rb(e) {
   Xr.ensure();
-  const t = Cr(64 | Li, e);
+  const t = Or(64 | Li, e);
   return (n = {}) => new Promise((r) => {
     n.outro ? Ri(t, () => {
       kn(t), r(void 0);
@@ -1518,27 +1518,27 @@ function Rb(e) {
   });
 }
 function Xu(e) {
-  return Cr(4, e);
+  return Or(4, e);
 }
 function Nb(e) {
-  return Cr(jc | Li, e);
+  return Or(jc | Li, e);
 }
 function td(e, t = 0) {
-  return Cr(t, e);
+  return Or(t, e);
 }
 function q(e, t = [], n = [], r = []) {
   zg(r, t, n, (o) => {
-    Cr(0, () => {
+    Or(0, () => {
       e(...o.map(s));
     });
   });
 }
 function ji(e, t = 0) {
-  var n = Cr(16 | t, e);
+  var n = Or(16 | t, e);
   return n;
 }
 function En(e) {
-  return Cr(32 | Li, e);
+  return Or(32 | Li, e);
 }
 function Qu(e) {
   var t = e.teardown;
@@ -1563,7 +1563,7 @@ function nd(e, t = !1, n = null) {
     (r.f & 64) !== 0 ? (n !== null && Ys(r), em(r)) : kn(r, t), r = o;
   }
 }
-function Ob(e) {
+function Cb(e) {
   for (var t = e.first; t !== null; ) {
     var n = t.next;
     (t.f & 64) !== 0 ? (Ys(t), em(t)) : (t.f & 32) === 0 && kn(t), t = n;
@@ -1636,7 +1636,7 @@ function wo(e) {
 function rm(e, t, n) {
   e.f &= ~Fc;
   var r = !1;
-  ((e.f & 6144) !== 0 || r) && Xr.ensure().schedule(e, On);
+  ((e.f & 6144) !== 0 || r) && Xr.ensure().schedule(e, Cn);
   for (var o = e.first; o !== null; ) {
     var i = o.next, a = (o.f & 65536) !== 0 || (o.f & 32) !== 0;
     (o.f & 268435776) === 0 && rm(o, a ? t : !1, n), o = i;
@@ -1652,7 +1652,7 @@ function rd(e, t) {
       Xn(t, r), r = i;
     }
 }
-var Cb = null;
+var Ob = null;
 function Hb(e) {
   $e && /* @__PURE__ */ Rr(e) !== null && Yc(e);
 }
@@ -1823,7 +1823,7 @@ function um(e, t, n, r = Kn) {
       if ((a.f & 2) !== 0) {
         var l = a;
         if (l.mv === n) continue;
-        l.mv = n, um(l, t, n, On);
+        l.mv = n, um(l, t, n, Cn);
       } else t === a && Xr.ensure().schedule(t, r);
     }
 }
@@ -2054,7 +2054,7 @@ function Ta(e) {
     if (0)
       var o, i;
     try {
-      if ((t & 16777232) !== 0 ? Ob(e) : nd(e), Qu(e), (e.f & 16384) !== 0) return;
+      if ((t & 16777232) !== 0 ? Cb(e) : nd(e), Qu(e), (e.f & 16384) !== 0) return;
       var a = fm(e);
       if (e.teardown = typeof a == "function" ? a : null, (t & 96) === 0 && (e.wv = Aa), 0)
         for (var l of e.edges) ;
@@ -2068,7 +2068,7 @@ async function yn() {
 }
 function s(e) {
   var t = e.f, n = (t & 2) !== 0, r = !1;
-  Cb?.add(e);
+  Ob?.add(e);
   var o = null, i = !1;
   if (at !== null && !Pr && !(Xe !== null && (Xe.f & 16384) !== 0) && (Tr === null || !Tr.has(e))) {
     r = n && (e.f & 512) === 0 && (at.f & 512) !== 0;
@@ -2199,7 +2199,7 @@ var Kb = [
   "defer",
   "disablepictureinpicture",
   "disableremoteplayback"
-], CM = [
+], OM = [
   ...Kb,
   "formNoValidate",
   "isMap",
@@ -2390,7 +2390,7 @@ function lr(e = "") {
     return ko(t, t), t;
   }
   var n = ot;
-  return er(n) !== 3 ? (Oo(n, n = Ea()), un(n)) : qs(n), ko(n, n), n;
+  return er(n) !== 3 ? (Co(n, n = Ea()), un(n)) : qs(n), ko(n, n), n;
 }
 function Yn() {
   if ($e)
@@ -2401,10 +2401,10 @@ function Yn() {
 function z(e, t) {
   if ($e) {
     var n = Xe;
-    ((n.f & 32768) === 0 || n.nodes.end === null) && (n.nodes.end = ot), Ca();
+    ((n.f & 32768) === 0 || n.nodes.end === null) && (n.nodes.end = ot), Oa();
     return;
   }
-  e !== null && Oo(e, t);
+  e !== null && Co(e, t);
 }
 var ov = Bs | Li, hp = !1, iv = class {
   parent;
@@ -2431,7 +2431,7 @@ var ov = Bs | Li, hp = !1, iv = class {
     }, this.parent = Xe.b, this.transform_error = r ?? this.parent?.transform_error ?? ((o) => o), this.#o = ji(() => {
       if ($e) {
         const o = Bc(this.#n);
-        Ca();
+        Oa();
         const i = !1;
         if (o.startsWith("[?")) {
           const a = JSON.parse(o.slice(2));
@@ -2524,7 +2524,7 @@ var ov = Bs | Li, hp = !1, iv = class {
       this.#r = null;
     }), this.#l) {
       var e = null;
-      Oo(this.#t, this.#l), this.#l = null;
+      Co(this.#t, this.#l), this.#l = null;
     }
   }
   queue_effects(e) {
@@ -2572,7 +2572,7 @@ var ov = Bs | Li, hp = !1, iv = class {
 }, gp = !0;
 function F(e, t) {
   var n = t == null ? "" : typeof t == "object" ? `${t}` : t;
-  n !== (e[oc] ??= Co(e)) && (e[oc] = n, fb(e, `${n}`));
+  n !== (e[oc] ??= Oo(e)) && (e[oc] = n, fb(e, `${n}`));
 }
 function dd(e, t) {
   return _m(e, t);
@@ -2581,7 +2581,7 @@ function av(e, t) {
   t.intro = t.intro ?? !1;
   const n = t.target, r = $e, o = ot;
   try {
-    for (var i = /* @__PURE__ */ Rr(n); i && (er(i) !== 8 || Co(i) !== "["); ) i = /* @__PURE__ */ Jn(i);
+    for (var i = /* @__PURE__ */ Rr(n); i && (er(i) !== 8 || Oo(i) !== "["); ) i = /* @__PURE__ */ Jn(i);
     if (!i) throw _o;
     Zn(!0), un(i);
     const a = _m(e, {
@@ -2613,7 +2613,7 @@ function sv(e, { target: t, anchor: n, props: r = {}, events: o, context: i, int
     } }, (m) => {
       Pt({});
       var g = an;
-      if (i && (g.c = i), o && (r.$$events = o), $e && ko(m, null), gp = a, d = e(m, r) || Gc(), gp = !0, $e && (Xe.nodes.end = ot, ot === null || er(ot) !== 8 || Co(ot) !== "]"))
+      if (i && (g.c = i), o && (r.$$events = o), $e && ko(m, null), gp = a, d = e(m, r) || Gc(), gp = !0, $e && (Xe.nodes.end = ot, ot === null || er(ot) !== 8 || Oo(ot) !== "]"))
         throw Ws(), _o;
       Tt();
     }, l);
@@ -2655,7 +2655,7 @@ var Em = class {
         wo(o), this.#a.delete(r);
       else {
         var i = this.#e.get(r);
-        i && (this.#n.set(r, i.effect), this.#e.delete(r), Vs(Ku(i.fragment)), Oo(this.anchor, i.fragment), o = i.effect, o.f &= ~Jr, wo(o));
+        i && (this.#n.set(r, i.effect), this.#e.delete(r), Vs(Ku(i.fragment)), Co(this.anchor, i.fragment), o = i.effect, o.f &= ~Jr, wo(o));
       }
       this.#l(t);
       for (const [a, l] of this.#n) {
@@ -2703,7 +2703,7 @@ var Em = class {
 };
 function se(e, t, n = !1) {
   var r;
-  $e && (r = ot, Ca());
+  $e && (r = ot, Oa());
   var o = new Em(e);
   function i(a, l) {
     if ($e) {
@@ -2725,7 +2725,7 @@ function se(e, t, n = !1) {
 }
 var lv = /* @__PURE__ */ Symbol("NaN");
 function Am(e, t, n) {
-  $e && Ca();
+  $e && Oa();
   var r = new Em(e), o = !Fi();
   ji(() => {
     var i = t();
@@ -2889,7 +2889,7 @@ function rt(e, t, n, r, o, i = null) {
     var p = e;
     a = $e ? un(/* @__PURE__ */ Rr(p)) : Xn(p, Io());
   }
-  $e && Ca();
+  $e && Oa();
   var u = null, f = /* @__PURE__ */ qc(() => {
     var E = n();
     return hi(E) ? E : E == null ? [] : $s(E);
@@ -2921,34 +2921,34 @@ function rt(e, t, n, r, o, i = null) {
   var S = {
     effect: ji(() => {
       var E = ++g === 1, A = s(f), _ = A.length;
-      let O = !1;
-      $e && Bc(a) === "[!" != (_ === 0) && (a = ps(), un(a), Zn(!1), O = !0);
-      for (var M = /* @__PURE__ */ new Set(), C = Ve, I = Vu() || !1, N = 0; N < _; N += 1) {
-        $e && er(ot) === 8 && Co(ot) === "]" && (a = ot, O = !0, Zn(!1));
+      let C = !1;
+      $e && Bc(a) === "[!" != (_ === 0) && (a = ps(), un(a), Zn(!1), C = !0);
+      for (var M = /* @__PURE__ */ new Set(), O = Ve, I = Vu() || !1, N = 0; N < _; N += 1) {
+        $e && er(ot) === 8 && Oo(ot) === "]" && (a = ot, C = !0, Zn(!1));
         var D = A[N], K = r(D, N);
         if (0)
           var Z;
         var U = E ? null : l.get(K);
-        U ? (U.v && Ia(U.v, D), U.i && Ia(U.i, N), I && C.unskip_effect(U.e)) : (U = gv(l, E ? a : yp(), D, K, N, o, t, n), E || (U.e.f |= Jr), I && C.unskip_new_effect(U.e), l.set(K, U)), M.add(K);
+        U ? (U.v && Ia(U.v, D), U.i && Ia(U.i, N), I && O.unskip_effect(U.e)) : (U = gv(l, E ? a : yp(), D, K, N, o, t, n), E || (U.e.f |= Jr), I && O.unskip_new_effect(U.e), l.set(K, U)), M.add(K);
       }
-      if (_ === 0 && i && !u && (E ? u = En(() => i(a)) : (u = En(() => i(yp())), u.f |= Jr, I && C.unskip_new_effect(u))), I && u !== null && (_ === 0 ? C.unskip_effect(u) : C.skip_effect(u)), _ > M.size && yg({
+      if (_ === 0 && i && !u && (E ? u = En(() => i(a)) : (u = En(() => i(yp())), u.f |= Jr, I && O.unskip_new_effect(u))), I && u !== null && (_ === 0 ? O.unskip_effect(u) : O.skip_effect(u)), _ > M.size && yg({
         a: "",
         b: "",
         value: ""
       }), $e && _ > 0 && un(ps()), !E || I) {
-        if (m.set(C, M), I) {
+        if (m.set(O, M), I) {
           if (l.size !== M.size)
-            for (const [ge, Ae] of l) M.has(ge) || C.skip_effect(Ae.e);
-          C.oncommit(b), C.ondiscard(v);
-        } else if (b(C), C !== null && C.has_skipped_branches) {
+            for (const [ge, Ae] of l) M.has(ge) || O.skip_effect(Ae.e);
+          O.oncommit(b), O.ondiscard(v);
+        } else if (b(O), O !== null && O.has_skipped_branches) {
           for (const ge of M) {
             var me = l.get(ge);
-            me !== void 0 && C.unskip_effect(me.e);
+            me !== void 0 && O.unskip_effect(me.e);
           }
-          _ === 0 && u !== null && C.unskip_effect(u);
+          _ === 0 && u !== null && O.unskip_effect(u);
         }
       }
-      O && Zn(!0), s(f);
+      C && Zn(!0), s(f);
     }),
     flags: t,
     items: l,
@@ -2982,10 +2982,10 @@ function hv(e, t, n, r, o) {
         if (f.length < m.length) {
           var E = m[0], A;
           p = E.prev;
-          var _ = f[0], O = f[f.length - 1];
+          var _ = f[0], C = f[f.length - 1];
           for (A = 0; A < f.length; A += 1) na(f[A], E, n);
           for (A = 0; A < m.length; A += 1) d.delete(m[A]);
-          sr(e, _.prev, O.next), sr(e, p, _), sr(e, O, E), c = E, p = O, x -= 1, f = [], m = [];
+          sr(e, _.prev, C.next), sr(e, p, _), sr(e, C, E), c = E, p = C, x -= 1, f = [], m = [];
         } else
           d.delete(v), na(v, c, n), sr(e, v.prev, v.next), sr(e, v, p === null ? e.effect.first : p.next), sr(e, p, v), p = v;
         continue;
@@ -3006,16 +3006,16 @@ function hv(e, t, n, r, o) {
       for (v of d) (v.f & 8192) === 0 && M.push(v);
     for (; c !== null; )
       (c.f & 268443648) === 0 && c !== e.fallback && M.push(c), c = Yi(c.next);
-    var C = M.length;
-    if (C > 0) {
+    var O = M.length;
+    if (O > 0) {
       var I = (r & 4) !== 0 && a === 0 ? n : null;
       if (i) {
-        for (x = 0; x < C; x += 1) {
+        for (x = 0; x < O; x += 1) {
           var N = M[x].nodes?.a;
           N?.measure(), N?.capture_size();
         }
-        for (x = 0; x < C; x += 1) M[x].nodes?.a?.set_position();
-        for (x = 0; x < C; x += 1) M[x].nodes?.a?.set_transform();
+        for (x = 0; x < O; x += 1) M[x].nodes?.a?.set_position();
+        for (x = 0; x < O; x += 1) M[x].nodes?.a?.set_transform();
       }
       mv(e, M, I);
     }
@@ -3039,7 +3039,7 @@ function na(e, t, n) {
   if (e.nodes)
     for (var r = e.nodes.start, o = e.nodes.end, i = t && (t.f & 268435456) === 0 ? t.nodes.start : n; r !== null; ) {
       var a = /* @__PURE__ */ Jn(r);
-      if (Oo(i, r), r === o) return;
+      if (Co(i, r), r === o) return;
       r = a;
     }
 }
@@ -3051,7 +3051,7 @@ function Tm(e, t) {
   var o;
   if ($e) {
     n = ot;
-    for (var i = /* @__PURE__ */ Rr(document.head); i !== null && (er(i) !== 8 || Co(i) !== e); ) i = /* @__PURE__ */ Jn(i);
+    for (var i = /* @__PURE__ */ Rr(document.head); i !== null && (er(i) !== 8 || Oo(i) !== e); ) i = /* @__PURE__ */ Jn(i);
     if (i === null) Zn(!1);
     else {
       var a = /* @__PURE__ */ Jn(i);
@@ -3089,7 +3089,7 @@ function Ze(e, t, n, r, o, i) {
   }
   return i;
 }
-function Ol(e, t = {}, n, r) {
+function Cl(e, t = {}, n, r) {
   for (var o in n) {
     var i = n[o];
     t[o] !== i && (n[o] == null ? kb(e, o) : xb(e, o, i, r));
@@ -3100,7 +3100,7 @@ function pr(e, t, n, r) {
   if ($e || o !== t) {
     var i = uv(t, r);
     (!$e || i !== Zs(e, "style")) && (i == null ? Mi(e, "style") : Sb(e, i)), e[rc] = t;
-  } else r && (Array.isArray(r) ? (Ol(e, n?.[0], r[0]), Ol(e, n?.[1], r[1], "important")) : Ol(e, n, r));
+  } else r && (Array.isArray(r) ? (Cl(e, n?.[0], r[0]), Cl(e, n?.[1], r[1], "important")) : Cl(e, n, r));
   return r;
 }
 function bv(e, t) {
@@ -3225,7 +3225,7 @@ function J(e, t, n, r) {
   i !== (o[t] = n) && (n == null ? Mi(e, t) : typeof n != "string" && Iv(e).has(t) ? e[t] = n : $e && (typeof n == "number" || typeof n == "boolean") && i === String(n) || Jc(e, t, n));
 }
 function pd(e) {
-  return e[Ou] ??= {
+  return e[Cu] ??= {
     [xv]: Xc(e).includes("-"),
     [kv]: he == null && e.namespaceURI === "http://www.w3.org/1999/xhtml"
   };
@@ -3247,19 +3247,19 @@ function bn(e, t, n = t) {
   var r = /* @__PURE__ */ new WeakSet();
   im(e, "input", async (o) => {
     var i = o ? e.defaultValue : e.value;
-    if (i = Cl(e) ? Hl(i) : i, n(i), Ve !== null && r.add(Ve), await yn(), i !== (i = t())) {
+    if (i = Ol(e) ? Hl(i) : i, n(i), Ve !== null && r.add(Ve), await yn(), i !== (i = t())) {
       var a = e.selectionStart, l = e.selectionEnd, c = e.value.length;
       if (e.value = i ?? "", l !== null) {
         var d = e.value.length;
         a === l && l === c && d > c ? (e.selectionStart = d, e.selectionEnd = d) : (e.selectionStart = a, e.selectionEnd = Math.min(l, d));
       }
     }
-  }), ($e && e.defaultValue !== e.value || Ho(t) == null && e.value) && (n(Cl(e) ? Hl(e.value) : e.value), Ve !== null && r.add(Ve)), td(() => {
+  }), ($e && e.defaultValue !== e.value || Ho(t) == null && e.value) && (n(Ol(e) ? Hl(e.value) : e.value), Ve !== null && r.add(Ve)), td(() => {
     var o = t();
-    e === document.activeElement && r.has(Bt) || Cl(e) && o === Hl(e.value) || e.type === "date" && !o && !e.value || o !== e.value && (e.value = o ?? "");
+    e === document.activeElement && r.has(Bt) || Ol(e) && o === Hl(e.value) || e.type === "date" && !o && !e.value || o !== e.value && (e.value = o ?? "");
   });
 }
-function Cl(e) {
+function Ol(e) {
   var t = e.type;
   return t === "number" || t === "range";
 }
@@ -3527,7 +3527,7 @@ function Nv(e) {
   Hg(Rv, e);
 }
 var Ll = "accounts";
-function Ov() {
+function Cv() {
   const e = globalThis.crypto;
   return e?.randomUUID ? "acc-" + e.randomUUID() : "acc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 }
@@ -3537,7 +3537,7 @@ function ra(e) {
 function Mm(e) {
   return String(e || "").replace(/\s+/g, " ").trim().slice(0, 80) || void 0;
 }
-function Cv() {
+function Ov() {
   const e = /* @__PURE__ */ new Uint8Array(16);
   try {
     globalThis.crypto?.getRandomValues?.(e);
@@ -3615,7 +3615,7 @@ var zv = class {
     if (n) return n;
     const r = Date.now();
     return this.persist({
-      id: Ov(),
+      id: Cv(),
       name: t,
       createdAt: r,
       updatedAt: r
@@ -3639,7 +3639,7 @@ var zv = class {
   async setPassword(e, t, n = "") {
     const r = this.get(e);
     if (!r) throw new Error("Account was not found.");
-    const o = Cv();
+    const o = Ov();
     return this.persist({
       ...r,
       passwordSalt: o,
@@ -3801,7 +3801,7 @@ function Nm(e) {
 function eo(e) {
   return Nm(e._zod.def) ?? e._zod.def.shape;
 }
-function Om(e, t, n) {
+function Cm(e, t, n) {
   Object.defineProperty(e, t, {
     get() {
       const r = n();
@@ -3811,23 +3811,23 @@ function Om(e, t, n) {
     configurable: !0
   });
 }
-function Cm(e, t, n) {
+function Om(e, t, n) {
   t in e ? Do(e, t, n) : e[t] = n;
 }
 function ui(e, t, n, r) {
   const o = eo(t);
   for (const i of n) {
     const a = Object.getOwnPropertyDescriptor(o, i);
-    a.enumerable && (a.get ? Om(e, i, () => {
+    a.enumerable && (a.get ? Cm(e, i, () => {
       const l = t._zod.def.shape[i];
       return r ? r(l, i) : l;
-    }) : Cm(e, i, r ? r(a.value, i) : a.value));
+    }) : Om(e, i, r ? r(a.value, i) : a.value));
   }
 }
 function Uv(e, t) {
   for (const n of Reflect.ownKeys(t)) {
     const r = Object.getOwnPropertyDescriptor(t, n);
-    r.enumerable && (r.get ? Om(e, n, () => t[n]) : Cm(e, n, r.value));
+    r.enumerable && (r.get ? Cm(e, n, () => t[n]) : Om(e, n, r.value));
   }
 }
 function Hn(...e) {
@@ -3857,7 +3857,7 @@ var Vv = /* @__PURE__ */ ud(() => {
     return !1;
   }
 });
-function Oi(e) {
+function Ci(e) {
   if (Ss(e) === !1) return !1;
   const t = e.constructor;
   if (t === void 0 || typeof t != "function") return !0;
@@ -3865,21 +3865,21 @@ function Oi(e) {
   return !(Ss(n) === !1 || Object.prototype.hasOwnProperty.call(n, "isPrototypeOf") === !1);
 }
 function zm(e) {
-  return Oi(e) ? { ...e } : Array.isArray(e) ? [...e] : e instanceof Map ? new Map(e) : e instanceof Set ? new Set(e) : e;
+  return Ci(e) ? { ...e } : Array.isArray(e) ? [...e] : e instanceof Map ? new Map(e) : e instanceof Set ? new Set(e) : e;
 }
 var Zv = /* @__PURE__ */ new Set([
   "string",
   "number",
   "symbol"
 ]);
-function Ci(e) {
+function Oi(e) {
   return e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function Lo(e, t, n) {
   const r = new e._zod.constr(t ?? e._zod.def);
   return (!t || n?.parent) && (r._zod.parent = e), r;
 }
-function Oe(e) {
+function Ce(e) {
   const t = e;
   if (!t) return {};
   if (typeof t == "string") return { error: () => t };
@@ -3935,7 +3935,7 @@ function Xv(e, t) {
   }));
 }
 function Qv(e, t) {
-  if (!Oi(t)) throw new Error("Invalid input to extend: expected a plain object");
+  if (!Ci(t)) throw new Error("Invalid input to extend: expected a plain object");
   const n = e._zod.def.checks;
   if (n && n.length > 0) {
     const r = eo(e);
@@ -3948,7 +3948,7 @@ function Fm(e, t) {
   return ui(n, e, Reflect.ownKeys(eo(e))), Uv(n, t), n;
 }
 function ew(e, t) {
-  if (!Oi(t)) throw new Error("Invalid input to safeExtend: expected a plain object");
+  if (!Ci(t)) throw new Error("Invalid input to safeExtend: expected a plain object");
   return Lo(e, Hn(e._zod.def, { shape: Fm(e, t) }));
 }
 function tw(e, t) {
@@ -4256,7 +4256,7 @@ var ai = class extends Error {
 };
 (Ep = globalThis).__zod_globalConfig ?? (Ep.__zod_globalConfig = {});
 var mr = globalThis.__zod_globalConfig;
-function Or(e) {
+function Cr(e) {
   return e && Object.assign(mr, e), mr;
 }
 function fw() {
@@ -4360,7 +4360,7 @@ var gd = (e) => {
     }, a);
     if (l instanceof Promise) throw new ai();
     if (l.issues.length) {
-      const c = new (i?.Err ?? e)(l.issues.map((d) => Po(d, a, Or())));
+      const c = new (i?.Err ?? e)(l.issues.map((d) => Po(d, a, Cr())));
       throw Hm(c, i?.callee ?? t), c;
     }
     return l.value;
@@ -4377,7 +4377,7 @@ var gd = (e) => {
       issues: []
     }, a);
     if (l instanceof Promise && (l = await l), l.issues.length) {
-      const c = new (i?.Err ?? e)(l.issues.map((d) => Po(d, a, Or())));
+      const c = new (i?.Err ?? e)(l.issues.map((d) => Po(d, a, Cr())));
       throw Hm(c, i?.callee ?? t), c;
     }
     return l.value;
@@ -4402,7 +4402,7 @@ function Wm(e, t, n) {
   return {
     success: !1,
     get error() {
-      return r || (r = new e(t.map((o) => Po(o, n, Or()))), t = void 0, n = void 0), r;
+      return r || (r = new e(t.map((o) => Po(o, n, Cr()))), t = void 0, n = void 0), r;
     },
     set error(o) {
       r = o, t = void 0, n = void 0;
@@ -4493,13 +4493,13 @@ var Ew = async (e, t, n) => {
     direction: "backward"
   } : { direction: "backward" };
   return vd(e)(t, n, o);
-}, Nw = (e) => (t, n, r) => vd(e)(t, n, r), Ow = (e) => async (t, n, r) => {
+}, Nw = (e) => (t, n, r) => vd(e)(t, n, r), Cw = (e) => async (t, n, r) => {
   const o = r ? {
     ...r,
     direction: "backward"
   } : { direction: "backward" };
   return wd(e)(t, n, o);
-}, Cw = (e) => async (t, n, r) => wd(e)(t, n, r), Hw = /^[cC][0-9a-z]{6,}$/, zw = /^[0-9a-z]+$/, Dw = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/, Lw = /^[0-9a-vA-V]{20}$/, Fw = /^[A-Za-z0-9]{27}$/, jw = /^[a-zA-Z0-9_-]{21}$/;
+}, Ow = (e) => async (t, n, r) => wd(e)(t, n, r), Hw = /^[cC][0-9a-z]{6,}$/, zw = /^[0-9a-z]+$/, Dw = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/, Lw = /^[0-9a-vA-V]{20}$/, Fw = /^[A-Za-z0-9]{27}$/, jw = /^[a-zA-Z0-9_-]{21}$/;
 function $w(e) {
   return new RegExp(`^[a-zA-Z0-9_-]{${e}}$`);
 }
@@ -4722,7 +4722,7 @@ var iy = /^[\s\S]{0,}$/, ay = /^-?\d+$/, yd = /^-?\d+(?:\.\d+)?$/, sy = /^(?:tru
   t.pattern ?? (t.pattern = cy), rl.init(e, t);
 }), vy = /* @__PURE__ */ X("$ZodCheckIncludes", (e, t) => {
   Mn.init(e, t);
-  const n = Ci(t.includes);
+  const n = Oi(t.includes);
   t.pattern = new RegExp(typeof t.position == "number" ? `^.{${t.position},}${n}` : n), e._zod.check = (r) => {
     r.value.includes(t.includes, t.position) || r.issues.push({
       origin: "string",
@@ -4736,7 +4736,7 @@ var iy = /^[\s\S]{0,}$/, ay = /^-?\d+$/, yd = /^-?\d+(?:\.\d+)?$/, sy = /^(?:tru
   };
 }), wy = /* @__PURE__ */ X("$ZodCheckStartsWith", (e, t) => {
   Mn.init(e, t);
-  const n = new RegExp(`^${Ci(t.prefix)}.*`);
+  const n = new RegExp(`^${Oi(t.prefix)}.*`);
   t.pattern ?? (t.pattern = n), e._zod.check = (r) => {
     r.value.startsWith(t.prefix) || r.issues.push({
       origin: "string",
@@ -4750,7 +4750,7 @@ var iy = /^[\s\S]{0,}$/, ay = /^-?\d+$/, yd = /^-?\d+(?:\.\d+)?$/, sy = /^(?:tru
   };
 }), yy = /* @__PURE__ */ X("$ZodCheckEndsWith", (e, t) => {
   Mn.init(e, t);
-  const n = new RegExp(`.*${Ci(t.suffix)}$`);
+  const n = new RegExp(`.*${Oi(t.suffix)}$`);
   t.pattern ?? (t.pattern = n), e._zod.check = (r) => {
     r.value.endsWith(t.suffix) || r.issues.push({
       origin: "string",
@@ -4863,7 +4863,7 @@ ${t.join(`
   set "~standard"(e) {
     To(this, "~standard", e);
   }
-}), Vm = (e, t) => e.issues.length ? { issues: e.issues.map((n) => Po(n, t, Or())) } : { value: e.value };
+}), Vm = (e, t) => e.issues.length ? { issues: e.issues.map((n) => Po(n, t, Cr())) } : { value: e.value };
 async function _y(e, t) {
   const n = { async: !0 };
   return Vm(await e._zod.run({
@@ -4957,7 +4957,7 @@ function Ry(e, t) {
 function Ny(e, t) {
   return t.lastIndex = 0, t.test(e.protocol.endsWith(":") ? e.protocol.slice(0, -1) : e.protocol);
 }
-var Oy = /* @__PURE__ */ X("$ZodURL", (e, t) => {
+var Cy = /* @__PURE__ */ X("$ZodURL", (e, t) => {
   Ht.init(e, t), e._zod.check = (n) => {
     try {
       const r = n.value.trim(), o = Py(r, t);
@@ -5014,7 +5014,7 @@ var Oy = /* @__PURE__ */ X("$ZodURL", (e, t) => {
       });
     }
   };
-}), Cy = /* @__PURE__ */ X("$ZodEmoji", (e, t) => {
+}), Oy = /* @__PURE__ */ X("$ZodEmoji", (e, t) => {
   t.pattern ?? (t.pattern = qw()), Ht.init(e, t);
 }), Hy = /* @__PURE__ */ X("$ZodNanoID", (e, t) => {
   if (t.length !== void 0 && (!Number.isInteger(t.length) || t.length < 1)) throw new Error(`Invalid nanoid length: ${t.length}`);
@@ -5347,11 +5347,11 @@ var px = /* @__PURE__ */ X("$ZodObject", (e, t) => {
       inst: e,
       memo: o,
       syms: b
-    }), x = (_) => `shape[${_}]._zod.run({ value: input[${_}], issues: [] }, ctx)`, S = (_, O) => `
+    }), x = (_) => `shape[${_}]._zod.run({ value: input[${_}], issues: [] }, ctx)`, S = (_, C) => `
           let ${_}_ab = false;
           for (let i = 0; i < ${_}.issues.length; i++) {
             const iss = ${_}.issues[i];
-            iss.path = iss.path ? [${O}, ...iss.path] : [${O}];
+            iss.path = iss.path ? [${C}, ...iss.path] : [${C}];
             payload.issues.push(iss);
             if (iss.continue !== true) ${_}_ab = true;
           }
@@ -5366,33 +5366,33 @@ var px = /* @__PURE__ */ X("$ZodObject", (e, t) => {
     v.write(o ? "const newResult = memo.alloc(inst, payload, {}, ctx);" : "const newResult = {};");
     for (const _ of g.allKeys) {
       if (_ === "__proto__") continue;
-      const O = E[_], M = typeof _ == "symbol" ? `syms[${b.indexOf(_)}]` : Gv(_), C = `${M} in input`, I = m[_], N = I?._zod?.optin, D = N !== void 0, K = I?._zod?.optout === "optional";
-      if (v.write(`const ${O} = ${x(M)};`), D && K) {
-        const Z = N === "optional" ? `${O}_present` : `${O}.value !== undefined || ${O}_present`;
+      const C = E[_], M = typeof _ == "symbol" ? `syms[${b.indexOf(_)}]` : Gv(_), O = `${M} in input`, I = m[_], N = I?._zod?.optin, D = N !== void 0, K = I?._zod?.optout === "optional";
+      if (v.write(`const ${C} = ${x(M)};`), D && K) {
+        const Z = N === "optional" ? `${C}_present` : `${C}.value !== undefined || ${C}_present`;
         v.write(`
-        const ${O}_present = ${C};
-        if (!${O}.issues.length || ${O}_present) {
-          if (${O}.issues.length) {${S(O, M)}
+        const ${C}_present = ${O};
+        if (!${C}.issues.length || ${C}_present) {
+          if (${C}.issues.length) {${S(C, M)}
           }
 
           if (${Z}) {
-            newResult[${M}] = ${O}.value;
+            newResult[${M}] = ${C}.value;
           }
         }
 
       `);
       } else D ? (v.write(`
-        if (${O}.issues.length) {${S(O, M)}
+        if (${C}.issues.length) {${S(C, M)}
         }
-      `), N === "defaulted" ? v.write(`newResult[${M}] = ${O}.value;`) : v.write(`
-        if (${O}.value !== undefined || ${C}) {
-          newResult[${M}] = ${O}.value;
+      `), N === "defaulted" ? v.write(`newResult[${M}] = ${C}.value;`) : v.write(`
+        if (${C}.value !== undefined || ${O}) {
+          newResult[${M}] = ${C}.value;
         }
       `)) : v.write(`
-        const ${O}_present = ${C};
-        if (${O}.issues.length) {${S(O, M)}
+        const ${C}_present = ${O};
+        if (${C}.issues.length) {${S(C, M)}
         }
-        if (!${O}_present && !${O}.issues.length) {
+        if (!${C}_present && !${C}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -5405,8 +5405,8 @@ var px = /* @__PURE__ */ X("$ZodObject", (e, t) => {
           }
         }
 
-        if (${O}_present) {
-          newResult[${M}] = ${O}.value;
+        if (${C}_present) {
+          newResult[${M}] = ${C}.value;
         }
 
       `);
@@ -5435,7 +5435,7 @@ function Np(e, t, n, r) {
     code: "invalid_union",
     input: t.value,
     inst: n,
-    errors: e.map((i) => i.issues.map((a) => Po(a, r, Or())))
+    errors: e.map((i) => i.issues.map((a) => Po(a, r, Cr())))
   }), t);
 }
 var mx = /* @__PURE__ */ X("$ZodUnion", (e, t) => {
@@ -5475,7 +5475,7 @@ var mx = /* @__PURE__ */ X("$ZodUnion", (e, t) => {
       value: o,
       issues: []
     }, r);
-    return i instanceof Promise || a instanceof Promise ? Promise.all([i, a]).then(([l, c]) => Op(n, l, c)) : Op(n, i, a);
+    return i instanceof Promise || a instanceof Promise ? Promise.all([i, a]).then(([l, c]) => Cp(n, l, c)) : Cp(n, i, a);
   };
 });
 function xc(e, t) {
@@ -5487,7 +5487,7 @@ function xc(e, t) {
     valid: !0,
     data: e
   };
-  if (Oi(e) && Oi(t)) {
+  if (Ci(e) && Ci(t)) {
     const n = Object.keys(t), r = Object.keys(e).filter((i) => n.indexOf(i) !== -1), o = {
       ...e,
       ...t
@@ -5531,7 +5531,7 @@ function xc(e, t) {
     mergeErrorPath: []
   };
 }
-function Op(e, t, n) {
+function Cp(e, t, n) {
   const r = /* @__PURE__ */ new Map();
   let o;
   const i = /* @__PURE__ */ new Map(), a = (d, p) => {
@@ -5569,7 +5569,7 @@ var hx = /* @__PURE__ */ X("$ZodRecord", (e, t) => {
   const n = mr.memoizer;
   n?.attach(e), e._zod.parse = (r, o) => {
     const i = r.value;
-    if (!Oi(i))
+    if (!Ci(i))
       return r.issues.push({
         expected: "record",
         code: "invalid_type",
@@ -5591,7 +5591,7 @@ var hx = /* @__PURE__ */ X("$ZodRecord", (e, t) => {
           r.issues.push({
             code: "invalid_key",
             origin: "record",
-            issues: u.issues.map((g) => Po(g, o, Or())),
+            issues: u.issues.map((g) => Po(g, o, Cr())),
             input: p,
             path: [p],
             inst: e
@@ -5644,7 +5644,7 @@ var hx = /* @__PURE__ */ X("$ZodRecord", (e, t) => {
           t.mode === "loose" ? r.value[d] = i[d] : l ? (c = c ?? [], c.push(d)) : r.issues.push({
             code: "invalid_key",
             origin: "record",
-            issues: p.issues.map((m) => Po(m, o, Or())),
+            issues: p.issues.map((m) => Po(m, o, Cr())),
             input: d,
             path: [d],
             inst: e
@@ -5676,7 +5676,7 @@ var hx = /* @__PURE__ */ X("$ZodRecord", (e, t) => {
   const n = bc(t.entries), r = new Set(n);
   e._zod.values = r, ft(e, "pattern", (o) => {
     const i = bc(o.def.entries).filter((a) => Zv.has(typeof a));
-    return new RegExp(i.length ? `^(${i.map((a) => Ci(a.toString())).join("|")})$` : "^[^\\s\\S]$");
+    return new RegExp(i.length ? `^(${i.map((a) => Oi(a.toString())).join("|")})$` : "^[^\\s\\S]$");
   }), e._zod.parse = (o, i) => {
     const a = o.value;
     return r.has(a) || o.issues.push({
@@ -5691,7 +5691,7 @@ var hx = /* @__PURE__ */ X("$ZodRecord", (e, t) => {
   const n = new Set(t.values);
   e._zod.values = n, ft(e, "pattern", (r) => {
     const o = r.def.values;
-    return new RegExp(o.length ? `^(${o.map((i) => typeof i == "string" ? Ci(i) : i ? Ci(i.toString()) : String(i)).join("|")})$` : "^[^\\s\\S]$");
+    return new RegExp(o.length ? `^(${o.map((i) => typeof i == "string" ? Oi(i) : i ? Oi(i.toString()) : String(i)).join("|")})$` : "^[^\\s\\S]$");
   }), e._zod.parse = (r, o) => {
     const i = r.value;
     return n.has(i) || r.issues.push({
@@ -5710,7 +5710,7 @@ var hx = /* @__PURE__ */ X("$ZodRecord", (e, t) => {
     return n.value = o, n;
   };
 });
-function Cp(e, t) {
+function Op(e, t) {
   return e.value = t.issues.length ? void 0 : t.value, e;
 }
 var nf = /* @__PURE__ */ X("$ZodOptional", (e, t) => {
@@ -5727,7 +5727,7 @@ var nf = /* @__PURE__ */ X("$ZodOptional", (e, t) => {
         value: n.value,
         issues: []
       }, r);
-      return o instanceof Promise ? o.then((i) => Cp(n, i)) : Cp(n, o);
+      return o instanceof Promise ? o.then((i) => Op(n, i)) : Op(n, o);
     }
     return t.innerType._zod.run(n, r);
   };
@@ -5773,7 +5773,7 @@ function Dp(e, t, n, r) {
   return t.issues.length ? (e.value = n.catchValue({
     ...t,
     value: e.value,
-    error: { issues: t.issues.map((o) => Po(o, r, Or())) },
+    error: { issues: t.issues.map((o) => Po(o, r, Cr())) },
     input: e.value
   }), e) : (e.value = t.value, t.memo && (e.memo = !0), e);
 }
@@ -5973,7 +5973,7 @@ var Ka, Ya = [], Rx = {
     var t;
     (t = e._zod).deferred ?? (t.deferred = []), e._zod.deferred.push(() => {
       const n = e._zod.parse, r = (o, i) => {
-        if (i.direction !== "backward" && Ox(i, o.value)) throw new Px();
+        if (i.direction !== "backward" && Cx(i, o.value)) throw new Px();
         return n(o, i);
       };
       e._zod.parse = r, e._zod.run === n && (e._zod.run = r);
@@ -6015,11 +6015,11 @@ var Ka, Ya = [], Rx = {
 function Nx() {
   return Rx;
 }
-function Ox(e, t) {
+function Cx(e, t) {
   const n = e[kc]?.backEdges;
   return n !== void 0 && rf(t) && n.has(t);
 }
-var Cx = () => {
+var Ox = () => {
   const e = {
     string: {
       unit: "characters",
@@ -6116,7 +6116,7 @@ var Cx = () => {
   };
 };
 function Hx() {
-  return { localeError: Cx() };
+  return { localeError: Ox() };
 }
 var $p, zx = class {
   constructor() {
@@ -6162,7 +6162,7 @@ function af(e) {
 function Lx(e, t) {
   return new e(af({
     type: "string",
-    ...Oe(t)
+    ...Ce(t)
   }));
 }
 // @__NO_SIDE_EFFECTS__
@@ -6172,7 +6172,7 @@ function Fx(e, t) {
     format: "email",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6182,7 +6182,7 @@ function jx(e, t) {
     format: "guid",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6192,7 +6192,7 @@ function $x(e, t) {
     format: "uuid",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6203,7 +6203,7 @@ function Bx(e, t) {
     check: "string_format",
     abort: !1,
     version: "v4",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6214,7 +6214,7 @@ function Wx(e, t) {
     check: "string_format",
     abort: !1,
     version: "v6",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6225,7 +6225,7 @@ function Ux(e, t) {
     check: "string_format",
     abort: !1,
     version: "v7",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6235,7 +6235,7 @@ function Gx(e, t) {
     format: "url",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6245,7 +6245,7 @@ function qx(e, t) {
     format: "emoji",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6255,7 +6255,7 @@ function Vx(e, t) {
     format: "nanoid",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6265,7 +6265,7 @@ function Zx(e, t) {
     format: "cuid",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6275,7 +6275,7 @@ function Kx(e, t) {
     format: "cuid2",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6285,7 +6285,7 @@ function Yx(e, t) {
     format: "ulid",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6295,7 +6295,7 @@ function Jx(e, t) {
     format: "xid",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6305,7 +6305,7 @@ function Xx(e, t) {
     format: "ksuid",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6315,7 +6315,7 @@ function Qx(e, t) {
     format: "ipv4",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6325,7 +6325,7 @@ function ek(e, t) {
     format: "ipv6",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6335,7 +6335,7 @@ function tk(e, t) {
     format: "cidrv4",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6345,7 +6345,7 @@ function nk(e, t) {
     format: "cidrv6",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6355,7 +6355,7 @@ function rk(e, t) {
     format: "base64",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6365,7 +6365,7 @@ function ok(e, t) {
     format: "base64url",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6375,7 +6375,7 @@ function ik(e, t) {
     format: "e164",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6385,7 +6385,7 @@ function ak(e, t) {
     format: "jwt",
     check: "string_format",
     abort: !1,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6397,7 +6397,7 @@ function sk(e, t) {
     offset: !1,
     local: !1,
     precision: null,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6406,7 +6406,7 @@ function lk(e, t) {
     type: "string",
     format: "date",
     check: "string_format",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6416,7 +6416,7 @@ function ck(e, t) {
     format: "time",
     check: "string_format",
     precision: null,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6425,7 +6425,7 @@ function dk(e, t) {
     type: "string",
     format: "duration",
     check: "string_format",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6433,7 +6433,7 @@ function pk(e, t) {
   return new e(af({
     type: "number",
     checks: [],
-    ...Oe(t)
+    ...Ce(t)
   }));
 }
 // @__NO_SIDE_EFFECTS__
@@ -6443,14 +6443,14 @@ function uk(e, t) {
     check: "number_format",
     abort: !1,
     format: "safeint",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
 function mk(e, t) {
   return new e({
     type: "boolean",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6461,14 +6461,14 @@ function fk(e) {
 function hk(e, t) {
   return new e({
     type: "never",
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 // @__NO_SIDE_EFFECTS__
 function Bp(e, t) {
   return new Gm({
     check: "less_than",
-    ...Oe(t),
+    ...Ce(t),
     value: e,
     inclusive: !1
   });
@@ -6477,7 +6477,7 @@ function Bp(e, t) {
 function Ul(e, t) {
   return new Gm({
     check: "less_than",
-    ...Oe(t),
+    ...Ce(t),
     value: e,
     inclusive: !0
   });
@@ -6486,7 +6486,7 @@ function Ul(e, t) {
 function Wp(e, t) {
   return new qm({
     check: "greater_than",
-    ...Oe(t),
+    ...Ce(t),
     value: e,
     inclusive: !1
   });
@@ -6495,7 +6495,7 @@ function Wp(e, t) {
 function Gl(e, t) {
   return new qm({
     check: "greater_than",
-    ...Oe(t),
+    ...Ce(t),
     value: e,
     inclusive: !0
   });
@@ -6504,7 +6504,7 @@ function Gl(e, t) {
 function Up(e, t) {
   return new dy({
     check: "multiple_of",
-    ...Oe(t),
+    ...Ce(t),
     value: e
   });
 }
@@ -6512,7 +6512,7 @@ function Up(e, t) {
 function sf(e, t) {
   return new uy({
     check: "max_length",
-    ...Oe(t),
+    ...Ce(t),
     maximum: e
   });
 }
@@ -6520,7 +6520,7 @@ function sf(e, t) {
 function Es(e, t) {
   return new my({
     check: "min_length",
-    ...Oe(t),
+    ...Ce(t),
     minimum: e
   });
 }
@@ -6528,7 +6528,7 @@ function Es(e, t) {
 function lf(e, t) {
   return new fy({
     check: "length_equals",
-    ...Oe(t),
+    ...Ce(t),
     length: e
   });
 }
@@ -6537,7 +6537,7 @@ function gk(e, t) {
   return new hy({
     check: "string_format",
     format: "regex",
-    ...Oe(t),
+    ...Ce(t),
     pattern: e
   });
 }
@@ -6546,7 +6546,7 @@ function bk(e) {
   return new gy({
     check: "string_format",
     format: "lowercase",
-    ...Oe(e)
+    ...Ce(e)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6554,7 +6554,7 @@ function vk(e) {
   return new by({
     check: "string_format",
     format: "uppercase",
-    ...Oe(e)
+    ...Ce(e)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6562,7 +6562,7 @@ function wk(e, t) {
   return new vy({
     check: "string_format",
     format: "includes",
-    ...Oe(t),
+    ...Ce(t),
     includes: e
   });
 }
@@ -6571,7 +6571,7 @@ function yk(e, t) {
   return new wy({
     check: "string_format",
     format: "starts_with",
-    ...Oe(t),
+    ...Ce(t),
     prefix: e
   });
 }
@@ -6580,7 +6580,7 @@ function xk(e, t) {
   return new yy({
     check: "string_format",
     format: "ends_with",
-    ...Oe(t),
+    ...Ce(t),
     suffix: e
   });
 }
@@ -6616,7 +6616,7 @@ function Ak(e, t, n) {
   return new e({
     type: "array",
     element: t,
-    ...Oe(n)
+    ...Ce(n)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6625,7 +6625,7 @@ function Pk(e, t, n) {
     type: "custom",
     check: "custom",
     fn: t,
-    ...Oe(n)
+    ...Ce(n)
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -6643,7 +6643,7 @@ function Tk(e, t) {
 function Mk(e, t) {
   const n = new Mn({
     check: "custom",
-    ...Oe(t)
+    ...Ce(t)
   });
   return n._zod.check = e, n;
 }
@@ -7005,7 +7005,7 @@ var Nk = (e, t = {}) => (n) => {
   bf(t, n.format);
   const [r, o] = e[n.format];
   Hi(t, "minimum", r), zi(t, "maximum", o);
-}, Ok = {
+}, Ck = {
   greater_than: (e, t) => Hi(e, t.inclusive ? "minimum" : "exclusiveMinimum", t.value),
   less_than: (e, t) => zi(e, t.inclusive ? "maximum" : "exclusiveMaximum", t.value),
   multiple_of: (e, t) => ff(e, t.value),
@@ -7024,13 +7024,13 @@ var Nk = (e, t = {}) => (n) => {
 };
 function dr(e) {
   const t = {}, n = e._zod.def, r = e._zod.traits.has("$ZodCheck") ? [e, ...n.checks ?? []] : n.checks ?? [];
-  for (const i of r) Ok[i._zod.def.check]?.(t, i._zod.def);
+  for (const i of r) Ck[i._zod.def.check]?.(t, i._zod.def);
   const o = e._zod.bag;
   o.minimum !== void 0 && Hi(t, "minimum", o.minimum), o.exclusiveMinimum !== void 0 && Hi(t, "exclusiveMinimum", o.exclusiveMinimum), o.maximum !== void 0 && zi(t, "maximum", o.maximum), o.exclusiveMaximum !== void 0 && zi(t, "exclusiveMaximum", o.exclusiveMaximum), o.multipleOf !== void 0 && ff(t, o.multipleOf), o.format !== void 0 && (t.format ?? (t.format = o.format), o.format.includes("int") && (t.isInt = !0)), o.mime && gf(t, o.mime);
   for (const i of o.patterns ?? []) hf(t, i);
   return t;
 }
-var Ck = {
+var Ok = {
   guid: "uuid",
   url: "uri",
   datetime: "date-time",
@@ -7040,7 +7040,7 @@ var Ck = {
   const o = n;
   o.type = "string";
   const { minimum: i, maximum: a, format: l, patterns: c, contentEncoding: d, laxFormat: p } = dr(e);
-  if (typeof i == "number" && (o.minLength = i), typeof a == "number" && (o.maxLength = a), l && (o.format = Ck[l] ?? l, o.format === "" && delete o.format, (l === "time" || p) && delete o.format), d && (o.contentEncoding = d), c && c.size > 0) {
+  if (typeof i == "number" && (o.minLength = i), typeof a == "number" && (o.maxLength = a), l && (o.format = Ok[l] ?? l, o.format === "" && delete o.format, (l === "time" || p) && delete o.format), d && (o.contentEncoding = d), c && c.size > 0) {
     const u = [...c].map(vf);
     u.length === 1 ? o.pattern = u[0].source : u.length > 1 && (o.allOf = [...u.map((f) => ({
       ...t.target === "draft-07" || t.target === "draft-04" || t.target === "openapi-3.0" ? { type: "string" } : {},
@@ -7318,12 +7318,12 @@ var o0 = (e, t) => {
       return this.issues.length === 0;
     }
   }));
-}, tr = /* @__PURE__ */ X("ZodError", o0, void 0, { Parent: Error }), i0 = /* @__PURE__ */ gd(tr), a0 = /* @__PURE__ */ bd(tr), s0 = /* @__PURE__ */ vd(tr), l0 = /* @__PURE__ */ wd(tr), c0 = /* @__PURE__ */ Aw(tr), d0 = /* @__PURE__ */ Pw(tr), p0 = /* @__PURE__ */ Tw(tr), u0 = /* @__PURE__ */ Mw(tr), m0 = /* @__PURE__ */ Rw(tr), f0 = /* @__PURE__ */ Nw(tr), h0 = /* @__PURE__ */ Ow(tr), g0 = /* @__PURE__ */ Cw(tr);
+}, tr = /* @__PURE__ */ X("ZodError", o0, void 0, { Parent: Error }), i0 = /* @__PURE__ */ gd(tr), a0 = /* @__PURE__ */ bd(tr), s0 = /* @__PURE__ */ vd(tr), l0 = /* @__PURE__ */ wd(tr), c0 = /* @__PURE__ */ Aw(tr), d0 = /* @__PURE__ */ Pw(tr), p0 = /* @__PURE__ */ Tw(tr), u0 = /* @__PURE__ */ Mw(tr), m0 = /* @__PURE__ */ Rw(tr), f0 = /* @__PURE__ */ Nw(tr), h0 = /* @__PURE__ */ Cw(tr), g0 = /* @__PURE__ */ Ow(tr);
 function b0() {
-  mr.localeError || Or(Hx());
+  mr.localeError || Cr(Hx());
 }
 function ol() {
-  mr.memoizer || Or({ memoizer: Nx() });
+  mr.memoizer || Cr({ memoizer: Nx() });
 }
 var Ft = /* @__PURE__ */ X("ZodType", (e, t) => (b0(), Lt.init(e, t), e.def = t, e.type = t.type, e), {
   check(...e) {
@@ -7591,10 +7591,10 @@ var Ft = /* @__PURE__ */ X("ZodType", (e, t) => (b0(), Lt.init(e, t), e.def = t,
     return this.check(/* @__PURE__ */ Xx(N0, e));
   },
   ipv4(e) {
-    return this.check(/* @__PURE__ */ Qx(O0, e));
+    return this.check(/* @__PURE__ */ Qx(C0, e));
   },
   ipv6(e) {
-    return this.check(/* @__PURE__ */ ek(C0, e));
+    return this.check(/* @__PURE__ */ ek(O0, e));
   },
   cidrv4(e) {
     return this.check(/* @__PURE__ */ tk(H0, e));
@@ -7638,9 +7638,9 @@ var jt = /* @__PURE__ */ X("ZodStringFormat", (e, t) => {
 }), Xa = /* @__PURE__ */ X("ZodUUID", (e, t) => {
   Ey.init(e, t), jt.init(e, t);
 }), I0 = /* @__PURE__ */ X("ZodURL", (e, t) => {
-  Oy.init(e, t), jt.init(e, t);
-}), E0 = /* @__PURE__ */ X("ZodEmoji", (e, t) => {
   Cy.init(e, t), jt.init(e, t);
+}), E0 = /* @__PURE__ */ X("ZodEmoji", (e, t) => {
+  Oy.init(e, t), jt.init(e, t);
 }), A0 = /* @__PURE__ */ X("ZodNanoID", (e, t) => {
   Hy.init(e, t), jt.init(e, t);
 }), P0 = /* @__PURE__ */ X("ZodCUID", (e, t) => {
@@ -7653,9 +7653,9 @@ var jt = /* @__PURE__ */ X("ZodStringFormat", (e, t) => {
   Fy.init(e, t), jt.init(e, t);
 }), N0 = /* @__PURE__ */ X("ZodKSUID", (e, t) => {
   jy.init(e, t), jt.init(e, t);
-}), O0 = /* @__PURE__ */ X("ZodIPv4", (e, t) => {
+}), C0 = /* @__PURE__ */ X("ZodIPv4", (e, t) => {
   Gy.init(e, t), jt.init(e, t);
-}), C0 = /* @__PURE__ */ X("ZodIPv6", (e, t) => {
+}), O0 = /* @__PURE__ */ X("ZodIPv6", (e, t) => {
   Vy.init(e, t), jt.init(e, t);
 }), H0 = /* @__PURE__ */ X("ZodCIDRv4", (e, t) => {
   Zy.init(e, t), jt.init(e, t);
@@ -7831,7 +7831,7 @@ function on(e, t) {
   const n = {
     type: "object",
     shape: e ?? {},
-    ...Oe(t)
+    ...Ce(t)
   };
   return new V0(n);
 }
@@ -7842,7 +7842,7 @@ function K0(e, t) {
   return new Z0({
     type: "union",
     options: e,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 var Y0 = /* @__PURE__ */ X("ZodIntersection", (e, t) => {
@@ -7863,12 +7863,12 @@ function il(e, t, n) {
     type: "record",
     keyType: nt(),
     valueType: e,
-    ...Oe(t)
+    ...Ce(t)
   }) : new eu({
     type: "record",
     keyType: e,
     valueType: t,
-    ...Oe(n)
+    ...Ce(n)
   });
 }
 var Ec = /* @__PURE__ */ X("ZodEnum", (e, t) => {
@@ -7881,7 +7881,7 @@ var Ec = /* @__PURE__ */ X("ZodEnum", (e, t) => {
     return new Ec({
       ...t,
       checks: [],
-      ...Oe(o),
+      ...Ce(o),
       entries: i
     });
   }, e.exclude = (r, o) => {
@@ -7891,7 +7891,7 @@ var Ec = /* @__PURE__ */ X("ZodEnum", (e, t) => {
     return new Ec({
       ...t,
       checks: [],
-      ...Oe(o),
+      ...Ce(o),
       entries: i
     });
   };
@@ -7901,7 +7901,7 @@ function Ms(e, t) {
   return new Ec({
     type: "enum",
     entries: n,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 var X0 = /* @__PURE__ */ X("ZodLiteral", (e, t) => {
@@ -7914,7 +7914,7 @@ function Ac(e, t) {
   return new X0({
     type: "literal",
     values: Array.isArray(e) ? e : [e],
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 var Q0 = /* @__PURE__ */ X("ZodTransform", (e, t) => {
@@ -7995,7 +7995,7 @@ function s1(e, t) {
   return new If({
     type: "nonoptional",
     innerType: e,
-    ...Oe(t)
+    ...Ce(t)
   });
 }
 var l1 = /* @__PURE__ */ X("ZodCatch", (e, t) => {
@@ -8444,7 +8444,7 @@ var zn = Uint8Array, Ii = Uint16Array, N1 = Int32Array, Tf = new zn([
   13,
   0,
   0
-]), O1 = new zn([
+]), C1 = new zn([
   16,
   17,
   18,
@@ -8471,12 +8471,12 @@ var zn = Uint8Array, Ii = Uint16Array, N1 = Int32Array, Tf = new zn([
     b: n,
     r: o
   };
-}, Nf = Rf(Tf, 2), Of = Nf.b, C1 = Nf.r;
-Of[28] = 258, C1[258] = 28;
-var Cf = Rf(Mf, 0), H1 = Cf.b, DM = Cf.r, Tc = new Ii(32768);
-for (var Ot = 0; Ot < 32768; ++Ot) {
-  var po = (Ot & 43690) >> 1 | (Ot & 21845) << 1;
-  po = (po & 52428) >> 2 | (po & 13107) << 2, po = (po & 61680) >> 4 | (po & 3855) << 4, Tc[Ot] = ((po & 65280) >> 8 | (po & 255) << 8) >> 1;
+}, Nf = Rf(Tf, 2), Cf = Nf.b, O1 = Nf.r;
+Cf[28] = 258, O1[258] = 28;
+var Of = Rf(Mf, 0), H1 = Of.b, DM = Of.r, Tc = new Ii(32768);
+for (var Ct = 0; Ct < 32768; ++Ct) {
+  var po = (Ct & 43690) >> 1 | (Ct & 21845) << 1;
+  po = (po & 52428) >> 2 | (po & 13107) << 2, po = (po & 61680) >> 4 | (po & 3855) << 4, Tc[Ct] = ((po & 65280) >> 8 | (po & 255) << 8) >> 1;
 }
 var ba = (function(e, t, n) {
   for (var r = e.length, o = 0, i = new Ii(t); o < r; ++o) e[o] && ++i[e[o] - 1];
@@ -8492,12 +8492,12 @@ var ba = (function(e, t, n) {
     for (l = new Ii(r), o = 0; o < r; ++o) e[o] && (l[o] = Tc[a[e[o] - 1]++] >> 15 - e[o]);
   return l;
 }), za = new zn(288);
-for (var Ot = 0; Ot < 144; ++Ot) za[Ot] = 8;
-for (var Ot = 144; Ot < 256; ++Ot) za[Ot] = 9;
-for (var Ot = 256; Ot < 280; ++Ot) za[Ot] = 7;
-for (var Ot = 280; Ot < 288; ++Ot) za[Ot] = 8;
+for (var Ct = 0; Ct < 144; ++Ct) za[Ct] = 8;
+for (var Ct = 144; Ct < 256; ++Ct) za[Ct] = 9;
+for (var Ct = 256; Ct < 280; ++Ct) za[Ct] = 7;
+for (var Ct = 280; Ct < 288; ++Ct) za[Ct] = 8;
 var Hf = new zn(32);
-for (var Ot = 0; Ot < 32; ++Ot) Hf[Ot] = 5;
+for (var Ct = 0; Ct < 32; ++Ct) Hf[Ct] = 5;
 var z1 = /* @__PURE__ */ ba(za, 9, 1), D1 = /* @__PURE__ */ ba(Hf, 5, 1), ql = function(e) {
   for (var t = e[0], n = 1; n < e.length; ++n) e[n] > t && (t = e[n]);
   return t;
@@ -8527,9 +8527,9 @@ var z1 = /* @__PURE__ */ ba(za, 9, 1), D1 = /* @__PURE__ */ ba(Hf, 5, 1), ql = f
   "stream finishing",
   "invalid zip data",
   "comment too long"
-], Cn = function(e, t, n) {
+], On = function(e, t, n) {
   var r = new Error(t || F1[e]);
-  if (r.code = e, Error.captureStackTrace && Error.captureStackTrace(r, Cn), !n) throw r;
+  if (r.code = e, Error.captureStackTrace && Error.captureStackTrace(r, On), !n) throw r;
   return r;
 }, j1 = function(e, t, n, r) {
   var o = e.length, i = r ? r.length : 0, a = o * 8, l = !n, c = t.i, d = l || c != 2, p = t.f || 0, u = t.p || 0, f = t.b || 0, m = t.l, g = t.d, b = t.m, v = t.n;
@@ -8549,11 +8549,11 @@ var z1 = /* @__PURE__ */ ba(za, 9, 1), D1 = /* @__PURE__ */ ba(Hf, 5, 1), ql = f
       if (u += 3, S)
         if (S == 1) m = z1, g = D1, b = 9, v = 5;
         else if (S == 2) {
-          var O = ar(e, u, 31) + 257, M = ar(e, u + 10, 15) + 4, C = O + ar(e, u + 5, 31) + 1;
+          var C = ar(e, u, 31) + 257, M = ar(e, u + 10, 15) + 4, O = C + ar(e, u + 5, 31) + 1;
           u += 14;
-          for (var I = new zn(C), N = new zn(19), D = 0; D < M; ++D) N[O1[D]] = ar(e, u + D * 3, 7);
+          for (var I = new zn(O), N = new zn(19), D = 0; D < M; ++D) N[C1[D]] = ar(e, u + D * 3, 7);
           u += M * 3;
-          for (var K = ql(N), Z = (1 << K) - 1, U = ba(N, K, 1), D = 0; D < C; ) {
+          for (var K = ql(N), Z = (1 << K) - 1, U = ba(N, K, 1), D = 0; D < O; ) {
             var me = U[ar(e, u, Z)];
             u += me & 15;
             var E = me >> 4;
@@ -8563,20 +8563,20 @@ var z1 = /* @__PURE__ */ ba(za, 9, 1), D1 = /* @__PURE__ */ ba(Hf, 5, 1), ql = f
               for (E == 16 ? (Ae = 3 + ar(e, u, 3), u += 2, ge = I[D - 1]) : E == 17 ? (Ae = 3 + ar(e, u, 7), u += 3) : E == 18 && (Ae = 11 + ar(e, u, 127), u += 7); Ae--; ) I[D++] = ge;
             }
           }
-          var Ee = I.subarray(0, O), Ne = I.subarray(O);
+          var Ee = I.subarray(0, C), Ne = I.subarray(C);
           b = ql(Ee), v = ql(Ne), m = ba(Ee, b, 1), g = ba(Ne, v, 1);
-        } else Cn(1);
+        } else On(1);
       else {
         var E = L1(u) + 4, A = e[E - 4] | e[E - 3] << 8, _ = E + A;
         if (_ > o) {
-          c && Cn(0);
+          c && On(0);
           break;
         }
         d && x(f + A), n.set(e.subarray(E, Math.min(_, E + n.length - f)), f), t.b = f += A, t.p = u = _ * 8, t.f = p;
         continue;
       }
       if (u > a) {
-        c && Cn(0);
+        c && On(0);
         break;
       }
     }
@@ -8584,10 +8584,10 @@ var z1 = /* @__PURE__ */ ba(za, 9, 1), D1 = /* @__PURE__ */ ba(Hf, 5, 1), ql = f
     for (var W = (1 << b) - 1, ce = (1 << v) - 1, Q = u; ; Q = u) {
       var ge = m[Vl(e, u) & W], ie = ge >> 4;
       if (u += ge & 15, u > a) {
-        c && Cn(0);
+        c && On(0);
         break;
       }
-      if (ge || Cn(2), ie < 256) n[f++] = ie;
+      if (ge || On(2), ie < 256) n[f++] = ie;
       else if (ie == 256) {
         Q = u, m = null;
         break;
@@ -8595,24 +8595,24 @@ var z1 = /* @__PURE__ */ ba(za, 9, 1), D1 = /* @__PURE__ */ ba(Hf, 5, 1), ql = f
         var ye = ie - 254;
         if (ie > 264) {
           var D = ie - 257, fe = Tf[D];
-          ye = ar(e, u, (1 << fe) - 1) + Of[D], u += fe;
+          ye = ar(e, u, (1 << fe) - 1) + Cf[D], u += fe;
         }
         var Se = g[Vl(e, u) & ce], Re = Se >> 4;
-        Se || Cn(3), u += Se & 15;
+        Se || On(3), u += Se & 15;
         var Ne = H1[Re];
         if (Re > 3) {
           var fe = Mf[Re];
           Ne += Vl(e, u) & (1 << fe) - 1, u += fe;
         }
         if (u > a) {
-          c && Cn(0);
+          c && On(0);
           break;
         }
         d && x(f + 131072);
         var je = f + ye;
         if (f < Ne) {
           var We = i - Ne, Ke = Math.min(Ne, je);
-          for (We + f < 0 && Cn(3); f < Ke; ++f) n[f] = r[We + f];
+          for (We + f < 0 && On(3); f < Ke; ++f) n[f] = r[We + f];
         }
         for (; f < je; ++f) n[f] = n[f - Ne];
       }
@@ -8652,7 +8652,7 @@ function lu(e, t) {
   } else {
     if (Mc) return Mc.decode(e);
     var o = U1(e), i = o.s, n = o.r;
-    return n.length && Cn(8), i;
+    return n.length && On(8), i;
   }
 }
 var G1 = function(e, t) {
@@ -8691,7 +8691,7 @@ var G1 = function(e, t) {
   ];
 };
 function Y1(e, t) {
-  for (var n = /* @__PURE__ */ Object.create(null), r = e.length, o = r - 22; Vn(e, o) != 101010256; --o) (o < 0 || r - o > 65558) && Cn(13);
+  for (var n = /* @__PURE__ */ Object.create(null), r = e.length, o = r - 22; Vn(e, o) != 101010256; --o) (o < 0 || r - o > 65558) && On(13);
   var i = Er(e, o + 8), a = Vn(e, o + 16);
   if (Vn(e, o - 20) == 117853008) {
     var l = va(e, o - 12);
@@ -8700,14 +8700,14 @@ function Y1(e, t) {
   if (!i) return n;
   for (var c = t && t.filter, d = t && t.filenameDecoder, p = 0; p < i; ++p) {
     var u = Z1(e, a, d), f = u[0], m = u[1], g = u[2], b = u[3], v = u[4], x = u[5], S = u[6], E = G1(e, u[7]);
-    a = x, (a > r || E + g > r || f == 8 && b > g * 1032) && Cn(13), (!c || c({
+    a = x, (a > r || E + g > r || f == 8 && b > g * 1032) && On(13), (!c || c({
       name: v,
       compression: f,
       mtime: m,
       attrs: S,
       size: g,
       originalSize: b
-    })) && (f ? f == 8 ? n[v] = B1(e.subarray(E, E + g), { out: new zn(b) }) : Cn(14, "unknown compression type " + f) : n[v] = Id(e, E, E + g));
+    })) && (f ? f == 8 ? n[v] = B1(e.subarray(E, E + g), { out: new zn(b) }) : On(14, "unknown compression type " + f) : n[v] = Id(e, E, E + g));
   }
   return n;
 }
@@ -8749,8 +8749,8 @@ function e2(e, t = Ed) {
   const v = new TextDecoder("utf-8", { fatal: !0 });
   for (let x = 0; x < c; x++) {
     if (g + 46 > e.length || uo(n, g) !== X1) throw new ue("HMNG_BAD_ZIP", "The ZIP central directory is damaged.");
-    const S = In(n, g + 8), E = In(n, g + 10), A = uo(n, g + 16), _ = uo(n, g + 20), O = uo(n, g + 24), M = In(n, g + 28), C = In(n, g + 30), I = In(n, g + 32), N = uo(n, g + 42);
-    if (g + 46 + M + C + I > e.length) throw new ue("HMNG_BAD_ZIP", "The ZIP central directory entry is truncated.");
+    const S = In(n, g + 8), E = In(n, g + 10), A = uo(n, g + 16), _ = uo(n, g + 20), C = uo(n, g + 24), M = In(n, g + 28), O = In(n, g + 30), I = In(n, g + 32), N = uo(n, g + 42);
+    if (g + 46 + M + O + I > e.length) throw new ue("HMNG_BAD_ZIP", "The ZIP central directory entry is truncated.");
     let D;
     try {
       D = v.decode(e.subarray(g + 46, g + 46 + M));
@@ -8759,17 +8759,17 @@ function e2(e, t = Ed) {
     }
     if (S & 1) throw new ue("HMNG_ENCRYPTED", `Encrypted entries are not supported: "${D}".`);
     if (E !== 0 && E !== 8) throw new ue("HMNG_UNSUPPORTED_METHOD", `Unsupported compression method ${E} for "${D}".`);
-    if (_ === 4294967295 || O === 4294967295 || N === 4294967295) throw new ue("HMNG_BAD_ZIP", "ZIP64 entries are not supported.");
+    if (_ === 4294967295 || C === 4294967295 || N === 4294967295) throw new ue("HMNG_BAD_ZIP", "ZIP64 entries are not supported.");
     if (M1(D, "archive entry path"), f.has(D)) throw new ue("HMNG_DUPLICATE_ENTRY", `Duplicate archive entry: "${D}".`);
     const K = D.toLowerCase();
     if (m.has(K)) throw new ue("HMNG_DUPLICATE_ENTRY", `Archive entries differ only by case: "${D}".`);
-    if (f.add(D), m.add(K), O > t.maxFileSize) throw new ue("HMNG_TOO_LARGE", `Entry "${D}" is too large (${O} bytes).`);
+    if (f.add(D), m.add(K), C > t.maxFileSize) throw new ue("HMNG_TOO_LARGE", `Entry "${D}" is too large (${C} bytes).`);
     if (_ > e.length) throw new ue("HMNG_BAD_ZIP", `Entry "${D}" has an invalid compressed size.`);
-    if (E !== 0 && O > 0) {
-      const Ee = O / Math.max(_, 1);
+    if (E !== 0 && C > 0) {
+      const Ee = C / Math.max(_, 1);
       if (Ee > t.maxRatio) throw new ue("HMNG_TOO_LARGE", `Entry "${D}" exceeds the maximum compression ratio (${Math.round(Ee)}:1).`);
     }
-    if (b += O, b > t.maxTotalSize) throw new ue("HMNG_TOO_LARGE", "The package expands beyond the maximum total size.");
+    if (b += C, b > t.maxTotalSize) throw new ue("HMNG_TOO_LARGE", "The package expands beyond the maximum total size.");
     if (N + 30 > e.length || uo(n, N) !== Q1) throw new ue("HMNG_BAD_ZIP", `The local header for "${D}" is damaged.`);
     const Z = In(n, N + 6), U = In(n, N + 8), me = In(n, N + 26), ge = In(n, N + 28);
     if (Z & 1) throw new ue("HMNG_ENCRYPTED", `Encrypted entries are not supported: "${D}".`);
@@ -8789,9 +8789,9 @@ function e2(e, t = Ed) {
       method: E,
       crc32: A,
       compressedSize: _,
-      uncompressedSize: O,
+      uncompressedSize: C,
       localHeaderOffset: N
-    }), g += 46 + M + C + I;
+    }), g += 46 + M + O + I;
   }
   return {
     entries: u,
@@ -8890,16 +8890,16 @@ async function si(e, t = {}) {
   }
   const _ = _1.safeParse(A);
   if (!_.success) throw new ue("HMNG_INTEGRITY", "The integrity record is not valid.");
-  const O = _.data, M = o.filter((U) => U !== "mimetype" && U !== "integrity.json" && !U.startsWith("META-INF/"));
+  const C = _.data, M = o.filter((U) => U !== "mimetype" && U !== "integrity.json" && !U.startsWith("META-INF/"));
   for (const U of M) {
-    const me = O.files[U];
+    const me = C.files[U];
     if (!me) throw new ue("HMNG_INTEGRITY", `No integrity record for "${U}".`);
     const ge = i[U];
     if (me.size !== ge.byteLength) throw new ue("HMNG_INTEGRITY", `Size mismatch for "${U}".`);
     if (await iu(ge) !== me.sha256) throw new ue("HMNG_INTEGRITY", `Checksum mismatch for "${U}". The package is corrupted or was changed.`);
   }
-  for (const U of Object.keys(O.files)) if (!M.includes(U)) throw new ue("HMNG_INTEGRITY", `The integrity record lists an unexpected file "${U}".`);
-  const C = await iu(E), I = [];
+  for (const U of Object.keys(C.files)) if (!M.includes(U)) throw new ue("HMNG_INTEGRITY", `The integrity record lists an unexpected file "${U}".`);
+  const O = await iu(E), I = [];
   let N = !1, D = null, K, Z;
   if (u.signature) {
     N = !0;
@@ -8934,8 +8934,8 @@ async function si(e, t = {}) {
     manifest: u,
     files: i,
     moduleIndex: b,
-    integrity: O,
-    contentHash: C,
+    integrity: C,
+    contentHash: O,
     signed: N,
     signatureValid: D,
     publisher: K,
@@ -9136,7 +9136,7 @@ var Ad = [
 function Ff(e) {
   return e.runtime === "builtin" && e.component ? e.id === "browser" ? "HummingWeb" : e.component.charAt(0).toUpperCase() + e.component.slice(1) : e.id.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "app";
 }
-function Os(e, t = !1) {
+function Cs(e, t = !1) {
   if (!e) return "";
   const n = e.icon || e.iconFallback || `./assets/apps/${Ff(e)}/img/icon.png`;
   return t && e.runtime === "builtin" && /\/icon\.png$/i.test(n) ? n.replace(/\/icon\.png$/i, "/icon-humming.png") : n;
@@ -10657,7 +10657,7 @@ function Rc(e) {
   const t = Number(e) || 0;
   return t ? t < 1024 ? t + " B" : t < 1048576 ? (t / 1024).toFixed(1) + " KB" : t < 1073741824 ? (t / 1073741824 * 1024).toFixed(1) + " MB" : (t / 1073741824).toFixed(2) + " GB" : "";
 }
-var At = "/home/hummingbird", Cs = At + "/Workspace", Uf = "hummingos.terminal.fs.v1", Gf = "hummingos.files.trash.v1", qf = "hummingos.files.recent.v1", R2 = /* @__PURE__ */ new Set([
+var At = "/home/hummingbird", Os = At + "/Workspace", Uf = "hummingos.terminal.fs.v1", Gf = "hummingos.files.trash.v1", qf = "hummingos.files.recent.v1", R2 = /* @__PURE__ */ new Set([
   ".keep",
   ".DS_Store",
   "Thumbs.db"
@@ -10722,7 +10722,7 @@ function wa(e) {
   return R2.has(t);
 }
 function Md(e) {
-  return Ro(e) === Cs;
+  return Ro(e) === Os;
 }
 function Rd(e, t, n) {
   return {
@@ -10738,7 +10738,7 @@ function Rd(e, t, n) {
     mime: t.mime
   };
 }
-function O2(e) {
+function C2(e) {
   const t = /^data:([^;,]+)?(;base64)?,(.*)$/is.exec(e);
   if (!t) return null;
   try {
@@ -10753,7 +10753,7 @@ function O2(e) {
     return null;
   }
 }
-async function C2(e) {
+async function O2(e) {
   const t = gr(e);
   if (!No(t)) return;
   const n = fr(e), r = Object.keys(n.files);
@@ -10791,7 +10791,7 @@ async function C2(e) {
       }
       continue;
     }
-    const p = mi(c), u = d.startsWith("data:") ? O2(d) : null;
+    const p = mi(c), u = d.startsWith("data:") ? C2(d) : null;
     if (!p && !u && typeof t.vfsReadBlob == "function") try {
       const f = await t.vfsReadBlob(c);
       if (f && f.size > 0) {
@@ -10821,7 +10821,7 @@ async function C2(e) {
 function Fo(e) {
   const t = Zl.get(e);
   if (t) return t;
-  const n = Promise.resolve().then(() => C2(e)).catch((r) => {
+  const n = Promise.resolve().then(() => O2(e)).catch((r) => {
     console.warn("[HummingOS] File storage migration failed", r), Zl.delete(e);
   });
   return Zl.set(e, n), n;
@@ -11068,7 +11068,7 @@ function Na(e) {
   const t = e.readLocal(Gf, []);
   return Array.isArray(t) ? t.filter((n) => !!(n && typeof n == "object" && typeof n.originalPath == "string" && typeof n.content == "string")) : [];
 }
-function Od(e, t) {
+function Cd(e, t) {
   e.writeLocal(Gf, t);
 }
 function z2(e) {
@@ -11111,7 +11111,7 @@ async function L2(e, t) {
       deletedAt: Date.now()
     };
   }
-  return Od(e, [o, ...Na(e)]), await Nd(e, t), !0;
+  return Cd(e, [o, ...Na(e)]), await Nd(e, t), !0;
 }
 async function F2(e, t) {
   if (t.encoding === "base64") await Zf(e, t.originalPath, D2(t.content, t.mime || _t(t.name)));
@@ -11124,10 +11124,10 @@ async function F2(e, t) {
       mime: t.mime || _t(t.name)
     }) : await e.createWorkspaceFile(t.name, t.content), e.systemFilesChanged();
   } else await fi(e, { path: t.originalPath }, t.content);
-  Od(e, Na(e).filter((n) => n.id !== t.id));
+  Cd(e, Na(e).filter((n) => n.id !== t.id));
 }
 async function j2(e, t) {
-  Od(e, Na(e).filter((n) => n.id !== t.id));
+  Cd(e, Na(e).filter((n) => n.id !== t.id));
 }
 function Nc(e) {
   const t = e.readLocal(qf, []);
@@ -11168,7 +11168,7 @@ async function B2(e, t = 100) {
     await i("/", 0);
   }
   for (const i of e.files) {
-    const a = Hs(Cs, i.name);
+    const a = Hs(Os, i.name);
     n.set(a, Rd(a, i, r));
   }
   const o = fr(e);
@@ -11678,12 +11678,12 @@ fun main(): String {
   <script type="module" src="./src/counter.ts"><\/script>
 </body>
 </html>
-`, OS = `{
+`, CS = `{
   "name": "webcomponents-starter",
   "version": "1.0.0",
   "private": true
 }
-`, CS = `class MyCounter extends HTMLElement {
+`, OS = `class MyCounter extends HTMLElement {
   private count = 0;
   private label!: HTMLButtonElement;
 
@@ -11854,12 +11854,12 @@ function showLaunchScreen() {
   $('[data-launch]').onclick = () => launchHummingOS(mode);
   $('[data-normal-launch]').onclick = showModes;
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-39";
+const BOOT_CACHE_VERSION = "hummingos-fallback-40";
 const FALLBACK_BOOT_FILES = [
   ["index.html", true, 713],
   ["app.js", true, 24923],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 1960256],
+  ["desktop.js", true, 1960069],
   ["desktop.css", true, 231892],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
@@ -12380,7 +12380,7 @@ else showLaunchScreen();
 
 
 
-/* HummingOS Browser: Chrome-style tab row, separate address row and tab hover previews. */
+/* Chrome-style browser tabs and address bar. */
 .os-window[data-app="browser"]{
   border:1px solid #383838!important;border-radius:var(--app-corner-radius,3px);background:#080808!important;
   box-shadow:0 12px 34px rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
@@ -12506,7 +12506,7 @@ else showLaunchScreen();
 @media(max-width:760px){.os-window-titlebar,.os-window[data-app="browser"] .os-window-titlebar{height:36px!important;min-height:36px!important;flex-basis:36px!important}}
 
 
-/* Browser chrome uses the default Chrome light appearance. */
+/* Light browser theme. */
 .os-window[data-app="browser"]{
   border:1px solid #c8cdd3!important;
   background:#fff!important;
@@ -12591,8 +12591,7 @@ else showLaunchScreen();
 .humming-browser-status{background:#f8f9fa!important;border-top-color:#dadce0!important;color:#5f6368!important}
 
 
-/* GalaxyOS-inspired browser frame: controls live on their own top strip,
-   with independent tabs beneath and a separate navigation toolbar. */
+/* Three-row browser frame. */
 .os-window[data-app="browser"]{
   border:1px solid #c8cdd3!important;
   background:#fff!important;
@@ -12885,7 +12884,7 @@ else showLaunchScreen();
 }
 
 
-/* Terminal console: conventional Linux scrollback and monospace prompt. */
+/* Linux-style terminal. */
 .os-window[data-app="console"]{
   border:1px solid #262626!important;
   background:#000!important;
@@ -13007,7 +13006,7 @@ else showLaunchScreen();
 .terminal-context-divider{height:1px;margin:4px 2px;background:#444}
 
 
-/* Hummingfetch artwork and a free-position terminal block cursor. */
+/* Hummingfetch and terminal cursor. */
 .console-app{position:relative!important}
 .terminal-result.hummingfetch-output{
   width:max-content!important;min-width:100%!important;max-width:none!important;
@@ -13021,7 +13020,7 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 }
 
 
-/* Terminal cursor stays on the live command prompt, even when scrollback is clicked. */
+/* Keep the cursor on the live prompt. */
 .console-app{position:relative!important}
 .console-form input{caret-color:transparent!important}
 .terminal-floating-cursor{
@@ -13039,7 +13038,7 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 .humming-browser-preview-fallback small{font-size:10px!important}
 
 
-/* Keep the custom Hummingfetch bird and system summary together in the terminal. */
+/* Keep Hummingfetch with system info. */
 .terminal-result.hummingfetch-output{font-size:8px!important;line-height:1.16!important}
 
 
@@ -13202,7 +13201,7 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 .humming-browser[data-browser-theme="blue"] .humming-browser-ntp-search,.humming-browser[data-browser-theme="rose"] .humming-browser-ntp-search{background:#fff!important}
 @media(max-width:700px){.humming-browser-start-content{padding-top:8vh!important}.humming-browser-wordmark{margin-bottom:30px}}
 
-/* KDE Plasma style themes: light is the default, dark themes use a dark panel. */
+/* KDE-style theme panels. */
 .os-root{--accent:#2f7fb8}
 .os-context-menu{min-width:190px!important;padding:6px!important;border-radius:6px!important}
 .os-context-menu button{padding:8px 12px!important;border-radius:4px!important}
@@ -13280,14 +13279,14 @@ body.hummingos-booting .boot-terminal pre.boot-hummingfetch-output{
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-context-menu button:hover{background:rgba(255,255,255,.1)!important}
 
 
-/* Keep host browser scrollbars hidden while the HummingOS desktop is open. */
+/* Hide host scrollbars while desktop is open. */
 html.os-desktop-active,html.os-desktop-active body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important;overscroll-behavior:none!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
 html.os-desktop-active::-webkit-scrollbar,html.os-desktop-active body::-webkit-scrollbar,html.os-desktop-active #app::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 html.os-desktop-active #app{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
 html:has(.os-root),html:has(.os-root) body{overflow:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
 html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 
-/* Desktop icons share one size and can be dragged or arranged. */
+/* Desktop icon sizing and arrangement. */
 .os-desktop-icons{inset:0!important;display:block!important}
 .os-desktop-icon{position:absolute!important;width:82px!important;height:88px!important;min-height:0!important;margin:0!important;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .os-desktop-icon.dragging{cursor:grabbing;z-index:30;border-color:#ffffff45;background:#ffffff19}
@@ -13454,7 +13453,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root .terminal-context-menu{background:#f3f6f9!important;border:1px solid #b9c7d3!important;color:#1d2731!important;box-shadow:0 8px 24px rgba(18,32,44,.2)!important}
 .os-root .terminal-context-menu button:hover{background:rgba(47,127,184,.14)!important}
 
-/* Floating desktop islands: taskbar, launcher and quick panel are detached from screen edges. */
+/* Floating taskbar, launcher and quick panel. */
 .os-root .os-workspace{inset:0!important}
 .os-root .os-taskbar{left:50%!important;right:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:min(760px,calc(100% - 24px))!important;height:54px!important;min-height:54px!important;gap:6px!important;padding:5px 10px!important;border:1px solid rgba(65,83,96,.28)!important;border-radius:14px!important;box-shadow:0 10px 34px rgba(16,30,42,.22)!important;backdrop-filter:blur(20px) saturate(1.1)!important}
 .os-root .os-taskbar button{height:40px!important;border-radius:8px!important}
@@ -13483,7 +13482,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
   .os-root .os-notifications{right:8px!important;bottom:66px!important;width:calc(100% - 16px)!important}
 }
 
-/* KDE Plasma (Breeze) window style: solid flat windows, thin dark border, compact square titlebar, right-side window buttons. */
+/* KDE Breeze window style. */
 .os-root .os-window{border:1px solid #2d3a45!important;border-radius:var(--app-corner-radius,3px);background:#fff!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#1d2731!important}
 .os-root .os-window .os-window-titlebar{height:30px!important;min-height:30px!important;flex:0 0 30px!important;padding:0 4px 0 8px!important;border-radius:0!important;border:0!important;border-bottom:1px solid #c3ced8!important;background:#dde3e9!important;color:#1b2731!important;box-shadow:none!important}
 .os-root .os-window .os-window-caption{gap:6px!important;min-width:0}
@@ -13520,7 +13519,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root .os-window.maximized{border-radius:var(--app-corner-radius,3px);border:0!important}
 @media(max-width:760px){.os-root .os-window .os-window-titlebar,.os-root .os-window[data-app="browser"] .os-window-titlebar,.os-root .os-window[data-app="console"] .os-window-titlebar{height:30px!important;min-height:30px!important;flex-basis:30px!important}}
 
-/* KDE Plasma panel: the taskbar is docked across the bottom with square corners. */
+/* Docked KDE-style taskbar. */
 .os-root .os-taskbar{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;height:48px!important;min-height:48px!important;gap:5px!important;padding:4px 7px!important;border:0!important;border-top:1px solid rgba(65,83,96,.26)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:blur(16px) saturate(1.08)!important}
 .os-root .os-taskbar button{height:38px!important;border-radius:3px!important}
 .os-root .os-start-button{width:38px!important;min-width:38px!important;border-radius:3px!important}
@@ -13535,7 +13534,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
   .os-root .os-taskbar{width:100%!important;left:0!important;right:0!important;bottom:0!important;height:46px!important;min-height:46px!important;padding:3px 5px!important;gap:3px!important;border-radius:0!important}
 }
 
-/* ===== Multi-option desktop: taskbar modes, liquid glass, calendar, panels, settings ===== */
+/* Taskbar modes and panel settings. */
 .os-root{--accent:#2f7fb8}
 .os-root{font-size:calc(1em * var(--font-scale,1))}
 .os-root .os-window-layer,.os-root .os-desktop-icons,.os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu,.os-root .os-taskbar{zoom:var(--ui-scale,1)}
@@ -13547,7 +13546,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root[data-taskbar-mode="floating"] .os-start-button,.os-root[data-taskbar-mode="floating"] .os-pinned-apps button{width:36px!important}
 .os-root[data-taskbar-mode="floating"] .os-workspace{inset:0 0 56px 0!important}
 @media(max-width:620px){.os-root[data-taskbar-mode="floating"] .os-taskbar{width:calc(100% - 16px)!important;bottom:8px!important;height:46px!important;min-height:46px!important;padding:4px 7px!important;gap:3px!important;border-radius:12px!important}}
-/* Liquid glass mode: clear blurred panel with a bright top edge. Works in both docked and floating modes. */
+/* Liquid glass for docked and floating bars. */
 .os-root[data-taskbar-liquid="true"] .os-taskbar{background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.16) 45%,rgba(255,255,255,.3))!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 34px rgba(15,30,45,.28)!important;backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important;color:#14212b!important}
 .os-root[data-taskbar-liquid="true"] .os-taskbar button{color:#14212b!important;text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .os-root[data-taskbar-liquid="true"] .os-taskbar button:hover{background:rgba(255,255,255,.42)!important}
@@ -13581,7 +13580,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root .os-launch-item,.os-root .os-launch-categories button,.os-root .os-quick-grid button,.os-root .os-context-menu button,.os-root .os-quick-panel button{border-radius:3px!important}
 .os-root[data-launcher-shape="rounded"] .os-launch-item,.os-root[data-launcher-shape="rounded"] .os-launch-categories button,.os-root[data-launcher-shape="rounded"] .os-quick-grid button,.os-root[data-launcher-shape="rounded"] .os-context-menu button{border-radius:8px!important}
 .os-root .os-launcher{left:8px!important;bottom:54px!important}
-/* Quick settings panel: opens from the taskbar at the bottom right, above the bar. */
+/* Quick settings above the taskbar. */
 .os-root .os-quick-panel{left:auto!important;right:8px!important;top:auto!important;bottom:56px!important;width:min(360px,calc(100% - 16px))!important;max-height:calc(100% - 76px)!important;overflow:auto!important;padding:12px!important;border-radius:3px!important}
 .os-root[data-taskbar-mode="floating"] .os-quick-panel{bottom:74px!important}
 .os-root .os-quick-clock{display:flex;flex-direction:column;gap:1px;margin:0 0 10px}
@@ -13639,7 +13638,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-signin-dialog h2{color:#1d2731!important;font-size:13px!important}
 .os-signin-dialog .os-dialog-sub{color:#51606c!important;font-size:10px!important;line-height:1.5}
 .os-signin-dialog .os-dialog-actions button{border-radius:2px!important;font-size:10px!important}
-/* KDE-style square corners for the remaining dialogs and notifications. */
+/* KDE-style dialog corners. */
 .os-dialog,.os-notification,.os-toast{border-radius:3px!important}
 .settings-fixed-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .settings-fixed-row b,.settings-fixed-row small{display:block}
@@ -13649,7 +13648,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 
 
 
-/* ===== Final refinement: optional sign-in, zoom, tray, square panels, nano terminal ===== */
+/* Sign-in, zoom and panel refinements. */
 .os-root{zoom:var(--ui-scale,1);left:0;top:0;right:auto!important;bottom:auto!important;width:calc(100vw / var(--ui-scale,1));height:calc(100vh / var(--ui-scale,1))}
 .os-root .os-window-layer,.os-root .os-desktop-icons,.os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu,.os-root .os-taskbar{zoom:1!important}
 .os-root .os-launcher,.os-root .os-quick-panel,.os-root .os-context-menu{border-radius:3px!important}
@@ -13697,7 +13696,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .console-nano-terminal .xterm-viewport{background:#101418!important}
 .console-nano-loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#c8d2dc;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;pointer-events:none;background:#101418}
 
-/* ===== Dark theme: all application windows, built-in apps and the sign-in dialog ===== */
+/* Dark theme. */
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window{background:#1b2128!important;color:#e7edf3!important;color-scheme:dark;border-color:#0f151b!important;box-shadow:0 10px 28px rgba(0,0,0,.5)!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window[data-app="browser"]{background:#202124!important;border-color:#0f151b!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-window[data-app="console"]{background:#101820!important}
@@ -13767,7 +13766,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-signin-form .os-dialog-cancel:hover{background:#2f3740!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-signin-dialog .os-lock-error{color:#ffaaa3!important}
 
-/* Theme support for installed apps, desktop files from ~/Desktop and file previews. */
+/* Themes for apps, Desktop files and previews. */
 .os-desktop-icon .os-desktop-vfs-icon img{display:block;width:44px!important;height:44px!important;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .os-desktop-file-dialog{width:min(620px,100%)!important}
 .os-desktop-file-dialog .os-dialog-sub{overflow-wrap:anywhere}
@@ -13909,7 +13908,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 
 @media(max-width:760px){.files-details.empty{display:none!important}}
 
-/* Flurry live wallpaper, separate tray controls and date panel. */
+/* Flurry wallpaper and tray panels. */
 .os-flurry{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#020711}
 .os-flurry canvas{display:block;width:100%;height:100%}
 .os-flurry.is-static{background:radial-gradient(circle at 35% 30%,#17415c 0,#07101c 55%,#020711 100%)}
@@ -13930,7 +13929,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
   .os-root .os-tray-clock strong{font-size:10px!important}
 }
 
-/* App customization: monochrome icons, compact desktop icons, slim window corners and app dragging. */
+/* App icons, corners and drag styling. */
 .os-root[data-monochrome-icons="true"] .os-app-icon-img{filter:grayscale(1) contrast(1.08) brightness(1.06) sepia(.32) hue-rotate(182deg) saturate(.55)!important}
 .os-root .os-window,.os-root .os-window[data-app="browser"],.os-root .os-window[data-app="console"],.os-root .os-window.maximized{border-radius:var(--app-corner-radius,3px)!important}
 .os-root .os-window>.os-window-titlebar,.os-root .os-window>.os-window-body{border-radius:0!important}
@@ -13956,7 +13955,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .settings-search-empty{margin:0 0 12px;padding:8px;color:var(--desk-muted);font-size:9px}
 
 
-/* ===== 2026-12-23 desktop refinements ===== */
+/* Desktop refinements. */
 .os-root{--app-icon-size:38px}
 .os-root button:focus,.os-root button:focus-visible,.os-root [role="button"]:focus,.os-root [role="button"]:focus-visible{outline:0!important}
 .os-root .os-desktop-icon:focus,.os-root .os-desktop-icon:focus-visible{border-color:transparent!important;background:transparent!important;outline:0!important}
@@ -13964,7 +13963,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root .os-launch-categories button:focus,.os-root .os-launch-categories button:focus-visible,.os-root .os-taskbar button:focus,.os-root .os-taskbar button:focus-visible,.os-root .os-pinned-apps button:focus,.os-root .os-pinned-apps button:focus-visible{outline:0!important;box-shadow:none!important}
 .os-root .os-taskbar button:not(:hover):focus-visible{background:transparent!important}
 
-/* Desktop icons scale from the App icon size slider; taskbar icons are compact. */
+/* Desktop and taskbar icon sizing. */
 .os-root .os-desktop-icon{width:calc(var(--app-icon-size,38px) + 32px)!important;height:calc(var(--app-icon-size,38px) + 38px)!important;min-height:0!important;gap:4px!important;padding:4px 2px!important}
 .os-root .os-desktop-icon .os-app-icon{width:calc(var(--app-icon-size,38px) + 2px)!important;height:calc(var(--app-icon-size,38px) + 2px)!important}
 .os-root .os-desktop-icon .os-app-icon img,.os-root .os-desktop-icon .os-desktop-vfs-icon img{width:var(--app-icon-size,38px)!important;height:var(--app-icon-size,38px)!important}
@@ -13982,7 +13981,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root[data-taskbar-icons="small"] .os-pinned-icon img,.os-root[data-taskbar-icons="small"] .os-task-icon img,.os-root[data-taskbar-icons="small"] .os-start-button img{width:18px!important;height:18px!important}
 .os-root[data-taskbar-icons="large"] .os-pinned-icon img,.os-root[data-taskbar-icons="large"] .os-task-icon img,.os-root[data-taskbar-icons="large"] .os-start-button img{width:28px!important;height:28px!important}
 
-/* Taskbar transparency uses the slider alpha value; liquid glass keeps its own material. */
+/* Taskbar transparency and liquid glass. */
 .os-root[data-taskbar-liquid="false"][data-theme="light"] .os-taskbar{background:rgb(235 240 244 / var(--taskbar-alpha,0.55))!important;backdrop-filter:blur(18px) saturate(1.12)!important;-webkit-backdrop-filter:blur(18px) saturate(1.12)!important}
 .os-root[data-taskbar-liquid="false"]:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-taskbar{background:rgb(26 31 38 / var(--taskbar-alpha,0.55))!important;backdrop-filter:blur(18px) saturate(1.12)!important;-webkit-backdrop-filter:blur(18px) saturate(1.12)!important}
 
@@ -13990,7 +13989,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root[data-monochrome-tint="true"] .os-app-icon-img{filter:grayscale(1) contrast(1.08) brightness(.9) sepia(1) saturate(6) hue-rotate(calc(var(--mono-icon-hue,140deg) - 40deg))!important}
 .os-root .os-app-icon-img,.os-root .os-desktop-file-image{transition:border-radius .18s ease,filter .2s ease}
 
-/* Start menu footer bird replaces the Applications label. */
+/* Start menu footer bird icon. */
 .os-launch-brand{display:grid!important;place-items:center!important;width:34px!important;height:30px!important;min-width:34px!important;padding:2px!important;border:0!important;border-radius:7px!important;background:transparent!important;cursor:pointer!important;transition:background .15s ease,transform .15s ease}
 .os-launch-brand img{display:block!important;width:25px!important;height:25px!important;object-fit:contain}
 .os-launch-brand:hover{background:rgba(46,150,90,.16)!important;transform:translateY(-1px)}
@@ -14004,7 +14003,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root[data-theme="light"] .os-context-menu button.os-context-danger{color:#a52a2a!important}
 .os-context-menu button.os-context-danger:hover{background:rgba(201,74,74,.14)!important}
 
-/* Settings controls are compact and match the rest of the desktop UI. */
+/* Compact Settings controls. */
 .settings-app button{font-size:9px!important}
 .settings-sidebar button{padding:5px 7px!important;font-size:9px!important}
 .settings-page .theme-grid{gap:5px!important}
@@ -14028,7 +14027,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .settings-search input{height:26px!important}
 .settings-search{margin-bottom:6px!important}
 
-/* About HummingOS is a dialog opened from the Start menu bird, not an app. */
+/* About dialog from the Start menu bird. */
 .os-about-dialog{width:min(520px,100%)!important;max-height:calc(100% - 24px)!important;overflow:auto!important;padding:0!important}
 .os-about-dialog .about-app{height:auto!important;min-height:300px;padding:22px 20px 10px!important}
 .os-about-dialog .os-dialog-actions{padding:0 20px 16px!important}
@@ -14046,8 +14045,8 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root .os-pinned-apps button:active,.os-root .os-tray button:active{transform:scale(.94)}
 .os-root[data-reduce-motion="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 
-/* ===== 2026-12-23 taskbar, island top bar, quick panel and drag refinements ===== */
-/* Light theme starts solid white. Floating island and dark themes start at 45% transparency. */
+/* Taskbar, top bar and drag refinements. */
+/* Theme-based taskbar transparency defaults. */
 .os-root[data-theme="light"] .os-taskbar,
 .os-root[data-theme="light"][data-taskbar-mode] .os-taskbar,
 .os-root[data-theme="light"][data-taskbar-liquid] .os-taskbar,
@@ -14058,15 +14057,15 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-mode="floating"][data-taskbar-liquid="false"] .os-taskbar{background:rgb(26 31 38 / var(--taskbar-alpha,.55))!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-mode="floating"][data-taskbar-liquid="false"] .os-taskbar{border:1px solid rgba(220,232,245,.18)!important}
 
-/* The dragged app becomes transparent, unless the option is off. The taskbar stays normal. */
+/* Dragged app transparency. */
 .os-root[data-taskbar-drag-transparent="true"] .os-desktop-icon.dragging{opacity:.45}
 .os-root[data-taskbar-drag-transparent="true"] .os-window.dragging{opacity:.68!important}
 .os-root[data-theme="light"][data-taskbar-mode][data-taskbar-liquid="true"] .os-taskbar,.os-root[data-theme="light"][data-taskbar-liquid="true"] .os-taskbar{background:linear-gradient(180deg,rgba(255,255,255,calc(var(--taskbar-alpha,.55) * .46)),rgba(255,255,255,calc(var(--taskbar-alpha,.55) * .16)) 45%,rgba(255,255,255,calc(var(--taskbar-alpha,.55) * .3)))!important;backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important}
 
-/* Full-width macOS-style top bar with clock, search and the About hummingbird. */
+/* Full-width macOS-style top bar. */
 .os-island-topbar{position:absolute;z-index:10;top:0;left:0;right:0;margin:0;width:100%;height:32px;display:flex;align-items:center;gap:4px;padding:0 10px;border:0;border-bottom:1px solid rgba(65,83,96,.2);border-radius:0;background:rgb(255 255 255 / var(--topbar-alpha,.55));color:#26333d;box-shadow:0 2px 12px rgba(16,30,42,.12);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15);animation:os-island-bar-in .16s ease both}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"]) .os-island-topbar{background:rgb(26 31 36 / var(--topbar-alpha,.55));color:#e7edf3;border-bottom-color:rgba(220,232,245,.16);box-shadow:0 2px 12px rgba(0,0,0,.35)}
-/* Liquid glass also styles the top bar, using its own transparency value. */
+/* Top bar liquid glass. */
 .os-root[data-taskbar-liquid="true"] .os-island-topbar{background:linear-gradient(180deg,rgba(255,255,255,calc(var(--topbar-alpha,.55) * .46)),rgba(255,255,255,calc(var(--topbar-alpha,.55) * .16)) 45%,rgba(255,255,255,calc(var(--topbar-alpha,.55) * .3)))!important;border-bottom-color:rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.25),0 2px 12px rgba(16,30,42,.14)!important;backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(1.06)!important;color:#14212b!important}
 .os-root[data-taskbar-liquid="true"] .os-island-topbar button{color:#14212b!important;text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .os-root[data-taskbar-liquid="true"] .os-island-topbar button:hover{background:rgba(255,255,255,.42)!important}
@@ -14101,7 +14100,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 /* Settings helper text for compact rows. */
 .settings-page .setting-check span small{display:block;margin-top:2px;color:var(--desk-muted);font-size:8px;line-height:1.35}
 
-/* Maximized windows stay clear of the top bar and the docked Home taskbar. */
+/* Keep maximized windows clear of desktop bars. */
 .os-root[data-island-topbar="true"] .os-window.maximized{top:32px!important;height:calc(100% - 32px)!important}
 .os-root[data-taskbar-mode="docked"] .os-window.maximized{height:calc(100% - 46px)!important}
 @media(max-width:620px){
@@ -14117,7 +14116,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root .os-quick-grid button>span.os-quick-icon img{width:25px;height:25px;object-fit:contain;border-radius:var(--app-icon-radius,12%)}
 .os-root .os-quick-grid button>span.os-quick-theme-glyph{width:21px!important;height:21px!important;min-width:21px!important;margin:0 3px;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 0 50%,transparent 50% 100%)}
 
-/* Panels opened from the taskbar follow the taskbar material and theme. */
+/* Taskbar panels share the context-menu theme. */
 .os-root[data-theme] :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu){--panel-fg:var(--desk-text);--panel-bg:rgb(241 244 247 / .95);--panel-border:rgba(65,83,96,.24);--panel-shadow:0 16px 42px rgba(15,30,45,.28);--panel-blur:blur(18px) saturate(1.1);--panel-surface:rgba(255,255,255,.32);--panel-surface-hover:rgba(255,255,255,.46);--panel-surface-active:rgba(255,255,255,.62);--panel-line:rgba(65,83,96,.18);--panel-muted:rgba(38,51,61,.68);background:var(--panel-bg)!important;border:1px solid var(--panel-border)!important;color:var(--panel-fg)!important;box-shadow:var(--panel-shadow)!important;backdrop-filter:var(--panel-blur)!important;-webkit-backdrop-filter:var(--panel-blur)!important}
 .os-root[data-theme="light"][data-taskbar-liquid="false"] :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu){--panel-fg:#26333d;--panel-bg:rgb(255 255 255 / var(--taskbar-alpha,.55));--panel-border:rgba(65,83,96,.22);--panel-shadow:0 16px 42px rgba(15,30,45,.24),inset 0 1px 0 rgba(255,255,255,.65);--panel-blur:blur(18px) saturate(1.1);--panel-surface:rgba(255,255,255,.36);--panel-surface-hover:rgba(255,255,255,.56);--panel-surface-active:rgba(255,255,255,.72);--panel-line:rgba(65,83,96,.18);--panel-muted:rgba(38,51,61,.66)}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-taskbar-liquid="false"] :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu){--panel-fg:#e7edf3;--panel-bg:rgb(26 31 38 / var(--taskbar-alpha,.55));--panel-border:rgba(220,232,245,.18);--panel-shadow:0 16px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1);--panel-blur:blur(18px) saturate(1.1);--panel-surface:rgba(255,255,255,.07);--panel-surface-hover:rgba(255,255,255,.14);--panel-surface-active:rgba(255,255,255,.22);--panel-line:rgba(220,232,245,.16);--panel-muted:rgba(231,237,243,.66)}
@@ -14161,7 +14160,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-theme] :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu) .os-context-menu button.os-context-danger{color:#ffaaa3!important}
 
 
-/* Taskbar controls use the same popup surface and theme tokens as the desktop context menu. */
+/* Taskbar controls share the context-menu theme. */
 .os-context-menu.os-taskbar-options-menu{
   width:min(250px,calc(100vw - 12px))!important;
   max-height:min(76vh,520px)!important;
@@ -14199,7 +14198,7 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-taskbar-context-stacked{align-items:stretch;flex-direction:column;gap:6px}
 
 
-/* Unified adjustable radius controls for application surfaces, popups and icons. */
+/* Adjustable app, popup and icon corners. */
 .os-root :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu,.os-toast,.os-notification,.os-dialog){
   border-radius:var(--popup-corner-radius,12px)!important;
 }
@@ -21705,7 +21704,7 @@ export function describeWasmFeatures(features: WasmFeatures): string[] {
   rows.push(\`WebAssembly memory64: \${features.memory64 ? 'yes' : 'no'}\`);
   return rows;
 }
-`, O_ = `import { zipSync } from 'fflate';
+`, C_ = `import { zipSync } from 'fflate';
 import { HmngError } from './errors';
 import {
   HMNG_FORMAT_VERSION,
@@ -22012,7 +22011,7 @@ export async function createHmng(input: CreateHmngInput): Promise<CreateHmngResu
   const bytes = zipSync(zippable as Parameters<typeof zipSync>[0], { level });
   return { bytes, manifest: finalManifest, moduleIndex, integrity, contentHash };
 }
-`, C_ = `export type HmngErrorCode =
+`, O_ = `export type HmngErrorCode =
   | 'HMNG_BAD_ZIP'
   | 'HMNG_TOO_LARGE'
   | 'HMNG_UNSAFE_PATH'
@@ -33407,7 +33406,7 @@ export async function fetchGameFileList(game: GameEntry): Promise<GameFile[]> {
   }
   throw new Error(lastError instanceof Error ? lastError.message : 'Could not load the game file list from the game CDN.');
 }
-`, OI = `import { encodeGamePath, fetchGameFileList, gameAssetUrl, gameCoverUrl, gameEntryFile, type GameEntry } from './games-data';
+`, CI = `import { encodeGamePath, fetchGameFileList, gameAssetUrl, gameCoverUrl, gameEntryFile, type GameEntry } from './games-data';
 
 export const GAMES_CACHE_NAME = 'hummingos-games-v1';
 export const GAMES_DOWNLOADS_KEY = 'hummingos.games.downloads.v1';
@@ -33593,7 +33592,7 @@ export function formatBytes(bytes: number): string {
   if (value < 1073741824) return (value / 1048576).toFixed(1) + ' MB';
   return (value / 1073741824).toFixed(2) + ' GB';
 }
-`, CI = `import type { HostBridge, HostBridgeMessages, HostBridgeStorage } from '../sdk/host';
+`, OI = `import type { HostBridge, HostBridgeMessages, HostBridgeStorage } from '../sdk/host';
 import type { Permission } from '../applications/hmng/manifest';
 import type { StorageLike } from '../applications/registry/types';
 
@@ -35200,22 +35199,11 @@ const CLIENT_TEMPLATE = \`(function () {
 
 export function buildReadableSdkReference(): string {
   return \`/*
- * HummingOS SDK client reference (API version \${SDK_API_VERSION}, SDK \${SDK_CLIENT_VERSION}).
+ * HummingOS SDK reference (API version \${SDK_API_VERSION}, SDK \${SDK_CLIENT_VERSION}).
  *
- * HummingOS injects the generated client into each sandboxed application frame
- * before the application runs. The application talks to the desktop through
- * window.hummingos (also available as window.HummingOS). Every request is
- * checked by the host against the permissions granted to the application.
- *
- * Theme: document.documentElement has data-hummingos-theme="light" or "dark"
- * (also applied to body after load). CSS variables --hummingos-bg, --hummingos-surface,
- * --hummingos-text, --hummingos-muted, --hummingos-border, --hummingos-accent,
- * --hummingos-accent-contrast and --hummingos-shadow follow the desktop theme.
- * window.hummingos.theme.current() returns "light" or "dark", isDark() returns
- * a boolean, and onChange(callback) fires when the desktop theme changes.
- *
- * This file is a readable reference copy for documentation and tooling.
- * The runtime uses buildClientSdkSource() from src/sdk/client-source.ts.
+ * Apps use window.hummingos; the host enforces permissions.
+ * Theme values follow the desktop theme.
+ * Runtime source: buildClientSdkSource() in src/sdk/client-source.ts.
  */
 \${CLIENT_TEMPLATE.replace('__HUMMINGOS_CONFIG__', '(window.__HUMMINGOS_CONFIG__ || { token: "", app: { id: "", name: "", version: "" }, permissions: [] })')}
 \`;
@@ -36163,7 +36151,7 @@ export async function openHummingStorage({ onLog = () => {} } = {}) {
 `, $I = `:root{color-scheme:dark;--accent:#a1fca7;--ink:#102015;--bg:#111317;--panel:#191c22;--line:#ffffff17;--muted:#a4aab3;--dim:#727b86;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}html,body{margin:0;min-width:320px;min-height:100%;background:#101216;color:#f2f3f5}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#app{min-height:100vh}.setup-shell{width:min(1080px,calc(100% - 48px));min-height:100vh;margin:auto;padding:25px 0 24px;display:flex;flex-direction:column}.setup-top,.setup-footer,.setup-backline,.setup-actions{display:flex;align-items:center;justify-content:space-between;gap:16px}.setup-top{margin-bottom:clamp(45px,8vh,78px)}.setup-brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none;font-size:13px}.setup-brand img{width:39px;height:39px;object-fit:contain}.setup-about,.setup-back{border:1px solid transparent;border-radius:4px;background:transparent;color:var(--muted);font-size:11px;padding:9px 11px}.setup-about:hover,.setup-back:hover{border-color:var(--line);background:#ffffff09;color:#fff}.setup-main{width:100%;max-width:950px;margin:0 auto;animation:setup-in .26s ease both}.setup-kicker{margin:0 0 12px;color:var(--accent);font-size:10px;letter-spacing:.16em;font-weight:700;text-transform:uppercase}.setup-main h1{margin:0 0 12px;max-width:740px;font-size:clamp(30px,4vw,43px);font-weight:620;line-height:1.08;letter-spacing:-.045em}.setup-lede{max-width:700px;margin:0;color:var(--muted);font-size:13px;line-height:1.7}.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:33px}.mode-card{min-height:165px;display:grid;grid-template-columns:43px 1fr 16px;align-items:start;gap:13px;padding:19px;border:1px solid var(--line);border-radius:5px;background:linear-gradient(140deg,#ffffff08,#ffffff02);text-align:left;transition:border-color .16s,background .16s,transform .16s}.mode-card:hover{border-color:#ffffff3c;background:#ffffff0b;transform:translateY(-2px)}.mode-card.selected{border-color:#a1fca78a;background:#a1fca70c}.mode-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:#ffffff07;font-size:16px}.mode-card.selected .mode-mark{color:var(--accent);border-color:#a1fca745}.mode-copy{display:flex;flex-direction:column;gap:9px}.mode-copy strong{font-size:15px;font-weight:650}.mode-copy small{color:var(--muted);font-size:11px;line-height:1.55}.mode-copy em{margin-top:5px;color:var(--dim);font-size:9px;font-style:normal}.mode-arrow{color:var(--dim);font-size:13px}.mode-card:hover .mode-arrow,.mode-card.selected .mode-arrow{color:var(--accent)}.setup-actions{margin-top:24px}.setup-actions>span{color:var(--dim);font-size:10px;line-height:1.5}.setup-primary,.setup-button{min-height:39px;padding:0 17px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:var(--ink);font-size:11px;font-weight:700;transition:transform .15s,background .15s}.setup-primary:hover,.setup-button:hover{background:#b5ffba;transform:translateY(-1px)}.setup-primary span{margin-left:10px}.setup-backline{margin-bottom:29px;color:var(--dim);font-size:10px}.setup-backline .setup-back{border-color:var(--line)}.setup-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:29px 0 12px}.setup-section-title strong{font-size:14px;font-weight:650}.setup-section-title span{color:var(--dim);font-size:9px}.distro-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.choice-card,.desktop-choice{min-height:104px;padding:13px;border:1px solid var(--line);border-radius:4px;background:#ffffff04;text-align:left;transition:border-color .15s,background .15s}.choice-card:hover,.desktop-choice:hover{border-color:#ffffff3e;background:#ffffff09}.choice-card.selected,.desktop-choice.selected{border-color:#a1fca785;background:#a1fca70c}.choice-card strong{display:block;margin-bottom:7px;font-size:11px}.choice-card small,.desktop-choice small{display:block;color:var(--muted);font-size:9px;line-height:1.5}.desktop-choice-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.desktop-choice{min-height:112px}.desktop-choice>span{width:27px;height:27px;display:grid;place-items:center;margin-bottom:9px;border-radius:4px;background:#ffffff0c;font-size:10px}.desktop-choice.selected>span{color:var(--accent);background:#a1fca71b}.desktop-choice b{display:block;margin-bottom:6px;font-size:11px}.rootfs-upload{margin-top:16px;padding:15px;border:1px solid var(--line);border-radius:4px;background:#ffffff03}.rootfs-upload>strong{font-size:12px}.rootfs-upload>p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.55}.upload-drop{min-height:78px;display:flex;align-items:center;gap:13px;margin-top:13px;padding:13px;border:1px dashed #ffffff36;border-radius:4px;background:#0002;cursor:pointer;transition:border-color .15s,background .15s}.upload-drop:hover,.upload-drop.drag{border-color:var(--accent);background:#a1fca70a}.upload-drop>span:first-child{width:31px;height:31px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:17px}.upload-drop b,.upload-drop small{display:block}.upload-drop b{font-size:10px}.upload-drop small{margin-top:5px;color:var(--dim);font-size:9px}.upload-status{margin-top:10px;color:var(--accent);font-size:10px}.upload-help{color:var(--dim)!important}.upload-help.error{color:#f2a09c!important}.visually-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.setup-note{margin-top:17px;padding:11px 13px;border-left:2px solid #d6bb7a;background:#d6bb7a0d;color:#d9c99f;font-size:10px;line-height:1.6}.setup-footer{margin-top:auto;padding-top:40px;color:var(--dim);font-size:9px}.setup-footer a{color:var(--muted);text-decoration:none}.setup-footer a:hover{color:var(--accent)}.setup-scrim{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:#000b;backdrop-filter:blur(8px)}.setup-dialog{width:min(430px,100%);padding:22px;border:1px solid #ffffff29;border-radius:5px;background:#1a1d23;box-shadow:0 22px 80px #0009}.setup-dialog h2{margin:0 0 10px;font-size:17px}.setup-dialog p{color:var(--muted);font-size:11px;line-height:1.6}.setup-credit a{color:var(--accent)}.setup-button{display:block;margin-left:auto}.setup-toast{position:fixed;z-index:100;left:50%;bottom:22px;transform:translate(-50%,9px);padding:9px 13px;border:1px solid #ffffff27;border-radius:4px;background:#20242b;color:#f2f3f5;font-size:10px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}.setup-toast.visible{opacity:1;transform:translate(-50%,0)}@keyframes setup-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@media(max-width:820px){.mode-grid{grid-template-columns:1fr}.mode-card{min-height:125px}.distro-grid,.desktop-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-top{margin-bottom:38px}}@media(max-width:500px){.setup-shell{width:calc(100% - 28px);padding-top:17px}.setup-actions{align-items:stretch;flex-direction:column}.setup-primary{width:100%}.setup-footer{align-items:flex-start;flex-direction:column}.setup-main h1{font-size:32px}}
 
 
-/* Two-stage JavaScript-mode install screen: download first, persistent install second. */
+/* JavaScript install screen. */
 .boot-screen{width:min(950px,100%);display:flex;flex-direction:column;gap:13px}
 .boot-screen .boot-heading-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:2px}
 .boot-screen h1{margin:2px 0 10px;font-size:clamp(28px,4vw,38px)}
@@ -36253,7 +36241,7 @@ html,body,#app{background:#000!important;color:#f3f3f3!important}
 @media(max-width:560px){.mode-copy{grid-template-columns:1fr;gap:4px}.mode-copy strong{grid-row:auto}.mode-card{min-height:72px}.setup-shell{width:calc(100% - 28px)}}
 
 
-/* Full-screen text-only JavaScript boot log. */
+/* JavaScript boot log. */
 body.hummingos-booting{margin:0;min-width:0;min-height:100vh;overflow:hidden;background:#000;color:#ddd}
 body.hummingos-booting #app{width:100%;min-height:100vh;margin:0;background:#000}
 body.hummingos-booting .setup-shell{width:100%;max-width:none;min-height:100vh;margin:0;padding:0}
@@ -36266,7 +36254,7 @@ body.hummingos-booting .boot-terminal-actions button{min-width:80px;border-radiu
 @media(max-width:650px){body.hummingos-booting .boot-terminal{height:100vh;min-height:100vh;padding:16px}}
 
 
-/* Full-screen boot output, styled like the Linux build console. */
+/* Linux-style boot console. */
 body.hummingos-booting{
   position:fixed!important;
   inset:0!important;
@@ -36576,8 +36564,8 @@ export default defineConfig({
   "../../app-templates/wasmgc/wasm/Main.kt": MS,
   "../../app-templates/webcomponents/hmng.config.json": RS,
   "../../app-templates/webcomponents/index.html": NS,
-  "../../app-templates/webcomponents/package.json": OS,
-  "../../app-templates/webcomponents/src/counter.ts": CS,
+  "../../app-templates/webcomponents/package.json": CS,
+  "../../app-templates/webcomponents/src/counter.ts": OS,
   "../../app-templates/webcomponents/styles/app.css": HS,
   "../../app.js": zS,
   "../../desktop.css": DS,
@@ -36630,8 +36618,8 @@ export default defineConfig({
   "../app-studio/types.ts": M_,
   "../applications/hmng/archive.ts": R_,
   "../applications/hmng/capabilities.ts": N_,
-  "../applications/hmng/create.ts": O_,
-  "../applications/hmng/errors.ts": C_,
+  "../applications/hmng/create.ts": C_,
+  "../applications/hmng/errors.ts": O_,
   "../applications/hmng/manifest.ts": H_,
   "../applications/hmng/runtime.ts": z_,
   "../applications/hmng/standalone.ts": D_,
@@ -36684,8 +36672,8 @@ export default defineConfig({
   "./controller.svelte.ts": MI,
   "./file-types.ts": RI,
   "./games-data.ts": NI,
-  "./games-offline.ts": OI,
-  "./host-bridge.ts": CI,
+  "./games-offline.ts": CI,
+  "./host-bridge.ts": OI,
   "./icon-layout.ts": HI,
   "./system-files.ts": zI,
   "../sdk/bridge-host.ts": DI,
@@ -36774,7 +36762,7 @@ var ZI = Object.entries(qI).filter((e) => typeof e[1] == "string").map(([e, t]) 
   110,
   125,
   150
-], Cd = [
+], Od = [
   {
     id: "light",
     label: "Light"
@@ -36868,7 +36856,7 @@ var ZI = Object.entries(qI).filter((e) => typeof e[1] == "string").map(([e, t]) 
   about: "About",
   console: "Console"
 }, QI = "hummingos.terminal.fs.v1", Xi = "/home/hummingbird/Desktop";
-function Oc() {
+function Cc() {
   return {
     theme: "light",
     wallpaper: "hummingbird",
@@ -36917,7 +36905,7 @@ function Kl(e, t) {
   return n;
 }
 function eE(e) {
-  const t = Oc();
+  const t = Cc();
   if (!e || typeof e != "object") return t;
   const n = [
     "light",
@@ -37024,7 +37012,7 @@ var nE = class {
   set ready(e) {
     w(this.#t, e, !0);
   }
-  #n = /* @__PURE__ */ G(Ue(Oc()));
+  #n = /* @__PURE__ */ G(Ue(Cc()));
   get prefs() {
     return s(this.#n);
   }
@@ -37901,7 +37889,7 @@ Comment=` + String(e.description || "Launch " + e.name).replace(/[\r\n]/g, " ") 
   resetPrefs() {
     const e = this.prefs.userName, t = this.activeAccountId, n = this.viewportWidth, r = this.viewportHeight;
     this.prefs = {
-      ...Oc(),
+      ...Cc(),
       userName: e,
       activeAccountId: t
     }, this.fitWindows({
@@ -38688,7 +38676,7 @@ function Qi(e) {
 var iE = /* @__PURE__ */ B('<header class="os-island-topbar" role="toolbar" aria-label="Top bar"><button type="button" class="os-island-brand" aria-label="About HummingOS" title="About HummingOS" data-about-toggle=""><img src="./assets/humming.png" alt=""/> <span>HummingOS</span></button> <button type="button" class="os-island-search" aria-label="Search apps" title="Search apps" data-island-search=""><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.4"></circle><path d="M10.4 10.4L14 14" stroke-linecap="round"></path></svg></button> <span class="os-task-separator"></span> <div class="os-island-spacer"></div> <button type="button" class="os-island-theme" title="Switch theme" aria-label="Switch theme" data-island-theme=""> </button> <button type="button" class="os-island-date" title="Show date" aria-label="Show date" data-island-date=""> </button> <button type="button" class="os-island-clock" title="Quick settings and clock" aria-label="Quick settings and clock" data-island-clock=""><strong> </strong></button></header>');
 function aE(e, t) {
   Pt(t, !0);
-  const n = /* @__PURE__ */ be(() => Cd.find((m) => m.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
+  const n = /* @__PURE__ */ be(() => Od.find((m) => m.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
   var r = iE(), o = k(r), i = h(o, 2), a = h(i, 6), l = L(a, !0), c = h(a, 2), d = L(c, !0), p = h(c, 2), u = k(p), f = L(u, !0);
   y(p), y(r), q(() => {
     F(l, s(n)), F(d, t.controller.clock.date), F(f, t.controller.clock.time);
@@ -38699,7 +38687,7 @@ var sE = /* @__PURE__ */ B('<img class="os-app-icon-img" draggable="false"/>');
 function Mr(e, t) {
   Pt(t, !0);
   let n = Hr(t, "hummingbird", 3, !1), r = /* @__PURE__ */ G(!1);
-  const o = /* @__PURE__ */ be(() => Os(t.app, !1) || jf(t.app)), i = /* @__PURE__ */ be(() => n() && !s(r) && Os(t.app, !0) || s(o));
+  const o = /* @__PURE__ */ be(() => Cs(t.app, !1) || jf(t.app)), i = /* @__PURE__ */ be(() => n() && !s(r) && Cs(t.app, !0) || s(o));
   Xt(() => {
     n() || w(r, !1);
   });
@@ -38908,7 +38896,7 @@ function mE(e, t) {
   }), zo(() => {
     window.removeEventListener("resize", _), g(!1), l && clearTimeout(l);
   });
-  var O = uE(), M = k(O);
+  var C = uE(), M = k(C);
   rt(M, 17, () => t.controller.desktopApps, (I) => I.id, (I, N) => {
     const D = /* @__PURE__ */ be(() => s(o)[s(N).id] || {
       x: 16,
@@ -38930,8 +38918,8 @@ function mE(e, t) {
       Z = Ze(K, 1, "os-desktop-icon", null, Z, { dragging: s(r) === s(N).id }), J(K, "data-desktop-app", s(N).id), pr(K, `left:${s(D).x}px;top:${s(D).y}px`), J(K, "aria-label", s(N).name), J(U, "data-app-icon", s(N).id), F(Ae, s(N).name);
     }), R("pointerdown", K, (Ee) => u(Ee, s(N).id)), R("pointermove", K, v), R("pointerup", K, x), pn("pointercancel", K, x), pn("dragstart", K, (Ee) => Ee.preventDefault()), R("click", K, (Ee) => S(Ee, s(N).id)), R("contextmenu", K, (Ee) => E(Ee, s(N).id)), z(I, K);
   });
-  var C = h(M, 2);
-  rt(C, 17, () => t.controller.desktopVfsItems, (I) => I.id, (I, N) => {
+  var O = h(M, 2);
+  rt(O, 17, () => t.controller.desktopVfsItems, (I) => I.id, (I, N) => {
     const D = /* @__PURE__ */ be(() => s(o)[s(N).id] || {
       x: 16,
       y: 16
@@ -38960,7 +38948,7 @@ function mE(e, t) {
     y(Z), q(() => {
       U = Ze(Z, 1, "os-desktop-icon", null, U, { dragging: s(r) === s(N).id }), J(Z, "data-desktop-file", s(N).path), J(Z, "data-desktop-kind", s(N).kind), pr(Z, `left:${s(D).x}px;top:${s(D).y}px`), J(Z, "aria-label", s(N).name), J(me, "data-app-icon", s(N).kind === "app" ? s(N).appId : s(N).id), F(W, s(N).name);
     }), R("pointerdown", Z, (ce) => u(ce, s(N).id)), R("pointermove", Z, v), R("pointerup", Z, x), pn("pointercancel", Z, x), pn("dragstart", Z, (ce) => ce.preventDefault()), R("click", Z, (ce) => S(ce, s(N).id, !0)), R("contextmenu", Z, (ce) => A(ce, s(N))), z(I, Z);
-  }), y(O), ut(O, (I) => c = I, () => c), z(e, O), Tt();
+  }), y(C), ut(C, (I) => c = I, () => c), z(e, C), Tt();
 }
 Qt([
   "pointerdown",
@@ -39031,7 +39019,7 @@ function hE(e, t) {
   var c = fE();
   J(c, "src", `./assets/apps/HummingWeb/index.html?v=${r}`), ut(c, (d) => n = d, () => n), pn("load", c, a), ma(c), z(e, c), Tt();
 }
-var gE = /* @__PURE__ */ B('<span class="files-crumb-sep">›</span>'), bE = /* @__PURE__ */ B('<!> <button type="button" class="files-crumb"> </button>', 1), vE = /* @__PURE__ */ B('<button type="button" class="files-nav" data-files-up="" title="Up one folder">↑</button> <div class="files-pathbar" aria-label="Current folder"></div>', 1), wE = /* @__PURE__ */ B('<strong class="files-view-title"> </strong>'), yE = /* @__PURE__ */ B('<input class="files-filter" type="search" placeholder="Find in folder" aria-label="Find in folder"/> <button type="button" data-files-new-file="">+ File</button> <button type="button" data-files-new-folder="">+ Folder</button> <button type="button" data-files-import="">Import</button> <input type="file" multiple="" hidden=""/>', 1), xE = /* @__PURE__ */ B('<div class="files-create-bar"><span> <b> </b></span> <input data-files-create-input="" type="text"/> <button type="button" class="editor-save" data-files-create-confirm="">Create</button> <button type="button">Cancel</button></div>'), es = /* @__PURE__ */ B('<button type="button"><span class="files-nav-icon"><img draggable="false"/></span><span> </span></button>'), kE = /* @__PURE__ */ B('<div class="files-network" data-files-network=""><img class="files-network-icon" alt="Network" draggable="false"/> <h3> </h3> <dl><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Connection</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div> <div><dt>Secure context</dt><dd> </dd></div></dl></div>'), SE = /* @__PURE__ */ B('<button type="button"><img class="files-recent-icon" alt="Recent locations" draggable="false"/> <span><b> </b><small> </small></span></button>'), _E = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="Recent locations" draggable="false"/><b>No recent locations yet</b></div>'), IE = /* @__PURE__ */ B('<div class="files-recent-locations"><!></div>'), EE = /* @__PURE__ */ B('<div class="files-empty"><span class="files-spinner"></span><b>Loading folders and files…</b></div>'), AE = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="File" draggable="false"/><b>Could not list this folder.</b><small> </small></div>'), PE = /* @__PURE__ */ B('<button type="button"><span class="files-tile-icon"><img class="files-file-icon" draggable="false"/></span> <span class="files-tile-name"> </span></button>'), vu = /* @__PURE__ */ B('<div class="files-grid"></div>'), TE = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="Wastebin" draggable="false"/><b>Wastebin is empty</b></div>'), ME = /* @__PURE__ */ B('<img class="files-folder-icon" draggable="false"/>'), RE = /* @__PURE__ */ B('<img class="files-thumb" draggable="false"/>'), NE = /* @__PURE__ */ B('<img class="files-file-icon" draggable="false"/>'), OE = /* @__PURE__ */ B('<button type="button"><span class="files-tile-icon"><!></span> <span class="files-tile-name"> </span></button>'), CE = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="Folder" draggable="false"/> <b> </b></div>'), HE = /* @__PURE__ */ B('<img class="files-detail-folder" draggable="false"/>'), zE = /* @__PURE__ */ B('<img class="files-detail-image"/>'), DE = /* @__PURE__ */ B('<small class="files-detail-note">Image preview is not available.</small>'), LE = /* @__PURE__ */ B('<img class="files-detail-file" draggable="false"/> <!>', 1), FE = /* @__PURE__ */ B("<div><dt>Size</dt><dd> </dd></div>"), jE = /* @__PURE__ */ B("<div><dt>Modified</dt><dd> </dd></div>"), $E = /* @__PURE__ */ B('<button type="button" data-files-download="">Download</button>'), BE = /* @__PURE__ */ B('<div class="files-detail-preview"><!></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Type</dt><dd> </dd></div> <!> <div><dt>Storage</dt><dd> </dd></div> <!></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-files-open=""> </button> <!> <button type="button" class="danger" data-files-delete="">Delete</button></div>', 1), WE = /* @__PURE__ */ B('<div class="files-detail-preview"><img class="files-detail-file" draggable="false"/></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Deleted</dt><dd> </dd></div> <div><dt>Size</dt><dd> </dd></div></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-trash-restore="">Restore</button> <button type="button" class="danger" data-trash-delete="">Delete forever</button></div>', 1), UE = /* @__PURE__ */ B('<div class="files-details-placeholder"><b>Details</b></div>'), GE = /* @__PURE__ */ B('<div class="files-viewer-backdrop" role="presentation"><section class="files-viewer" role="dialog" aria-modal="true"><header><b> </b> <button type="button" data-files-viewer-close="">Close</button></header> <div class="files-viewer-body"><img/></div> <footer><small> </small> <button type="button" data-files-viewer-download="">Download</button></footer></section></div>'), qE = /* @__PURE__ */ B('<div class="files-app files-browser"><div class="files-toolbar"><div class="files-breadcrumb"><button type="button" class="files-nav" data-files-back="" title="Back">‹</button> <button type="button" class="files-nav" data-files-forward="" title="Forward">›</button> <!></div> <div class="files-toolbar-actions"><!> <button type="button" class="files-icon-button" data-files-refresh="" title="Refresh">⟳</button> <button type="button" class="files-icon-button" data-files-open-files-home="" title="Home">⌂</button></div></div> <!> <div class="files-content files-dolphin"><aside class="files-sidebar"><b>Places</b> <!> <button type="button" data-files-place="trash"><span class="files-nav-icon"><img alt="Wastebin" draggable="false"/></span><span> </span></button> <b>Remote</b> <!> <b>Recent</b> <!> <b>Devices</b> <!> <div class="files-sidebar-foot"><small>Storage</small> <em> </em></div></aside> <section class="files-main"><div class="files-stage"><!></div> <div data-files-details=""><!></div></section></div> <div class="files-foot"><span><!></span> <span> </span></div> <!></div>');
+var gE = /* @__PURE__ */ B('<span class="files-crumb-sep">›</span>'), bE = /* @__PURE__ */ B('<!> <button type="button" class="files-crumb"> </button>', 1), vE = /* @__PURE__ */ B('<button type="button" class="files-nav" data-files-up="" title="Up one folder">↑</button> <div class="files-pathbar" aria-label="Current folder"></div>', 1), wE = /* @__PURE__ */ B('<strong class="files-view-title"> </strong>'), yE = /* @__PURE__ */ B('<input class="files-filter" type="search" placeholder="Find in folder" aria-label="Find in folder"/> <button type="button" data-files-new-file="">+ File</button> <button type="button" data-files-new-folder="">+ Folder</button> <button type="button" data-files-import="">Import</button> <input type="file" multiple="" hidden=""/>', 1), xE = /* @__PURE__ */ B('<div class="files-create-bar"><span> <b> </b></span> <input data-files-create-input="" type="text"/> <button type="button" class="editor-save" data-files-create-confirm="">Create</button> <button type="button">Cancel</button></div>'), es = /* @__PURE__ */ B('<button type="button"><span class="files-nav-icon"><img draggable="false"/></span><span> </span></button>'), kE = /* @__PURE__ */ B('<div class="files-network" data-files-network=""><img class="files-network-icon" alt="Network" draggable="false"/> <h3> </h3> <dl><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Connection</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div> <div><dt>Secure context</dt><dd> </dd></div></dl></div>'), SE = /* @__PURE__ */ B('<button type="button"><img class="files-recent-icon" alt="Recent locations" draggable="false"/> <span><b> </b><small> </small></span></button>'), _E = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="Recent locations" draggable="false"/><b>No recent locations yet</b></div>'), IE = /* @__PURE__ */ B('<div class="files-recent-locations"><!></div>'), EE = /* @__PURE__ */ B('<div class="files-empty"><span class="files-spinner"></span><b>Loading folders and files…</b></div>'), AE = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="File" draggable="false"/><b>Could not list this folder.</b><small> </small></div>'), PE = /* @__PURE__ */ B('<button type="button"><span class="files-tile-icon"><img class="files-file-icon" draggable="false"/></span> <span class="files-tile-name"> </span></button>'), vu = /* @__PURE__ */ B('<div class="files-grid"></div>'), TE = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="Wastebin" draggable="false"/><b>Wastebin is empty</b></div>'), ME = /* @__PURE__ */ B('<img class="files-folder-icon" draggable="false"/>'), RE = /* @__PURE__ */ B('<img class="files-thumb" draggable="false"/>'), NE = /* @__PURE__ */ B('<img class="files-file-icon" draggable="false"/>'), CE = /* @__PURE__ */ B('<button type="button"><span class="files-tile-icon"><!></span> <span class="files-tile-name"> </span></button>'), OE = /* @__PURE__ */ B('<div class="files-empty"><img class="files-empty-folder" alt="Folder" draggable="false"/> <b> </b></div>'), HE = /* @__PURE__ */ B('<img class="files-detail-folder" draggable="false"/>'), zE = /* @__PURE__ */ B('<img class="files-detail-image"/>'), DE = /* @__PURE__ */ B('<small class="files-detail-note">Image preview is not available.</small>'), LE = /* @__PURE__ */ B('<img class="files-detail-file" draggable="false"/> <!>', 1), FE = /* @__PURE__ */ B("<div><dt>Size</dt><dd> </dd></div>"), jE = /* @__PURE__ */ B("<div><dt>Modified</dt><dd> </dd></div>"), $E = /* @__PURE__ */ B('<button type="button" data-files-download="">Download</button>'), BE = /* @__PURE__ */ B('<div class="files-detail-preview"><!></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Type</dt><dd> </dd></div> <!> <div><dt>Storage</dt><dd> </dd></div> <!></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-files-open=""> </button> <!> <button type="button" class="danger" data-files-delete="">Delete</button></div>', 1), WE = /* @__PURE__ */ B('<div class="files-detail-preview"><img class="files-detail-file" draggable="false"/></div> <b class="files-detail-name"> </b> <small class="files-detail-path"> </small> <dl class="files-detail-meta"><div><dt>Deleted</dt><dd> </dd></div> <div><dt>Size</dt><dd> </dd></div></dl> <div class="files-detail-actions"><button type="button" class="editor-save" data-trash-restore="">Restore</button> <button type="button" class="danger" data-trash-delete="">Delete forever</button></div>', 1), UE = /* @__PURE__ */ B('<div class="files-details-placeholder"><b>Details</b></div>'), GE = /* @__PURE__ */ B('<div class="files-viewer-backdrop" role="presentation"><section class="files-viewer" role="dialog" aria-modal="true"><header><b> </b> <button type="button" data-files-viewer-close="">Close</button></header> <div class="files-viewer-body"><img/></div> <footer><small> </small> <button type="button" data-files-viewer-download="">Download</button></footer></section></div>'), qE = /* @__PURE__ */ B('<div class="files-app files-browser"><div class="files-toolbar"><div class="files-breadcrumb"><button type="button" class="files-nav" data-files-back="" title="Back">‹</button> <button type="button" class="files-nav" data-files-forward="" title="Forward">›</button> <!></div> <div class="files-toolbar-actions"><!> <button type="button" class="files-icon-button" data-files-refresh="" title="Refresh">⟳</button> <button type="button" class="files-icon-button" data-files-open-files-home="" title="Home">⌂</button></div></div> <!> <div class="files-content files-dolphin"><aside class="files-sidebar"><b>Places</b> <!> <button type="button" data-files-place="trash"><span class="files-nav-icon"><img alt="Wastebin" draggable="false"/></span><span> </span></button> <b>Remote</b> <!> <b>Recent</b> <!> <b>Devices</b> <!> <div class="files-sidebar-foot"><small>Storage</small> <em> </em></div></aside> <section class="files-main"><div class="files-stage"><!></div> <div data-files-details=""><!></div></section></div> <div class="files-foot"><span><!></span> <span> </span></div> <!></div>');
 function VE(e, t) {
   Pt(t, !0);
   const n = "./assets/apps/Files/img/", r = {
@@ -39125,11 +39113,11 @@ function VE(e, t) {
     image: i("recent-locations"),
     special: "recent-locations"
   }];
-  let d = /* @__PURE__ */ G(Ue(At)), p = /* @__PURE__ */ G(""), u = /* @__PURE__ */ G("home"), f = /* @__PURE__ */ G(Ue([])), m = /* @__PURE__ */ G(Ue([])), g = /* @__PURE__ */ G(Ue([])), b = /* @__PURE__ */ G(!1), v = /* @__PURE__ */ G(""), x = /* @__PURE__ */ G(""), S = /* @__PURE__ */ G(null), E = /* @__PURE__ */ G(Ue({})), A = /* @__PURE__ */ G(Ue({})), _ = /* @__PURE__ */ G(null), O = /* @__PURE__ */ G(null), M = /* @__PURE__ */ G(Ue([At])), C = /* @__PURE__ */ G(0), I = /* @__PURE__ */ G(""), N = /* @__PURE__ */ G(""), D = /* @__PURE__ */ G(void 0), K = /* @__PURE__ */ G(void 0), Z = 0, U = 0, me = [], ge = 0, Ae = 0, Ee = {
+  let d = /* @__PURE__ */ G(Ue(At)), p = /* @__PURE__ */ G(""), u = /* @__PURE__ */ G("home"), f = /* @__PURE__ */ G(Ue([])), m = /* @__PURE__ */ G(Ue([])), g = /* @__PURE__ */ G(Ue([])), b = /* @__PURE__ */ G(!1), v = /* @__PURE__ */ G(""), x = /* @__PURE__ */ G(""), S = /* @__PURE__ */ G(null), E = /* @__PURE__ */ G(Ue({})), A = /* @__PURE__ */ G(Ue({})), _ = /* @__PURE__ */ G(null), C = /* @__PURE__ */ G(null), M = /* @__PURE__ */ G(Ue([At])), O = /* @__PURE__ */ G(0), I = /* @__PURE__ */ G(""), N = /* @__PURE__ */ G(""), D = /* @__PURE__ */ G(void 0), K = /* @__PURE__ */ G(void 0), Z = 0, U = 0, me = [], ge = 0, Ae = 0, Ee = {
     key: "",
     time: 0
   }, Ne = !1;
-  const W = /* @__PURE__ */ be(() => s(f).find((P) => P.key === s(S)) || null), ce = /* @__PURE__ */ be(() => s(m).find((P) => "trash:" + P.id === s(S)) || null), Q = /* @__PURE__ */ be(() => s(x).trim() ? s(f).filter((P) => P.name.toLowerCase().includes(s(x).trim().toLowerCase())) : s(f)), ie = /* @__PURE__ */ be(() => s(C) > 0), ye = /* @__PURE__ */ be(() => s(C) < s(M).length - 1), fe = /* @__PURE__ */ be(() => s(p) === ""), Se = /* @__PURE__ */ be(() => Ke(s(d), s(p))), Re = /* @__PURE__ */ be(() => t.controller.networkInfo), je = /* @__PURE__ */ be(() => [
+  const W = /* @__PURE__ */ be(() => s(f).find((P) => P.key === s(S)) || null), ce = /* @__PURE__ */ be(() => s(m).find((P) => "trash:" + P.id === s(S)) || null), Q = /* @__PURE__ */ be(() => s(x).trim() ? s(f).filter((P) => P.name.toLowerCase().includes(s(x).trim().toLowerCase())) : s(f)), ie = /* @__PURE__ */ be(() => s(O) > 0), ye = /* @__PURE__ */ be(() => s(O) < s(M).length - 1), fe = /* @__PURE__ */ be(() => s(p) === ""), Se = /* @__PURE__ */ be(() => Ke(s(d), s(p))), Re = /* @__PURE__ */ be(() => t.controller.networkInfo), je = /* @__PURE__ */ be(() => [
     {
       id: "drive",
       label: "Internal Drive (" + (Number(t.controller.prefs.virtualDiskGb) || 10) + " GiB)",
@@ -39141,8 +39129,8 @@ function VE(e, t) {
       id: "workspace",
       label: "Workspace",
       icon: "workspace",
-      image: o(Cs),
-      path: Cs
+      image: o(Os),
+      path: Os
     },
     {
       id: "root",
@@ -39186,7 +39174,7 @@ function VE(e, t) {
     me = [];
   }
   function Qe() {
-    U += 1, Ye(), w(E, {}, !0), w(A, {}, !0), w(_, null), w(O, null);
+    U += 1, Ye(), w(E, {}, !0), w(A, {}, !0), w(_, null), w(C, null);
   }
   async function wt(P) {
     try {
@@ -39218,7 +39206,7 @@ function VE(e, t) {
       }
       delete $[P], w(E, $, !0);
     }
-    s(W)?.key === P && w(_, null), s(O)?.entry.key === P && (w(O, null), t.controller.showToast("Could not show that image.", "error"));
+    s(W)?.key === P && w(_, null), s(C)?.entry.key === P && (w(C, null), t.controller.showToast("Could not show that image.", "error"));
   }
   async function yt(P) {
     if (P.kind !== "file" || !wr(P)) return null;
@@ -39283,26 +39271,26 @@ function VE(e, t) {
       le($);
     }
   }
-  async function Ce(P, $ = {}) {
+  async function Oe(P, $ = {}) {
     const V = mt(P);
-    w(p, ""), w(d, V, !0), w(x, ""), w(I, ""), w(S, null), w(u, $.activeId !== void 0 ? $.activeId : it(V), !0), $.record !== !1 && (w(M, [...s(M).slice(0, s(C) + 1), V], !0), w(C, s(M).length - 1), $2(t.controller, V)), t.controller.setWindowTitle(t.win.id, "Files — " + Ke(V, "")), await ke($.selectName);
+    w(p, ""), w(d, V, !0), w(x, ""), w(I, ""), w(S, null), w(u, $.activeId !== void 0 ? $.activeId : it(V), !0), $.record !== !1 && (w(M, [...s(M).slice(0, s(O) + 1), V], !0), w(O, s(M).length - 1), $2(t.controller, V)), t.controller.setWindowTitle(t.win.id, "Files — " + Ke(V, "")), await ke($.selectName);
   }
   async function st(P) {
-    const $ = s(C) + P;
-    $ < 0 || $ >= s(M).length || (w(C, $), await Ce(s(M)[$], {
+    const $ = s(O) + P;
+    $ < 0 || $ >= s(M).length || (w(O, $), await Oe(s(M)[$], {
       record: !1,
       activeId: it(s(M)[$])
     }));
   }
   async function re() {
-    s(d) !== "/" && await Ce(Ro(s(d)));
+    s(d) !== "/" && await Oe(Ro(s(d)));
   }
   async function oe(P) {
     if (w(u, P.id, !0), P.special) {
       w(p, P.special, !0), w(S, null), w(x, ""), w(I, ""), t.controller.setWindowTitle(t.win.id, "Files — " + Ke(s(d), P.special)), await ke();
       return;
     }
-    P.path && await Ce(P.path, { activeId: P.id });
+    P.path && await Oe(P.path, { activeId: P.id });
   }
   async function H(P) {
     if (w(S, P.key, !0), w(v, ""), wr(P)) {
@@ -39334,7 +39322,7 @@ function VE(e, t) {
   }
   async function T(P) {
     if (P.kind === "dir") {
-      await Ce(P.path);
+      await Oe(P.path);
       return;
     }
     if (await H(P), W2(P)) {
@@ -39349,7 +39337,7 @@ function VE(e, t) {
     }
     if (wr(P)) {
       const $ = s(E)[P.key] || await yt(P);
-      $ ? w(O, {
+      $ ? w(C, {
         entry: P,
         url: $
       }, !0) : t.controller.showToast("Could not show that image.", "error");
@@ -39461,7 +39449,7 @@ function VE(e, t) {
   }
   async function ht(P) {
     const $ = mt(P.path || "/home/hummingbird");
-    await Ce($, {
+    await Oe($, {
       activeId: it($),
       selectName: P.selectName
     });
@@ -39479,7 +39467,7 @@ function VE(e, t) {
   }), zo(() => {
     Ne = !0, Z += 1, U += 1, Ye();
   });
-  var xt = qE(), Sn = k(xt), sn = k(Sn), en = k(sn), Wt = h(en, 2), Ct = h(Wt, 2), tn = (P) => {
+  var xt = qE(), Sn = k(xt), sn = k(Sn), en = k(sn), Wt = h(en, 2), Ot = h(Wt, 2), tn = (P) => {
     var $ = vE(), V = bt($), ae = h(V, 2);
     rt(ae, 23, () => s(We), (Ie) => Ie.path, (Ie, Pe, pe) => {
       var Me = bE(), De = bt(Me), Fe = (vt) => {
@@ -39493,7 +39481,7 @@ function VE(e, t) {
       q(() => {
         J(lt, "data-files-crumb", s(Pe).path), F(Ut, s(Pe).label);
       }), R("click", lt, () => {
-        Ce(s(Pe).path);
+        Oe(s(Pe).path);
       }), z(Ie, Me);
     }), y(ae), q(() => V.disabled = s(d) === "/"), R("click", V, () => {
       re();
@@ -39502,7 +39490,7 @@ function VE(e, t) {
     var $ = wE(), V = L($, !0);
     q(() => F(V, s(Se))), z(P, $);
   };
-  se(Ct, (P) => {
+  se(Ot, (P) => {
     s(p) === "" ? P(tn) : P(Je, -1);
   }), y(sn);
   var qe = h(sn, 2), It = k(qe), zt = (P) => {
@@ -39596,7 +39584,7 @@ function VE(e, t) {
         y(vt), y(lt), q((rr, fn) => {
           J(lt, "data-files-recent-location", Fe), J(Ut, "src", rr), F(Nt, fn), F(ln, Fe);
         }, [() => i("recent-locations"), () => Ke(Fe, "")]), R("click", lt, () => {
-          Ce(Fe);
+          Oe(Fe);
         }), z(De, lt);
       }), z(Pe, pe);
     }, Ie = (Pe) => {
@@ -39637,7 +39625,7 @@ function VE(e, t) {
   }, Mt = (P) => {
     var $ = vu();
     rt($, 21, () => s(Q), (V) => V.key, (V, ae) => {
-      var Ie = OE();
+      var Ie = CE();
       let Pe;
       var pe = k(Ie), Me = k(pe), De = (Nt) => {
         var pt = ME();
@@ -39666,7 +39654,7 @@ function VE(e, t) {
       }), z(V, Ie);
     }), y($), z(P, $);
   }, jn = (P) => {
-    var $ = CE(), V = k($), ae = h(V, 2), Ie = L(ae, !0);
+    var $ = OE(), V = k($), ae = h(V, 2), Ie = L(ae, !0);
     y($), q((Pe, pe) => {
       J(V, "src", Pe), F(Ie, pe);
     }, [() => o(s(d)), () => s(x).trim() ? "No files match this search" : "This folder is empty"]), z(P, $);
@@ -39786,17 +39774,17 @@ function VE(e, t) {
     y(ae);
     var Me = h(ae, 2), De = L(Me), Fe = h(Me, 2), lt = k(Fe), Ut = L(lt, !0), vt = h(lt, 2);
     y(Fe), y(V), y($), q(() => {
-      J(V, "aria-label", s(O).entry.name), F(Pe, s(O).entry.name), J(De, "src", s(O).url), J(De, "alt", s(O).entry.name), F(Ut, s(O).entry.path);
+      J(V, "aria-label", s(C).entry.name), F(Pe, s(C).entry.name), J(De, "src", s(C).url), J(De, "alt", s(C).entry.name), F(Ut, s(C).entry.path);
     }), R("click", $, (Rt) => {
-      Rt.target === Rt.currentTarget && w(O, null);
+      Rt.target === Rt.currentTarget && w(C, null);
     }), R("click", pe, () => {
-      w(O, null);
-    }), pn("error", De, () => dt(s(O).entry.key)), ma(De), R("click", vt, () => {
-      s(O) && Ge(s(O).entry);
+      w(C, null);
+    }), pn("error", De, () => dt(s(C).entry.key)), ma(De), R("click", vt, () => {
+      s(C) && Ge(s(C).entry);
     }), z(P, $);
   };
   se(Zo, (P) => {
-    s(O) && P(yi);
+    s(C) && P(yi);
   }), y(xt), q((P) => {
     en.disabled = !s(ie), Wt.disabled = !s(ye), Ze(Fn, 1, xn(s(u) === "trash" ? "active" : "")), J(jo, "src", P), F($o, `Wastebin${s(m).length ? " (" + s(m).length + ")" : ""}`), F(oo, t.controller.storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"), Et = Ze(rn, 1, "files-details", null, Et, { empty: !s(W) && !s(ce) }), F(Vo, t.controller.storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB");
   }, [() => i("trash")]), R("click", en, () => {
@@ -39806,7 +39794,7 @@ function VE(e, t) {
   }), R("click", qt, () => {
     ke(s(W)?.name);
   }), R("click", nn, () => {
-    Ce(At, { activeId: "home" });
+    Oe(At, { activeId: "home" });
   }), R("click", Fn, () => {
     oe({
       id: "trash",
@@ -39827,7 +39815,7 @@ function eA(e, t) {
   Pt(t, !0);
   let n = Hr(t, "controller", 7), r = /* @__PURE__ */ G("Untitled.txt"), o = /* @__PURE__ */ G(""), i = /* @__PURE__ */ G("terminal"), a = /* @__PURE__ */ G(void 0), l = /* @__PURE__ */ G(""), c = /* @__PURE__ */ G(""), d = /* @__PURE__ */ G(""), p = /* @__PURE__ */ G(!1), u = /* @__PURE__ */ G(!1), f = /* @__PURE__ */ G(""), m = /* @__PURE__ */ G(""), g = /* @__PURE__ */ G(!1), b = /* @__PURE__ */ G(""), v = /* @__PURE__ */ G(void 0), x = null, S = /* @__PURE__ */ G(1), E = /* @__PURE__ */ G(1);
   const A = /* @__PURE__ */ be(() => s(c) !== s(d)), _ = /* @__PURE__ */ be(() => s(c) ? s(c).split(`
-`).length : 1), O = /* @__PURE__ */ be(() => new TextEncoder().encode(s(c)).length);
+`).length : 1), C = /* @__PURE__ */ be(() => new TextEncoder().encode(s(c)).length);
   function M() {
     requestAnimationFrame(() => {
       try {
@@ -39836,12 +39824,12 @@ function eA(e, t) {
       }
     });
   }
-  function C() {
+  function O() {
     w(r, "Untitled.txt"), w(o, ""), w(i, "terminal"), w(a, void 0), w(l, "text/plain"), w(c, ""), w(d, ""), w(f, ""), w(m, ""), w(g, !1), n().setWindowTitle(t.win.id, "Text Editor");
   }
   async function I(ne) {
     if (!ne) {
-      x = null, C();
+      x = null, O();
       return;
     }
     x = ne.id ?? null, w(p, !0), w(f, ""), w(m, ""), w(g, !1);
@@ -39937,7 +39925,7 @@ function eA(e, t) {
       message: "Unsaved changes in " + s(r) + " will be lost.",
       confirmLabel: "Discard",
       danger: !0
-    }) || (C(), M());
+    }) || (O(), M());
   }
   async function me() {
     s(o) && (s(A) && !await n().confirm({
@@ -39995,7 +39983,7 @@ function eA(e, t) {
   y(fe), y(Q);
   var Ye = h(Q, 2), Qe = k(Ye), wt = h(Qe, 2), dt = h(wt, 2), yt = h(dt, 2), le = h(yt, 2), ke = L(le, !0);
   y(Ye), y(ce);
-  var Ce = h(ce, 2), st = (ne) => {
+  var Oe = h(ce, 2), st = (ne) => {
     var _e = KE(), Be = h(k(_e), 2);
     Le(Be);
     var et = h(Be, 2), ht = h(et, 2);
@@ -40007,10 +39995,10 @@ function eA(e, t) {
       w(g, !1), w(f, "");
     }), z(ne, _e);
   };
-  se(Ce, (ne) => {
+  se(Oe, (ne) => {
     s(g) && ne(st);
   });
-  var re = h(Ce, 2), oe = (ne) => {
+  var re = h(Oe, 2), oe = (ne) => {
     var _e = YE(), Be = L(_e, !0);
     q(() => F(Be, s(f))), z(ne, _e);
   };
@@ -40030,7 +40018,7 @@ function eA(e, t) {
   var te = h(H, 2), xe = k(te), de = L(xe, !0), He = h(xe, 2), Ge = L(He);
   y(te), y(W), q((ne, _e) => {
     J(ye, "src", ne), J(ye, "alt", s(r) || "File"), F(Re, s(r)), F(it, s(o) || "Not saved yet"), dt.disabled = !s(o) || s(p), le.disabled = s(u) || s(p), F(ke, s(u) ? "Saving…" : "Save"), F(de, s(m) || (s(A) ? "Unsaved changes" : s(o) ? "Ready" : "Start typing or open a file")), F(Ge, `${s(_) ?? ""} lines · Ln ${s(S) ?? ""}, Col ${s(E) ?? ""} · ${_e ?? ""}${s(l) ? " · " + s(l) : ""}`);
-  }, [() => ti(s(r) || "Untitled.txt"), () => Rc(s(O)) || "0 B"]), R("click", Qe, () => {
+  }, [() => ti(s(r) || "Untitled.txt"), () => Rc(s(C)) || "0 B"]), R("click", Qe, () => {
     U();
   }), R("click", wt, ge), R("click", dt, () => {
     me();
@@ -40153,7 +40141,7 @@ function xa(e) {
   return new URL(e, document.baseURI).href;
 }
 var ts = null, ns = null;
-function Cc(e) {
+function Oc(e) {
   return new Promise((t, n) => {
     const r = document.querySelector(`script[data-humming-asset="${e}"]`);
     if (r) {
@@ -40183,13 +40171,13 @@ function oA(e) {
 function iA() {
   return ts || (ts = (async () => {
     const e = oA(xa("./assets/xterm/xterm.css"));
-    if (await Cc(xa("./assets/xterm/xterm.js")), await Cc(xa("./assets/xterm/addon-fit.js")), await e, !window.Terminal) throw new Error("The terminal emulator did not load.");
+    if (await Oc(xa("./assets/xterm/xterm.js")), await Oc(xa("./assets/xterm/addon-fit.js")), await e, !window.Terminal) throw new Error("The terminal emulator did not load.");
   })().catch((e) => {
     throw ts = null, e;
   })), ts;
 }
 function Qf() {
-  return ns || (ns = Cc(xa("./assets/nano/nano.js")).then(() => {
+  return ns || (ns = Oc(xa("./assets/nano/nano.js")).then(() => {
     if (!window.createNanoModule) throw new Error("The GNU nano module did not load.");
   }).catch((e) => {
     throw ns = null, e;
@@ -40283,7 +40271,7 @@ async function sA(e) {
   p.TTY?.default_tty_ops && (p.TTY.default_tty_ops.ioctl_tiocgwinsz = () => [l.rows, l.cols]);
   const b = [], v = [];
   let x = !1, S = !1, E = !1, A = null, _ = null;
-  const O = new TextDecoder("utf-8"), M = new TextEncoder(), C = { dispose() {
+  const C = new TextDecoder("utf-8"), M = new TextEncoder(), O = { dispose() {
   } }, I = { dispose() {
   } }, N = typeof ResizeObserver < "u" ? new ResizeObserver(() => K()) : null;
   let D = 0;
@@ -40307,13 +40295,13 @@ async function sA(e) {
       return b.length ? b.shift() : -1;
     },
     write(W, ce) {
-      const Q = O.decode(ce, { stream: !0 });
+      const Q = C.decode(ce, { stream: !0 });
       Q && (Q.includes("\x1B[?1049h") && (E = !0), l.write(Q), E && Q.includes("\x1B[?1049l") && !A && !x && (A = setTimeout(() => {
         Ae(0, "");
       }, 60)));
     }
   };
-  Ar = me, C.dispose = l.onData((W) => Z(W)).dispose, I.dispose = l.onResize(() => {
+  Ar = me, O.dispose = l.onData((W) => Z(W)).dispose, I.dispose = l.onResize(() => {
     if (!(!S || x)) {
       try {
         p._nano_send_winch?.();
@@ -40375,7 +40363,7 @@ async function sA(e) {
     if (x) return;
     x = !0, S = !1, A && clearTimeout(A), _ && clearTimeout(_), D && cancelAnimationFrame(D), N?.disconnect();
     try {
-      C.dispose();
+      O.dispose();
     } catch {
     }
     try {
@@ -40492,7 +40480,7 @@ var lA = /* @__PURE__ */ B(`<style>.os-root .os-window .console-app .terminal-fl
 function bA(e, t) {
   Pt(t, !0);
   const n = b2(t.api), r = Ho(() => Array.isArray(t.api.bootLog) ? t.api.bootLog : []);
-  let o = /* @__PURE__ */ G(Ue([])), i = /* @__PURE__ */ G(!0), a = /* @__PURE__ */ G(!0), l = /* @__PURE__ */ G(!1), c = /* @__PURE__ */ G(""), d = /* @__PURE__ */ G(Ue(n.promptPath())), p = /* @__PURE__ */ G(!1), u = /* @__PURE__ */ G(0), f = /* @__PURE__ */ G(0), m = /* @__PURE__ */ G(!1), g = /* @__PURE__ */ G(null), b = /* @__PURE__ */ G(!1), v = /* @__PURE__ */ G(""), x = null, S, E, A, _, O, M, C = 0, I = !1;
+  let o = /* @__PURE__ */ G(Ue([])), i = /* @__PURE__ */ G(!0), a = /* @__PURE__ */ G(!0), l = /* @__PURE__ */ G(!1), c = /* @__PURE__ */ G(""), d = /* @__PURE__ */ G(Ue(n.promptPath())), p = /* @__PURE__ */ G(!1), u = /* @__PURE__ */ G(0), f = /* @__PURE__ */ G(0), m = /* @__PURE__ */ G(!1), g = /* @__PURE__ */ G(null), b = /* @__PURE__ */ G(!1), v = /* @__PURE__ */ G(""), x = null, S, E, A, _, C, M, O = 0, I = !1;
   function N() {
     A && (A.scrollTop = A.scrollHeight);
   }
@@ -40552,8 +40540,8 @@ function bA(e, t) {
       T = await n.submit(Y);
     } catch (te) {
       if (I) return;
-      w(l, !1), C += 1, me([{
-        id: -C,
+      w(l, !1), O += 1, me([{
+        id: -O,
         kind: "error",
         text: te instanceof Error ? te.message : String(te)
       }]), w(d, n.promptPath(), !0), w(c, ""), await yn(), N(), U();
@@ -40561,8 +40549,8 @@ function bA(e, t) {
     }
     if (!I) {
       if (T.run?.kind === "nano") {
-        C += 1, me([{
-          id: -C,
+        O += 1, me([{
+          id: -O,
           kind: "command",
           text: Y,
           promptPath: ve
@@ -40572,8 +40560,8 @@ function bA(e, t) {
         }, !0), w(b, !0), w(v, ""), await yn(), N(), await Ae();
         return;
       }
-      T.clear ? (w(o, [], !0), w(i, !!T.showBanner, !0), w(a, !1)) : (C += 1, me([{
-        id: -C,
+      T.clear ? (w(o, [], !0), w(i, !!T.showBanner, !0), w(a, !1)) : (O += 1, me([{
+        id: -O,
         kind: "command",
         text: Y,
         promptPath: ve
@@ -40611,7 +40599,7 @@ function bA(e, t) {
     if (x = null, w(g, null), w(b, !1), I) return;
     const Y = H.changed.length ? " · " + H.changed.length + " file" + (H.changed.length === 1 ? "" : "s") + " saved" : "", ve = H.message ? H.message : "GNU nano closed" + Y;
     me([{
-      id: -++C,
+      id: -++O,
       kind: H.exitCode ? "error" : "muted",
       text: ve
     }]), w(d, n.promptPath(), !0), await yn(), N(), U();
@@ -40645,7 +40633,7 @@ function bA(e, t) {
       H.preventDefault();
       const Y = _?.selectionStart ?? s(c).length, ve = n.complete(s(c), Y);
       ve.printed && me([{
-        id: -++C,
+        id: -++O,
         kind: "muted",
         text: ve.printed
       }]), w(c, ve.value, !0), await yn();
@@ -40660,7 +40648,7 @@ function bA(e, t) {
     H.key === "Escape" && D();
   }
   async function ce(H) {
-    if (O?.contains(H.target)) return;
+    if (C?.contains(H.target)) return;
     if (s(g)) {
       if (H.target?.closest(".terminal-context-menu")) return;
       x?.focus();
@@ -40676,9 +40664,9 @@ function bA(e, t) {
     }
   }
   function Q(H) {
-    if (s(p) && O && !O.contains(H.target) && D(), H.button !== 0 || s(g)) return;
+    if (s(p) && C && !C.contains(H.target) && D(), H.button !== 0 || s(g)) return;
     const Y = H.target;
-    !Y || O?.contains(Y) || Y === _ && requestAnimationFrame(() => {
+    !Y || C?.contains(Y) || Y === _ && requestAnimationFrame(() => {
       I || Z();
     });
   }
@@ -40786,7 +40774,7 @@ function bA(e, t) {
     var Y = lA();
     z(H, Y);
   });
-  var ke = k(le), Ce = (H) => {
+  var ke = k(le), Oe = (H) => {
     var Y = mA(), ve = k(Y), T = (et) => {
       var ht = cA();
       z(et, ht);
@@ -40798,7 +40786,7 @@ function bA(e, t) {
       var ht = Yn(), xt = bt(ht);
       rt(xt, 17, () => r, Ni, (Sn, sn) => {
         var en = dA(), Wt = L(en, !0);
-        q((Ct) => F(Wt, Ct), [() => h2(s(sn))]), z(Sn, en);
+        q((Ot) => F(Wt, Ot), [() => h2(s(sn))]), z(Sn, en);
       }), z(et, ht);
     };
     se(te, (et) => {
@@ -40807,17 +40795,17 @@ function bA(e, t) {
     var de = h(te, 2);
     rt(de, 17, () => s(o), (et) => et.id, (et, ht) => {
       var xt = Yn(), Sn = bt(xt), sn = (Wt) => {
-        var Ct = pA(), tn = k(Ct), Je = h(k(tn), 2), qe = L(Je, !0);
+        var Ot = pA(), tn = k(Ot), Je = h(k(tn), 2), qe = L(Je, !0);
         Pn(), y(tn);
         var It = h(tn, 2), zt = L(It, !0);
-        y(Ct), q(() => {
+        y(Ot), q(() => {
           F(qe, s(ht).promptPath), F(zt, s(ht).text);
-        }), z(Wt, Ct);
+        }), z(Wt, Ot);
       }, en = (Wt) => {
-        var Ct = uA(), tn = L(Ct, !0);
+        var Ot = uA(), tn = L(Ot, !0);
         q(() => {
-          Ze(Ct, 1, "terminal-result" + (s(ht).kind === "error" ? " terminal-error" : s(ht).kind === "muted" ? " terminal-muted" : s(ht).kind === "hummingfetch" ? " hummingfetch-output" : "")), F(tn, s(ht).text);
-        }), z(Wt, Ct);
+          Ze(Ot, 1, "terminal-result" + (s(ht).kind === "error" ? " terminal-error" : s(ht).kind === "muted" ? " terminal-muted" : s(ht).kind === "hummingfetch" ? " hummingfetch-output" : "")), F(tn, s(ht).text);
+        }), z(Wt, Ot);
       };
       se(Sn, (Wt) => {
         s(ht).kind === "command" ? Wt(sn) : Wt(en, -1);
@@ -40841,10 +40829,10 @@ function bA(e, t) {
     ut(te, (xe) => S = xe, () => S), y(Y), z(H, Y);
   };
   se(ke, (H) => {
-    s(g) ? H(st, -1) : H(Ce);
+    s(g) ? H(st, -1) : H(Oe);
   });
   var re = h(ke, 2);
-  ut(re, (H) => O = H, () => O);
+  ut(re, (H) => C = H, () => C);
   var oe = h(re, 2);
   ut(oe, (H) => M = H, () => M), y(le), ut(le, (H) => E = H, () => E), q(() => {
     J(re, "hidden", !s(p)), pr(re, `left:${s(u) ?? ""}px;top:${s(f) ?? ""}px`), Ze(oe, 1, xn(s(m) ? "terminal-floating-cursor is-visible" : "terminal-floating-cursor"));
@@ -40860,13 +40848,13 @@ Qt([
   "focusin",
   "focusout"
 ]);
-var Yl = /* @__PURE__ */ new Map(), vA = /* @__PURE__ */ B('<button type="button"> </button>'), wA = /* @__PURE__ */ B('<img alt=""/>'), yA = /* @__PURE__ */ B('<button type="button" class="settings-picture-button">Remove picture</button>'), xA = /* @__PURE__ */ B('<p class="settings-avatar-error" role="alert"> </p>'), kA = /* @__PURE__ */ B("<option> </option>"), SA = /* @__PURE__ */ B('<button type="button"><i></i> </button>'), _A = /* @__PURE__ */ B('<label class="setting-range"><span><b>Monochrome icon color</b></span> <input id="monochrome-icon-color" type="color"/> <output> </output></label>'), IA = /* @__PURE__ */ B('<img class="wall-swatch" alt="" loading="lazy" decoding="async"/>'), EA = /* @__PURE__ */ B('<span class="wall-swatch wall-swatch-flurry" aria-hidden="true"></span>'), AA = /* @__PURE__ */ B('<button type="button"><!> <b> </b></button>'), PA = /* @__PURE__ */ B('<div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small> <button type="button" class="settings-link">Refresh</button></div>'), TA = /* @__PURE__ */ B('<span class="settings-app-icon"><!></span>'), MA = /* @__PURE__ */ B('<label><input type="checkbox"/> <span> </span></label>'), RA = /* @__PURE__ */ B('<div class="settings-app-perms"></div>'), NA = /* @__PURE__ */ B('<p class="settings-app-noperms">No permissions requested.</p>'), OA = /* @__PURE__ */ B('<div class="settings-app-card"><div class="settings-app-head"><!> <div class="settings-app-title"><b> </b> <small> </small></div></div> <!> <div class="settings-app-actions"><button type="button">Open</button> <button type="button" class="settings-uninstall">Uninstall</button></div></div>'), CA = /* @__PURE__ */ B('<div class="settings-apps"></div>'), HA = /* @__PURE__ */ B('<p class="settings-apps-empty">No installed applications yet.</p>'), zA = /* @__PURE__ */ B('<p class="settings-inline-note" id="disk-note"> </p>'), DA = /* @__PURE__ */ B('<div class="settings-app"><aside class="settings-sidebar"><b>Settings</b> <label class="settings-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <input id="settings-search" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"/></label> <!></aside> <div class="settings-page"><p class="settings-search-empty" id="settings-search-empty">No settings match your search.</p> <section class="settings-account" id="settings-account"><h2>Account</h2> <div class="settings-account-row"><span class="settings-account-avatar" aria-hidden="true"><!></span> <div class="settings-account-info"><b> </b></div> <button type="button" class="settings-signin" data-action="signin"> </button></div> <div class="settings-picture-actions"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden=""/> <button type="button" class="settings-picture-button"> </button> <!></div> <!> <label class="setting-check"><span><b>Login screen when HummingOS opens</b></span> <input id="lock-on-open" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Automatic locking</b></span> <select id="auto-lock-minutes"></select></label></section> <section id="settings-appearance"><h2>Appearance</h2> <div class="theme-grid"></div> <label class="setting-range"><span><b>Accent color</b></span> <input type="color" id="accent-color"/></label> <label class="setting-check settings-select-row"><span><b>Text size</b></span> <select id="font-scale"><option>Small (90%)</option><option>Normal (100%)</option><option>Large (110%)</option><option>Extra large (120%)</option></select></label> <label class="setting-check settings-select-row"><span><b>Desktop zoom</b></span> <select id="zoom-level"><option>75%</option><option>80%</option><option>90%</option><option>100%</option><option>110%</option><option>125%</option><option>150%</option></select></label> <label class="setting-check"><span><b>Hummingbird app icons</b></span> <input id="hummingbird-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Monochrome app icons</b></span> <input id="monochrome-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Colorize monochrome icons</b></span> <input id="monochrome-icon-tint" type="checkbox"/></label> <!> <label class="setting-range"><span><b>App icon size</b></span> <input id="app-icon-size" type="range" min="24" max="64" step="1"/> <output id="app-icon-size-value"> </output></label> <label class="setting-range"><span><b>App window corner roundness</b></span> <input id="app-corner-radius" type="range" min="0" max="24" step="1"/> <output id="app-corner-radius-value"> </output></label> <label class="setting-range"><span><b>Popup corner roundness</b><small>Launcher, quick settings, menus, notifications and dialogs.</small></span> <input id="popup-corner-radius" type="range" min="0" max="24" step="1"/> <output id="popup-corner-radius-value"> </output></label> <label class="setting-range"><span><b>App icon roundness</b></span> <input id="app-icon-radius" type="range" min="0" max="50" step="1"/> <output id="app-icon-radius-value"> </output></label> <label class="setting-check"><span><b>Animations</b></span> <input id="animations" type="checkbox"/></label></section> <section id="settings-background"><h2>Desktop background</h2> <div class="wall-grid"></div> <div class="wall-apply-row"><span> </span> <button type="button" data-wall-apply="">Apply</button></div></section> <section id="settings-taskbar"><h2>Home taskbar</h2> <div class="theme-grid taskbar-mode-grid"><button type="button" data-taskbar-mode="docked"><i class="swatch docked"></i>Docked</button> <button type="button" data-taskbar-mode="floating"><i class="swatch floating"></i>Floating island</button></div> <label class="setting-check"><span><b>Island top bar</b><small>Show the clock, search and About bird in a full-width macOS-style bar at the top when the taskbar is a floating island.</small></span> <input id="island-top-bar" type="checkbox"/></label> <label class="setting-range"><span><b>Top bar transparency</b><small>Used by the full-width top bar.</small></span> <input id="top-bar-transparency" type="range" min="0" max="90" step="1"/> <output id="top-bar-transparency-value"> </output></label> <label class="setting-check"><span><b>Liquid glass</b><small>Applies to the Home taskbar and the top bar.</small></span> <input id="taskbar-liquid-glass" type="checkbox"/></label> <label class="setting-check"><span><b>Automatically hide Home taskbar</b></span> <input id="taskbar-autohide" type="checkbox"/></label> <label class="setting-range"><span><b>Taskbar transparency</b><small>Light theme starts solid white. Floating island and dark themes start at 45%.</small></span> <input id="taskbar-transparency" type="range" min="0" max="90" step="1"/> <output id="taskbar-transparency-value"> </output></label> <label class="setting-check"><span><b>Transparent app while dragging</b><small>The dragged app icon or window becomes transparent. The taskbar stays normal.</small></span> <input id="taskbar-drag-transparent" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Icon size</b></span> <select id="taskbar-icon-size"><option>Small</option><option>Normal</option><option>Large</option></select></label> <label class="setting-check"><span><b>Show seconds in clock</b></span> <input id="taskbar-show-seconds" type="checkbox"/></label> <label class="setting-check"><span><b>24-hour clock</b></span> <input id="clock-24h" type="checkbox"/></label></section> <section id="settings-desktop"><h2>Desktop</h2> <label class="setting-check"><span><b>Show desktop icons</b></span> <input id="show-desktop-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Reduce motion</b></span> <input id="reduce-motion" type="checkbox"/></label> <div class="settings-action-row"><button type="button" class="settings-startup">Reset desktop settings</button></div></section> <section id="settings-browser"><h2>Launch tab</h2> <label class="field"><b>Open HummingOS in</b> <select id="hummingos-launch-mode"><option>Normal page</option><option>about:blank</option><option>blob:</option></select></label> <p>When you revisit the HummingOS page, it shows a launch button for this mode. The button opens HummingOS in a new browser tab with a blob or about:blank address. Each launch gets a new blob address.</p></section> <section id="settings-applications"><h2>Applications</h2> <div class="settings-app-actions"><input type="file" accept=".hmng,application/x-hummingos-package" hidden=""/> <input type="file" accept=".html,.htm,text/html" hidden=""/> <button type="button" class="settings-startup">Install .hmng package</button> <button type="button" class="settings-startup">Import HTML app</button></div> <!> <!></section> <section id="settings-files"><h2>Files &amp; disk</h2> <label class="setting-range"><span><b>Disk size</b></span> <input id="disk-size" type="number" min="1" max="10" step="1"/> <output>GB</output></label> <div class="settings-action-row"><button type="button" class="settings-startup" id="disk-apply"> </button> <button type="button" class="settings-startup">Refresh storage</button></div> <!> <div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small></div> <div class="settings-action-row"><button type="button" class="settings-startup settings-logout">Clear browser data</button></div></section> <section id="settings-network"><h2>Network</h2> <dl class="settings-network"><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Origin</dt><dd> </dd></div> <div><dt>Proxy</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div></dl> <p>Lightweight mode is in HummingWeb → Customize HummingProxy → Browsing mode. It loads sites directly with your internet connection and no proxy.</p></section> <section id="settings-about"><h2>About this desktop</h2> <div class="settings-action-row"><button type="button" data-action="logout" class="settings-startup settings-logout" title="Lock HummingOS and return to the login screen">Log out / Lock screen</button> <button type="button" data-action="startup" class="settings-startup">Return to startup</button></div></section></div></div>');
+var Yl = /* @__PURE__ */ new Map(), vA = /* @__PURE__ */ B('<button type="button"> </button>'), wA = /* @__PURE__ */ B('<img alt=""/>'), yA = /* @__PURE__ */ B('<button type="button" class="settings-picture-button">Remove picture</button>'), xA = /* @__PURE__ */ B('<p class="settings-avatar-error" role="alert"> </p>'), kA = /* @__PURE__ */ B("<option> </option>"), SA = /* @__PURE__ */ B('<button type="button"><i></i> </button>'), _A = /* @__PURE__ */ B('<label class="setting-range"><span><b>Monochrome icon color</b></span> <input id="monochrome-icon-color" type="color"/> <output> </output></label>'), IA = /* @__PURE__ */ B('<img class="wall-swatch" alt="" loading="lazy" decoding="async"/>'), EA = /* @__PURE__ */ B('<span class="wall-swatch wall-swatch-flurry" aria-hidden="true"></span>'), AA = /* @__PURE__ */ B('<button type="button"><!> <b> </b></button>'), PA = /* @__PURE__ */ B('<div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small> <button type="button" class="settings-link">Refresh</button></div>'), TA = /* @__PURE__ */ B('<span class="settings-app-icon"><!></span>'), MA = /* @__PURE__ */ B('<label><input type="checkbox"/> <span> </span></label>'), RA = /* @__PURE__ */ B('<div class="settings-app-perms"></div>'), NA = /* @__PURE__ */ B('<p class="settings-app-noperms">No permissions requested.</p>'), CA = /* @__PURE__ */ B('<div class="settings-app-card"><div class="settings-app-head"><!> <div class="settings-app-title"><b> </b> <small> </small></div></div> <!> <div class="settings-app-actions"><button type="button">Open</button> <button type="button" class="settings-uninstall">Uninstall</button></div></div>'), OA = /* @__PURE__ */ B('<div class="settings-apps"></div>'), HA = /* @__PURE__ */ B('<p class="settings-apps-empty">No installed applications yet.</p>'), zA = /* @__PURE__ */ B('<p class="settings-inline-note" id="disk-note"> </p>'), DA = /* @__PURE__ */ B('<div class="settings-app"><aside class="settings-sidebar"><b>Settings</b> <label class="settings-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <input id="settings-search" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"/></label> <!></aside> <div class="settings-page"><p class="settings-search-empty" id="settings-search-empty">No settings match your search.</p> <section class="settings-account" id="settings-account"><h2>Account</h2> <div class="settings-account-row"><span class="settings-account-avatar" aria-hidden="true"><!></span> <div class="settings-account-info"><b> </b></div> <button type="button" class="settings-signin" data-action="signin"> </button></div> <div class="settings-picture-actions"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden=""/> <button type="button" class="settings-picture-button"> </button> <!></div> <!> <label class="setting-check"><span><b>Login screen when HummingOS opens</b></span> <input id="lock-on-open" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Automatic locking</b></span> <select id="auto-lock-minutes"></select></label></section> <section id="settings-appearance"><h2>Appearance</h2> <div class="theme-grid"></div> <label class="setting-range"><span><b>Accent color</b></span> <input type="color" id="accent-color"/></label> <label class="setting-check settings-select-row"><span><b>Text size</b></span> <select id="font-scale"><option>Small (90%)</option><option>Normal (100%)</option><option>Large (110%)</option><option>Extra large (120%)</option></select></label> <label class="setting-check settings-select-row"><span><b>Desktop zoom</b></span> <select id="zoom-level"><option>75%</option><option>80%</option><option>90%</option><option>100%</option><option>110%</option><option>125%</option><option>150%</option></select></label> <label class="setting-check"><span><b>Hummingbird app icons</b></span> <input id="hummingbird-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Monochrome app icons</b></span> <input id="monochrome-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Colorize monochrome icons</b></span> <input id="monochrome-icon-tint" type="checkbox"/></label> <!> <label class="setting-range"><span><b>App icon size</b></span> <input id="app-icon-size" type="range" min="24" max="64" step="1"/> <output id="app-icon-size-value"> </output></label> <label class="setting-range"><span><b>App window corner roundness</b></span> <input id="app-corner-radius" type="range" min="0" max="24" step="1"/> <output id="app-corner-radius-value"> </output></label> <label class="setting-range"><span><b>Popup corner roundness</b><small>Launcher, quick settings, menus, notifications and dialogs.</small></span> <input id="popup-corner-radius" type="range" min="0" max="24" step="1"/> <output id="popup-corner-radius-value"> </output></label> <label class="setting-range"><span><b>App icon roundness</b></span> <input id="app-icon-radius" type="range" min="0" max="50" step="1"/> <output id="app-icon-radius-value"> </output></label> <label class="setting-check"><span><b>Animations</b></span> <input id="animations" type="checkbox"/></label></section> <section id="settings-background"><h2>Desktop background</h2> <div class="wall-grid"></div> <div class="wall-apply-row"><span> </span> <button type="button" data-wall-apply="">Apply</button></div></section> <section id="settings-taskbar"><h2>Home taskbar</h2> <div class="theme-grid taskbar-mode-grid"><button type="button" data-taskbar-mode="docked"><i class="swatch docked"></i>Docked</button> <button type="button" data-taskbar-mode="floating"><i class="swatch floating"></i>Floating island</button></div> <label class="setting-check"><span><b>Island top bar</b><small>Show the clock, search and About bird in a full-width macOS-style bar at the top when the taskbar is a floating island.</small></span> <input id="island-top-bar" type="checkbox"/></label> <label class="setting-range"><span><b>Top bar transparency</b><small>Used by the full-width top bar.</small></span> <input id="top-bar-transparency" type="range" min="0" max="90" step="1"/> <output id="top-bar-transparency-value"> </output></label> <label class="setting-check"><span><b>Liquid glass</b><small>Applies to the Home taskbar and the top bar.</small></span> <input id="taskbar-liquid-glass" type="checkbox"/></label> <label class="setting-check"><span><b>Automatically hide Home taskbar</b></span> <input id="taskbar-autohide" type="checkbox"/></label> <label class="setting-range"><span><b>Taskbar transparency</b><small>Light theme starts solid white. Floating island and dark themes start at 45%.</small></span> <input id="taskbar-transparency" type="range" min="0" max="90" step="1"/> <output id="taskbar-transparency-value"> </output></label> <label class="setting-check"><span><b>Transparent app while dragging</b><small>The dragged app icon or window becomes transparent. The taskbar stays normal.</small></span> <input id="taskbar-drag-transparent" type="checkbox"/></label> <label class="setting-check settings-select-row"><span><b>Icon size</b></span> <select id="taskbar-icon-size"><option>Small</option><option>Normal</option><option>Large</option></select></label> <label class="setting-check"><span><b>Show seconds in clock</b></span> <input id="taskbar-show-seconds" type="checkbox"/></label> <label class="setting-check"><span><b>24-hour clock</b></span> <input id="clock-24h" type="checkbox"/></label></section> <section id="settings-desktop"><h2>Desktop</h2> <label class="setting-check"><span><b>Show desktop icons</b></span> <input id="show-desktop-icons" type="checkbox"/></label> <label class="setting-check"><span><b>Reduce motion</b></span> <input id="reduce-motion" type="checkbox"/></label> <div class="settings-action-row"><button type="button" class="settings-startup">Reset desktop settings</button></div></section> <section id="settings-browser"><h2>Launch tab</h2> <label class="field"><b>Open HummingOS in</b> <select id="hummingos-launch-mode"><option>Normal page</option><option>about:blank</option><option>blob:</option></select></label> <p>When you revisit the HummingOS page, it shows a launch button for this mode. The button opens HummingOS in a new browser tab with a blob or about:blank address. Each launch gets a new blob address.</p></section> <section id="settings-applications"><h2>Applications</h2> <div class="settings-app-actions"><input type="file" accept=".hmng,application/x-hummingos-package" hidden=""/> <input type="file" accept=".html,.htm,text/html" hidden=""/> <button type="button" class="settings-startup">Install .hmng package</button> <button type="button" class="settings-startup">Import HTML app</button></div> <!> <!></section> <section id="settings-files"><h2>Files &amp; disk</h2> <label class="setting-range"><span><b>Disk size</b></span> <input id="disk-size" type="number" min="1" max="10" step="1"/> <output>GB</output></label> <div class="settings-action-row"><button type="button" class="settings-startup" id="disk-apply"> </button> <button type="button" class="settings-startup">Refresh storage</button></div> <!> <div class="settings-storage"><div class="settings-storage-bar"><i></i></div> <small> </small></div> <div class="settings-action-row"><button type="button" class="settings-startup settings-logout">Clear browser data</button></div></section> <section id="settings-network"><h2>Network</h2> <dl class="settings-network"><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Origin</dt><dd> </dd></div> <div><dt>Proxy</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div></dl> <p>Lightweight mode is in HummingWeb → Customize HummingProxy → Browsing mode. It loads sites directly with your internet connection and no proxy.</p></section> <section id="settings-about"><h2>About this desktop</h2> <div class="settings-action-row"><button type="button" data-action="logout" class="settings-startup settings-logout" title="Lock HummingOS and return to the login screen">Log out / Lock screen</button> <button type="button" data-action="startup" class="settings-startup">Return to startup</button></div></section></div></div>');
 function LA(e, t) {
   Pt(t, !0);
   let n = Hr(t, "controller", 7), r = /* @__PURE__ */ G(null);
   const o = /* @__PURE__ */ be(() => s(r) ?? n().prefs.wallpaper);
   let i = /* @__PURE__ */ G(Ue({})), a, l, c, d = /* @__PURE__ */ G(""), p = /* @__PURE__ */ G(!1), u = /* @__PURE__ */ G(null), f = /* @__PURE__ */ G(!1), m = /* @__PURE__ */ G(null), g = /* @__PURE__ */ G(10), b = /* @__PURE__ */ G(!1), v = /* @__PURE__ */ G(""), x = /* @__PURE__ */ G("#2f7fb8"), S, E = /* @__PURE__ */ G("account"), A = /* @__PURE__ */ G(""), _ = /* @__PURE__ */ G(!1);
-  const O = [
+  const C = [
     "account",
     "appearance",
     "background",
@@ -40889,7 +40877,7 @@ function LA(e, t) {
     network: "Network",
     about: "About"
   };
-  function C(j) {
+  function O(j) {
     if (!S) return;
     const ee = j.trim().toLowerCase();
     let we = !1;
@@ -40912,7 +40900,7 @@ function LA(e, t) {
     w(_, !!ee && !we, !0);
   }
   Xt(() => {
-    C(s(A));
+    O(s(A));
   });
   function I(j) {
     w(E, j, !0);
@@ -40927,8 +40915,8 @@ function LA(e, t) {
   function N() {
     if (!S) return;
     const j = S.getBoundingClientRect().top;
-    let ee = O[0];
-    for (const we of O) {
+    let ee = C[0];
+    for (const we of C) {
       const Te = document.getElementById("settings-" + we);
       Te && Te.getBoundingClientRect().top - j <= 30 && (ee = we);
     }
@@ -41137,7 +41125,7 @@ function LA(e, t) {
   var Qe = DA(), wt = k(Qe), dt = h(k(wt), 2), yt = h(k(dt), 2);
   Le(yt), y(dt);
   var le = h(dt, 2);
-  rt(le, 17, () => O, Ni, (j, ee) => {
+  rt(le, 17, () => C, Ni, (j, ee) => {
     var we = vA();
     let Te;
     var St = L(we, !0);
@@ -41145,7 +41133,7 @@ function LA(e, t) {
       J(we, "data-settings-jump", s(ee)), Te = Ze(we, 1, "", null, Te, { active: s(E) === s(ee) }), F(St, M[s(ee)] || s(ee));
     }), R("click", we, () => I(s(ee))), z(j, we);
   }), y(wt);
-  var ke = h(wt, 2), Ce = k(ke), st = h(Ce, 2), re = h(k(st), 2), oe = k(re), H = k(oe), Y = (j) => {
+  var ke = h(wt, 2), Oe = k(ke), st = h(Oe, 2), re = h(k(st), 2), oe = k(re), H = k(oe), Y = (j) => {
     var ee = wA();
     q(() => J(ee, "src", n().avatar)), z(j, ee);
   }, ve = (j) => {
@@ -41177,17 +41165,17 @@ function LA(e, t) {
   });
   var sn = h(xt, 2), en = h(k(sn), 2);
   Le(en), y(sn);
-  var Wt = h(sn, 2), Ct = h(k(Wt), 2);
-  rt(Ct, 21, () => JI, (j) => j.value, (j, ee) => {
+  var Wt = h(sn, 2), Ot = h(k(Wt), 2);
+  rt(Ot, 21, () => JI, (j) => j.value, (j, ee) => {
     var we = kA(), Te = L(we, !0), St = {};
     q((hn) => {
       F(Te, s(ee).label), St !== (St = hn) && (we.value = (we.__value = St) ?? "");
     }, [() => String(s(ee).value)]), z(j, we);
-  }), y(Ct);
+  }), y(Ot);
   var tn;
-  Vr(Ct), y(Wt), y(st);
+  Vr(Ot), y(Wt), y(st);
   var Je = h(st, 2), qe = h(k(Je), 2);
-  rt(qe, 21, () => Cd, (j) => j.id, (j, ee) => {
+  rt(qe, 21, () => Od, (j) => j.id, (j, ee) => {
     var we = SA(), Te = k(we), St = h(Te, 1, !0);
     y(we), q(() => {
       Ze(we, 1, xn(n().prefs.theme === s(ee).id ? "selected" : "")), J(we, "data-theme-choice", s(ee).id), Ze(Te, 1, `swatch ${s(ee).id ?? ""}`), F(St, s(ee).label);
@@ -41341,9 +41329,9 @@ function LA(e, t) {
     n().storage?.storageEstimate && j(Ih);
   });
   var Eh = h(Bd, 2), Ah = (j) => {
-    var ee = CA();
+    var ee = OA();
     rt(ee, 21, () => s(K), (we) => we.id, (we, Te) => {
-      var St = OA(), hn = k(St), cn = k(hn), vn = (Wn) => {
+      var St = CA(), hn = k(St), cn = k(hn), vn = (Wn) => {
         var ir = TA(), Zi = k(ir);
         Mr(Zi, {
           get app() {
@@ -41353,7 +41341,7 @@ function LA(e, t) {
             return n().prefs.hummingbirdIcons;
           }
         }), y(ir), z(Wn, ir);
-      }, _n = /* @__PURE__ */ be(() => Os(s(Te)));
+      }, _n = /* @__PURE__ */ be(() => Cs(s(Te)));
       se(cn, (Wn) => {
         s(_n) && Wn(vn);
       });
@@ -41405,7 +41393,7 @@ function LA(e, t) {
   se(Wd, (j) => {
     s(v) && j(Rh);
   });
-  var Sl = h(Wd, 2), Ud = k(Sl), Nh = L(Ud), Oh = h(Ud, 2), Ch = L(Oh);
+  var Sl = h(Wd, 2), Ud = k(Sl), Nh = L(Ud), Ch = h(Ud, 2), Oh = L(Ch);
   y(Sl);
   var Hh = h(Sl, 2), zh = L(Hh);
   y(wl);
@@ -41421,13 +41409,13 @@ function LA(e, t) {
   y(qd), y(Gd), Pn(2), y(_l);
   var Vd = h(_l, 2), Zd = h(k(Vd), 2), Kd = k(Zd), Vh = h(Kd, 2);
   y(Zd), y(Vd), y(ke), ut(ke, (j) => S = j, () => S), y(Qe), q((j, ee, we, Te) => {
-    J(Ce, "hidden", !s(_)), F(xe, n().displayName), F(He, s(D) ? "Switch account" : "Sign in"), _e.disabled = !s(D) || s(p), F(Be, s(p) ? "Saving picture…" : s(D)?.avatar ? "Change picture" : "Choose profile picture"), Zt(en, n().prefs.lockOnOpen), tn !== (tn = j) && (Ct.value = (Ct.__value = tn) ?? "", Ir(Ct, tn)), Nn(zt, s(x)), Ln !== (Ln = ee) && (nn.value = (nn.__value = Ln) ?? "", Ir(nn, Ln)), vr !== (vr = we) && (Rn.value = (Rn.__value = vr) ?? "", Ir(Rn, vr)), Zt(io, n().prefs.hummingbirdIcons), Zt(Wo, n().prefs.monochromeIcons), Zt(Go, n().prefs.monochromeIconTint), Nn(Mt, n().prefs.appIconSize), F(rn, `${n().prefs.appIconSize ?? ""}px`), Nn(Dt, n().prefs.appCornerRadius), F(bi, `${n().prefs.appCornerRadius ?? ""}px`), Nn(mn, n().prefs.popupCornerRadius), F(Wi, `${n().prefs.popupCornerRadius ?? ""}px`), Nn(Br, n().prefs.appIconRadius), F(so, `${n().prefs.appIconRadius ?? ""}%`), Zt(lo, n().prefs.animations), F($, s(o) === n().prefs.wallpaper ? "Current background" : "Background selected — not applied yet"), V.disabled = s(o) === n().prefs.wallpaper, Ze(Pe, 1, xn(n().prefs.taskbarMode === "docked" ? "selected" : "")), Ze(pe, 1, xn(n().prefs.taskbarMode === "floating" ? "selected" : "")), Zt(De, n().prefs.islandTopBar), Nn(lt, n().prefs.topBarTransparency), F(vt, `${n().prefs.topBarTransparency ?? ""}%`), Zt(Nt, n().prefs.taskbarLiquidGlass), Zt(ln, n().prefs.taskbarAutoHide), Nn(fn, n().taskbarTransparencyEffective), F(Yo, `${n().taskbarTransparencyEffective ?? ""}%`), Zt(Ui, n().prefs.taskbarDragTransparent), Si !== (Si = n().prefs.taskbarIconSize) && (or.value = (or.__value = Si) ?? "", Ir(or, Si)), Zt(gt, n().prefs.taskbarShowSeconds), Zt(Wr, n().prefs.clock24Hour), Zt(Gr, n().prefs.showDesktopIcons), Zt(dl, n().prefs.reduceMotion), ja !== (ja = n().prefs.browserOpenMode) && (Xo.value = (Xo.__value = ja) ?? "", Ir(Xo, ja)), vl.disabled = s(f), $d.disabled = s(f), Nn(xl, s(g)), $a.disabled = s(b), F(Th, s(b) ? "Applying…" : "Set disk size"), pr(Nh, `width:${s(Z)}%`), F(Ch, `${Te ?? ""} · ${n().storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"}${s(m) === null ? "" : s(m) ? " · persistent" : " · best effort"}`), F(Lh, n().networkInfo.protocol), F(jh, n().networkInfo.host || "Local file"), F(Bh, n().networkInfo.origin), F(Uh, n().networkInfo.proxy), F(qh, n().networkInfo.webSocket);
+    J(Oe, "hidden", !s(_)), F(xe, n().displayName), F(He, s(D) ? "Switch account" : "Sign in"), _e.disabled = !s(D) || s(p), F(Be, s(p) ? "Saving picture…" : s(D)?.avatar ? "Change picture" : "Choose profile picture"), Zt(en, n().prefs.lockOnOpen), tn !== (tn = j) && (Ot.value = (Ot.__value = tn) ?? "", Ir(Ot, tn)), Nn(zt, s(x)), Ln !== (Ln = ee) && (nn.value = (nn.__value = Ln) ?? "", Ir(nn, Ln)), vr !== (vr = we) && (Rn.value = (Rn.__value = vr) ?? "", Ir(Rn, vr)), Zt(io, n().prefs.hummingbirdIcons), Zt(Wo, n().prefs.monochromeIcons), Zt(Go, n().prefs.monochromeIconTint), Nn(Mt, n().prefs.appIconSize), F(rn, `${n().prefs.appIconSize ?? ""}px`), Nn(Dt, n().prefs.appCornerRadius), F(bi, `${n().prefs.appCornerRadius ?? ""}px`), Nn(mn, n().prefs.popupCornerRadius), F(Wi, `${n().prefs.popupCornerRadius ?? ""}px`), Nn(Br, n().prefs.appIconRadius), F(so, `${n().prefs.appIconRadius ?? ""}%`), Zt(lo, n().prefs.animations), F($, s(o) === n().prefs.wallpaper ? "Current background" : "Background selected — not applied yet"), V.disabled = s(o) === n().prefs.wallpaper, Ze(Pe, 1, xn(n().prefs.taskbarMode === "docked" ? "selected" : "")), Ze(pe, 1, xn(n().prefs.taskbarMode === "floating" ? "selected" : "")), Zt(De, n().prefs.islandTopBar), Nn(lt, n().prefs.topBarTransparency), F(vt, `${n().prefs.topBarTransparency ?? ""}%`), Zt(Nt, n().prefs.taskbarLiquidGlass), Zt(ln, n().prefs.taskbarAutoHide), Nn(fn, n().taskbarTransparencyEffective), F(Yo, `${n().taskbarTransparencyEffective ?? ""}%`), Zt(Ui, n().prefs.taskbarDragTransparent), Si !== (Si = n().prefs.taskbarIconSize) && (or.value = (or.__value = Si) ?? "", Ir(or, Si)), Zt(gt, n().prefs.taskbarShowSeconds), Zt(Wr, n().prefs.clock24Hour), Zt(Gr, n().prefs.showDesktopIcons), Zt(dl, n().prefs.reduceMotion), ja !== (ja = n().prefs.browserOpenMode) && (Xo.value = (Xo.__value = ja) ?? "", Ir(Xo, ja)), vl.disabled = s(f), $d.disabled = s(f), Nn(xl, s(g)), $a.disabled = s(b), F(Th, s(b) ? "Applying…" : "Set disk size"), pr(Nh, `width:${s(Z)}%`), F(Oh, `${Te ?? ""} · ${n().storage?.opfsAvailable ? "OPFS + IndexedDB" : "IndexedDB"}${s(m) === null ? "" : s(m) ? " · persistent" : " · best effort"}`), F(Lh, n().networkInfo.protocol), F(jh, n().networkInfo.host || "Local file"), F(Bh, n().networkInfo.origin), F(Uh, n().networkInfo.proxy), F(qh, n().networkInfo.webSocket);
   }, [
     () => String(n().prefs.autoLockMinutes),
     () => String(n().prefs.fontScale),
     () => String(n().prefs.zoomLevel),
     () => s(u)?.quota ? `${me(s(u).usage)} used of ${me(s(u).quota)} available (${s(Z)}%)` : "Storage usage is not available in this browser."
-  ]), bn(yt, () => s(A), (j) => w(A, j)), pn("scroll", ke, N), R("click", de, () => n().openSignInPrompt()), R("change", ne, ce), R("click", _e, () => a?.click()), R("change", en, (j) => n().setLockOnOpen(j.currentTarget.checked)), R("change", Ct, (j) => n().setAutoLockMinutes(Number(j.currentTarget.value))), R("input", zt, (j) => {
+  ]), bn(yt, () => s(A), (j) => w(A, j)), pn("scroll", ke, N), R("click", de, () => n().openSignInPrompt()), R("change", ne, ce), R("click", _e, () => a?.click()), R("change", en, (j) => n().setLockOnOpen(j.currentTarget.checked)), R("change", Ot, (j) => n().setAutoLockMinutes(Number(j.currentTarget.value))), R("input", zt, (j) => {
     w(x, j.currentTarget.value, !0), n().setPref("accentColor", s(x));
   }), R("change", nn, (j) => n().setPref("fontScale", Number(j.currentTarget.value))), R("change", Rn, (j) => n().setZoomLevel(Number(j.currentTarget.value))), R("change", io, (j) => n().setPref("hummingbirdIcons", j.currentTarget.checked)), R("change", Wo, (j) => n().setPref("monochromeIcons", j.currentTarget.checked)), R("change", Go, (j) => n().setPref("monochromeIconTint", j.currentTarget.checked)), R("input", Mt, (j) => Ye(Number(j.currentTarget.value))), R("change", Mt, () => n().savePrefs()), R("input", Dt, (j) => We(Number(j.currentTarget.value))), R("change", Dt, () => n().savePrefs()), R("input", mn, (j) => Ke(Number(j.currentTarget.value))), R("change", mn, () => n().savePrefs()), R("input", Br, (j) => it(Number(j.currentTarget.value))), R("change", Br, () => n().savePrefs()), R("change", lo, (j) => n().setPref("animations", j.currentTarget.checked)), R("click", V, W), R("click", Pe, () => n().setPref("taskbarMode", "docked")), R("click", pe, () => n().setPref("taskbarMode", "floating")), R("change", De, (j) => n().setPref("islandTopBar", j.currentTarget.checked)), R("input", lt, (j) => je(Number(j.currentTarget.value))), R("change", lt, () => n().savePrefs()), R("change", Nt, (j) => n().setPref("taskbarLiquidGlass", j.currentTarget.checked)), R("change", ln, (j) => n().setPref("taskbarAutoHide", j.currentTarget.checked)), R("input", fn, (j) => Re(Number(j.currentTarget.value))), R("change", fn, () => n().savePrefs()), R("change", Ui, (j) => n().setPref("taskbarDragTransparent", j.currentTarget.checked)), R("change", or, (j) => n().setPref("taskbarIconSize", j.currentTarget.value)), R("change", gt, (j) => n().setPref("taskbarShowSeconds", j.currentTarget.checked)), R("change", Wr, (j) => n().setPref("clock24Hour", j.currentTarget.checked)), R("change", Gr, (j) => n().setPref("showDesktopIcons", j.currentTarget.checked)), R("change", dl, (j) => n().setReduceMotion(j.currentTarget.checked)), R("click", _h, () => {
     n().resetPrefs(), w(x, n().prefs.accentColor, !0), n().showToast("Desktop settings reset");
@@ -41447,7 +41435,7 @@ Qt([
   "input"
 ]);
 var FA = "https://cdn.humming6ird-9.workers.dev/.cdn/catalog.json", eh = "https://cdn.humming6ird-9.workers.dev/", zd = Array.from({ length: 12 }, (e, t) => `https://cdn-pt${t + 1}.humming6ird-9.workers.dev/`), wu = { krillion: "https://proxy-games.humming6ird-9.workers.dev/" }, th = "hummingos.games.catalog.v1", jA = /* @__PURE__ */ new Set(["cloudflare", "PolyTrack  0.6.3 Ranked"]);
-function Oa(e) {
+function Ca(e) {
   return String(e || "").split("/").map((t) => encodeURIComponent(t)).join("/");
 }
 function nh(e) {
@@ -41463,7 +41451,7 @@ function oh(e) {
 }
 function ih(e, t) {
   const n = String(t || "").split("/").filter(Boolean).join("/"), r = oh(e);
-  return r ? r + Oa(n) : rh(e) + Oa(e.folder + "/" + n);
+  return r ? r + Ca(n) : rh(e) + Ca(e.folder + "/" + n);
 }
 function Ls(e) {
   const t = Array.isArray(e.htmlFiles) ? e.htmlFiles : [];
@@ -41471,11 +41459,11 @@ function Ls(e) {
 }
 function yu(e, t) {
   const n = t || Ls(e), r = oh(e);
-  return r ? r + (n === "index.html" ? "" : Oa(n)) : ih(e, n);
+  return r ? r + (n === "index.html" ? "" : Ca(n)) : ih(e, n);
 }
 function ah(e) {
   const t = e.coverPath || "cover.png", n = nh(e.coverPart);
-  return (e.coverPartReady === !0 && n ? zd[n - 1] : eh) + Oa(e.folder + "/" + t);
+  return (e.coverPartReady === !0 && n ? zd[n - 1] : eh) + Ca(e.folder + "/" + t);
 }
 function sh(e) {
   if (!Array.isArray(e)) return [];
@@ -41590,7 +41578,7 @@ function dh() {
   return new URL(`./${ZA}/`, document.baseURI || window.location.href).href;
 }
 function Fs(e, t) {
-  return dh() + encodeURIComponent(e) + "/" + Oa(t);
+  return dh() + encodeURIComponent(e) + "/" + Ca(t);
 }
 function ph(e) {
   return Fs(e.folder, e.coverPath || "cover.png");
@@ -41831,8 +41819,8 @@ function MP(e, t) {
       css: "linear-gradient(140deg,#dceaf4 0%,#f7fbff 50%,#c9dfee 100%)"
     }
   ];
-  let o = /* @__PURE__ */ G(Ue([])), i = /* @__PURE__ */ G(!0), a = /* @__PURE__ */ G(""), l = /* @__PURE__ */ G(!1), c = /* @__PURE__ */ G(""), d = /* @__PURE__ */ G("az"), p = /* @__PURE__ */ G("all"), u = /* @__PURE__ */ G(60), f = /* @__PURE__ */ G(Ue(typeof navigator > "u" ? !0 : navigator.onLine)), m = /* @__PURE__ */ G(Ue({})), g = /* @__PURE__ */ G(Ue({})), b = /* @__PURE__ */ G(Ue({})), v = /* @__PURE__ */ G(!1), x = /* @__PURE__ */ G(""), S = /* @__PURE__ */ G("index.html"), E = /* @__PURE__ */ G(0), A = /* @__PURE__ */ G(Ue({ type: "default" })), _ = /* @__PURE__ */ G("grid"), O = /* @__PURE__ */ G(void 0), M = /* @__PURE__ */ G(void 0);
-  const C = /* @__PURE__ */ be(() => s(o).find((re) => re.folder === s(x)) || null), I = /* @__PURE__ */ be(() => s(x) ? s(m)[s(x)] : void 0), N = /* @__PURE__ */ be(() => Object.keys(s(m)).length), D = /* @__PURE__ */ be(() => {
+  let o = /* @__PURE__ */ G(Ue([])), i = /* @__PURE__ */ G(!0), a = /* @__PURE__ */ G(""), l = /* @__PURE__ */ G(!1), c = /* @__PURE__ */ G(""), d = /* @__PURE__ */ G("az"), p = /* @__PURE__ */ G("all"), u = /* @__PURE__ */ G(60), f = /* @__PURE__ */ G(Ue(typeof navigator > "u" ? !0 : navigator.onLine)), m = /* @__PURE__ */ G(Ue({})), g = /* @__PURE__ */ G(Ue({})), b = /* @__PURE__ */ G(Ue({})), v = /* @__PURE__ */ G(!1), x = /* @__PURE__ */ G(""), S = /* @__PURE__ */ G("index.html"), E = /* @__PURE__ */ G(0), A = /* @__PURE__ */ G(Ue({ type: "default" })), _ = /* @__PURE__ */ G("grid"), C = /* @__PURE__ */ G(void 0), M = /* @__PURE__ */ G(void 0);
+  const O = /* @__PURE__ */ be(() => s(o).find((re) => re.folder === s(x)) || null), I = /* @__PURE__ */ be(() => s(x) ? s(m)[s(x)] : void 0), N = /* @__PURE__ */ be(() => Object.keys(s(m)).length), D = /* @__PURE__ */ be(() => {
     const re = s(c).trim().toLowerCase(), oe = s(o).filter((H) => s(p) === "offline" && !s(m)[H.folder] ? !1 : re ? `${H.title} ${H.folder} ${H.searchText || ""}`.toLowerCase().includes(re) : !0);
     return s(d) === "az" ? oe : [...oe].sort((H, Y) => Y.title.localeCompare(H.title, void 0, {
       sensitivity: "base",
@@ -41909,7 +41897,7 @@ function MP(e, t) {
     s(u) < s(D).length && w(u, Math.min(s(D).length, s(u) + 60), !0);
   }
   Xt(() => {
-    const re = s(O), oe = s(M);
+    const re = s(C), oe = s(M);
     if (!re || !oe || typeof IntersectionObserver > "u") return;
     const H = new IntersectionObserver((Y) => {
       Y.some((ve) => ve.isIntersecting) && ie();
@@ -41945,7 +41933,7 @@ function MP(e, t) {
   function je(re, oe) {
     return s(m)[re.folder] && s(v) || s(m)[re.folder] && !s(f) ? Fs(re.folder, oe) : s(f) ? yu(re, oe) : "";
   }
-  const We = /* @__PURE__ */ be(() => s(C) ? je(s(C), s(S)) : "");
+  const We = /* @__PURE__ */ be(() => s(O) ? je(s(O), s(S)) : "");
   async function Ke(re) {
     if (!s(g)[re.folder]) {
       w(b, {
@@ -41991,12 +41979,12 @@ function MP(e, t) {
     return s(m)[re.folder] ? ph(re) : ah(re);
   }
   function Qe() {
-    if (!s(C)) return;
+    if (!s(O)) return;
     if (!s(f)) {
       ye("Connect to the internet to run games through the proxy.", "error");
       return;
     }
-    const re = yu(s(C), s(S));
+    const re = yu(s(O), s(S));
     if (!re) return;
     t.controller.openApp("browser");
     let oe = 0;
@@ -42007,7 +41995,7 @@ function MP(e, t) {
         ve = Y?.contentWindow;
       } catch {
       }
-      ve && typeof ve.HummingWebOpenThroughProxy == "function" ? (clearInterval(H), ve.HummingWebOpenThroughProxy(re), ye(`${s(C).title} opened in HummingWeb through the proxy`)) : ++oe > 80 && (clearInterval(H), ye("HummingWeb did not become ready. Try again.", "error"));
+      ve && typeof ve.HummingWebOpenThroughProxy == "function" ? (clearInterval(H), ve.HummingWebOpenThroughProxy(re), ye(`${s(O).title} opened in HummingWeb through the proxy`)) : ++oe > 80 && (clearInterval(H), ye("HummingWeb did not become ready. Try again.", "error"));
     }, 150);
   }
   let wt = () => {
@@ -42028,12 +42016,12 @@ function MP(e, t) {
     z(re, oe);
   });
   let le;
-  var ke = k(yt), Ce = (re) => {
+  var ke = k(yt), Oe = (re) => {
     var oe = lP(), H = k(oe), Y = k(H), ve = h(Y, 2), T = k(ve), te = L(T, !0), xe = h(T, 2), de = L(xe, !0);
     y(ve);
     var He = h(ve, 2), Ge = (Je) => {
       var qe = tP();
-      rt(qe, 20, () => s(C).htmlFiles, (zt) => zt, (zt, qt) => {
+      rt(qe, 20, () => s(O).htmlFiles, (zt) => zt, (zt, qt) => {
         var nn = eP(), br = L(nn, !0), nr = {};
         q(() => {
           F(br, qt), nr !== (nr = qt) && (nn.value = (nn.__value = nr) ?? "");
@@ -42047,48 +42035,48 @@ function MP(e, t) {
       }), z(Je, qe);
     };
     se(He, (Je) => {
-      s(C).htmlFiles.length > 1 && Je(Ge);
+      s(O).htmlFiles.length > 1 && Je(Ge);
     });
     var ne = h(He, 2), _e = h(ne, 2), Be = h(_e, 2), et = (Je) => {
       var qe = nP(), It = L(qe, !0);
-      q((zt) => F(It, zt), [() => s(g)[s(C).folder].total ? Math.round(s(g)[s(C).folder].completed / s(g)[s(C).folder].total * 100) + "%" : "Starting…"]), z(Je, qe);
+      q((zt) => F(It, zt), [() => s(g)[s(O).folder].total ? Math.round(s(g)[s(O).folder].completed / s(g)[s(O).folder].total * 100) + "%" : "Starting…"]), z(Je, qe);
     }, ht = (Je) => {
       var qe = rP();
       R("click", qe, () => {
-        it(s(C));
+        it(s(O));
       }), z(Je, qe);
     }, xt = (Je) => {
       var qe = oP();
-      q((It) => qe.disabled = It, [() => !s(f) || !!s(b)[s(C).folder]]), R("click", qe, () => {
-        Ke(s(C));
+      q((It) => qe.disabled = It, [() => !s(f) || !!s(b)[s(O).folder]]), R("click", qe, () => {
+        Ke(s(O));
       }), z(Je, qe);
     };
     se(Be, (Je) => {
-      s(g)[s(C).folder] ? Je(et) : s(I) ? Je(ht, 1) : Je(xt, -1);
+      s(g)[s(O).folder] ? Je(et) : s(I) ? Je(ht, 1) : Je(xt, -1);
     }), y(H);
     var Sn = h(H, 2), sn = (Je) => {
       var qe = iP(), It = L(qe, !0);
-      q(() => F(It, s(b)[s(C).folder])), z(Je, qe);
+      q(() => F(It, s(b)[s(O).folder])), z(Je, qe);
     };
     se(Sn, (Je) => {
-      s(b)[s(C).folder] && Je(sn);
+      s(b)[s(O).folder] && Je(sn);
     });
-    var en = h(Sn, 2), Wt = k(en), Ct = (Je) => {
+    var en = h(Sn, 2), Wt = k(en), Ot = (Je) => {
       var qe = Yn(), It = bt(qe);
-      Am(It, () => `${s(C).folder}:${s(S)}:${s(I)?.downloadedAt || 0}:${s(E)}`, (zt) => {
+      Am(It, () => `${s(O).folder}:${s(S)}:${s(I)?.downloadedAt || 0}:${s(E)}`, (zt) => {
         var qt = aP();
         q(() => {
-          J(qt, "title", s(C).title), J(qt, "src", s(We));
+          J(qt, "title", s(O).title), J(qt, "src", s(We));
         }), z(zt, qt);
       }), z(Je, qe);
     }, tn = (Je) => {
       var qe = sP(), It = k(qe), zt = L(It), qt = h(It, 4);
-      y(qe), q(() => F(zt, `${s(C).title ?? ""} is not downloaded.`)), R("click", qt, Re), z(Je, qe);
+      y(qe), q(() => F(zt, `${s(O).title ?? ""} is not downloaded.`)), R("click", qt, Re), z(Je, qe);
     };
     se(Wt, (Je) => {
-      s(We) ? Je(Ct) : Je(tn, -1);
+      s(We) ? Je(Ot) : Je(tn, -1);
     }), y(en), y(oe), q(() => {
-      F(te, s(C).title), F(de, s(I) ? "Playing downloaded copy" : s(f) ? "Playing from the game CDN" : "Not downloaded"), _e.disabled = !s(f), J(_e, "title", s(f) ? "Open this game in HummingWeb through the proxy" : "Connect to the internet to run games through the proxy");
+      F(te, s(O).title), F(de, s(I) ? "Playing downloaded copy" : s(f) ? "Playing from the game CDN" : "Not downloaded"), _e.disabled = !s(f), J(_e, "title", s(f) ? "Open this game in HummingWeb through the proxy" : "Connect to the internet to run games through the proxy");
     }), R("click", Y, Re), R("click", ne, () => {
       w(E, s(E) + 1);
     }), R("click", _e, Qe), z(re, oe);
@@ -42107,7 +42095,7 @@ function MP(e, t) {
     let xt;
     var Sn = L(ht);
     y(_e);
-    var sn = h(_e, 2), en = h(k(sn), 2), Wt = k(en), Ct = h(k(Wt));
+    var sn = h(_e, 2), en = h(k(sn), 2), Wt = k(en), Ot = h(k(Wt));
     y(Wt);
     var tn = h(Wt, 2), Je = k(tn);
     let qe;
@@ -42245,8 +42233,8 @@ function MP(e, t) {
     };
     se(Fr, (ze) => {
       s(i) && !s(o).length ? ze(Wo) : s(a) && !s(o).length ? ze(Uo, 1) : s(D).length ? ze(gi, -1) : ze(Go, 2);
-    }), y(vr), ut(vr, (ze) => w(O, ze), () => s(O)), q(() => {
-      F(T, s(o).length ? `${s(o).length} games found` : "Loading games…"), et = Ze(Be, 1, "", null, et, { active: s(p) === "all" }), xt = Ze(ht, 1, "", null, xt, { active: s(p) === "offline" }), F(Sn, `Offline${s(N) ? ` (${s(N)})` : ""}`), Ct.disabled = s(A).type === "default", qe = Ze(Je, 1, "", null, qe, { active: s(A).type === "default" }), Nn(qt, s(A).type === "color" ? s(A).color : "#16324a"), Dr.disabled = s(i), Fn = Ze(Ln, 1, "games-banner", null, Fn, { offline: !s(f) }), F(jo, s(f) ? "Download a game to play it without internet." : "You are offline. Downloaded games still work.");
+    }), y(vr), ut(vr, (ze) => w(C, ze), () => s(C)), q(() => {
+      F(T, s(o).length ? `${s(o).length} games found` : "Loading games…"), et = Ze(Be, 1, "", null, et, { active: s(p) === "all" }), xt = Ze(ht, 1, "", null, xt, { active: s(p) === "offline" }), F(Sn, `Offline${s(N) ? ` (${s(N)})` : ""}`), Ot.disabled = s(A).type === "default", qe = Ze(Je, 1, "", null, qe, { active: s(A).type === "default" }), Nn(qt, s(A).type === "color" ? s(A).color : "#16324a"), Dr.disabled = s(i), Fn = Ze(Ln, 1, "games-banner", null, Fn, { offline: !s(f) }), F(jo, s(f) ? "Download a game to play it without internet." : "You are offline. Downloaded games still work.");
     }), R("input", de, () => {
       w(u, 60);
     }), bn(de, () => s(c), (ze) => w(c, ze)), R("change", He, () => {
@@ -42255,7 +42243,7 @@ function MP(e, t) {
       w(p, "all"), w(u, 60);
     }), R("click", ht, () => {
       w(p, "offline"), w(u, 60);
-    }), R("click", Ct, () => W({ type: "default" })), R("click", Je, () => W({ type: "default" })), R("input", qt, (ze) => W({
+    }), R("click", Ot, () => W({ type: "default" })), R("click", Je, () => W({ type: "default" })), R("input", qt, (ze) => W({
       type: "color",
       color: ze.currentTarget.value
     }, !1)), R("change", qt, () => {
@@ -42265,7 +42253,7 @@ function MP(e, t) {
     }), z(re, oe);
   };
   se(ke, (re) => {
-    s(_) === "viewer" && s(C) ? re(Ce) : re(st, -1);
+    s(_) === "viewer" && s(O) ? re(Oe) : re(st, -1);
   }), y(yt), q(() => {
     le = Ze(yt, 1, "games-app", null, le, {
       "games-bg-active": s(_) === "grid" && s(me) !== "default",
@@ -42327,7 +42315,7 @@ var Bi = [
   0,
   0,
   11
-], OP = [
+], CP = [
   ...Bi,
   1,
   10,
@@ -42356,7 +42344,7 @@ var Bi = [
   0,
   0,
   11
-], CP = [
+], OP = [
   ...Bi,
   5,
   4,
@@ -42418,9 +42406,9 @@ function hh(e = !1) {
   if (Xl && !e) return Xl;
   const t = typeof WebAssembly < "u", n = typeof SharedArrayBuffer < "u", r = typeof globalThis < "u" && globalThis.crossOriginIsolated === !0, o = {
     core: t && ei(RP),
-    gc: t && ei(OP),
+    gc: t && ei(CP),
     simd: t && ei(NP),
-    threads: t && n && r && ei(CP),
+    threads: t && n && r && ei(OP),
     exceptions: t && ei(HP),
     componentModel: t && ei(zP),
     memory64: t && ei(DP),
@@ -42757,7 +42745,7 @@ function KP(e) {
         if (v.protocol !== "http:" && v.protocol !== "https:") throw new ue("HMNG_PERMISSION_DENIED", `The "${v.protocol}" URL scheme is not allowed for network requests.`);
         if (n.allowedHosts && n.allowedHosts.length && !VP(v.hostname, n.allowedHosts)) throw new ue("HMNG_PERMISSION_DENIED", `"${v.hostname}" is not in the allowed host list of this application.`);
         const x = {};
-        if (b.headers && typeof b.headers == "object") for (const [_, O] of Object.entries(b.headers)) x[_] = String(O);
+        if (b.headers && typeof b.headers == "object") for (const [_, C] of Object.entries(b.headers)) x[_] = String(C);
         const S = {
           method: String(b.method || "GET").toUpperCase(),
           headers: x,
@@ -43510,16 +43498,16 @@ function vh(e, t, n, r, o, i) {
     },
     permissions: i,
     theme: () => di(ku(t.host)),
-    onThemeChange: (O) => {
+    onThemeChange: (C) => {
       if (typeof t.host.onThemeChange != "function") return () => {
       };
-      const M = t.host.onThemeChange((C) => {
-        const I = di(C);
+      const M = t.host.onThemeChange((O) => {
+        const I = di(O);
         try {
           v.style.background = js(I), v.style.colorScheme = I;
         } catch {
         }
-        O(I);
+        C(I);
       });
       return typeof M == "function" ? M : () => {
       };
@@ -43541,26 +43529,26 @@ function vh(e, t, n, r, o, i) {
         maxFetchBytes: t.maxFetchBytes
       }
     });
-  } catch (O) {
-    throw v.remove(), O;
+  } catch (C) {
+    throw v.remove(), C;
   }
-  const E = (O) => {
+  const E = (C) => {
     try {
-      if (O.source !== v.contentWindow) return;
+      if (C.source !== v.contentWindow) return;
     } catch {
       return;
     }
-    const M = O.data;
+    const M = C.data;
     if (!(!M || M.__hummingosRuntime !== !0 || M.token !== r)) {
       if (M.type === "error") {
-        const C = String(M.message || "Application error");
-        console.error(`[HMNG] ${a.name}: ${C}`), t.onError?.(C);
+        const O = String(M.message || "Application error");
+        console.error(`[HMNG] ${a.name}: ${O}`), t.onError?.(O);
       }
       if (M.type === "homekey") {
-        const C = String(M.phase || "");
+        const O = String(M.phase || "");
         try {
           window.dispatchEvent(new CustomEvent("hummingos-home-key", { detail: {
-            phase: C,
+            phase: O,
             repeat: M.repeat === !0
           } }));
         } catch {
@@ -43581,11 +43569,11 @@ function vh(e, t, n, r, o, i) {
     keyId: e.keyId,
     warnings: e.warnings.slice(),
     contentHash: e.contentHash,
-    sendEvent(O, M) {
-      S.sendEvent(O, M);
+    sendEvent(C, M) {
+      S.sendEvent(C, M);
     },
-    setPermissions(O) {
-      const M = Ld(a.permissions, O);
+    setPermissions(C) {
+      const M = Ld(a.permissions, C);
       x.permissions = M, S.setPermissions(M);
     },
     dispose() {
@@ -43601,8 +43589,8 @@ function vh(e, t, n, r, o, i) {
   };
   try {
     v.srcdoc = b;
-  } catch (O) {
-    throw _.dispose(), new ue("HMNG_LAUNCH", `The application page could not be created: ${Rm(O)}`);
+  } catch (C) {
+    throw _.dispose(), new ue("HMNG_LAUNCH", `The application page could not be created: ${Rm(C)}`);
   }
   return _;
 }
@@ -43712,12 +43700,12 @@ function fT(e, t) {
   function u(_) {
     return new TextDecoder().decode(_);
   }
-  function f(_, O) {
-    const M = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map();
+  function f(_, C) {
+    const M = /* @__PURE__ */ new Map(), O = /* @__PURE__ */ new Map();
     return {
       app: {
         id: _,
-        name: O,
+        name: C,
         version: "preview"
       },
       permissions: [],
@@ -43735,13 +43723,13 @@ function fT(e, t) {
         }
       },
       files: {
-        read: (I) => C.get(I) || null,
+        read: (I) => O.get(I) || null,
         write: (I, N) => {
-          C.set(I, typeof N == "string" ? new TextEncoder().encode(N) : N);
+          O.set(I, typeof N == "string" ? new TextEncoder().encode(N) : N);
         },
-        list: (I) => Array.from(C.keys()).filter((N) => !I || N.startsWith(I)),
+        list: (I) => Array.from(O.keys()).filter((N) => !I || N.startsWith(I)),
         remove: (I) => {
-          C.delete(I);
+          O.delete(I);
         }
       },
       notify: (I, N) => t.controller.notify(I, N),
@@ -43779,14 +43767,14 @@ function fT(e, t) {
     };
   }
   function m(_) {
-    let O = null, M = null, C = null, I = !1;
+    let C = null, M = null, O = null, I = !1;
     const N = () => {
-      if (O && (O.remove(), O = null), C) {
+      if (C && (C.remove(), C = null), O) {
         try {
-          C();
+          O();
         } catch {
         }
-        C = null;
+        O = null;
       }
       if (M) {
         try {
@@ -43801,13 +43789,13 @@ function fT(e, t) {
         if (I) return;
         N();
         const U = di(t.controller.prefs.theme);
-        O = document.createElement("iframe"), O.className = "aw-preview-frame", O.title = "App preview", O.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups"), O.style.cssText = `display:block;width:100%;height:100%;border:0;background:${js(U)};color-scheme:${U}`;
+        C = document.createElement("iframe"), C.className = "aw-preview-frame", C.title = "App preview", C.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups"), C.style.cssText = `display:block;width:100%;height:100%;border:0;background:${js(U)};color-scheme:${U}`;
         const me = (ge) => {
           const Ae = di(ge);
-          if (O) {
-            O.style.background = js(Ae), O.style.colorScheme = Ae;
+          if (C) {
+            C.style.background = js(Ae), C.style.colorScheme = Ae;
             try {
-              O.contentWindow?.postMessage({
+              C.contentWindow?.postMessage({
                 __hummingosTheme: !0,
                 theme: Ae
               }, "*");
@@ -43815,7 +43803,7 @@ function fT(e, t) {
             }
           }
         };
-        O.srcdoc = GP(Z, U), O.addEventListener("load", () => me(t.controller.prefs.theme)), C = t.controller.onThemeChange(me), _.append(O);
+        C.srcdoc = GP(Z, U), C.addEventListener("load", () => me(t.controller.prefs.theme)), O = t.controller.onThemeChange(me), _.append(C);
       },
       async showHmng(Z) {
         if (!I) {
@@ -43849,28 +43837,28 @@ function fT(e, t) {
   const g = {
     listApps: () => t.controller.apps.map(d),
     async readAppFiles(_) {
-      const O = t.controller.appFor(_);
-      if (!O) return null;
-      const M = d(O);
+      const C = t.controller.appFor(_);
+      if (!C) return null;
+      const M = d(C);
       try {
-        if (O.runtime === "html") {
+        if (C.runtime === "html") {
           const I = [];
-          for (const [N, D] of Object.entries(O.files || {})) typeof D == "string" && I.push({
+          for (const [N, D] of Object.entries(C.files || {})) typeof D == "string" && I.push({
             name: N,
             kind: p(N),
             content: D
           });
-          return !I.length && typeof O.html == "string" && I.push({
+          return !I.length && typeof C.html == "string" && I.push({
             name: "index.html",
             kind: "text",
-            content: O.html
+            content: C.html
           }), {
             info: M,
             files: I
           };
         }
-        if (O.runtime === "hmng" && t.controller.storage?.appReadPackage) {
-          const I = await t.controller.storage.appReadPackage(O.id);
+        if (C.runtime === "hmng" && t.controller.storage?.appReadPackage) {
+          const I = await t.controller.storage.appReadPackage(C.id);
           if (I) {
             const N = await si(new Uint8Array(await I.arrayBuffer())), D = [];
             for (const [K, Z] of Object.entries(N.files)) {
@@ -43890,9 +43878,9 @@ function fT(e, t) {
             };
           }
         }
-        const C = c[O.id];
-        if (C) {
-          const I = await fetch(`./assets/apps/${C}/index.html?v=${encodeURIComponent(t.controller.version)}`, { cache: "no-cache" });
+        const O = c[C.id];
+        if (O) {
+          const I = await fetch(`./assets/apps/${O}/index.html?v=${encodeURIComponent(t.controller.version)}`, { cache: "no-cache" });
           if (!I.ok) return {
             info: M,
             files: []
@@ -43901,7 +43889,7 @@ function fT(e, t) {
             name: "index.html",
             kind: "text",
             content: await I.text()
-          }], D = O.icon || O.iconFallback || "";
+          }], D = C.icon || C.iconFallback || "";
           if (D && !/^data:/i.test(D)) {
             const K = D.split("/").slice(-2).join("/");
             N.push({
@@ -43919,15 +43907,15 @@ function fT(e, t) {
           info: M,
           files: []
         };
-      } catch (C) {
-        return console.warn("[HummingOS App Studio] Could not read app files", _, C), {
+      } catch (O) {
+        return console.warn("[HummingOS App Studio] Could not read app files", _, O), {
           info: M,
           files: []
         };
       }
     },
     async saveWebApp(_) {
-      const O = await t.controller.installer.installHtml({
+      const C = await t.controller.installer.installHtml({
         id: _.id,
         name: _.name,
         description: _.description,
@@ -43935,22 +43923,22 @@ function fT(e, t) {
         icon: _.icon,
         files: _.files
       }, { source: "custom" });
-      return await t.controller.refreshApps(), d(t.controller.appFor(O.id) || O);
+      return await t.controller.refreshApps(), d(t.controller.appFor(C.id) || C);
     },
     async deleteApp(_) {
-      const O = t.controller.appFor(_);
-      if (!O || O.source === "builtin") throw new Error("Built-in applications cannot be removed.");
-      const M = t.controller.windows.find((C) => C.appId === _ && C.id !== t.win.id);
+      const C = t.controller.appFor(_);
+      if (!C || C.source === "builtin") throw new Error("Built-in applications cannot be removed.");
+      const M = t.controller.windows.find((O) => O.appId === _ && O.id !== t.win.id);
       M && t.controller.closeWindow(M.id), await t.controller.installer.uninstall(_), await t.controller.refreshApps();
     },
     openApp(_) {
       t.controller.openApp(_);
     },
-    async installHmng(_, O) {
-      return t.controller.promptInstallHmng(_, O);
+    async installHmng(_, C) {
+      return t.controller.promptInstallHmng(_, C);
     },
-    exportFile(_, O, M) {
-      t.controller.downloadBytes(_, O, M);
+    exportFile(_, C, M) {
+      t.controller.downloadBytes(_, C, M);
     },
     createPreview: m,
     showToast(_) {
@@ -43983,15 +43971,15 @@ function fT(e, t) {
   var b = mT(), v = k(b);
   ut(v, (_) => n = _, () => n);
   var x = h(v, 2), S = (_) => {
-    var O = pT();
-    z(_, O);
+    var C = pT();
+    z(_, C);
   };
   se(x, (_) => {
     s(r) && !s(o) && _(S);
   });
   var E = h(x, 2), A = (_) => {
-    var O = uT(), M = h(k(O), 2), C = L(M, !0), I = h(M, 2);
-    y(O), q(() => F(C, s(o))), R("click", I, () => t.controller.closeWindow(t.win.id)), z(_, O);
+    var C = uT(), M = h(k(C), 2), O = L(M, !0), I = h(M, 2);
+    y(C), q(() => F(O, s(o))), R("click", I, () => t.controller.closeWindow(t.win.id)), z(_, C);
   };
   se(E, (_) => {
     s(o) && _(A);
@@ -44170,12 +44158,12 @@ function yT(e, t) {
     }, S = (M) => {
       rA(M, {});
     }, E = (M) => {
-      var C = Yn(), I = bt(C);
+      var O = Yn(), I = bt(O);
       Am(I, () => t.win.id, (N) => {
         bA(N, { get api() {
           return a;
         } });
-      }), z(M, C);
+      }), z(M, O);
     }, A = (M) => {
       LA(M, { get controller() {
         return n();
@@ -44189,7 +44177,7 @@ function yT(e, t) {
           return t.win;
         }
       });
-    }, O = (M) => {
+    }, C = (M) => {
       fT(M, {
         get controller() {
           return n();
@@ -44200,7 +44188,7 @@ function yT(e, t) {
       });
     };
     se(g, (M) => {
-      t.app.component === "browser" ? M(b) : t.app.component === "files" ? M(v, 1) : t.app.component === "editor" ? M(x, 2) : t.app.component === "calculator" ? M(S, 3) : t.app.component === "console" ? M(E, 4) : t.app.component === "settings" ? M(A, 5) : t.app.component === "games" ? M(_, 6) : t.app.component === "studio" && M(O, 7);
+      t.app.component === "browser" ? M(b) : t.app.component === "files" ? M(v, 1) : t.app.component === "editor" ? M(x, 2) : t.app.component === "calculator" ? M(S, 3) : t.app.component === "console" ? M(E, 4) : t.app.component === "settings" ? M(A, 5) : t.app.component === "games" ? M(_, 6) : t.app.component === "studio" && M(C, 7);
     }), z(f, m);
   }, p = (f) => {
     vT(f, {
@@ -44232,8 +44220,8 @@ function ST(e, t) {
   };
   function l(M) {
     if (M.button !== 0 || t.win.maximized) return;
-    const C = M.target;
-    if (C.closest("button") || C.closest(".humming-browser-tab") || C.closest(".humming-browser-tabbar")) return;
+    const O = M.target;
+    if (O.closest("button") || O.closest(".humming-browser-tab") || O.closest(".humming-browser-tabbar")) return;
     t.controller.focusWindow(t.win.id);
     const I = M.currentTarget, N = {
       x: M.clientX,
@@ -44258,7 +44246,7 @@ function ST(e, t) {
   function c() {
     typeof ResizeObserver > "u" || !r || (i = new ResizeObserver(() => {
       if (!r || t.win.maximized) return;
-      const M = r.getBoundingClientRect(), C = t.controller.uiScale || 1, I = Math.round(M.width / C), N = Math.round(M.height / C);
+      const M = r.getBoundingClientRect(), O = t.controller.uiScale || 1, I = Math.round(M.width / O), N = Math.round(M.height / O);
       Math.abs(I - t.win.width) < 2 && Math.abs(N - t.win.height) < 2 || I === a.width && N === a.height || (a = {
         width: I,
         height: N
@@ -44273,7 +44261,7 @@ function ST(e, t) {
   var d = kT();
   let p;
   var u = k(d), f = k(u), m = k(f), g = (M) => {
-    var C = xT(), I = k(C);
+    var O = xT(), I = k(O);
     Mr(I, {
       get app() {
         return s(n);
@@ -44281,7 +44269,7 @@ function ST(e, t) {
       get hummingbird() {
         return t.controller.prefs.hummingbirdIcons;
       }
-    }), y(C), q(() => J(C, "data-app-icon", t.win.appId)), z(M, C);
+    }), y(O), q(() => J(O, "data-app-icon", t.win.appId)), z(M, O);
   };
   se(m, (M) => {
     s(n) && M(g);
@@ -44290,8 +44278,8 @@ function ST(e, t) {
   y(f);
   var x = h(f, 2), S = k(x), E = h(S, 2), A = h(E, 2);
   y(x), y(u);
-  var _ = h(u, 2), O = k(_);
-  yT(O, {
+  var _ = h(u, 2), C = k(_);
+  yT(C, {
     get controller() {
       return t.controller;
     },
@@ -44357,7 +44345,7 @@ function kh(e, t, n, r) {
     if (b.pointerId !== a || !c && Math.hypot(b.clientX - o, b.clientY - i) < 6) return;
     if (!c) {
       c = !0, d(!0);
-      const x = Os(t, n.prefs.hummingbirdIcons) || jf(t);
+      const x = Cs(t, n.prefs.hummingbirdIcons) || jf(t);
       l = document.createElement("div"), l.className = "os-app-drag-ghost" + (n.prefs.taskbarDragTransparent ? " is-transparent" : "");
       const S = document.createElement("img");
       S.src = x, S.alt = "", S.draggable = !1, l.append(S), document.body.append(l);
@@ -44433,18 +44421,18 @@ function MT(e, t) {
   y(m);
   var A = h(m, 2), _ = k(A);
   Le(_), ut(_, (Q) => r = Q, () => r), y(A);
-  var O = h(A, 2);
+  var C = h(A, 2);
   y(f);
-  var M = h(f, 2), C = k(M);
-  rt(C, 21, () => YI, (Q) => Q.id, (Q, ie) => {
+  var M = h(f, 2), O = k(M);
+  rt(O, 21, () => YI, (Q) => Q.id, (Q, ie) => {
     var ye = IT();
     let fe;
     var Se = k(ye), Re = L(Se, !0), je = h(Se), We = L(je, !0);
     y(ye), q((Ke) => {
       J(ye, "data-launch-category", s(ie).id), fe = Ze(ye, 1, "", null, fe, { active: Ke }), F(Re, s(ie).icon), F(We, s(ie).label);
     }, [() => !n().launcherQuery.trim() && n().launcherCategory === s(ie).id]), R("click", ye, () => c(s(ie).id)), z(Q, ye);
-  }), y(C);
-  var I = h(C, 2), N = k(I), D = L(N, !0), K = h(N, 2), Z = k(K), U = (Q) => {
+  }), y(O);
+  var I = h(O, 2), N = k(I), D = L(N, !0), K = h(N, 2), Z = k(K), U = (Q) => {
     var ie = Yn(), ye = bt(ie);
     rt(ye, 17, () => s(i), (fe) => fe.id, (fe, Se) => {
       var Re = ET(), je = k(Re), We = k(je);
@@ -44478,13 +44466,13 @@ function MT(e, t) {
   var ce = h(Ne, 2);
   y(Ee), y(ge), y(u), ut(u, (Q) => o = Q, () => o), q(() => {
     J(m, "title", n().activeAccount ? "Signed in as " + n().activeAccount.name : "Sign in"), F(E, n().activeAccount?.name || "Sign in"), F(D, s(a));
-  }), R("click", m, () => n().openSignInPrompt()), bn(_, () => n().launcherQuery, (Q) => n().launcherQuery = Q), R("click", O, () => n().toggleLauncher(!1)), R("click", Ae, () => {
+  }), R("click", m, () => n().openSignInPrompt()), bn(_, () => n().launcherQuery, (Q) => n().launcherQuery = Q), R("click", C, () => n().toggleLauncher(!1)), R("click", Ae, () => {
     n().toggleLauncher(!1), n().openAbout();
   }), R("click", ce, () => n().returnToStartup()), z(e, u), Tt();
 }
 Qt(["click", "pointerdown"]);
 var _u = /* @__PURE__ */ B("<span> </span>"), RT = /* @__PURE__ */ B('<span class="blank"></span>'), NT = /* @__PURE__ */ B('<section class="os-quick-panel" id="os-quick" role="dialog" aria-label="Quick settings"><div class="os-panel-heading"><strong>Quick settings</strong> <small> </small></div> <div class="os-quick-clock"><span class="os-quick-time"> </span> <span class="os-quick-date"> </span></div> <div class="os-quick-grid"><button type="button"><span class="os-quick-icon os-quick-theme-glyph" aria-hidden="true"></span><b>Appearance</b></button> <button type="button"><span class="os-quick-icon" aria-hidden="true"><!></span><b>Games</b></button> <button type="button"><span class="os-quick-icon" aria-hidden="true"><!></span><b>Browser</b></button> <button type="button"><span class="os-quick-icon" aria-hidden="true"><!></span><b>Settings</b></button></div> <div class="os-quick-section"><b>Calendar</b> <div class="os-quick-calendar"><div class="os-quick-calendar-head"><span> </span></div> <div class="os-quick-calendar-week"></div> <div class="os-quick-calendar-days"></div></div></div> <div class="os-quick-section"><b>Network</b> <dl class="os-quick-network"><div><dt>Protocol</dt><dd> </dd></div> <div><dt>Host</dt><dd> </dd></div> <div><dt>Proxy</dt><dd> </dd></div> <div><dt>WebSocket</dt><dd> </dd></div> <div><dt>State</dt><dd> </dd></div></dl></div></section>');
-function OT(e, t) {
+function CT(e, t) {
   Pt(t, !0);
   let n = /* @__PURE__ */ G(Ue(/* @__PURE__ */ new Date())), r = null;
   Tn(() => (w(n, /* @__PURE__ */ new Date(), !0), r = setInterval(() => {
@@ -44504,7 +44492,7 @@ function OT(e, t) {
     month: "long",
     year: "numeric"
   })), a = /* @__PURE__ */ be(() => {
-    const ke = s(n).getFullYear(), Ce = s(n).getMonth(), st = (new Date(ke, Ce, 1).getDay() + 6) % 7, re = new Date(ke, Ce + 1, 0).getDate(), oe = [];
+    const ke = s(n).getFullYear(), Oe = s(n).getMonth(), st = (new Date(ke, Oe, 1).getDay() + 6) % 7, re = new Date(ke, Oe + 1, 0).getDate(), oe = [];
     for (let H = 0; H < st; H++) oe.push(null);
     for (let H = 1; H <= re; H++) oe.push(H);
     for (; oe.length % 7; ) oe.push(null);
@@ -44521,7 +44509,7 @@ function OT(e, t) {
   y(u);
   var g = h(u, 2), b = k(g), v = L(b, !0), x = h(b, 2), S = L(x, !0);
   y(g);
-  var E = h(g, 2), A = k(E), _ = h(A, 2), O = k(_), M = k(O);
+  var E = h(g, 2), A = k(E), _ = h(A, 2), C = k(_), M = k(C);
   {
     let ke = /* @__PURE__ */ be(() => t.controller.appFor("games"));
     Mr(M, {
@@ -44533,8 +44521,8 @@ function OT(e, t) {
       }
     });
   }
-  y(O), Pn(), y(_);
-  var C = h(_, 2), I = k(C), N = k(I);
+  y(C), Pn(), y(_);
+  var O = h(_, 2), I = k(O), N = k(I);
   {
     let ke = /* @__PURE__ */ be(() => t.controller.appFor("browser"));
     Mr(N, {
@@ -44546,8 +44534,8 @@ function OT(e, t) {
       }
     });
   }
-  y(I), Pn(), y(C);
-  var D = h(C, 2), K = k(D), Z = k(K);
+  y(I), Pn(), y(O);
+  var D = h(O, 2), K = k(D), Z = k(K);
   {
     let ke = /* @__PURE__ */ be(() => t.controller.appFor("settings"));
     Mr(Z, {
@@ -44563,23 +44551,23 @@ function OT(e, t) {
   var U = h(E, 2), me = h(k(U), 2), ge = k(me), Ae = k(ge), Ee = L(Ae, !0);
   y(ge);
   var Ne = h(ge, 2);
-  rt(Ne, 21, () => o, Ni, (ke, Ce) => {
+  rt(Ne, 21, () => o, Ni, (ke, Oe) => {
     var st = _u(), re = L(st, !0);
-    q(() => F(re, s(Ce))), z(ke, st);
+    q(() => F(re, s(Oe))), z(ke, st);
   }), y(Ne);
   var W = h(Ne, 2);
-  rt(W, 21, () => s(a), Ni, (ke, Ce) => {
+  rt(W, 21, () => s(a), Ni, (ke, Oe) => {
     var st = Yn(), re = bt(st), oe = (Y) => {
       var ve = RT();
       z(Y, ve);
     }, H = (Y) => {
       var ve = _u(), T = L(ve, !0);
       q(() => {
-        Ze(ve, 1, xn(s(Ce) === s(c) ? "today" : "")), F(T, s(Ce));
+        Ze(ve, 1, xn(s(Oe) === s(c) ? "today" : "")), F(T, s(Oe));
       }), z(Y, ve);
     };
     se(re, (Y) => {
-      s(Ce) === null ? Y(oe) : Y(H, -1);
+      s(Oe) === null ? Y(oe) : Y(H, -1);
     }), z(ke, st);
   }), y(W), y(me), y(U);
   var ce = h(U, 2), Q = h(k(ce), 2), ie = k(Q), ye = h(k(ie)), fe = L(ye);
@@ -44593,10 +44581,10 @@ function OT(e, t) {
   var dt = h(Ye, 2), yt = h(k(dt)), le = L(yt, !0);
   y(dt), y(Q), y(ce), y(p), q(() => {
     F(m, t.controller.clock.date), F(v, s(d)), F(S, s(l)), F(Ee, s(i)), F(fe, `${t.controller.networkInfo.protocol ?? ""}${t.controller.networkInfo.secure ? " (secure)" : ""}`), F(je, t.controller.networkInfo.host || "Local file"), F(it, t.controller.networkInfo.proxy), F(wt, t.controller.networkInfo.webSocket), F(le, t.controller.networkInfo.online ? "Online" : "Offline");
-  }), R("click", A, () => t.controller.toggleTheme()), R("click", _, () => t.controller.openApp("games")), R("click", C, () => t.controller.openApp("browser")), R("click", D, () => t.controller.openApp("settings")), z(e, p), Tt();
+  }), R("click", A, () => t.controller.toggleTheme()), R("click", _, () => t.controller.openApp("games")), R("click", O, () => t.controller.openApp("browser")), R("click", D, () => t.controller.openApp("settings")), z(e, p), Tt();
 }
 Qt(["click"]);
-var Iu = /* @__PURE__ */ B("<span> </span>"), CT = /* @__PURE__ */ B('<span class="blank"></span>'), HT = /* @__PURE__ */ B('<section class="os-quick-panel os-date-panel" id="os-date" role="dialog" aria-label="Date"><div class="os-panel-heading"><strong>Date</strong> <small> </small></div> <div class="os-date-full"> </div> <div class="os-quick-section"><b> </b> <div class="os-quick-calendar"><div class="os-quick-calendar-week"></div> <div class="os-quick-calendar-days"></div></div></div></section>');
+var Iu = /* @__PURE__ */ B("<span> </span>"), OT = /* @__PURE__ */ B('<span class="blank"></span>'), HT = /* @__PURE__ */ B('<section class="os-quick-panel os-date-panel" id="os-date" role="dialog" aria-label="Date"><div class="os-panel-heading"><strong>Date</strong> <small> </small></div> <div class="os-date-full"> </div> <div class="os-quick-section"><b> </b> <div class="os-quick-calendar"><div class="os-quick-calendar-week"></div> <div class="os-quick-calendar-days"></div></div></div></section>');
 function zT(e, t) {
   Pt(t, !0);
   let n = /* @__PURE__ */ G(Ue(/* @__PURE__ */ new Date())), r = null;
@@ -44622,32 +44610,32 @@ function zT(e, t) {
     month: "long",
     year: "numeric"
   })), l = /* @__PURE__ */ be(() => s(n).getDate()), c = /* @__PURE__ */ be(() => {
-    const _ = s(n).getFullYear(), O = s(n).getMonth(), M = (new Date(_, O, 1).getDay() + 6) % 7, C = new Date(_, O + 1, 0).getDate(), I = [];
+    const _ = s(n).getFullYear(), C = s(n).getMonth(), M = (new Date(_, C, 1).getDay() + 6) % 7, O = new Date(_, C + 1, 0).getDate(), I = [];
     for (let N = 0; N < M; N++) I.push(null);
-    for (let N = 1; N <= C; N++) I.push(N);
+    for (let N = 1; N <= O; N++) I.push(N);
     for (; I.length % 7; ) I.push(null);
     return I;
   });
   var d = HT(), p = k(d), u = h(k(p), 2), f = L(u, !0);
   y(p);
   var m = h(p, 2), g = L(m, !0), b = h(m, 2), v = k(b), x = L(v, !0), S = h(v, 2), E = k(S);
-  rt(E, 21, () => o, Ni, (_, O) => {
-    var M = Iu(), C = L(M, !0);
-    q(() => F(C, s(O))), z(_, M);
+  rt(E, 21, () => o, Ni, (_, C) => {
+    var M = Iu(), O = L(M, !0);
+    q(() => F(O, s(C))), z(_, M);
   }), y(E);
   var A = h(E, 2);
-  rt(A, 21, () => s(c), Ni, (_, O) => {
-    var M = Yn(), C = bt(M), I = (D) => {
-      var K = CT();
+  rt(A, 21, () => s(c), Ni, (_, C) => {
+    var M = Yn(), O = bt(M), I = (D) => {
+      var K = OT();
       z(D, K);
     }, N = (D) => {
       var K = Iu(), Z = L(K, !0);
       q(() => {
-        Ze(K, 1, xn(s(O) === s(l) ? "today" : "")), F(Z, s(O));
+        Ze(K, 1, xn(s(C) === s(l) ? "today" : "")), F(Z, s(C));
       }), z(D, K);
     };
-    se(C, (D) => {
-      s(O) === null ? D(I) : D(N, -1);
+    se(O, (D) => {
+      s(C) === null ? D(I) : D(N, -1);
     }), z(_, M);
   }), y(A), y(S), y(b), y(d), q(() => {
     F(f, t.controller.clock.time), F(g, s(a)), F(x, s(i));
@@ -44727,31 +44715,31 @@ function ZT(e, t) {
   Pt(t, !0);
   let n = Hr(t, "controller", 7), r, o = /* @__PURE__ */ G(0), i = /* @__PURE__ */ G(0);
   const a = /* @__PURE__ */ be(() => n().contextMenu), l = /* @__PURE__ */ be(() => s(a).appId ? n().appFor(s(a).appId) : void 0), c = /* @__PURE__ */ be(() => !!(s(a).appId && n().prefs.pinnedAppIds.includes(s(a).appId)));
-  function d(C) {
+  function d(O) {
     const I = n().desktopIconIds;
-    n().saveIconPositions(Xf(I, C)), n().closePanels();
+    n().saveIconPositions(Xf(I, O)), n().closePanels();
   }
-  function p(C) {
+  function p(O) {
     const I = s(a).appId;
     if (!I) return !1;
     if (s(a).source === "desktop") {
-      const K = n().prefs.desktopAppIds.indexOf(I), Z = K + C;
+      const K = n().prefs.desktopAppIds.indexOf(I), Z = K + O;
       return K >= 0 && Z >= 0 && Z < n().prefs.desktopAppIds.length;
     }
     if (s(c)) {
-      const K = n().prefs.pinnedAppIds.indexOf(I), Z = K + C;
+      const K = n().prefs.pinnedAppIds.indexOf(I), Z = K + O;
       return K >= 0 && Z >= 0 && Z < n().prefs.pinnedAppIds.length;
     }
-    const N = n().windows.findIndex((K) => K.id === s(a).windowId || K.appId === I), D = N + C;
+    const N = n().windows.findIndex((K) => K.id === s(a).windowId || K.appId === I), D = N + O;
     return N >= 0 && D >= 0 && D < n().windows.length;
   }
-  function u(C) {
+  function u(O) {
     const I = s(a).appId;
-    I && n().moveAppIcon(I, s(a).source || "desktop", C, s(a).windowId || "");
+    I && n().moveAppIcon(I, s(a).source || "desktop", O, s(a).windowId || "");
   }
   function f() {
-    const C = s(a).appId;
-    C && (n().unpinApp(C), n().closePanels(), n().showToast((s(l)?.name || "App") + " removed from taskbar"));
+    const O = s(a).appId;
+    O && (n().unpinApp(O), n().closePanels(), n().showToast((s(l)?.name || "App") + " removed from taskbar"));
   }
   function m() {
     n().closePanels(), n().refreshDesktopItems(), n().showToast("Refreshed");
@@ -44763,22 +44751,22 @@ function ZT(e, t) {
     s(a).appId && n().openAppFullscreen(s(a).appId);
   }
   Xt(() => {
-    const C = s(a).x, I = s(a).y, N = s(a).source === "taskbar-options";
+    const O = s(a).x, I = s(a).y, N = s(a).source === "taskbar-options";
     s(a).open && requestAnimationFrame(() => {
       if (!r || !n().contextMenu.open) return;
       const D = cl(), K = r.offsetWidth || 210, Z = r.offsetHeight || 260, U = N ? I - Z - 8 : I, me = Math.max(6, D.height - Z - 6);
-      w(o, Math.round(Math.max(6, Math.min(C, D.width - K - 6))), !0), w(i, Math.round(Math.max(6, Math.min(U, me))), !0);
+      w(o, Math.round(Math.max(6, Math.min(O, D.width - K - 6))), !0), w(i, Math.round(Math.max(6, Math.min(U, me))), !0);
     });
   });
-  function v(C) {
-    n().prefs.taskbarTransparencyCustom = !0, n().prefs.taskbarTransparency = Math.max(0, Math.min(90, Math.round(Number(C) || 0)));
+  function v(O) {
+    n().prefs.taskbarTransparencyCustom = !0, n().prefs.taskbarTransparency = Math.max(0, Math.min(90, Math.round(Number(O) || 0)));
   }
   function x() {
     n().closePanels(), n().openApp("settings");
   }
   var S = VT();
   let E;
-  var A = k(S), _ = (C) => {
+  var A = k(S), _ = (O) => {
     var I = BT(), N = bt(I), D = L(N, !0), K = h(N, 2), Z = h(K, 2), U = h(Z, 2), me = (Q) => {
       var ie = FT();
       R("click", ie, () => {
@@ -44807,8 +44795,8 @@ function ZT(e, t) {
       s(a).source === "desktop" && Q(ce);
     }), q(() => {
       F(D, s(l).name), Ne.disabled = !s(c);
-    }), R("click", K, g), R("click", Z, b), R("click", Ee, m), R("click", Ne, f), z(C, I);
-  }, O = (C) => {
+    }), R("click", K, g), R("click", Z, b), R("click", Ee, m), R("click", Ne, f), z(O, I);
+  }, C = (O) => {
     var I = GT(), N = bt(I), D = h(k(N), 2);
     Le(D), y(N);
     var K = h(N, 2), Z = k(K), U = h(k(Z)), me = L(U);
@@ -44824,9 +44812,9 @@ function ZT(e, t) {
     var ie;
     Vr(W), y(Ne);
     var ye = h(Ne, 2), fe = (le) => {
-      var ke = UT(), Ce = bt(ke), st = h(k(Ce), 2);
-      Le(st), y(Ce);
-      var re = h(Ce, 2), oe = (H) => {
+      var ke = UT(), Oe = bt(ke), st = h(k(Oe), 2);
+      Le(st), y(Oe);
+      var re = h(Oe, 2), oe = (H) => {
         var Y = WT(), ve = k(Y), T = h(k(ve)), te = L(T);
         y(ve);
         var xe = h(ve, 2);
@@ -44858,16 +44846,16 @@ function ZT(e, t) {
     var yt = h(wt, 4);
     q(() => {
       Zt(D, n().prefs.taskbarAutoHide), F(me, `${n().taskbarTransparencyEffective ?? ""}%`), Nn(ge, n().taskbarTransparencyEffective), Zt(Ee, n().prefs.taskbarLiquidGlass), ie !== (ie = n().prefs.taskbarMode) && (W.value = (W.__value = ie) ?? "", Ir(W, ie)), it !== (it = n().prefs.taskbarIconSize) && (Re.value = (Re.__value = it) ?? "", Ir(Re, it)), Zt(Qe, n().prefs.taskbarShowSeconds), Zt(dt, n().prefs.taskbarDragTransparent);
-    }), R("change", D, (le) => n().setPref("taskbarAutoHide", le.currentTarget.checked)), R("input", ge, (le) => v(Number(le.currentTarget.value))), R("change", ge, () => n().savePrefs()), R("change", Ee, (le) => n().setPref("taskbarLiquidGlass", le.currentTarget.checked)), R("change", W, (le) => n().setPref("taskbarMode", le.currentTarget.value)), R("change", Re, (le) => n().setPref("taskbarIconSize", le.currentTarget.value)), R("change", Qe, (le) => n().setPref("taskbarShowSeconds", le.currentTarget.checked)), R("change", dt, (le) => n().setPref("taskbarDragTransparent", le.currentTarget.checked)), R("click", yt, x), z(C, I);
-  }, M = (C) => {
+    }), R("change", D, (le) => n().setPref("taskbarAutoHide", le.currentTarget.checked)), R("input", ge, (le) => v(Number(le.currentTarget.value))), R("change", ge, () => n().savePrefs()), R("change", Ee, (le) => n().setPref("taskbarLiquidGlass", le.currentTarget.checked)), R("change", W, (le) => n().setPref("taskbarMode", le.currentTarget.value)), R("change", Re, (le) => n().setPref("taskbarIconSize", le.currentTarget.value)), R("change", Qe, (le) => n().setPref("taskbarShowSeconds", le.currentTarget.checked)), R("change", dt, (le) => n().setPref("taskbarDragTransparent", le.currentTarget.checked)), R("click", yt, x), z(O, I);
+  }, M = (O) => {
     var I = qT(), N = bt(I), D = h(N, 2), K = h(D, 2), Z = h(K, 4), U = h(Z, 2), me = h(U, 4);
     R("click", N, () => d("top")), R("click", D, () => d("left")), R("click", K, () => d("right")), R("click", Z, () => {
       n().closePanels(), n().openApp("settings");
-    }), R("click", U, m), R("click", me, x), z(C, I);
+    }), R("click", U, m), R("click", me, x), z(O, I);
   };
-  se(A, (C) => {
-    s(a).appId && s(l) ? C(_) : s(a).source === "taskbar-options" ? C(O, 1) : C(M, -1);
-  }), y(S), ut(S, (C) => r = C, () => r), q(() => {
+  se(A, (O) => {
+    s(a).appId && s(l) ? O(_) : s(a).source === "taskbar-options" ? O(C, 1) : O(M, -1);
+  }), y(S), ut(S, (O) => r = O, () => r), q(() => {
     E = Ze(S, 1, "os-context-menu", null, E, { "os-taskbar-options-menu": s(a).source === "taskbar-options" }), pr(S, `left:${s(o)}px;top:${s(i)}px`);
   }), z(e, S), Tt();
 }
@@ -44879,24 +44867,24 @@ Qt([
 var KT = /* @__PURE__ */ B('<button type="button"><span class="os-pinned-icon"><!></span></button>'), YT = /* @__PURE__ */ B('<span class="os-task-icon"><!></span>'), JT = /* @__PURE__ */ B('<button type="button"><!> <small> </small></button>'), XT = /* @__PURE__ */ B('<nav class="os-taskbar" aria-label="Home taskbar"><button class="os-start-button" type="button" aria-label="Applications"><img src="./assets/humming.png" alt=""/></button> <span class="os-task-separator"></span> <div class="os-pinned-apps"></div> <span class="os-task-separator"></span> <div class="os-running-apps" id="os-running-apps"></div> <div class="os-tray"><button type="button" class="os-tray-theme" title="Switch theme" aria-label="Switch theme" data-theme-toggle=""> </button> <button type="button" class="os-tray-date" title="Show date" aria-label="Show date" data-date-toggle=""> </button> <button type="button" class="os-tray-clock" title="Quick settings and clock" aria-label="Quick settings and clock" data-quick-toggle=""><strong> </strong></button></div></nav>');
 function QT(e, t) {
   Pt(t, !0);
-  const n = /* @__PURE__ */ be(() => Cd.find((A) => A.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
+  const n = /* @__PURE__ */ be(() => Od.find((A) => A.id === t.controller.prefs.theme)?.label || t.controller.prefs.theme);
   function r(A) {
     if (A.target?.closest("button, input, select, textarea, a")) return;
     A.type === "contextmenu" && A.preventDefault(), A.stopPropagation();
-    const _ = document.querySelector("#os-workspace")?.getBoundingClientRect(), O = t.controller.uiScale || 1, M = _ ? (A.clientX - _.left) / O : A.clientX, C = _ ? (A.clientY - _.top) / O : A.clientY;
-    t.controller.openTaskbarOptionsMenu(Math.max(6, M), Math.max(6, C));
+    const _ = document.querySelector("#os-workspace")?.getBoundingClientRect(), C = t.controller.uiScale || 1, M = _ ? (A.clientX - _.left) / C : A.clientX, O = _ ? (A.clientY - _.top) / C : A.clientY;
+    t.controller.openTaskbarOptionsMenu(Math.max(6, M), Math.max(6, O));
   }
   function o(A, _) {
-    const O = Array.from(document.querySelectorAll(".os-pinned-apps button[data-open-app]")).filter((N) => N.dataset.openApp !== A);
-    let M = O.findIndex((N) => {
+    const C = Array.from(document.querySelectorAll(".os-pinned-apps button[data-open-app]")).filter((N) => N.dataset.openApp !== A);
+    let M = C.findIndex((N) => {
       const D = N.getBoundingClientRect();
       return _ < D.left + D.width / 2;
     });
-    M < 0 && (M = O.length);
-    const C = t.controller.prefs.pinnedAppIds.filter((N) => N !== A), I = [
-      ...C.slice(0, M),
+    M < 0 && (M = C.length);
+    const O = t.controller.prefs.pinnedAppIds.filter((N) => N !== A), I = [
+      ...O.slice(0, M),
       A,
-      ...C.slice(M)
+      ...O.slice(M)
     ];
     t.controller.reorderPinnedApps(I, !1);
   }
@@ -44908,12 +44896,12 @@ function QT(e, t) {
       }
       kh(A, _, t.controller, {
         source: "taskbar",
-        onMove: (O, M, C) => {
+        onMove: (C, M, O) => {
           const I = document.querySelector(".os-taskbar")?.getBoundingClientRect();
-          I && C >= I.top - 16 && C <= I.bottom + 10 && o(_.id, M);
+          I && O >= I.top - 16 && O <= I.bottom + 10 && o(_.id, M);
         },
-        onDrop: (O, M, C) => {
-          t.controller.reorderPinnedApps(t.controller.prefs.pinnedAppIds, !0), O === "desktop" && (t.controller.addDesktopApp(_.id, xh(t.controller, M, C)), t.controller.showToast(_.name + " added to Desktop"));
+        onDrop: (C, M, O) => {
+          t.controller.reorderPinnedApps(t.controller.prefs.pinnedAppIds, !0), C === "desktop" && (t.controller.addDesktopApp(_.id, xh(t.controller, M, O)), t.controller.showToast(_.name + " added to Desktop"));
         }
       });
     }
@@ -44921,35 +44909,35 @@ function QT(e, t) {
   function a(A) {
     yh() || t.controller.openApp(A.id);
   }
-  function l(A, _, O = "") {
+  function l(A, _, C = "") {
     A.preventDefault(), A.stopPropagation();
-    const M = document.querySelector("#os-workspace")?.getBoundingClientRect(), C = t.controller.uiScale || 1;
-    t.controller.openIconContextMenu(_, "taskbar", M ? (A.clientX - M.left) / C : A.clientX, M ? (A.clientY - M.top) / C : A.clientY, O);
+    const M = document.querySelector("#os-workspace")?.getBoundingClientRect(), O = t.controller.uiScale || 1;
+    t.controller.openIconContextMenu(_, "taskbar", M ? (A.clientX - M.left) / O : A.clientX, M ? (A.clientY - M.top) / O : A.clientY, C);
   }
   var c = XT(), d = k(c), p = h(d, 4);
   rt(p, 21, () => t.controller.pinnedApps, (A) => A.id, (A, _) => {
-    var O = KT(), M = k(O), C = k(M);
-    Mr(C, {
+    var C = KT(), M = k(C), O = k(M);
+    Mr(O, {
       get app() {
         return s(_);
       },
       get hummingbird() {
         return t.controller.prefs.hummingbirdIcons;
       }
-    }), y(M), y(O), q(() => {
-      J(O, "data-open-app", s(_).id), J(O, "title", s(_).name), J(O, "aria-label", s(_).name), J(M, "data-app-icon", s(_).id);
-    }), R("pointerdown", O, (I) => i(I, s(_))), R("click", O, () => a(s(_))), R("contextmenu", O, (I) => l(I, s(_).id)), z(A, O);
+    }), y(M), y(C), q(() => {
+      J(C, "data-open-app", s(_).id), J(C, "title", s(_).name), J(C, "aria-label", s(_).name), J(M, "data-app-icon", s(_).id);
+    }), R("pointerdown", C, (I) => i(I, s(_))), R("click", C, () => a(s(_))), R("contextmenu", C, (I) => l(I, s(_).id)), z(A, C);
   }), y(p);
   var u = h(p, 4);
   rt(u, 21, () => t.controller.windows, (A) => A.id, (A, _) => {
-    const O = /* @__PURE__ */ be(() => t.controller.appFor(s(_).appId));
+    const C = /* @__PURE__ */ be(() => t.controller.appFor(s(_).appId));
     var M = JT();
-    let C;
+    let O;
     var I = k(M), N = (Z) => {
       var U = YT(), me = k(U);
       Mr(me, {
         get app() {
-          return s(O);
+          return s(C);
         },
         get hummingbird() {
           return t.controller.prefs.hummingbirdIcons;
@@ -44957,11 +44945,11 @@ function QT(e, t) {
       }), y(U), q(() => J(U, "data-app-icon", s(_).appId)), z(Z, U);
     };
     se(I, (Z) => {
-      s(O) && Z(N);
+      s(C) && Z(N);
     });
     var D = h(I, 2), K = L(D, !0);
     y(M), q(() => {
-      C = Ze(M, 1, "os-running-item", null, C, {
+      O = Ze(M, 1, "os-running-item", null, O, {
         active: s(_).id === t.controller.focusedId,
         minimized: s(_).minimized
       }), J(M, "data-task-window", s(_).id), J(M, "title", s(_).title), F(K, s(_).title);
@@ -45010,11 +44998,11 @@ function lM(e, t) {
   }), Tn(() => {
     n().accounts.length === 0 && yn().then(() => l?.focus({ preventScroll: !0 }));
   });
-  var E = sM(), A = h(k(E), 2), _ = k(A), O = L(_, !0), M = h(_), C = L(M, !0);
+  var E = sM(), A = h(k(E), 2), _ = k(A), C = L(_, !0), M = h(_), O = L(M, !0);
   y(A);
   var I = h(A, 2), N = k(I), D = (le) => {
-    var ke = tM(), Ce = k(ke);
-    rt(Ce, 17, () => n().accounts, (re) => re.id, (re, oe) => {
+    var ke = tM(), Oe = k(ke);
+    rt(Oe, 17, () => n().accounts, (re) => re.id, (re, oe) => {
       var H = eM();
       let Y;
       var ve = k(H), T = k(ve), te = (Ge) => {
@@ -45032,7 +45020,7 @@ function lM(e, t) {
         Y = Ze(H, 1, "os-lock-account", null, Y, { selected: s(u)?.id === s(oe).id }), J(H, "title", "Sign in as " + s(oe).name), F(He, s(oe).name);
       }), R("click", H, () => v(s(oe))), z(re, H);
     });
-    var st = h(Ce, 2);
+    var st = h(Oe, 2);
     y(ke), R("click", st, S), z(le, ke);
   };
   se(N, (le) => {
@@ -45043,10 +45031,10 @@ function lM(e, t) {
     q(() => J(ke, "src", s(f).avatar)), z(le, ke);
   }, me = (le) => {
     var ke = lr();
-    q((Ce) => F(ke, Ce), [() => fa(s(f).name)]), z(le, ke);
+    q((Oe) => F(ke, Oe), [() => fa(s(f).name)]), z(le, ke);
   }, ge = (le) => {
     var ke = lr();
-    q((Ce) => F(ke, Ce), [() => fa(s(r))]), z(le, ke);
+    q((Oe) => F(ke, Oe), [() => fa(s(r))]), z(le, ke);
   };
   se(Z, (le) => {
     s(f)?.avatar ? le(U) : s(f) ? le(me, 1) : le(ge, -1);
@@ -45056,16 +45044,16 @@ function lM(e, t) {
   var Q = h(W, 2), ie = h(k(Q), 2);
   Le(ie), ut(ie, (le) => c = le, () => c);
   var ye = h(ie, 2), fe = (le) => {
-    var ke = nM(), Ce = L(ke, !0);
-    q(() => F(Ce, s(u) ? "Create a password for this account to sign in." : "New accounts need a password.")), z(le, ke);
+    var ke = nM(), Oe = L(ke, !0);
+    q(() => F(Oe, s(u) ? "Create a password for this account to sign in." : "New accounts need a password.")), z(le, ke);
   };
   se(ye, (le) => {
     s(m) && le(fe);
   }), y(Q);
   var Se = h(Q, 2), Re = (le) => {
-    var ke = rM(), Ce = bt(ke), st = h(k(Ce), 2);
-    Le(st), y(Ce);
-    var re = h(Ce, 2), oe = h(k(re), 2);
+    var ke = rM(), Oe = bt(ke), st = h(k(Oe), 2);
+    Le(st), y(Oe);
+    var re = h(Oe, 2), oe = h(k(re), 2);
     Le(oe), y(re), q(() => {
       st.disabled = n().lock.busy, oe.disabled = n().lock.busy;
     }), bn(st, () => s(i), (H) => w(i, H)), bn(oe, () => s(a), (H) => w(a, H)), z(le, ke);
@@ -45074,15 +45062,15 @@ function lM(e, t) {
     s(m) && le(Re);
   });
   var je = h(Se, 2), We = (le) => {
-    var ke = oM(), Ce = L(ke, !0);
-    q(() => F(Ce, n().lock.error)), z(le, ke);
+    var ke = oM(), Oe = L(ke, !0);
+    q(() => F(Oe, n().lock.error)), z(le, ke);
   };
   se(je, (le) => {
     n().lock.error && le(We);
   });
   var Ke = h(je, 2), it = (le) => {
-    var ke = iM(), Ce = L(ke);
-    q(() => F(Ce, `Hint: ${n().lock.hint ?? ""}`)), z(le, ke);
+    var ke = iM(), Oe = L(ke);
+    q(() => F(Oe, `Hint: ${n().lock.hint ?? ""}`)), z(le, ke);
   };
   se(Ke, (le) => {
     n().lock.hint && le(it);
@@ -45096,7 +45084,7 @@ function lM(e, t) {
   });
   var dt = h(Qe, 2), yt = L(dt, !0);
   y(Ye), y(Ne), y(I), y(E), q(() => {
-    F(O, n().clock.time), F(C, n().clock.date), F(Ee, s(g)), ce.disabled = n().lock.busy, J(ie, "autocomplete", s(m) ? "new-password" : "off"), ie.disabled = n().lock.busy, dt.disabled = n().lock.busy, F(yt, n().lock.busy ? "Signing in…" : "Sign in");
+    F(C, n().clock.time), F(O, n().clock.date), F(Ee, s(g)), ce.disabled = n().lock.busy, J(ie, "autocomplete", s(m) ? "new-password" : "off"), ie.disabled = n().lock.busy, dt.disabled = n().lock.busy, F(yt, n().lock.busy ? "Signing in…" : "Sign in");
   }), pn("submit", Ne, x), bn(ce, () => s(r), (le) => w(r, le)), bn(ie, () => s(o), (le) => w(o, le)), z(e, E), Tt();
 }
 Qt(["click"]);
@@ -45123,37 +45111,37 @@ function wM(e, t) {
     var b = uM();
     let v;
     var x = k(b), S = k(x), E = L(S, !0), A = h(S, 2), _ = (M) => {
-      var C = pM(), I = L(C, !0);
-      q(() => F(I, s(g).body)), z(M, C);
+      var O = pM(), I = L(O, !0);
+      q(() => F(I, s(g).body)), z(M, O);
     };
     se(A, (M) => {
       s(g).body && M(_);
     }), y(x);
-    var O = h(x, 2);
+    var C = h(x, 2);
     y(b), q(() => {
       v = Ze(b, 1, "os-notification", null, v, {
         success: s(g).tone === "success",
         error: s(g).tone === "error"
       }), F(E, s(g).title);
-    }), R("click", O, () => t.controller.dismissNotification(s(g).id)), z(m, b);
+    }), R("click", C, () => t.controller.dismissNotification(s(g).id)), z(m, b);
   }), y(o);
   var i = h(o, 2), a = (m) => {
     const g = /* @__PURE__ */ be(() => t.controller.desktopFileView);
-    var b = mM(), v = k(b), x = k(v), S = L(x, !0), E = h(x, 2), A = L(E, !0), _ = h(E, 2), O = L(_, !0), M = h(_, 2), C = L(M);
+    var b = mM(), v = k(b), x = k(v), S = L(x, !0), E = h(x, 2), A = L(E, !0), _ = h(E, 2), C = L(_, !0), M = h(_, 2), O = L(M);
     y(v), y(b), q((I) => {
-      J(v, "aria-label", s(g).name), F(S, s(g).name), F(A, I), F(O, s(g).content || "This file is empty.");
+      J(v, "aria-label", s(g).name), F(S, s(g).name), F(A, I), F(C, s(g).content || "This file is empty.");
     }, [() => s(g).source === "terminal" ? "~" + s(g).path.slice(17) : "/" + s(g).path]), R("click", b, (I) => {
       I.target === I.currentTarget && t.controller.closeDesktopFile();
-    }), R("click", C, () => t.controller.closeDesktopFile()), z(m, b);
+    }), R("click", O, () => t.controller.closeDesktopFile()), z(m, b);
   };
   se(i, (m) => {
     t.controller.desktopFileView && m(a);
   });
   var l = h(i, 2), c = (m) => {
     const g = /* @__PURE__ */ be(() => t.controller.installPrompt);
-    var b = hM(), v = k(b), x = k(v), S = L(x), E = h(x, 2), A = L(E, !0), _ = h(E, 2), O = k(_), M = h(k(O)), C = L(M);
-    y(O);
-    var I = h(O, 2), N = h(k(I)), D = L(N, !0);
+    var b = hM(), v = k(b), x = k(v), S = L(x), E = h(x, 2), A = L(E, !0), _ = h(E, 2), C = k(_), M = h(k(C)), O = L(M);
+    y(C);
+    var I = h(C, 2), N = h(k(I)), D = L(N, !0);
     y(I);
     var K = h(I, 2), Z = h(k(K)), U = L(Z, !0);
     y(K);
@@ -45171,7 +45159,7 @@ function wM(e, t) {
     }), y(Ee);
     var W = h(Ee, 4), ce = k(W), Q = h(ce, 2), ie = L(Q, !0);
     y(W), y(v), y(b), q((ye) => {
-      F(S, `${s(g).updating ? "Update " : "Install "}${s(g).manifest.name ?? ""}?`), F(A, s(g).manifest.description || "This application asks for permission before it can use part of HummingOS."), F(C, `${s(g).updating && s(g).inspection.existing ? s(g).inspection.existing.version + " → " : ""}${s(g).manifest.version ?? ""}`), F(D, ye), F(U, s(g).manifest.author || s(g).inspection.publisher || "Not stated"), F(Ae, s(g).inspection.signed && s(g).inspection.signatureValid ? "Signed and verified" : "Not signed"), F(ie, s(g).updating ? "Update" : "Install");
+      F(S, `${s(g).updating ? "Update " : "Install "}${s(g).manifest.name ?? ""}?`), F(A, s(g).manifest.description || "This application asks for permission before it can use part of HummingOS."), F(O, `${s(g).updating && s(g).inspection.existing ? s(g).inspection.existing.version + " → " : ""}${s(g).manifest.version ?? ""}`), F(D, ye), F(U, s(g).manifest.author || s(g).inspection.publisher || "Not stated"), F(Ae, s(g).inspection.signed && s(g).inspection.signatureValid ? "Signed and verified" : "Not signed"), F(ie, s(g).updating ? "Update" : "Install");
     }, [() => n(s(g).bytes.byteLength)]), R("click", ce, () => t.controller.cancelInstallPrompt()), R("click", Q, () => t.controller.confirmInstallPrompt()), z(m, b);
   };
   se(l, (m) => {
@@ -45192,12 +45180,12 @@ function wM(e, t) {
   });
   var u = h(d, 2), f = (m) => {
     const g = /* @__PURE__ */ be(() => t.controller.confirmPrompt);
-    var b = bM(), v = k(b), x = k(v), S = L(x, !0), E = h(x, 2), A = L(E, !0), _ = h(E, 2), O = k(_), M = h(O, 2);
-    let C;
+    var b = bM(), v = k(b), x = k(v), S = L(x, !0), E = h(x, 2), A = L(E, !0), _ = h(E, 2), C = k(_), M = h(C, 2);
+    let O;
     var I = L(M, !0);
     y(_), y(v), y(b), q(() => {
-      J(v, "aria-label", s(g).title), F(S, s(g).title), F(A, s(g).message), C = Ze(M, 1, "os-dialog-primary", null, C, { danger: s(g).danger }), F(I, s(g).confirmLabel);
-    }), R("click", O, () => t.controller.resolveConfirm(!1)), R("click", M, () => t.controller.resolveConfirm(!0)), z(m, b);
+      J(v, "aria-label", s(g).title), F(S, s(g).title), F(A, s(g).message), O = Ze(M, 1, "os-dialog-primary", null, O, { danger: s(g).danger }), F(I, s(g).confirmLabel);
+    }), R("click", C, () => t.controller.resolveConfirm(!1)), R("click", M, () => t.controller.resolveConfirm(!0)), z(m, b);
   };
   se(u, (m) => {
     t.controller.confirmPrompt && m(f);
@@ -45261,10 +45249,10 @@ function AM(e, t) {
   se(S, (W) => {
     n().accounts.length && W(E);
   });
-  var A = h(S, 2), _ = k(A), O = h(k(_), 2);
-  Le(O), ut(O, (W) => c = W, () => c), y(_);
-  var M = h(_, 2), C = h(k(M), 2);
-  Le(C), ut(C, (W) => d = W, () => d), y(M);
+  var A = h(S, 2), _ = k(A), C = h(k(_), 2);
+  Le(C), ut(C, (W) => c = W, () => c), y(_);
+  var M = h(_, 2), O = h(k(M), 2);
+  Le(O), ut(O, (W) => d = W, () => d), y(M);
   var I = h(M, 2), N = (W) => {
     var ce = SM(), Q = bt(ce), ie = h(k(Q), 2);
     Le(ie), y(Q);
@@ -45292,10 +45280,10 @@ function AM(e, t) {
   });
   var me = h(Z, 2), ge = k(me), Ae = L(ge, !0), Ee = h(ge, 2), Ne = L(Ee, !0);
   y(me), y(A), y(b), y(g), q(() => {
-    F(x, n().activeAccount ? n().activeAccount.name : "Sign in to HummingOS"), O.disabled = s(l), J(C, "autocomplete", s(u) ? "new-password" : "off"), C.disabled = s(l), F(Ae, n().activeAccount ? "Close" : "Continue without signing in"), Ee.disabled = s(l), F(Ne, s(l) ? "Signing in…" : "Sign in");
+    F(x, n().activeAccount ? n().activeAccount.name : "Sign in to HummingOS"), C.disabled = s(l), J(O, "autocomplete", s(u) ? "new-password" : "off"), O.disabled = s(l), F(Ae, n().activeAccount ? "Close" : "Continue without signing in"), Ee.disabled = s(l), F(Ne, s(l) ? "Signing in…" : "Sign in");
   }), R("click", g, (W) => {
     W.target === W.currentTarget && n().continueWithoutSignIn();
-  }), pn("submit", A, f), bn(O, () => s(r), (W) => w(r, W)), bn(C, () => s(o), (W) => w(o, W)), R("click", ge, () => n().continueWithoutSignIn()), z(e, g), Tt();
+  }), pn("submit", A, f), bn(C, () => s(r), (W) => w(r, W)), bn(O, () => s(o), (W) => w(o, W)), R("click", ge, () => n().continueWithoutSignIn()), z(e, g), Tt();
 }
 Qt(["click"]);
 var PM = /* @__PURE__ */ B('<section><div class="os-wallpaper"></div> <!> <!> <div class="os-workspace" id="os-workspace"><!> <div class="os-window-layer" id="os-window-layer"></div> <!> <!> <!> <!></div> <!> <!> <!> <!> <div id="os-toast" role="status"> </div></section>');
@@ -45408,7 +45396,7 @@ function TM(e, t) {
     }
     T || (a = !0, n().toggleLauncher());
   }
-  function O() {
+  function C() {
     if (n().lock.visible) {
       a = !1;
       return;
@@ -45426,8 +45414,8 @@ function TM(e, t) {
     }
     b(T) && (T.preventDefault(), T.stopImmediatePropagation(), Ae(T));
   }
-  function C(T) {
-    v(T) && (T.preventDefault(), T.stopPropagation(), T.stopImmediatePropagation(), O());
+  function O(T) {
+    v(T) && (T.preventDefault(), T.stopPropagation(), T.stopImmediatePropagation(), C());
   }
   function I(T) {
     let te;
@@ -45439,7 +45427,7 @@ function TM(e, t) {
     if (!(!te || E.get(T) === te)) {
       E.set(T, te);
       try {
-        T.addEventListener("keydown", M, !0), T.addEventListener("keyup", C, !0);
+        T.addEventListener("keydown", M, !0), T.addEventListener("keyup", O, !0);
       } catch {
       }
     }
@@ -45470,7 +45458,7 @@ function TM(e, t) {
   }
   function D(T) {
     const te = T.detail;
-    te && (te.phase === "down" ? _(!!te.repeat) : te.phase === "up" ? O() : te.phase === "terminal" && S());
+    te && (te.phase === "down" ? _(!!te.repeat) : te.phase === "up" ? C() : te.phase === "terminal" && S());
   }
   function K(T, te) {
     const xe = Qi(T.id);
@@ -45627,7 +45615,7 @@ function TM(e, t) {
     T.altKey && T.key === "F4" && de && (T.preventDefault(), T.stopPropagation(), T.stopImmediatePropagation(), n().closeWindow(de.id));
   }
   function Ee(T) {
-    v(T) && (T.preventDefault(), T.stopPropagation(), T.stopImmediatePropagation(), O());
+    v(T) && (T.preventDefault(), T.stopPropagation(), T.stopImmediatePropagation(), C());
   }
   function Ne() {
     n().noteActivity();
@@ -45692,7 +45680,7 @@ function TM(e, t) {
     n().launcherOpen && T(Ke);
   });
   var it = h(We, 2), Ye = (T) => {
-    OT(T, { get controller() {
+    CT(T, { get controller() {
       return n();
     } });
   };
@@ -45719,13 +45707,13 @@ function TM(e, t) {
   QT(le, { get controller() {
     return n();
   } });
-  var ke = h(le, 2), Ce = (T) => {
+  var ke = h(le, 2), Oe = (T) => {
     lM(T, { get controller() {
       return n();
     } });
   };
   se(ke, (T) => {
-    n().lock.visible && T(Ce);
+    n().lock.visible && T(Oe);
   });
   var st = h(ke, 2), re = (T) => {
     AM(T, { get controller() {
