@@ -134,12 +134,12 @@ function showLaunchScreen() {
   $('[data-launch]').onclick = () => launchHummingOS(mode);
   $('[data-normal-launch]').onclick = showModes;
 }
-const BOOT_CACHE_VERSION = "hummingos-fallback-38";
+const BOOT_CACHE_VERSION = "hummingos-fallback-39";
 const FALLBACK_BOOT_FILES = [
   ["index.html", true, 713],
   ["app.js", true, 24923],
   ["storage.js", true, 36824],
-  ["desktop.js", true, 1958158],
+  ["desktop.js", true, 1960256],
   ["desktop.css", true, 231892],
   ["styles.css", true, 19497],
   ["assets/humminglogo.png", true, 11218],
