@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import type { DesktopController } from '../controller.svelte';
   import { THEMES } from '../controller.svelte';
   import type { AppRecord } from '../../applications/registry/types';
@@ -8,48 +7,19 @@
 
   let { controller }: { controller: DesktopController } = $props();
   const themeLabel = $derived(THEMES.find(theme => theme.id === controller.prefs.theme)?.label || controller.prefs.theme);
-  let contextOpen = $state(false);
 
   function openTaskbarMenu(event: MouseEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('button, input, select, textarea, a, .os-taskbar-context-menu')) return;
+    if (target?.closest('button, input, select, textarea, a')) return;
     if (event.type === 'contextmenu') event.preventDefault();
     event.stopPropagation();
-    contextOpen = !contextOpen;
-  }
 
-  function closeTaskbarMenuOutside(event: PointerEvent): void {
-    if (!contextOpen) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('.os-taskbar-context-menu')) return;
-    contextOpen = false;
+    const workspace = document.querySelector<HTMLElement>('#os-workspace')?.getBoundingClientRect();
+    const scale = controller.uiScale || 1;
+    const x = workspace ? (event.clientX - workspace.left) / scale : event.clientX;
+    const y = workspace ? (event.clientY - workspace.top) / scale : event.clientY;
+    controller.openTaskbarOptionsMenu(Math.max(6, x), Math.max(6, y));
   }
-
-  function closeTaskbarMenuOnEscape(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && contextOpen) {
-      event.preventDefault();
-      contextOpen = false;
-    }
-  }
-
-  function setTaskbarTransparency(value: number): void {
-    controller.prefs.taskbarTransparencyCustom = true;
-    controller.prefs.taskbarTransparency = Math.max(0, Math.min(90, Math.round(Number(value) || 0)));
-  }
-
-  function openTaskbarSettings(): void {
-    contextOpen = false;
-    controller.openApp('settings');
-  }
-
-  onMount(() => {
-    document.addEventListener('pointerdown', closeTaskbarMenuOutside, true);
-    document.addEventListener('keydown', closeTaskbarMenuOnEscape, true);
-    return () => {
-      document.removeEventListener('pointerdown', closeTaskbarMenuOutside, true);
-      document.removeEventListener('keydown', closeTaskbarMenuOnEscape, true);
-    };
-  });
 
   function reorderPinned(id: string, clientX: number): void {
     const buttons = Array.from(document.querySelectorAll<HTMLElement>('.os-pinned-apps button[data-open-app]'));
@@ -131,62 +101,4 @@
       <strong>{controller.clock.time}</strong>
     </button>
   </div>
-  {#if contextOpen}
-    <section class="os-taskbar-context-menu" role="menu" aria-label="Taskbar options" oncontextmenu={event => event.preventDefault()}>
-      <header>
-        <strong>Taskbar</strong>
-        <button type="button" aria-label="Close taskbar options" onclick={() => { contextOpen = false; }}>×</button>
-      </header>
-      <label class="os-taskbar-menu-row">
-        <span><b>Automatically hide</b><small>Reveal the taskbar when the pointer reaches the screen edge.</small></span>
-        <input type="checkbox" checked={controller.prefs.taskbarAutoHide} onchange={event => controller.setPref('taskbarAutoHide', (event.currentTarget as HTMLInputElement).checked)} />
-      </label>
-      <label class="os-taskbar-menu-row os-taskbar-menu-stacked">
-        <span><b>Transparency</b><small>{controller.taskbarTransparencyEffective}% transparent</small></span>
-        <input type="range" min="0" max="90" step="1" value={controller.taskbarTransparencyEffective} oninput={event => setTaskbarTransparency(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
-      </label>
-      <label class="os-taskbar-menu-row">
-        <span><b>Liquid glass</b><small>Blur and translucent glass appearance.</small></span>
-        <input type="checkbox" checked={controller.prefs.taskbarLiquidGlass} onchange={event => controller.setPref('taskbarLiquidGlass', (event.currentTarget as HTMLInputElement).checked)} />
-      </label>
-      <label class="os-taskbar-menu-row">
-        <span><b>Position</b></span>
-        <select value={controller.prefs.taskbarMode} onchange={event => controller.setPref('taskbarMode', (event.currentTarget as HTMLSelectElement).value as 'docked' | 'floating')}>
-          <option value="docked">Docked</option>
-          <option value="floating">Floating island</option>
-        </select>
-      </label>
-      {#if controller.prefs.taskbarMode === 'floating'}
-        <label class="os-taskbar-menu-row">
-          <span><b>Island top bar</b></span>
-          <input type="checkbox" checked={controller.prefs.islandTopBar} onchange={event => controller.setPref('islandTopBar', (event.currentTarget as HTMLInputElement).checked)} />
-        </label>
-        {#if controller.prefs.islandTopBar}
-          <label class="os-taskbar-menu-row os-taskbar-menu-stacked">
-            <span><b>Top bar transparency</b><small>{controller.prefs.topBarTransparency}%</small></span>
-            <input type="range" min="0" max="90" step="1" value={controller.prefs.topBarTransparency} oninput={event => { controller.prefs.topBarTransparency = Number((event.currentTarget as HTMLInputElement).value); }} onchange={() => controller.savePrefs()} />
-          </label>
-        {/if}
-      {/if}
-      <label class="os-taskbar-menu-row">
-        <span><b>Icon size</b></span>
-        <select value={controller.prefs.taskbarIconSize} onchange={event => controller.setPref('taskbarIconSize', (event.currentTarget as HTMLSelectElement).value as 'small' | 'normal' | 'large')}>
-          <option value="small">Small</option>
-          <option value="normal">Normal</option>
-          <option value="large">Large</option>
-        </select>
-      </label>
-      <label class="os-taskbar-menu-row">
-        <span><b>Show seconds</b></span>
-        <input type="checkbox" checked={controller.prefs.taskbarShowSeconds} onchange={event => controller.setPref('taskbarShowSeconds', (event.currentTarget as HTMLInputElement).checked)} />
-      </label>
-      <label class="os-taskbar-menu-row">
-        <span><b>Transparent while dragging</b></span>
-        <input type="checkbox" checked={controller.prefs.taskbarDragTransparent} onchange={event => controller.setPref('taskbarDragTransparent', (event.currentTarget as HTMLInputElement).checked)} />
-      </label>
-      <footer>
-        <button type="button" onclick={openTaskbarSettings}>Open all taskbar settings <span aria-hidden="true">↗</span></button>
-      </footer>
-    </section>
-  {/if}
 </nav>

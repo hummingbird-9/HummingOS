@@ -395,7 +395,7 @@ export class DesktopController {
   launcherQuery = $state('');
   quickOpen = $state(false);
   dateOpen = $state(false);
-  contextMenu = $state<{ open: boolean; x: number; y: number; appId?: string; source?: 'desktop' | 'taskbar'; windowId?: string }>({ open: false, x: 0, y: 0 });
+  contextMenu = $state<{ open: boolean; x: number; y: number; appId?: string; source?: 'desktop' | 'taskbar' | 'taskbar-options'; windowId?: string }>({ open: false, x: 0, y: 0 });
   aboutOpen = $state(false);
   lock = $state<LockState>({ visible: false, reason: 'signin', ask: false, error: '', hint: '', attempts: 0, busy: false });
   installPrompt = $state<InstallPromptState | null>(null);
@@ -1295,6 +1295,18 @@ export class DesktopController {
     this.quickOpen = false;
     this.launcherOpen = false;
     this.contextMenu.open = false;
+  }
+
+  openTaskbarOptionsMenu(x: number, y: number): void {
+    if (this.lock.visible) return;
+    if (this.startupSignInRequired) {
+      this.showToast('Sign in to use HummingOS');
+      return;
+    }
+    this.launcherOpen = false;
+    this.quickOpen = false;
+    this.dateOpen = false;
+    this.contextMenu = { open: true, x, y, source: 'taskbar-options' };
   }
 
   openContextMenu(x: number, y: number): void {
