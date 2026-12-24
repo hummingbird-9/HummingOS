@@ -642,7 +642,7 @@ export class DesktopController {
       try {
         await this.ensureVirtualDirectory(path);
       } catch (error) {
-        // OPFS mkdir is idempotent. IndexedDB fallback may signal an existing folder.
+        // Allow existing folders.
         const rows = await listSystemDir(this, parent);
         if (!rows.some(row => row.kind === 'dir' && row.name === baseName(path))) throw error;
       }
@@ -859,13 +859,13 @@ export class DesktopController {
     await this.ensureVirtualDirectory(DESKTOP_DIR);
     const hidden = new Set(this.prefs.desktopHiddenAppIds);
 
-    // Taskbar pins do not hide or delete their matching Desktop launchers.
+    // Keep Desktop launchers when pinned.
     for (const app of this.apps) {
       if (hidden.has(app.id)) continue;
       await this.ensureDesktopShortcut(app, this.iconPositions[app.id]);
     }
 
-    // Convert the previous preference-only desktop icons to real ~/Desktop launchers.
+    // Migrate old app icons.
     for (const id of this.prefs.desktopAppIds.slice()) {
       const app = this.appFor(id);
       if (!app || hidden.has(id)) continue;
@@ -1580,7 +1580,7 @@ export class DesktopController {
 
   pinApp(appId: string): void {
     if (!this.appFor(appId) || this.prefs.pinnedAppIds.includes(appId)) return;
-    // Taskbar pins and Desktop shortcuts are independent placements of the same app.
+    // Keep pins and shortcuts separate.
     this.prefs.pinnedAppIds = [...this.prefs.pinnedAppIds, appId];
     this.savePrefs();
   }
