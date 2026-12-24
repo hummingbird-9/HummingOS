@@ -84,8 +84,10 @@
       <button type="button" role="menuitem" onclick={() => { controller.pinApp(menuState.appId!); controller.closePanels(); }}>Add to taskbar</button>
     {/if}
     <div class="os-context-divider"></div>
-    <button type="button" role="menuitem" disabled={!canMove(-1)} onclick={() => move(-1)}>Move left</button>
-    <button type="button" role="menuitem" disabled={!canMove(1)} onclick={() => move(1)}>Move right</button>
+    {#if menuState.source === 'taskbar'}
+      <button type="button" role="menuitem" disabled={!canMove(-1)} onclick={() => move(-1)}>Move left</button>
+      <button type="button" role="menuitem" disabled={!canMove(1)} onclick={() => move(1)}>Move right</button>
+    {/if}
     <button type="button" role="menuitem" onclick={refresh}>Refresh</button>
     <div class="os-context-divider"></div>
     <button type="button" role="menuitem" disabled={!isPinned} onclick={removeFromTaskbar}>Remove from taskbar</button>
