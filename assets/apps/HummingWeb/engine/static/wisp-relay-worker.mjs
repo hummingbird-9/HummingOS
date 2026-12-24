@@ -1,5 +1,5 @@
-// Cloudflare Worker that relays Wisp sessions (v1 and v2) over WebSockets.
-// Deploy this file to each HummingProxy relay Worker. The client app does not load it.
+// Relay Wisp sessions over WebSockets.
+// Deploy to each HummingProxy relay Worker.
 import { connect } from 'cloudflare:sockets';
 
 const KIND = { CONNECT: 1, DATA: 2, CONTINUE: 3, CLOSE: 4, INFO: 5 };
@@ -18,8 +18,8 @@ const BUFFER_CHUNKS = 128;
 const MAX_STREAMS = 256;
 const MAX_DATA = 64 * 1024;
 const CONNECT_TIMEOUT_MS = 8000;
-// Cloudflare Workers count unsent WebSocket data as isolate memory (128 MB limit).
-// Keep the outgoing queue small so slow clients cannot get the worker stopped.
+// Queued WebSocket data counts against isolate memory.
+// Limit queued data for slow clients.
 const OUTGOING_HIGH_WATER = 2 * 1024 * 1024;
 const OUTGOING_WAIT_MS = 2;
 
@@ -61,7 +61,7 @@ function dataFrame(stream, chunk) {
 }
 
 function infoFrame() {
-  // Wisp v2 hello: major 2, minor 0, extension Confirm (id 5, empty payload).
+  // Wisp v2 hello packet.
   return new Uint8Array([KIND.INFO, 0, 0, 0, 0, 2, 0, CONFIRM_EXTENSION, 0, 0, 0, 0]);
 }
 

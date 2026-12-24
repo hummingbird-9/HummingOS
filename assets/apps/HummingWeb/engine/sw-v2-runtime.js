@@ -3,8 +3,7 @@ scramjetControllerUrl.searchParams.set('humming-runtime', '20261220-scramjet2-rp
 importScripts(scramjetControllerUrl.href);
 const proxyPrefix=new URL('p/',self.registration.scope).pathname;
 
-// Lightweight proxy-side ad/tracker filter. Destination URLs are decoded from
-// Scramjet's local proxy path before the request reaches the Wisp transport.
+// Filter ads and trackers before Wisp.
 let hummingAdblockEnabled = true;
 let hummingAdblockExplicitlySet = false;
 let hummingAdblockLoadPromise = null;
@@ -147,9 +146,7 @@ function hummingIsBlockedAdOrTracker(target){
   return false;
 }
 
-// Buffer POST bodies before handing them to Epoxy. Service Workers expose
-// request bodies as streams, but Epoxy needs the byte length to frame the
-// outgoing request correctly (Content-Length rather than unknown-length data).
+// Buffer POST bodies for Epoxy.
 async function hummingRouteWithBodyBytes(event){
   const request=event.request;
   if(!request.body)return $scramjetController.route(event);
@@ -204,9 +201,7 @@ async function hummingHandleProxiedRequest(event,url){
     }
   }
   const response=hummingStripLinkIntegrity(await hummingRouteWithBodyBytes(event));
-  // Some Google /goto tokens expose the real target in Location but return
-  // a non-3xx status. Browsers ignore Location on those responses, so turn
-  // only this Google redirect endpoint into a normal HTTP redirect.
+  // Convert Google /goto Location headers into redirects.
   if(destination&&
     (destination.hostname==='google.com'||destination.hostname==='www.google.com')&&
     destination.pathname==='/goto'&&

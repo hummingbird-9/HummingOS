@@ -2571,8 +2571,7 @@
       notifyHummingNavigation(nextUrl, nextTitle || nextUrl);
       changed = true;
     }
-    // A fresh engine tab reports its default "New tab" title with no URL before it navigates.
-    // Do not let that temporary title replace the title of a restored tab.
+    // Keep restored tab titles while tabs load.
     if (nextTitle && (nextUrl || !tab.url) && nextTitle !== tab.title) {
       tab.title = nextTitle;
       if (tab.history[tab.historyIndex]) tab.history[tab.historyIndex].title = nextTitle;
