@@ -101,6 +101,20 @@
     );
   }
 
+  function onVfsContext(event: MouseEvent, item: typeof controller.desktopVfsItems[number]): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (item.kind !== 'app' || !item.appId) return;
+    const area = document.querySelector<HTMLElement>('#os-workspace')?.getBoundingClientRect();
+    const scale = controller.uiScale || 1;
+    controller.openIconContextMenu(
+      item.appId,
+      'desktop',
+      area ? (event.clientX - area.left) / scale : event.clientX,
+      area ? (event.clientY - area.top) / scale : event.clientY
+    );
+  }
+
   function clampAll(): void {
     const next: Record<string, IconPoint> = {};
     for (const id of ids) {
@@ -156,6 +170,7 @@
       onpointercancel={onPointerUp}
       ondragstart={event => event.preventDefault()}
       onclick={event => onClick(event, item.id, true)}
+      oncontextmenu={event => onVfsContext(event, item)}
       aria-label={item.name}
     >
       <span class="os-app-icon os-desktop-vfs-icon" data-app-icon={item.kind === 'app' ? item.appId : item.id}>

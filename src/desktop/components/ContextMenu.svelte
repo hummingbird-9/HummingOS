@@ -86,12 +86,15 @@
     <button type="button" role="menuitem" onclick={refresh}>Refresh</button>
     <div class="os-context-divider"></div>
     <button type="button" role="menuitem" disabled={!isPinned} onclick={removeFromTaskbar}>Remove from taskbar</button>
-    <button type="button" role="menuitem" class="os-context-danger" onclick={() => controller.moveAppToTrash(menuState.appId!)}>Move to trash</button>
+    {#if menuState.source === 'desktop'}
+      <button type="button" role="menuitem" class="os-context-danger" onclick={() => { controller.removeDesktopApp(menuState.appId!); controller.closePanels(); }}>Remove from Desktop</button>
+    {/if}
   {:else}
     <button type="button" role="menuitem" onclick={() => arrange('top')}>Arrange icons to top</button>
     <button type="button" role="menuitem" onclick={() => arrange('left')}>Arrange icons to left</button>
     <button type="button" role="menuitem" onclick={() => arrange('right')}>Arrange icons to right</button>
     <div class="os-context-divider"></div>
+    <button type="button" role="menuitem" onclick={() => { controller.closePanels(); controller.openApp('settings'); }}>Open Settings</button>
     <button type="button" role="menuitem" onclick={() => { controller.closePanels(); controller.openApp('settings'); }}>Change wallpaper</button>
     <button type="button" role="menuitem" onclick={refresh}>Refresh desktop</button>
   {/if}
