@@ -63,6 +63,7 @@
 
   const PLACE_ITEMS: SidebarItem[] = [
     { id: 'home', label: 'Home', icon: 'home', image: folderImage(FS_HOME), path: FS_HOME },
+    { id: 'applications', label: 'Applications', icon: 'applications', image: folderImage('/apps'), path: '/apps' },
     { id: 'desktop', label: 'Desktop', icon: 'desktop', image: folderImage(FS_HOME + '/Desktop'), path: FS_HOME + '/Desktop' },
     { id: 'documents', label: 'Documents', icon: 'documents', image: folderImage(FS_HOME + '/Documents'), path: FS_HOME + '/Documents' },
     { id: 'downloads', label: 'Downloads', icon: 'downloads', image: folderImage(FS_HOME + '/Downloads'), path: FS_HOME + '/Downloads' },

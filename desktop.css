@@ -2105,3 +2105,52 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 .os-root[data-theme] :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu) .os-context-menu .os-context-divider{background:var(--panel-line)!important}
 .os-root[data-theme] :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu) .os-context-menu button.os-context-danger{color:#b23a36!important}
 .os-root:is([data-theme="night"],[data-theme="graphite"],[data-theme="forest"])[data-theme] :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu) .os-context-menu button.os-context-danger{color:#ffaaa3!important}
+
+
+/* Taskbar context menu, opened by right-clicking an unused part of the bar. */
+.os-taskbar{overflow:visible!important}
+.os-taskbar-context-menu{
+  position:absolute!important;z-index:2147483001!important;left:12px!important;bottom:calc(100% + 9px)!important;
+  width:min(340px,calc(100vw - 24px))!important;max-height:min(72vh,560px)!important;overflow:auto!important;
+  display:flex;flex-direction:column;gap:3px;padding:11px!important;
+  border:1px solid var(--desk-line)!important;border-radius:12px!important;
+  background:var(--desk-panel)!important;color:var(--desk-text)!important;
+  box-shadow:0 16px 48px #0008!important;backdrop-filter:blur(26px) saturate(1.2)!important;
+  text-align:left!important;transform:none!important
+}
+.os-taskbar-context-menu>header,.os-taskbar-context-menu>footer{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 3px 8px;
+  color:var(--desk-text);font-size:12px
+}
+.os-taskbar-context-menu>header button{
+  width:25px!important;min-width:25px!important;height:25px!important;border-radius:6px!important;
+  background:transparent!important;color:var(--desk-muted)!important;font-size:17px!important
+}
+.os-taskbar-context-menu>header button:hover{background:#ffffff18!important}
+.os-taskbar-menu-row{
+  min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:7px 8px;border:1px solid transparent;border-radius:7px;color:var(--desk-text);font-size:11px
+}
+.os-taskbar-menu-row:hover{background:#ffffff0b;border-color:var(--desk-line)}
+.os-taskbar-menu-row>span{min-width:0;display:flex;flex-direction:column;gap:3px}
+.os-taskbar-menu-row b{font-size:10px;font-weight:600}
+.os-taskbar-menu-row small{color:var(--desk-muted);font-size:9px;line-height:1.35}
+.os-taskbar-menu-row input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.os-taskbar-menu-row input[type=range]{width:100%;accent-color:var(--accent)}
+.os-taskbar-menu-row select{
+  max-width:145px;padding:6px 8px;border:1px solid var(--desk-line);border-radius:6px;
+  background:#ffffff12;color:var(--desk-text);font:inherit
+}
+.os-taskbar-menu-row select option{background:#1b2025;color:#f5f7f8}
+.os-taskbar-menu-stacked{align-items:stretch;flex-direction:column;gap:7px}
+.os-taskbar-context-menu>footer{padding:8px 3px 1px;border-top:1px solid var(--desk-line)}
+.os-taskbar-context-menu>footer button{
+  width:100%!important;height:34px!important;min-height:34px!important;padding:0 10px!important;
+  border:1px solid var(--desk-line)!important;border-radius:7px!important;background:#ffffff0b!important;
+  color:var(--desk-text)!important;font-size:10px!important;text-align:left!important
+}
+.os-taskbar-context-menu>footer button:hover{background:#ffffff18!important}
+.os-root[data-theme="light"] .os-taskbar-context-menu{background:rgba(248,250,249,.96)!important;color:#202729!important}
+@media(max-width:520px){
+  .os-taskbar-context-menu{left:6px!important;width:min(340px,calc(100vw - 12px))!important;max-height:68vh!important}
+}

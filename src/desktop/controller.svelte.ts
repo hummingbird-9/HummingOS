@@ -8,7 +8,8 @@ import { AppRegistry } from '../applications/registry/registry';
 import type { AppCategory, AppRecord, StorageLike } from '../applications/registry/types';
 import type { HostBridge, HostBridgeMessages } from '../sdk/host';
 import { createAppHostBridge } from './host-bridge';
-import { ensureUnifiedFiles, listSystemDir, readSystemBlob, readSystemText } from './system-files';
+import { createSystemFolder, createSystemTextFile, deleteSystemEntry, ensureUnifiedFiles, listSystemDir, readSystemBlob, readSystemText } from './system-files';
+import { APPLICATION_SOURCE_FILES } from './app-source';
 import { guessFileMime } from './file-types';
 
 export type ThemeName = 'light' | 'night' | 'graphite' | 'forest';
@@ -41,6 +42,7 @@ export interface Prefs {
   monochromeIconTint: boolean;
   monochromeIconColor: string;
   desktopAppIds: string[];
+  desktopHiddenAppIds: string[];
   pinnedAppIds: string[];
   clock24Hour: boolean;
   showDesktopIcons: boolean;
@@ -250,6 +252,7 @@ function defaultPrefs(): Prefs {
     appIconRadius: 12,
     appIconSize: 38,
     desktopAppIds: DESKTOP_ICON_APPS.slice(),
+    desktopHiddenAppIds: [],
     pinnedAppIds: PINNED_APPS.slice(),
     clock24Hour: false,
     showDesktopIcons: true,
@@ -318,6 +321,7 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     appIconRadius,
     appIconSize,
     desktopAppIds: normalizeIdList(raw.desktopAppIds, DESKTOP_ICON_APPS),
+    desktopHiddenAppIds: normalizeIdList(raw.desktopHiddenAppIds, []),
     pinnedAppIds: normalizeIdList(raw.pinnedAppIds, PINNED_APPS),
     clock24Hour: raw.clock24Hour === true,
     showDesktopIcons: raw.showDesktopIcons !== false,
@@ -473,6 +477,8 @@ export class DesktopController {
       if (this.storage?.opfsAvailable === false) console.info('[HummingOS] OPFS is not available. Application packages use IndexedDB storage.');
       this.startAutoLock();
       await ensureUnifiedFiles(this);
+      await this.ensureApplicationFilesystem();
+      await this.syncDesktopShortcuts();
       await this.refreshDesktopItems();
       this.ready = true;
     } catch (error) {
@@ -585,6 +591,304 @@ export class DesktopController {
   async refreshApps(): Promise<void> {
     await this.registry.load();
     this.apps = this.registry.getAll();
+    await this.ensureApplicationFilesystem();
+    await this.syncDesktopShortcuts();
+    await this.refreshDesktopItems();
+  }
+
+  private async ensureVirtualDirectory(path: string): Promise<void> {
+    const storage = this.storage as unknown as { vfsMakeDir?: (value: string) => Promise<unknown> } | null;
+    if (storage?.vfsMakeDir) {
+      await storage.vfsMakeDir(path);
+      return;
+    }
+    await createSystemFolder(this, path);
+  }
+
+  private appFilesystemDirectory(appId: string): string {
+    const segment = String(appId || 'app').replace(/[^a-zA-Z0-9._-]/g, '-').replace(/^\.+/, '').slice(0, 80) || 'app';
+    return '/apps/' + segment;
+  }
+
+  private async ensureApplicationFilesystem(): Promise<void> {
+    const storage = this.storage as unknown as {
+      vfsMakeDir?: (path: string) => Promise<unknown>;
+      vfsWriteText?: (path: string, text: string) => Promise<unknown>;
+      appListFiles?: (appId: string) => Promise<string[]>;
+      appReadFile?: (appId: string, path: string) => Promise<Blob | null>;
+    } | null;
+
+    const ensuredDirectories = new Set<string>();
+    const fileNamesByDirectory = new Map<string, Set<string>>();
+
+    const parentOf = (path: string): string => {
+      const index = path.lastIndexOf('/');
+      return index <= 0 ? '/' : path.slice(0, index);
+    };
+    const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
+
+    const ensureDirectory = async (rawPath: string): Promise<void> => {
+      const path = rawPath.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
+      if (path === '/' || ensuredDirectories.has(path)) return;
+      const parent = parentOf(path);
+      await ensureDirectory(parent);
+      try {
+        await this.ensureVirtualDirectory(path);
+      } catch (error) {
+        // OPFS mkdir is idempotent. IndexedDB fallback may signal an existing folder.
+        const rows = await listSystemDir(this, parent);
+        if (!rows.some(row => row.kind === 'dir' && row.name === baseName(path))) throw error;
+      }
+      ensuredDirectories.add(path);
+    };
+
+    const writeFileIfMissing = async (rawPath: string, content: string): Promise<void> => {
+      const path = rawPath.replace(/\\/g, '/');
+      const parent = parentOf(path);
+      const name = baseName(path);
+      await ensureDirectory(parent);
+      let existing = fileNamesByDirectory.get(parent);
+      if (!existing) {
+        const rows = await listSystemDir(this, parent);
+        existing = new Set(rows.filter(row => row.kind === 'file').map(row => row.name));
+        fileNamesByDirectory.set(parent, existing);
+      }
+      if (existing.has(name)) return; // Preserve edits made in the Files app.
+      if (storage?.vfsWriteText) await storage.vfsWriteText(path, content);
+      else await createSystemTextFile(this, path, content);
+      existing.add(name);
+    };
+
+    await ensureDirectory('/apps');
+    await writeFileIfMissing('/apps/README.md',
+      'HummingOS application source\n\n' +
+      'Each application has a folder under /apps containing its launcher, manifest and readable source files. ' +
+      'Built-in source is mirrored from the existing repository directories; those canonical directories are not moved. ' +
+      'Source files can be opened and edited in Files / Text Editor. Edits saved here update this virtual source mirror; ' +
+      'they do not hot-patch the already-built desktop bundle. Rebuild the HummingOS source to activate code changes.\n');
+
+    const sourceAppByFile: Record<string, string> = {
+      'BrowserApp.svelte': 'browser',
+      'FilesApp.svelte': 'files',
+      'TextEditorApp.svelte': 'editor',
+      'CalculatorApp.svelte': 'calculator',
+      'GamesApp.svelte': 'games',
+      'SettingsApp.svelte': 'settings',
+      'StudioApp.svelte': 'appstudio'
+    };
+
+    const sourceTargets: Array<{ appId: string; relative: string; content: string }> = [];
+    for (const source of APPLICATION_SOURCE_FILES) {
+      const repositoryPath = String(source.path || '').replace(/\\/g, '/');
+      if (typeof source.content !== 'string' || source.content.length > 1024 * 1024) continue;
+
+      if (repositoryPath.startsWith('src/desktop/apps/console/')) {
+        sourceTargets.push({
+          appId: 'console',
+          relative: repositoryPath.slice('src/desktop/apps/'.length),
+          content: source.content
+        });
+      } else if (repositoryPath.startsWith('src/desktop/apps/')) {
+        const relative = repositoryPath.slice('src/desktop/apps/'.length);
+        const appId = sourceAppByFile[baseName(relative)];
+        if (appId) sourceTargets.push({ appId, relative, content: source.content });
+        else sourceTargets.push({ appId: '_system', relative: 'desktop/apps/' + relative, content: source.content });
+      } else if (repositoryPath.startsWith('src/desktop/')) {
+        sourceTargets.push({ appId: '_system', relative: 'desktop/' + repositoryPath.slice('src/desktop/'.length), content: source.content });
+      } else if (repositoryPath.startsWith('src/applications/')) {
+        sourceTargets.push({ appId: '_system', relative: 'applications/' + repositoryPath.slice('src/applications/'.length), content: source.content });
+      } else if (repositoryPath.startsWith('src/sdk/')) {
+        sourceTargets.push({ appId: '_system', relative: 'sdk/' + repositoryPath.slice('src/sdk/'.length), content: source.content });
+      }
+    }
+
+    const systemSourceCount = sourceTargets.filter(source => source.appId === '_system').length;
+    await ensureDirectory('/apps/_system');
+    await writeFileIfMissing('/apps/_system/manifest.json', JSON.stringify({
+      id: '_system',
+      name: 'HummingOS System Source',
+      description: 'Shared desktop components, application registry, runtimes and SDK source',
+      sourceDirectory: '/apps/_system/source',
+      sourceFiles: systemSourceCount
+    }, null, 2) + '\n');
+    await writeFileIfMissing('/apps/_system/README.md',
+      'HummingOS shared source\n\n' +
+      'This folder contains the shared desktop shell, app registry, runtimes, components and SDK source. ' +
+      'Application-specific source is in the corresponding app folder.\n');
+
+    for (const app of this.apps) {
+      const directory = this.appFilesystemDirectory(app.id);
+      await ensureDirectory(directory);
+      const appSources = sourceTargets.filter(source => source.appId === app.id);
+      const manifest = {
+        id: app.id,
+        name: app.name,
+        description: app.description,
+        version: app.version,
+        runtime: app.runtime,
+        category: app.category,
+        component: app.component || null,
+        entry: app.entry || null,
+        sourceDirectory: directory + '/source',
+        sourceFiles: appSources.length,
+        source: app.source,
+        icon: app.icon || app.iconFallback || '',
+        launcher: 'launch.js',
+        storage: app.source === 'builtin' ? 'bundled repository source mirror' : 'HummingOS application storage (OPFS/IndexedDB)'
+      };
+      await writeFileIfMissing(directory + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+      await writeFileIfMissing(directory + '/README.md',
+        app.name + '\n\n' +
+        'Application ID: ' + app.id + '\n' +
+        'Readable source files are in ./source.\n' +
+        'The canonical built-in source remains in the HummingOS repository.\n');
+      await writeFileIfMissing(directory + '/launch.js',
+        '// HummingOS launcher shim for ' + app.name.replace(/[\r\n]/g, ' ') + '\n' +
+        'const appId = ' + JSON.stringify(app.id) + ';\n' +
+        'const desktop = window.HummingOSDesktop;\n' +
+        'if (!desktop || typeof desktop.openApp !== \"function\") throw new Error(\"HummingOS desktop is not ready\");\n' +
+        'desktop.openApp(appId);\n');
+    }
+
+    for (const source of sourceTargets) {
+      const parts = source.relative.split('/').filter(part => part && part !== '.' && part !== '..');
+      if (!parts.length || parts.some(part => part.startsWith('.'))) continue;
+      const directory = this.appFilesystemDirectory(source.appId);
+      await writeFileIfMissing(directory + '/source/' + parts.join('/'), source.content);
+    }
+
+    const textFilePattern = /\.(?:js|mjs|cjs|ts|tsx|jsx|css|html?|json|svelte|md|txt|ya?ml|xml|svg)$/i;
+    for (const app of this.apps) {
+      if (app.source === 'builtin') continue;
+      const directory = this.appFilesystemDirectory(app.id);
+      const appFiles = new Map<string, string>();
+      for (const [path, content] of Object.entries(app.files || {})) {
+        if (typeof content === 'string' && content.length <= 1024 * 1024 && !content.startsWith('data:') && textFilePattern.test(path)) {
+          appFiles.set(path, content);
+        }
+      }
+      if (typeof app.html === 'string' && app.html.length <= 1024 * 1024) appFiles.set('index.html', app.html);
+
+      if (storage?.appListFiles && storage?.appReadFile) {
+        try {
+          const packagePaths = await storage.appListFiles(app.id);
+          for (const rawPath of packagePaths.slice(0, 300)) {
+            const path = String(rawPath || '').replace(/\\/g, '/');
+            const parts = path.split('/').filter(part => part && part !== '.' && part !== '..');
+            if (!parts.length || parts.some(part => part.startsWith('.')) || !textFilePattern.test(parts[parts.length - 1])) continue;
+            try {
+              const blob = await storage.appReadFile(app.id, path);
+              if (!blob || blob.size > 1024 * 1024) continue;
+              appFiles.set(parts.join('/'), await blob.text());
+            } catch {}
+          }
+        } catch {}
+      }
+
+      for (const [rawPath, content] of appFiles) {
+        const parts = rawPath.replace(/\\/g, '/').split('/').filter(part => part && part !== '.' && part !== '..');
+        if (!parts.length || parts.some(part => part.startsWith('.'))) continue;
+        await writeFileIfMissing(directory + '/source/' + parts.join('/'), content);
+      }
+    }
+
+    for (const source of sourceTargets.filter(item => item.appId === '_system')) {
+      const parts = source.relative.split('/').filter(part => part && part !== '.' && part !== '..');
+      if (!parts.length || parts.some(part => part.startsWith('.'))) continue;
+      await writeFileIfMissing('/apps/_system/source/' + parts.join('/'), source.content);
+    }
+  }
+
+  private async ensureDesktopShortcut(app: AppRecord, point?: { x: number; y: number }): Promise<void> {
+    await this.ensureVirtualDirectory(DESKTOP_DIR);
+    const rows = await listSystemDir(this, DESKTOP_DIR);
+    let existingPath = '';
+    for (const row of rows) {
+      if (row.kind !== 'file' || !/\.desktop$/i.test(row.name)) continue;
+      try {
+        const content = await readSystemText(this, row);
+        const shortcut = this.resolveDesktopShortcut(row.name, content);
+        if (shortcut?.app.id === app.id) { existingPath = row.path; break; }
+      } catch {}
+    }
+    if (!existingPath) {
+      const safeName = String(app.name || app.id).replace(/[\\/:*?\"<>|\x00-\x1f]/g, '-').trim().slice(0, 100) || app.id;
+      let fileName = safeName + '.desktop';
+      let suffix = 2;
+      while (rows.some(row => row.name.toLowerCase() === fileName.toLowerCase())) {
+        fileName = safeName + ' (' + suffix++ + ').desktop';
+      }
+      existingPath = DESKTOP_DIR + '/' + fileName;
+      const desktopEntry =
+        '[Desktop Entry]\n' +
+        'Type=Application\n' +
+        'Name=' + String(app.name || app.id).replace(/[\r\n]/g, ' ') + '\n' +
+        'Exec=' + app.id + '\n' +
+        'Id=' + app.id + '\n' +
+        'Icon=' + String(app.icon || app.iconFallback || '').replace(/[\r\n]/g, '') + '\n' +
+        'Comment=' + String(app.description || 'Launch ' + app.name).replace(/[\r\n]/g, ' ') + '\n';
+      await createSystemTextFile(this, existingPath, desktopEntry);
+    }
+
+    const shortcutId = 'desk:app:' + existingPath;
+    const oldPoint = point || this.iconPositions[app.id];
+    if (oldPoint) {
+      const positions = { ...this.iconPositions, [shortcutId]: { x: Math.round(oldPoint.x), y: Math.round(oldPoint.y) } };
+      if (app.id !== shortcutId) delete positions[app.id];
+      this.iconPositions = positions;
+      this.savePrefs();
+    }
+  }
+
+  private async syncDesktopShortcuts(): Promise<void> {
+    await this.ensureVirtualDirectory(DESKTOP_DIR);
+    const hidden = new Set(this.prefs.desktopHiddenAppIds);
+    const pinned = new Set(this.prefs.pinnedAppIds);
+
+    for (const app of this.apps) {
+      if (hidden.has(app.id) || pinned.has(app.id)) continue;
+      await this.ensureDesktopShortcut(app, this.iconPositions[app.id]);
+    }
+
+    // Convert the previous preference-only desktop icons to real ~/Desktop launchers.
+    for (const id of this.prefs.desktopAppIds.slice()) {
+      const app = this.appFor(id);
+      if (!app || hidden.has(id) || pinned.has(id)) continue;
+      await this.ensureDesktopShortcut(app, this.iconPositions[id]);
+    }
+
+    if (this.prefs.desktopAppIds.length) {
+      this.prefs.desktopAppIds = [];
+      this.savePrefs();
+    }
+    await this.refreshDesktopItems();
+
+    const positions = { ...this.iconPositions };
+    let changed = false;
+    for (const item of this.desktopVfsItems) {
+      if (item.kind !== 'app' || !item.appId || !positions[item.appId]) continue;
+      positions[item.id] = positions[item.appId];
+      delete positions[item.appId];
+      changed = true;
+    }
+    if (changed) {
+      this.iconPositions = positions;
+      this.savePrefs();
+    }
+  }
+
+  private async removeDesktopShortcutsForApp(appId: string): Promise<void> {
+    const items = this.desktopVfsItems.filter(item => item.kind === 'app' && item.appId === appId);
+    for (const item of items) {
+      try {
+        await deleteSystemEntry(this, {
+          key: item.id, name: item.name, kind: 'file', path: item.path,
+          source: item.source, backend: item.source
+        });
+      } catch (error) {
+        console.warn('[HummingOS] Could not remove desktop shortcut ' + item.path, error);
+      }
+    }
     await this.refreshDesktopItems();
   }
 
@@ -634,7 +938,7 @@ export class DesktopController {
         try { content = await readSystemText(this, entry); } catch {}
         const shortcut = this.resolveDesktopShortcut(entry.name, content);
         if (shortcut) {
-          if (DESKTOP_ICON_APPS.includes(shortcut.app.id) || shortcuts.has(shortcut.app.id)) continue;
+          if (shortcuts.has(shortcut.app.id)) continue;
           shortcuts.add(shortcut.app.id);
           items.push({ id: 'desk:app:' + entry.path, kind: 'app', name: shortcut.label, path: entry.path, source, appId: shortcut.app.id });
           continue;
@@ -751,6 +1055,7 @@ export class DesktopController {
       appIconRevision: 2,
       appIconSize: this.prefs.appIconSize,
       desktopAppIds: [...this.prefs.desktopAppIds],
+      desktopHiddenAppIds: [...this.prefs.desktopHiddenAppIds],
       pinnedAppIds: [...this.prefs.pinnedAppIds],
       clock24Hour: this.prefs.clock24Hour,
       showDesktopIcons: this.prefs.showDesktopIcons,
@@ -1004,26 +1309,33 @@ export class DesktopController {
     const next = this.prefs.pinnedAppIds.filter(id => id !== appId);
     if (next.length === this.prefs.pinnedAppIds.length) return;
     this.prefs.pinnedAppIds = next;
+    this.prefs.desktopHiddenAppIds = this.prefs.desktopHiddenAppIds.filter(id => id !== appId);
     this.savePrefs();
+    const app = this.appFor(appId);
+    if (app) void this.ensureDesktopShortcut(app).then(() => this.refreshDesktopItems()).catch(() => {});
   }
 
   removeDesktopApp(appId: string): void {
-    const next = this.prefs.desktopAppIds.filter(id => id !== appId);
-    if (next.length === this.prefs.desktopAppIds.length) return;
-    this.prefs.desktopAppIds = next;
+    this.prefs.desktopAppIds = this.prefs.desktopAppIds.filter(id => id !== appId);
+    if (!this.prefs.desktopHiddenAppIds.includes(appId)) {
+      this.prefs.desktopHiddenAppIds = [...this.prefs.desktopHiddenAppIds, appId];
+    }
     if (this.iconPositions[appId]) {
       const { [appId]: _removed, ...rest } = this.iconPositions;
       this.iconPositions = rest;
     }
     this.savePrefs();
+    void this.removeDesktopShortcutsForApp(appId);
   }
 
   moveAppToTrash(appId: string): void {
     this.removeDesktopApp(appId);
-    this.unpinApp(appId);
+    this.prefs.pinnedAppIds = this.prefs.pinnedAppIds.filter(id => id !== appId);
+    if (!this.prefs.desktopHiddenAppIds.includes(appId)) this.prefs.desktopHiddenAppIds = [...this.prefs.desktopHiddenAppIds, appId];
+    this.savePrefs();
     this.closePanels();
     const app = this.appFor(appId);
-    this.showToast((app?.name || 'App') + ' moved to trash');
+    this.showToast((app?.name || 'App') + ' removed from Desktop and taskbar');
   }
 
   moveAppIcon(appId: string, source: 'desktop' | 'taskbar', delta: number, windowId = ''): void {
@@ -1230,21 +1542,23 @@ export class DesktopController {
   }
 
   addDesktopApp(appId: string, point?: { x: number; y: number }): void {
-    if (!this.appFor(appId)) return;
-    if (!this.prefs.desktopAppIds.includes(appId)) {
-      this.prefs.desktopAppIds = [...this.prefs.desktopAppIds, appId];
-    }
-    if (point) {
-      this.iconPositions = { ...this.iconPositions, [appId]: { x: Math.round(point.x), y: Math.round(point.y) } };
-    }
+    const app = this.appFor(appId);
+    if (!app) return;
+    this.prefs.desktopHiddenAppIds = this.prefs.desktopHiddenAppIds.filter(id => id !== appId);
+    if (point) this.iconPositions = { ...this.iconPositions, [appId]: { x: Math.round(point.x), y: Math.round(point.y) } };
     this.savePrefs();
+    void this.ensureDesktopShortcut(app, point).then(() => this.refreshDesktopItems()).catch(error => {
+      this.showToast('Could not add ' + app.name + ' to Desktop', 'error');
+      console.warn('[HummingOS] Desktop shortcut creation failed', error);
+    });
   }
 
   pinApp(appId: string): void {
-    if (!this.appFor(appId)) return;
-    if (this.prefs.pinnedAppIds.includes(appId)) return;
+    if (!this.appFor(appId) || this.prefs.pinnedAppIds.includes(appId)) return;
     this.prefs.pinnedAppIds = [...this.prefs.pinnedAppIds, appId];
+    this.prefs.desktopHiddenAppIds = this.prefs.desktopHiddenAppIds.filter(id => id !== appId);
     this.savePrefs();
+    void this.removeDesktopShortcutsForApp(appId);
   }
 
   reorderPinnedApps(ids: string[], persist = true): void {
