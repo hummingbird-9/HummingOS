@@ -37,6 +37,7 @@ export interface Prefs {
   hummingbirdIcons: boolean;
   monochromeIcons: boolean;
   appCornerRadius: number;
+  popupCornerRadius: number;
   appIconRadius: number;
   appIconSize: number;
   monochromeIconTint: boolean;
@@ -249,6 +250,7 @@ function defaultPrefs(): Prefs {
     monochromeIconTint: false,
     monochromeIconColor: '#2f9f62',
     appCornerRadius: 3,
+    popupCornerRadius: 12,
     appIconRadius: 12,
     appIconSize: 38,
     desktopAppIds: DESKTOP_ICON_APPS.slice(),
@@ -288,6 +290,10 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
   const appCornerRadius = Number.isFinite(radiusValue)
     ? (cornerRevision < 5 && (roundedRadius === 9 || (cornerRevision < 4 && [3, 5, 6].includes(roundedRadius))) ? base.appCornerRadius : Math.max(0, Math.min(24, roundedRadius)))
     : base.appCornerRadius;
+  const popupRadiusValue = Number(raw.popupCornerRadius);
+  const popupCornerRadius = Number.isFinite(popupRadiusValue)
+    ? Math.max(0, Math.min(24, Math.round(popupRadiusValue)))
+    : base.popupCornerRadius;
   const iconRadiusValue = Number(raw.appIconRadius);
   const appIconRadius = Number.isFinite(iconRadiusValue)
     ? (raw.appIconRevision !== 2 && Math.round(iconRadiusValue) === 22 ? 12 : Math.max(0, Math.min(50, Math.round(iconRadiusValue))))
@@ -318,6 +324,7 @@ function normalizePrefs(raw: Record<string, any> | null | undefined): Prefs {
     monochromeIconTint: raw.monochromeIconTint === true,
     monochromeIconColor: typeof raw.monochromeIconColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.monochromeIconColor) ? raw.monochromeIconColor : base.monochromeIconColor,
     appCornerRadius,
+    popupCornerRadius,
     appIconRadius,
     appIconSize,
     desktopAppIds: normalizeIdList(raw.desktopAppIds, DESKTOP_ICON_APPS),
@@ -1059,6 +1066,7 @@ export class DesktopController {
       monochromeIconColor: this.prefs.monochromeIconColor,
       appCornerRadius: this.prefs.appCornerRadius,
       appCornerRevision: 5,
+      popupCornerRadius: this.prefs.popupCornerRadius,
       appIconRadius: this.prefs.appIconRadius,
       appIconRevision: 2,
       appIconSize: this.prefs.appIconSize,

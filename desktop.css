@@ -2143,3 +2143,23 @@ html:has(.os-root)::-webkit-scrollbar,html:has(.os-root) body::-webkit-scrollbar
 }
 .os-taskbar-context-option select option{background:var(--panel-bg,var(--desk-panel));color:var(--panel-fg,var(--desk-text))}
 .os-taskbar-context-stacked{align-items:stretch;flex-direction:column;gap:6px}
+
+
+/* Unified adjustable radius controls for application surfaces, popups and icons. */
+.os-root :is(.os-launcher,.os-quick-panel,.os-date-panel,.os-context-menu,.os-toast,.os-notification,.os-dialog){
+  border-radius:var(--popup-corner-radius,12px)!important;
+}
+.os-root .os-taskbar[data-mode="floating"]{
+  border-radius:var(--popup-corner-radius,12px)!important;
+}
+.os-root :is(.os-context-menu,.os-taskbar-options-menu){
+  max-height:min(520px,calc(100% - 12px))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+.os-root .os-context-menu button{
+  border-radius:min(8px,var(--popup-corner-radius,12px))!important;
+}
+.os-root :is(.os-app-icon-img,.os-desktop-file-image,.os-desktop-icon>span.os-app-icon,.os-launch-item>.os-app-icon,.settings-app-icon,.os-pinned-icon,.os-task-icon,.os-window-app-icon){
+  border-radius:var(--app-icon-radius,12%)!important;
+}

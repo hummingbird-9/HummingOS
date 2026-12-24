@@ -327,6 +327,10 @@
     controller.prefs.appCornerRadius = Math.max(0, Math.min(24, Math.round(Number(value) || 0)));
   }
 
+  function setPopupCornerRadius(value: number): void {
+    controller.prefs.popupCornerRadius = Math.max(0, Math.min(24, Math.round(Number(value) || 0)));
+  }
+
   function setAppIconRadius(value: number): void {
     controller.prefs.appIconRadius = Math.max(0, Math.min(50, Math.round(Number(value) || 0)));
   }
@@ -439,9 +443,14 @@
         <output id="app-icon-size-value">{controller.prefs.appIconSize}px</output>
       </label>
       <label class="setting-range">
-        <span><b>App corner roundness</b></span>
+        <span><b>App window corner roundness</b></span>
         <input id="app-corner-radius" type="range" min="0" max="24" step="1" value={controller.prefs.appCornerRadius} oninput={event => setAppCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
         <output id="app-corner-radius-value">{controller.prefs.appCornerRadius}px</output>
+      </label>
+      <label class="setting-range">
+        <span><b>Popup corner roundness</b><small>Launcher, quick settings, menus, notifications and dialogs.</small></span>
+        <input id="popup-corner-radius" type="range" min="0" max="24" step="1" value={controller.prefs.popupCornerRadius} oninput={event => setPopupCornerRadius(Number((event.currentTarget as HTMLInputElement).value))} onchange={() => controller.savePrefs()} />
+        <output id="popup-corner-radius-value">{controller.prefs.popupCornerRadius}px</output>
       </label>
       <label class="setting-range">
         <span><b>App icon roundness</b></span>

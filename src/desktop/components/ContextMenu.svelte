@@ -68,14 +68,17 @@
   $effect(() => {
     const x = menuState.x;
     const y = menuState.y;
+    const preferAbove = menuState.source === 'taskbar-options';
     if (!menuState.open) return;
     requestAnimationFrame(() => {
       if (!menu || !controller.contextMenu.open) return;
       const area = workspaceSize();
       const width = menu.offsetWidth || 210;
       const height = menu.offsetHeight || 260;
+      const desiredTop = preferAbove ? y - height - 8 : y;
+      const maxTop = Math.max(6, area.height - height - 6);
       left = Math.round(Math.max(6, Math.min(x, area.width - width - 6)));
-      top = Math.round(Math.max(6, Math.min(y, area.height - height - 6)));
+      top = Math.round(Math.max(6, Math.min(desiredTop, maxTop)));
     });
   });
 
