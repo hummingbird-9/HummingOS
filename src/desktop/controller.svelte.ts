@@ -596,6 +596,15 @@ export class DesktopController {
     await this.refreshDesktopItems();
   }
 
+  private async ensureVirtualDirectory(path: string): Promise<void> {
+    const storage = this.storage as unknown as { vfsMakeDir?: (value: string) => Promise<unknown> } | null;
+    if (storage?.vfsMakeDir) {
+      await storage.vfsMakeDir(path);
+      return;
+    }
+    await createSystemFolder(this, path);
+  }
+
   private appFilesystemDirectory(appId: string): string {
     const segment = String(appId || 'app').replace(/[^a-zA-Z0-9._-]/g, '-').replace(/^\.+/, '').slice(0, 80) || 'app';
     return '/apps/' + segment;
@@ -624,8 +633,7 @@ export class DesktopController {
       const parent = parentOf(path);
       await ensureDirectory(parent);
       try {
-        if (storage?.vfsMakeDir) await storage.vfsMakeDir(path);
-        else await createSystemFolder(this, path);
+        await this.ensureVirtualDirectory(path);
       } catch (error) {
         // OPFS mkdir is idempotent. IndexedDB fallback may signal an existing folder.
         const rows = await listSystemDir(this, parent);
@@ -653,11 +661,11 @@ export class DesktopController {
 
     await ensureDirectory('/apps');
     await writeFileIfMissing('/apps/README.md',
-      'HummingOS application source\\n\\n' +
+      'HummingOS application source\n\n' +
       'Each application has a folder under /apps containing its launcher, manifest and readable source files. ' +
       'Built-in source is mirrored from the existing repository directories; those canonical directories are not moved. ' +
       'Source files can be opened and edited in Files / Text Editor. Edits saved here update this virtual source mirror; ' +
-      'they do not hot-patch the already-built desktop bundle. Rebuild the HummingOS source to activate code changes.\\n');
+      'they do not hot-patch the already-built desktop bundle. Rebuild the HummingOS source to activate code changes.\n');
 
     const sourceAppByFile: Record<string, string> = {
       'BrowserApp.svelte': 'browser',
@@ -714,18 +722,18 @@ export class DesktopController {
         launcher: 'launch.js',
         storage: app.source === 'builtin' ? 'bundled repository source mirror' : 'HummingOS application storage (OPFS/IndexedDB)'
       };
-      await writeFileIfMissing(directory + '/manifest.json', JSON.stringify(manifest, null, 2) + '\\n');
+      await writeFileIfMissing(directory + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
       await writeFileIfMissing(directory + '/README.md',
-        app.name + '\\n\\n' +
-        'Application ID: ' + app.id + '\\n' +
-        'Readable source files are in ./source.\\n' +
-        'The canonical built-in source remains in the HummingOS repository.\\n');
+        app.name + '\n\n' +
+        'Application ID: ' + app.id + '\n' +
+        'Readable source files are in ./source.\n' +
+        'The canonical built-in source remains in the HummingOS repository.\n');
       await writeFileIfMissing(directory + '/launch.js',
-        '// HummingOS launcher shim for ' + app.name.replace(/[\\r\\n]/g, ' ') + '\\n' +
-        'const appId = ' + JSON.stringify(app.id) + ';\\n' +
-        'const desktop = window.HummingOSDesktop;\\n' +
-        'if (!desktop || typeof desktop.openApp !== \"function\") throw new Error(\"HummingOS desktop is not ready\");\\n' +
-        'desktop.openApp(appId);\\n');
+        '// HummingOS launcher shim for ' + app.name.replace(/[\r\n]/g, ' ') + '\n' +
+        'const appId = ' + JSON.stringify(app.id) + ';\n' +
+        'const desktop = window.HummingOSDesktop;\n' +
+        'if (!desktop || typeof desktop.openApp !== \"function\") throw new Error(\"HummingOS desktop is not ready\");\n' +
+        'desktop.openApp(appId);\n');
     }
 
     for (const source of sourceTargets) {
@@ -735,7 +743,7 @@ export class DesktopController {
       await writeFileIfMissing(directory + '/source/' + parts.join('/'), source.content);
     }
 
-    const textFilePattern = /\\.(?:js|mjs|cjs|ts|tsx|jsx|css|html?|json|svelte|md|txt|ya?ml|xml|svg)$/i;
+    const textFilePattern = /\.(?:js|mjs|cjs|ts|tsx|jsx|css|html?|json|svelte|md|txt|ya?ml|xml|svg)$/i;
     for (const app of this.apps) {
       if (app.source === 'builtin') continue;
       const directory = this.appFilesystemDirectory(app.id);
@@ -778,11 +786,11 @@ export class DesktopController {
   }
 
   private async ensureDesktopShortcut(app: AppRecord, point?: { x: number; y: number }): Promise<void> {
-    await createSystemFolder(this, DESKTOP_DIR).catch(() => {});
+    await this.ensureVirtualDirectory(DESKTOP_DIR);
     const rows = await listSystemDir(this, DESKTOP_DIR);
     let existingPath = '';
     for (const row of rows) {
-      if (row.kind !== 'file' || !/\\.desktop$/i.test(row.name)) continue;
+      if (row.kind !== 'file' || !/\.desktop$/i.test(row.name)) continue;
       try {
         const content = await readSystemText(this, row);
         const shortcut = this.resolveDesktopShortcut(row.name, content);
@@ -790,7 +798,7 @@ export class DesktopController {
       } catch {}
     }
     if (!existingPath) {
-      const safeName = String(app.name || app.id).replace(/[\\\\/:*?\"<>|\\x00-\\x1f]/g, '-').trim().slice(0, 100) || app.id;
+      const safeName = String(app.name || app.id).replace(/[\\/:*?\"<>|\x00-\x1f]/g, '-').trim().slice(0, 100) || app.id;
       let fileName = safeName + '.desktop';
       let suffix = 2;
       while (rows.some(row => row.name.toLowerCase() === fileName.toLowerCase())) {
@@ -798,13 +806,13 @@ export class DesktopController {
       }
       existingPath = DESKTOP_DIR + '/' + fileName;
       const desktopEntry =
-        '[Desktop Entry]\\n' +
-        'Type=Application\\n' +
-        'Name=' + String(app.name || app.id).replace(/[\\r\\n]/g, ' ') + '\\n' +
-        'Exec=' + app.id + '\\n' +
-        'Id=' + app.id + '\\n' +
-        'Icon=' + String(app.icon || app.iconFallback || '').replace(/[\\r\\n]/g, '') + '\\n' +
-        'Comment=' + String(app.description || 'Launch ' + app.name).replace(/[\\r\\n]/g, ' ') + '\\n';
+        '[Desktop Entry]\n' +
+        'Type=Application\n' +
+        'Name=' + String(app.name || app.id).replace(/[\r\n]/g, ' ') + '\n' +
+        'Exec=' + app.id + '\n' +
+        'Id=' + app.id + '\n' +
+        'Icon=' + String(app.icon || app.iconFallback || '').replace(/[\r\n]/g, '') + '\n' +
+        'Comment=' + String(app.description || 'Launch ' + app.name).replace(/[\r\n]/g, ' ') + '\n';
       await createSystemTextFile(this, existingPath, desktopEntry);
     }
 
@@ -819,7 +827,7 @@ export class DesktopController {
   }
 
   private async syncDesktopShortcuts(): Promise<void> {
-    await createSystemFolder(this, DESKTOP_DIR).catch(() => {});
+    await this.ensureVirtualDirectory(DESKTOP_DIR);
     const hidden = new Set(this.prefs.desktopHiddenAppIds);
     const pinned = new Set(this.prefs.pinnedAppIds);
 
