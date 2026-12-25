@@ -1,11 +1,11 @@
 {
-  "version": "hummingos-1bc69e5dc41d",
-  "generatedAt": "2026-12-24T23:34:41.622Z",
+  "version": "hummingos-cbbee92b2488",
+  "generatedAt": "2026-12-25T00:12:49.069Z",
   "files": [
     {
       "path": "app.js",
       "bytes": 24923,
-      "sha256": "e32f3d12b021dc8c20b0f1c1a95ce134ccb5c1be251d7240372ead22e85ac6ed",
+      "sha256": "ae87b98255081e81c1c282304452fa17385ff9b19257663bd5dc3f8eed238817",
       "required": true
     },
     {
@@ -113,7 +113,7 @@
     {
       "path": "desktop.js",
       "bytes": 1958223,
-      "sha256": "f4326842fef2e013161890a7b8222c199a3ad1df5a99fa69b519cb0631bc8093",
+      "sha256": "b3839b13def0f77dd4d254ffd41b0190457dd476cbb07ebce50222fa85b18fa4",
       "required": true
     },
     {
